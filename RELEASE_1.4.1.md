@@ -1,9 +1,9 @@
 # 1.4.1 release state
 
-NOT UPLOADED YET (2026-11-29 03:28 UTC). The user approved the upload ("Upload"); all four `update --execute --public`
-calls stopped before any change with "Wrong AppID or unauthenticated Steam session": the Steam client is running but not
-signed in (SteamAPI init true, app 529340, BLoggedOn false). Nothing on the Workshop changed. Once Steam is online:
-`py -3 -B tools/steam_upload.py update <stable|morgenroete|techres|bpm> --execute --public`, the mod first.
+UPLOADED 2026-11-29 04:26 UTC (public, each verified by a post-upload query; receipts in `workshop/upload_receipts/`).
+Uploaded from a different machine than the build: the four archives were rebuilt from this branch (`mod/` plus the
+patch builders against the installed Morgenroete, Tech & Res and BPM) and matched the SHA256s below byte for byte.
+The earlier attempt (03:28 UTC) had failed because Steam was not signed in.
 
 Ready: `mod/` is 1.4.1 (equal to the tested candidate; 1.4.0 kept in `build_scratch/mod_140_backup`). Patches rebuilt
 against `mod/` into `runs/release141/` (identical to the tested `runs/patches141`). Archives in `releases/`, staged in
