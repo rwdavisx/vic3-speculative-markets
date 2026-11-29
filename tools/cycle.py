@@ -362,7 +362,8 @@ def loc():
             + f' SPEC_EFFECT_LAX: "[concept_spec_lending_standards]"\n'
             f' SPEC_EFFECT_LAX_WORD: "#v [{picks}\'SPEC_LAXW_{len(LAX_CUTS)}\'{")" * len(LAX_CUTS)}]#!"\n'
             # 2026-11-24 the user: the number and its month's change on the row, so it is seen moving
-            f' SPEC_EFFECT_LAX_VALUE: "$SPEC_EFFECT_LAX_WORD$ #v [{pts}|1]#! ([{total}|-=2])"\n'
+            # 2026-11-29 the user: the lit level under the bar names it, so the row carries only the number
+            f' SPEC_EFFECT_LAX_VALUE: "#v [{pts}|1]#! ([{total}|-=2])"\n'
             # 2026-11-22: sentences, the value out of 100 and the month's change a cause a line, as the trust tooltip
             f' SPEC_EFFECT_LAX_TT: "#header [concept_spec_lending_standards]#!\\n$TOOLTIP_DELIMITER$\\n'
             f'Our banks lend to $SPEC_EFFECT_LAX_WORD$ standards, #v [{pts}|1]#! out of #v 100#!. The higher it is, the laxer they lend.\\n\\n'

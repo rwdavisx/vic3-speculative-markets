@@ -37,14 +37,14 @@ WHITE = "gfx/interface/progressbar/progressbar_white.dds"
 FLAT = "gfx/interface/graph/white.dds"
 CLEAR = "gfx/interface/icons/generic_icons/transparent.dds"
 # a bar's fill slides to a new value rather than snapping, as vanilla's bars do (progressbar_properties,
-# progressbars.gui:35, with progressbar_changed_animation), slower than vanilla's half second: these values change
-# once a month; 6 seconds (was 1.5) keeps the bar gliding for most of a month at normal speed
+# progressbars.gui:35, with progressbar_changed_animation), at vanilla's half second: 6 seconds (2026-11-29 the user,
+# "super slow, really delayed feeling") left every bar trailing its own figure
 SLIDE = """skip_initial_animation = yes
 animate_negative_changes = yes
 state = {
 	name = progress_changed
 	using = Animation_Curve_Default
-	duration = 6
+	duration = 0.5
 }
 """
 # and the monthly figures behind the bars that slide reach each month's figure in GLIDE weekly steps (journal's
@@ -743,7 +743,8 @@ def needs_loc(k):
     import journal  # imports this module
     chain = [(can("rescue"), "RESCUE"), (IN_PANIC, "PANIC"), (can("bailout"), "BAILOUT"), (f"And({close}, {can_tighten})", "CLOSE"), (close, "CLOSE_EARLY"),
              (f"GreaterThanOrEqualTo_CFixedPoint({sv('spec_burst_now')}, {fx(journal.BUBBLE_ALERT)})", "BUBBLE"),
-             (f"And({gt(sv('spec_lev'), leverage.SAFE)}, {can_tighten})", "LEVERAGE")]
+             # 2026-11-29 the user: only once Dangerous; past SAFE is what the Banking tab's Leverage bar shows
+             (f"And({gt(sv('spec_lev'), leverage.DANGER)}, {can_tighten})", "LEVERAGE")]
     def choose(end):
         out = f"'SPEC_NEEDS_NOTHING{end}'"
         for cond, key in reversed(chain):
@@ -755,7 +756,7 @@ def needs_loc(k):
              "CLOSE": "#N A panic could start.#! Tighten credit to lower the risk.",
              "CLOSE_EARLY": "#N A panic could start.#! Restrain our riskiest boom.",
              "BUBBLE": "#N A bubble is growing.#! Let the air out before it bursts.",
-             "LEVERAGE": f"#N Leverage is [{sv('spec_lev')}|1] months, past the safe {leverage.SAFE}.#! Tighten credit to lower it.",
+             "LEVERAGE": "#N Leverage is dangerous.#! Tighten credit to lower it.",
              "NOTHING": "#P Nothing needs us right now.#!"}
     # the tooltip: what is wrong in figures, then what we can do about it, each line only while it applies
     mc, fp, tight_c = "[concept_spec_market_confidence]", "[concept_spec_financial_panic]", "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')]"
@@ -794,12 +795,11 @@ def needs_loc(k):
             "CLOSE_EARLY": tip("Panic Could Start", close_why, "DO_KEEP", "DO_RESTRAIN", "DO_WAR", "DO_DEFAULT"),
             "BUBBLE": tip("Bubble Growing", f"Our [concept_spec_speculative_excess] is #v [{XS}|0]#!. If {mc} falls below #v {k['BURST_BELOW']}#!, the bubble bursts and costs #N [{sv('spec_burst_now')}|1]#! more.",
                           "DO_BUBBLE", "DO_HOLD", "DO_RESTRAIN"),
-            "LEVERAGE": tip("Leverage Past the Safe Line", f"Our banks have lent us #v [{sv('spec_lev')}|1]#! months of [concept_investment_pool] income.\\n"
+            "LEVERAGE": tip("Dangerous Leverage", f"Our banks have lent us #v [{sv('spec_lev')}|1]#! months of [concept_investment_pool] income.\\n"
                             f"[SelectLocalization({gt(sv('spec_lev'), leverage.DANGER)}, 'SPEC_LEV_ADVICE_DANGER', 'SPEC_LEV_ADVICE_RISKY')]\\n"
                             f"[AddLocalizationIf({calc.shows(sv('spec_pl_lev'))}, 'SPEC_LEV_PL')][AddLocalizationIf({calc.shows(sv('spec_crunch_tp_if_pct'))}, 'SPEC_LEV_IF_PANIC_LINE')]",
                             "DO_TIGHT", "DO_POOL", after=carry_it),
-            "NOTHING": tip("Nothing Needs Us", f"If every risk struck at once, {mc} would fall to #v [{sv('spec_after_risks')}|1]#!. A {fp} starts below #v [{sv('spec_panic_at')}|1]#!.\\n"
-                           f"Our [concept_spec_leverage] is #v [{sv('spec_lev')}|1]#! months, and past #v {leverage.SAFE}#! is #N Risky#!.{bad_line}")}
+            "NOTHING": tip("Nothing Needs Us", f"If every risk struck at once, {mc} would fall to #v [{sv('spec_after_risks')}|1]#!. A {fp} starts below #v [{sv('spec_panic_at')}|1]#!.{bad_line}")}
     extra = {"PL": f"\\n\\nOur [concept_spec_leverage] of #v [{sv('spec_lev')}|1]#! months raised the Panic Threshold by #N [{sv('spec_pl_lev')}|1]#!.", "HURTS": f"Until then, [concept_private_construction] is #N [{sv('spec_panic_cut_shown')}|%0]#! lower.",
              "BAD": "$SPEC_LEV_BAD_NOW$", "RESCUED": "We have already stepped in, so it has to run its course.",
              "NO_BANKS": "Once we have [GetTechnology('banking').GetName], we can lend to the banks to end a panic sooner.",
@@ -1358,16 +1358,7 @@ def leverage_scale():
     fills = (fill("progressbar_green", edges[-1], lev, f"And({gt(lev)}, Not({gt(lev, leverage.SAFE)}))")
              + fill("progressbar_gold", edges[-1], lev, f"And({gt(lev, leverage.SAFE)}, Not({gt(lev, leverage.DANGER)}))")
              + fill("progressbar_bad", edges[-1], lev, gt(lev, leverage.DANGER)))
-    danger = f"""icon = {{
-	position = {{ {x(leverage.DANGER)} 0 }}
-	size = {{ {width - x(leverage.DANGER)} 100% }}
-	texture = "{BARS}/progressbar_bad.dds"
-	spriteType = Corneredtiled
-	spriteborder = {{ 4 4 }}
-	texture_density = 2
-	alpha = 0.2
-}}
-"""
+    # 2026-11-29 the user: no fixed red zone from DANGER, which split the 6 to 9 tier; the fill turns red there
     dark = "".join(f"""icon = {{
 	position = {{ {x(lo)} 0 }}
 	size = {{ {x(hi) - x(lo)} 100% }}
@@ -1411,7 +1402,7 @@ def leverage_scale():
     return f"""widget = {{
 	size = {{ {width} 42 }}
 	parentanchor = hcenter
-{ind(framed_bar(width, 22, danger + dark + fills + dividers + active + hover + __import__('credit_block').normal_marker(width, edges[-1])), 1)}{ind(ticks, 1)}}}
+{ind(framed_bar(width, 22, dark + fills + dividers + active + hover + __import__('credit_block').normal_marker(width, edges[-1])), 1)}{ind(ticks, 1)}}}
 """
 
 
@@ -1424,15 +1415,6 @@ def bad_debts():
     scale to the largest possible, its value written on it (or what a panic would leave), and the bailout beside it."""
     if not leverage.ON:
         return ""
-    # one continuous penalty, so no tiers: one label at the scale's end, the throughput the largest a panic leaves costs
-    ticks = f"""textbox = {{
-	position = {{ {BAD_W - 120} 28 }}
-	size = {{ 120 16 }}
-	align = right|nobaseline
-	using = fontsize_small
-	text = "SPEC_BAD_SCALE_END"
-}}
-"""
     # behind the fill, faint: what a panic now would leave
     ghost = fill("progressbar_bad", leverage.CRUNCH_MAX, sv("spec_crunch_if"), gt(sv("spec_crunch_if")))[:-2] + "\tcolor = { 1 1 1 0.3 }\n}\n"
     bar = framed_bar(BAD_W, 22, ghost + fill("progressbar_bad", leverage.CRUNCH_MAX, sv("spec_crunch_bite_sv"), gt(sv("spec_crunch_bite_sv"))))
@@ -1457,11 +1439,11 @@ def bad_debts():
 		}}
 	}}
 	widget = {{
-		size = {{ {BAR_W} 46 }}
+		size = {{ {BAR_W} 30 }}
 		parentanchor = hcenter
 		widget = {{
-			size = {{ {BAD_W} 46 }}
-{ind(bar + ticks, 3)}		}}
+			size = {{ {BAD_W} 30 }}
+{ind(bar, 3)}		}}
 		button = {{
 			size = {{ {BTN_W} {BTN_H} }}
 			position = {{ 0 {11 - BTN_H // 2} }}
@@ -2276,10 +2258,9 @@ def loc(k):
 """
         lev_loc += f""" SPEC_BAILOUT: "Buy Up Bad Loans"
  SPEC_BAILOUT_TT: "#header Buy Up Bad Loans#!\\n$TOOLTIP_DELIMITER$\\nThe state buys up the banks' bad loans and takes the loss itself.\\n\\n[GetScriptedGui('spec_sgui_bailout').BuildTooltip(GuiScope.SetRoot({P}).End)]"
- SPEC_BAD_SCALE: "[concept_spec_bad_debts] come from a [concept_spec_financial_panic] that starts with more than #v {leverage.STRESS_FROM:g}#! months of [concept_spec_leverage], worse the more months, or from a bubble of [concept_spec_speculative_excess] that bursts for more than our [concept_spec_market_confidence]. Banks lend less the more there are, and nothing past #v [{sv('spec_crunch_stop')}|0]#! at our [concept_spec_lending_standards]."
- SPEC_BAD_SCALE_END: "#low most #N -[Multiply_CFixedPoint({fx(round(leverage.CRUNCH_MAX * leverage.CRUNCH_THROUGHPUT * 100, 2))}, {sv('spec_impact')})|1]%#!#!"
+ SPEC_BAD_SCALE: "[concept_spec_bad_debts] come from a [concept_spec_financial_panic] that starts with more than #v {leverage.STRESS_FROM:g}#! months of [concept_spec_leverage], worse the more months, or from a bubble of [concept_spec_speculative_excess] that bursts for more than our [concept_spec_market_confidence]. Banks lend less the more there are, and nothing past #v [{sv('spec_crunch_stop')}|0]#! at our [concept_spec_lending_standards]. At their worst they cut [concept_throughput] by #N [Multiply_CFixedPoint({fx(round(leverage.CRUNCH_MAX * leverage.CRUNCH_THROUGHPUT * 100, 2))}, {sv('spec_impact')})|1]%#!."
  SPEC_BAD_BUILDING: "\\nStill growing by #N {leverage.CRUNCH_RAMP * leverage.CRUNCH_THROUGHPUT * 100:g}%#! a month, to #N -[{sv('spec_crunch_tp_full_pct')}|1]%#!"
- SPEC_EFFECT_BAD_TT: "#header [concept_spec_bad_debts]#!\\nClearing in #v [{sv('spec_crunch_months')}|0]#! months\\n$TOOLTIP_DELIMITER$\\nUntil our banks' bad loans clear, they lend #N [{sv('spec_crunch_lend_cut')}|0]%#! less, and nothing past #v [{sv('spec_crunch_stop')}|0]#!.\\n\\n#N -[{sv('spec_crunch_tp_pct')}|1]%#! [concept_throughput]\\n#N -[{sv('spec_crunch_invest_pct')}|0]%#! investment\\n#N -[{sv('spec_crunch_build_pct')}|0]%#! construction efficiency[AddLocalizationIf({gt(sv('spec_crunch_left'))}, 'SPEC_BAD_BUILDING')]\\n$TOOLTIP_DELIMITER$\\nOnce felt in full, they shrink by #v {leverage.CRUNCH_FADE * leverage.CRUNCH_THROUGHPUT * 100:g}%#! [concept_throughput] a month, or #v {leverage.CRUNCH_FADE_TIGHT * leverage.CRUNCH_THROUGHPUT * 100:g}%#! under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')]. {bad_reward} #v Buy Up Bad Loans#! clears {leverage.BAILOUT_CUT:.0%} of them, once."
+ SPEC_EFFECT_BAD_TT: "#header [concept_spec_bad_debts]#!\\nClearing in #v [{sv('spec_crunch_months')}|0]#! months\\n$TOOLTIP_DELIMITER$\\nUntil our banks' bad loans clear, they lend #N [{sv('spec_crunch_lend_cut')}|0]%#! less, and nothing past #v [{sv('spec_crunch_stop')}|0]#!.\\n\\n#N -[{sv('spec_crunch_tp_pct')}|1]%#! [concept_throughput], at worst #N -[Multiply_CFixedPoint({fx(round(leverage.CRUNCH_MAX * leverage.CRUNCH_THROUGHPUT * 100, 2))}, {sv('spec_impact')})|1]%#!\\n#N -[{sv('spec_crunch_invest_pct')}|0]%#! investment\\n#N -[{sv('spec_crunch_build_pct')}|0]%#! construction efficiency[AddLocalizationIf({gt(sv('spec_crunch_left'))}, 'SPEC_BAD_BUILDING')]\\n$TOOLTIP_DELIMITER$\\nOnce felt in full, they shrink by #v {leverage.CRUNCH_FADE * leverage.CRUNCH_THROUGHPUT * 100:g}%#! [concept_throughput] a month, or #v {leverage.CRUNCH_FADE_TIGHT * leverage.CRUNCH_THROUGHPUT * 100:g}%#! under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')]. {bad_reward} #v Buy Up Bad Loans#! clears {leverage.BAILOUT_CUT:.0%} of them, once."
  SPEC_EFFECT_BAD_NONE_TT: "#header [concept_spec_bad_debts] #P None#!#!\\n$TOOLTIP_DELIMITER$\\n[SelectLocalization({calc.shows(sv('spec_crunch_tp_if_pct'))}, 'SPEC_BAD_IF', 'SPEC_BAD_IF_NONE')]\\n$TOOLTIP_DELIMITER$\\n$SPEC_BAD_SCALE$"
  SPEC_BAD_IF: "$SPEC_LEV_IF_PANIC$\\n\\n#N -[{bad_lev}|1]%#! from [concept_spec_leverage] (#v [{sv('spec_lev_bad')}|1]#! months)#indent_newline:3 [AddLocalizationIf({not1('spec_nx_bad')}, 'SPEC_BAD_IF_NX')]#!"
  SPEC_BAD_IF_NX: "\\n#v x[{sv('spec_nx_bad')}|2]#! from our [concept_spec_exchange]'s specialities"

@@ -1028,27 +1028,13 @@ BOOM_DESC = "Retired in 1.4.0, the [concept_spec_credit_network] took its place.
              if SMOOTH else f"Borrowed money keeps the works busy, adding #P {REWARD * 100:+g}%#! [concept_throughput] for each whole month"
              f" of [concept_spec_leverage], up to #P {REWARD * REWARD_MAX * 100:+g}%#!")
 pct = lambda x, d=1: f"{round(x * 100, d):g}%"
-_NET_U = [max([0, *NET_U][:i + 1]) for i in range(1, len(NET_U) + 1)]  # as spec_credit_net_to reads them
-NET_CUT_TEXT = ("A [concept_spec_financial_panic] breaks it, and all of it is lost, whatever the [concept_spec_leverage]." if NET_CUT >= 1 else
-                f"A [concept_spec_financial_panic] breaks it, and it loses #N {pct(min(NET_CUT, 1), 0)}#! of itself"
-                # 1.4.1: where the cut is whole, when that is before RUIN (was "100% at 12 months" with all of it lost from 9.8)
-                + (f", more the higher the [concept_spec_leverage], all of it from #v {SAFE + ((1 - NET_CUT) / NET_CUT_STRESS) ** (1 / NET_CUT_POW) * (RUIN - SAFE):.1f}#! months."
-                   if NET_CUT_STRESS and NET_CUT + NET_CUT_STRESS > 1 else
-                   f", more the higher the [concept_spec_leverage], #N {pct(min(NET_CUT + NET_CUT_STRESS, 1), 0)}#! at #v {RUIN:g}#! months." if NET_CUT_STRESS else "."))
+# 2026-11-29 the user: written for a player who knows nothing of the model, short; the exact rule lives in the tuner
 NET_TEXT = "" if not NETWORK else (
-    "A network of banks, contractors and railway companies grows around a [concept_country]'s credit while it borrows in calm years, so its builders finish sooner."
-    f"\\n\\nEach calm month, with no [concept_spec_financial_panic] and no [concept_spec_bad_debts], it grows toward a size set by [concept_spec_leverage], "
-    + ", ".join(f"#P +{pct(u)}#! at #v {m}#!" for m, u in zip(NET_NODES, _NET_U) if m in (2, 6, 12)) + " months of construction efficiency. "
-    f"With more than #v {next((m for m, r in zip(NET_NODES, NET_R) if r >= 0.01), NET_NODES[-1])}#! months it also grows on itself, up to #P +{pct(max(NET_R), 1)}#! of itself a month, "
-    f"until it nears #P +{pct(NET_CAP, 0)}#!, so a long calm run at high [concept_spec_leverage] builds a large one. "
-    # 1.4.1: both rates (the decay, and in calm months the pull toward the smaller size too; was the decay alone)
-    f"Once the borrowing ends it keeps its size for years, losing #v {pct(NET_DECAY, 2)}#! of itself a month"
-    + (f", and in calm months up to #v {pct(NET_GAIN * NET_DOWN, 2)}#! more as it settles toward the smaller size." if NET_DOWN and NET_GAIN else ".")
-    + (f" #v {pct(NET_BOOM_SHARE, 0)}#! of it goes to the industries booming now, the more the hotter their goods, instead of to all construction."
-       if NET_BOOM else "")
-    + f"\\n\\n{NET_CUT_TEXT}"
-    + (f" A burst of [concept_spec_speculative_excess] takes a share that grows with [concept_spec_leverage], none at #v {SAFE}#! months and "
-       f"{'all of it' if NET_BURST >= 1 else '#N ' + pct(NET_BURST, 0) + '#!'} at #v {RUIN:g}#!." if NET_BURST else ""))
+    "Banks, contractors and railway companies grow up around a [concept_country] that borrows in calm years, and its builders work faster. "
+    f"The more [concept_spec_leverage], the bigger the network gets, up to #P +{pct(NET_CAP, 0)}#! construction efficiency."
+    + (f" A share of it goes to the industries booming now." if NET_BOOM else "")
+    + "\\n\\nA [concept_spec_financial_panic] breaks part of it, more the higher the [concept_spec_leverage]. "
+    "Once borrowing stops, it fades slowly over many years.")
 CARRY_TEXT = "" if not CARRY_ON else (
     "Servicing the country's debts ties up builders and money, "
     + (f"#N -{pct(CARRY, 1)}#! construction efficiency for each month of [concept_spec_leverage] past #v {CARRY_FROM:g}#!" if CARRY else "")

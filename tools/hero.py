@@ -173,7 +173,9 @@ def _say():
            ' SPEC_SO_DASH: "#weak –#!"',
            f' SPEC_SO_INVEST_PCT: "{pct("spec_so_invest", "+=%0")}"', f' SPEC_SO_PCT_SPEC_SO_INVEST: "[{sv("spec_so_invest")}|+=%0]"',
            f' SPEC_SO_TP_PCT: "{pct("spec_so_tp", "+=%1")}"', f' SPEC_SO_PCT_SPEC_SO_TP: "[{sv("spec_so_tp")}|+=%1]"',
-           f' SPEC_SO_BUILD_PCT: "{pct("spec_so_build", "+=%1")}"', f' SPEC_SO_PCT_SPEC_SO_BUILD: "[{sv("spec_so_build")}|+=%1]"',
+           # only booming industries: the fastest one's gain, as the row's sentence counts them
+           f' SPEC_SO_BUILD_PCT: "[SelectLocalization(Or({pos("spec_so_build")}, {neg("spec_so_build")}), \'SPEC_SO_PCT_SPEC_SO_BUILD\', SelectLocalization({booming}, \'SPEC_SO_PCT_BUILD_TOP\', \'SPEC_SO_DASH\'))]"',
+           f' SPEC_SO_PCT_BUILD_TOP: "#P [{sv("spec_so_build_top")}|+=%1]#!"', f' SPEC_SO_PCT_SPEC_SO_BUILD: "[{sv("spec_so_build")}|+=%1]"',
            f' SPEC_SO_TRADE_PCT: "{pct("spec_so_trade", "+=%0")}"', f' SPEC_SO_PCT_SPEC_SO_TRADE: "[{sv("spec_so_trade")}|+=%0]"']
     return out
 
@@ -225,6 +227,8 @@ def loc():
         out.append(f" SPEC_SO_BBG_{k.upper()}: \"\\n[{P}.Var('spec_ui_bb_{k}').GetValueWithDefault({fx(0)})|+=%1] from [GetGoods('{g}').GetName], "
                    f"[SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({P}.Var('spec_word_{g}').GetValueWithDefault({fx(0)}), {fx(6)}), 'SPEC_INTEREST_5', 'SPEC_INTEREST_4')]\"")
     panicking = f"LessThan_CFixedPoint({sv('spec_so_private')}, {fx(0)})"
+    booming = f"GreaterThanOrEqualTo_CFixedPoint({sv('spec_so_build_n')}, {fx(1)})"
+    build_moves = f"GreaterThanOrEqualTo_CFixedPoint(Abs_CFixedPoint({sv('spec_so_build')}), {fx('0.0005')})"
     head = lambda t: f"#header {t}#!\\n$TOOLTIP_DELIMITER$\\n"
     out += [
         ' SPEC_H_SOWHAT: "Effects on Our Economy"',
@@ -252,9 +256,12 @@ def loc():
         f'{lines["tp"]}{none.format(sv("spec_so_tp"), fx("0.0005"))}"',
         # a calculator, as the Panic Threshold's: a line for each term the row's figure adds up (values()' build list),
         # shown while it is not zero, then the total; booming industries build faster apart from it, industry by industry
-        f' SPEC_SO_BUILD_TT: "#header Construction#!\\nWhat the market does to the construction efficiency of every state\\n$TOOLTIP_DELIMITER${lines["build"]}{none.format(sv("spec_so_build"), fx("0.0005"))}\\n$TOOLTIP_DELIMITER$\\nTotal {f("spec_so_build", "+=%1")}[AddLocalizationIf(LessThan_CFixedPoint({sv("spec_so_build")}, {fx(BUILD_FLOOR - 1)}), \'SPEC_SO_BUILD_FLOOR\')]\\n\\n'
-        f'[AddLocalizationIf(GreaterThanOrEqualTo_CFixedPoint({sv("spec_so_build_n")}, {fx(1)}), \'SPEC_SO_BUILD_BOOM\')]'
+        # the calculator only while it has something to add up; with only booms, they lead
+        f' SPEC_SO_BUILD_TT: "#header Construction#!\\n$TOOLTIP_DELIMITER$\\n[SelectLocalization(Or({build_moves}, Not({booming})), \'SPEC_SO_BUILD_CALC\', \'SPEC_SO_BUILD_ONLY\')]'
         f'[AddLocalizationIf(LessThan_CFixedPoint({sv("spec_so_private")}, {fx(0)}), \'SPEC_SO_BUILD_PANIC\')]{build_none}"',
+        f' SPEC_SO_BUILD_CALC: "What the market does to the construction efficiency of every state{lines["build"]}{none.format(sv("spec_so_build"), fx("0.0005"))}\\n$TOOLTIP_DELIMITER$\\nTotal {f("spec_so_build", "+=%1")}[AddLocalizationIf(LessThan_CFixedPoint({sv("spec_so_build")}, {fx(BUILD_FLOOR - 1)}), \'SPEC_SO_BUILD_FLOOR\')]\\n\\n'
+        f'[AddLocalizationIf({booming}, \'SPEC_SO_BUILD_BOOM\')]"',
+        f' SPEC_SO_BUILD_ONLY: "Booming industries build faster.\\n{booms}[AddLocalizationIf({panicking}, \'SPEC_SO_GAP\')]"',
         f' SPEC_SO_BUILD_BOOM: "Booming industries build faster on top of that.\\n{booms}[AddLocalizationIf({panicking}, \'SPEC_SO_GAP\')]"',
         ' SPEC_SO_GAP: "\\n\\n"',
         # not part of the figure above: that is how fast buildings go up, this is how many our investors start

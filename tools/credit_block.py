@@ -2,10 +2,10 @@
 credit does to our builders, the "so what" of everything under it.
 
     Credit Network                                              +1.3% construction   the section header: the net effect
-    [icon]  +1.3%                                                          Growing   the net effect, large, and one word
-            Construction Efficiency                                                  for what the network is doing
+    [icon]  +1.3%                                                Growing to +3.4%   the net effect, large, and what the
+            Construction Efficiency                                                  network is doing, toward its mark
     [=======green=======|.red.|          (o) target                              ]   the network, what a panic now would
-     Grows toward +3.4%                                -0.5% if a panic began now    take (red) and the mark it comes to rest at
+                                                       -0.5% if a panic began now    take (red) and the mark it comes to rest at
        Network +1.3%     |     Debt Service -0.0%     |     Price of Credit x0.65    the three parts, each its own tooltip
      (!) Credit is getting expensive                                                 only while debt service outgrows it
 
@@ -21,10 +21,10 @@ ICON = __import__("icons").path("credit_network")
 ON = bool(leverage.NETWORK and leverage.CARRY_ON)
 ROW_H, ICON_SIZE, STAT_H = 60, 48, 30
 SIDE = (W - BAR_W) // 2  # every row starts where the bar does
-# the bar runs to HEADROOM x the larger of the network and its mark, so the mark always sits inside it
-HEADROOM = 1.25
 # the network counts as Settled while its next monthly change is under this (in tenths of a percent, as spec_credit_net)
 STILL = 0.02
+# the bar's rungs, in points of construction efficiency
+RUNG = 10
 
 NET, CARRY, EFF = sv("spec_credit_net_pct"), sv("spec_lev_carry_pct"), sv("spec_credit_net_effect")
 KEPT, CUT = sv("spec_credit_net_kept_pct"), sv("spec_credit_net_cut_pct")
@@ -33,7 +33,9 @@ KEPT, CUT = sv("spec_credit_net_kept_pct"), sv("spec_credit_net_cut_pct")
 # spec_credit_net; a country it has not reached yet reads the nominal target
 REST = (f"Multiply_CFixedPoint(Multiply_CFixedPoint({P}.Var('spec_credit_net_rest').GetValueWithDefault({sv('spec_credit_net_to')}), "
         f"{fx(leverage.NET_STEP * 100 * (1 - leverage.NET_BOOM_SHARE if leverage.NET_BOOM else 1))}), {sv('spec_impact')})")
-TOP = f"Max_CFixedPoint(Max_CFixedPoint({NET}, {REST}), {fx(0.1)})"
+# 2026-11-29 the user: a fixed scale, 0 to the network's ceiling (leverage.NET_CAP) in the same shown units as REST
+TOP = (f"Max_CFixedPoint(Multiply_CFixedPoint({fx(leverage.NET_CAP * 100 * (1 - leverage.NET_BOOM_SHARE if leverage.NET_BOOM else 1))}, "
+       f"{sv('spec_impact')}), {fx(0.1)})")
 RATE, MKT, TRUST = sv("spec_lev_carry_rate"), sv("spec_lev_carry_rate_mkt"), sv("spec_lev_carry_trust")
 LEV, NORMAL = sv("spec_lev_net_sv"), sv("spec_normal_limit")
 LOSS = f"Subtract_CFixedPoint({NET}, {KEPT})"  # what a panic now would take, in points
@@ -69,8 +71,8 @@ def by_state(prefix):
 
 
 def _of_top(x):
-    """A share of the bar: the bar runs to HEADROOM x the network or its mark, whichever is larger."""
-    return f"Divide_CFixedPoint({x}, Multiply_CFixedPoint({TOP}, {fx(HEADROOM)}))"
+    """A share of the bar, which runs from nothing to the network's ceiling."""
+    return f"Min_CFixedPoint(Divide_CFixedPoint({x}, {TOP}), {fx(1)})"
 
 
 def script():
@@ -118,8 +120,7 @@ def script():
 
 
 def _bar():
-    """The network on a scale that keeps its mark inside: red to the network, green over it to what a panic now would
-    leave (so the red left showing is what it takes), and vanilla's goal marker where it comes to rest (REST)."""
+    """The network on a fixed scale to its ceiling, in green, what a panic would take pulsing red past a Panic line, rungs every RUNG points and a thin line at its target (REST)."""
     target = f"""progressbar = {{
 	size = {{ 100% 100% }}
 	visible = "[{SHOWS(REST)}]"
@@ -129,36 +130,92 @@ def _bar():
 	max = 1
 	value = "[FixedPointToFloat({_of_top(REST)})]"
 	marker = {{
+		# 2026-11-29 the user: a line, not vanilla's large goal marker; the widget is wider than it, for the tooltip
 		widget = {{
-			size = {{ 44 22 }}
+			size = {{ 14 28 }}
 			parentanchor = vcenter
 			widgetanchor = center
 			tooltip = "SPEC_NETB_REST_TT"
 			icon = {{
-				size = {{ 100% 100% }}
-				texture = "{BARS}/progressbar_marker.dds"
+				size = {{ 3 28 }}
+				parentanchor = center
+				texture = "{FLAT}"
+				color = {{ 1 1 1 0.9 }}
 			}}
 		}}
 	}}
 }}
 """
-    inner = fill("progressbar_bad", 1, _of_top(NET), gt(NET), alpha=0.6) + fill("progressbar_green", 1, _of_top(KEPT), gt(KEPT)) + target
-    caption = lambda key, align, visible="": f"""	textbox = {{
-		position = {{ 0 26 }}
-		size = {{ {BAR_W} 18 }}
-		align = {align}|nobaseline
-		using = fontsize_small
-		text = "{key}"
-{visible}	}}
+    # 2026-11-29 the user: rungs every RUNG points to give the fixed scale its size (only those inside it, as Market
+    # Impact moves the ceiling)
+    marker = lambda value, body, visible: f"""progressbar = {{
+	size = {{ 100% 100% }}
+	visible = "[{visible}]"
+	progresstexture = "{CLEAR}"
+	noprogresstexture = "{CLEAR}"
+{ind(SLIDE, 1)}	min = 0
+	max = 1
+	value = "[FixedPointToFloat({value})]"
+	marker = {{
+{ind(body, 2)}	}}
+}}
 """
+    # where a panic now would leave the network (KEPT): the Market Confidence bar's Panic line and tag
+    risk = marker(_of_top(KEPT), f"""widget = {{
+	size = {{ 100% 100% }}
+	icon = {{
+		position = {{ -1 0 }}
+		size = {{ 3 100% }}
+		texture = "{FLAT}"
+		color = {{ 0.8 0.2 0.15 1 }}
+		tooltip = "SPEC_NETB_PANIC_TT"
+	}}
+	textbox = {{
+		position = {{ -5 0 }}
+		size = {{ 60 100% }}
+		widgetanchor = right
+		align = right|nobaseline
+		using = fontsize_small
+		text = "SPEC_NETB_PANIC_TAG"
+		tooltip = "SPEC_NETB_PANIC_TT"
+	}}
+}}
+""", SHOWS(LOSS))
+    rung = f"""icon = {{
+	size = {{ 3 20 }}
+	parentanchor = vcenter
+	widgetanchor = center
+	texture = "{BARS}/progressbar_center_divider.dds"
+	texture_density = 2
+	alpha = 0.5
+}}
+"""
+    rungs = "".join(marker(_of_top(fx(k)), rung, f"LessThan_CFixedPoint({fx(k)}, {TOP})") for k in range(RUNG, 100, RUNG))
+    # 2026-11-29 the user: what a panic would take glows red between the line and the network's end, pulsing as the
+    # Market Confidence bar's panic zone (mt.PANIC_ZONE_BAR), with the panic's figures on hover instead of a caption
+    pulse = mt.PANIC_ZONE_BAR.split("\n", 1)[1].replace("max = 100", "max = 1").replace(
+        f"[FixedPointToFloat({sv('spec_panic_at')})]", f"[FixedPointToFloat({_of_top(NET)})]")
+    assert _of_top(NET) in pulse and "max = 1\n" in pulse
+    # the hover in slices, each shown while wholly inside the red, last so the markers above do not take it (mt.panic_hover)
+    n, x = mt.PANIC_SLICES, lambda i: round(i * BAR_W / mt.PANIC_SLICES)
+    hover = "widget = {\n\tsize = { 100% 100% }\n\ttooltip = \"SPEC_NETB_BAR_TT\"\n" + "".join(f"""	widget = {{
+		position = {{ {x(i)} 0 }}
+		size = {{ {x(i + 1) - x(i)} 100% }}
+		visible = "[And(GreaterThanOrEqualTo_CFixedPoint({fx(i / n)}, {_of_top(KEPT)}), LessThanOrEqualTo_CFixedPoint({fx((i + 1) / n)}, {_of_top(NET)}))]"
+		tooltip = "SPEC_NETB_PANIC_TT"
+	}}
+""" for i in range(n)) + "}\n"
+    inner = (fill("progressbar_green", 1, _of_top(NET), gt(NET)) + pulse + fill("progressbar_green", 1, _of_top(KEPT), gt(KEPT))
+             + risk + rungs + target + hover)
     return f"""widget = {{
-	size = {{ {BAR_W} 44 }}
+	size = {{ {BAR_W} 28 }}
 	parentanchor = hcenter
 	tooltip = "SPEC_NETB_BAR_TT"
 	widget = {{
 		size = {{ {BAR_W} 22 }}
+		parentanchor = vcenter
 {ind(framed_bar(BAR_W, 22, inner), 2)}	}}
-{caption("SPEC_NETB_BAR_LEFT", "left")}{caption("SPEC_NETB_BAR_RIGHT", "right", f'{chr(9) * 2}visible = "[{SHOWS(NET)}]"{chr(10)}')}}}
+}}
 """
 
 
@@ -308,7 +365,6 @@ def loc():
                   ("after", leverage.RATE["RATE_AFTER"])) if on]
     rate_words = {"conf": "[concept_spec_market_confidence]", "lax": "[concept_spec_lending_standards]", "panic": "the [concept_spec_financial_panic]",
                   "after": "the months after a [concept_spec_financial_panic]"}
-    price = ", at a Price of Credit of $SPEC_NETB_PRICE_X$" if leverage.CARRY_RATE else ""
     boom = " A further share goes to the industries booming now." if leverage.NET_BOOM else ""
     months = f"#v [{LEV}|1]#! months of [concept_spec_leverage]"
     service = "[concept_spec_debt_service]"
@@ -327,38 +383,33 @@ def loc():
  SPEC_NETB_CARRY_V_NEG: "#N -[{CARRY}|1]%#!"
  SPEC_NETB_CARRY_V_ZERO: "#v -0.0%#!"
  SPEC_NETB_STATE: "{by_state('SPEC_NETB_STATE')}"
- SPEC_NETB_STATE_GROW: "#P Growing#!"
+ SPEC_NETB_STATE_GROW: "#P Growing#! to #P +[{REST}|1]%#!"
  SPEC_NETB_STATE_STILL: "#v Settled#!"
- SPEC_NETB_STATE_FADE: "#N Fading#!"
+ SPEC_NETB_STATE_FADE: "#N Fading#! to #v +[{REST}|1]%#!"
  SPEC_NETB_STATE_FROZEN: "#N Frozen#!"
  SPEC_NETB_STATE_NONE: "#v None Yet#!"
  SPEC_NETB_LINE: "{by_state('SPEC_NETB_LINE')}"
  SPEC_NETB_LINE_GROW: "Grows toward #P +[{REST}|1]%#! at {months}"
- SPEC_NETB_LINE_STILL: "Settled at its mark for {months}"
+ SPEC_NETB_LINE_STILL: "Settled at its target for {months}"
  SPEC_NETB_LINE_FADE: "Fades toward #v +[{REST}|1]%#! at {months}"
- SPEC_NETB_LINE_FROZEN: "Frozen while a [concept_spec_financial_panic] runs or [concept_spec_bad_debts] last"
- SPEC_NETB_LINE_NONE: "Grows in calm months as [concept_spec_leverage] rises"
- SPEC_EFFECT_NET_TT: "#header [concept_spec_credit_network]#!\\n$SPEC_NETB_NET$ Construction Efficiency\\n$TOOLTIP_DELIMITER$\\n$SPEC_NETB_NETWORK_V$ from the network\\n$SPEC_NETB_CARRY_V$ from {service}{price}\\n$TOOLTIP_DELIMITER$\\n$EFFECT_LIST_BULLET$$SPEC_NETB_LINE$\\n$EFFECT_LIST_BULLET$A [concept_spec_financial_panic] now would take #N [{CUT}|0]%#! of it\\n$TOOLTIP_DELIMITER$\\nThe banks, contractors and railway companies that gather around our credit in calm years speed up our builders."
+ SPEC_NETB_LINE_FROZEN: "It can't grow during a [concept_spec_financial_panic] or while [concept_spec_bad_debts] last"
+ SPEC_NETB_LINE_NONE: "Borrow in calm years to start one"
+ SPEC_EFFECT_NET_TT: "#header [concept_spec_credit_network]#!\\n$SPEC_NETB_NET$ Construction Efficiency\\n$TOOLTIP_DELIMITER$\\n$SPEC_NETB_NETWORK_V$ from the network\\n$SPEC_NETB_CARRY_V$ from {service}\\n$TOOLTIP_DELIMITER$\\n$EFFECT_LIST_BULLET$$SPEC_NETB_LINE$\\n$EFFECT_LIST_BULLET$A panic now would cost #N [{CUT}|0]%#! of it"
  SPEC_NETB_STAT_NET: "Network $SPEC_NETB_NETWORK_V$"
  SPEC_NETB_STAT_CARRY: "Debt Service $SPEC_NETB_CARRY_V$"
  SPEC_NETB_NETWORK_TT: "#header Network#!\\n$SPEC_NETB_NETWORK_V$ Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nWhat our [concept_spec_credit_network] gives the builders of every state.{boom}\\n\\n$SPEC_NETB_LINE$."
- SPEC_EFFECT_CARRY_TT: "#header {service}#!\\n$SPEC_NETB_CARRY_V$ Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nTied up in servicing {months}.\\n{carry_lines}"
- SPEC_NETB_BAR_LEFT: "{by_state('SPEC_NETB_BAR')}"
- SPEC_NETB_BAR_GROW: "#low Grows toward #v +[{REST}|1]%#!#!"
- SPEC_NETB_BAR_FADE: "#low Fades toward #v +[{REST}|1]%#!#!"
- SPEC_NETB_BAR_STILL: "#low Settled at #v +[{REST}|1]%#!#!"
- SPEC_NETB_BAR_NONE: ""
- SPEC_NETB_REST: "#low Resting Point#!"
- SPEC_NETB_REST_TT: "#header Resting Point#!\\n#v +[{REST}|1]%#! Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nWhere our [concept_spec_credit_network] settles if we keep {months}. Below this mark it grows toward it in calm months, above it it fades back.\\n\\nMore [concept_spec_leverage] moves the mark right, paying loans off moves it left."
- SPEC_NETB_BAR_FROZEN: "#low Not growing while the banks are in trouble#!"
- SPEC_NETB_BAR_RIGHT: "#low #N -[{LOSS}|1]%#! if a panic began now#!"
- SPEC_NETB_BAR_TT: "#header [concept_spec_credit_network]#!\\n$SPEC_NETB_NETWORK_V$ Construction Efficiency\\n$TOOLTIP_DELIMITER$\\n#v +[{REST}|1]%#! at its mark, where {months} bring it to rest\\n#N -[{LOSS}|1]%#! if a [concept_spec_financial_panic] began now, #N [{CUT}|0]%#! of it\\n\\n$SPEC_NETB_LINE$."
+ SPEC_EFFECT_CARRY_TT: "#header {service}#!\\n$SPEC_NETB_CARRY_V$ Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nPaying interest on {months} ties up builders.\\n{carry_lines}"
+ SPEC_NETB_REST: "#low Target#!"
+ SPEC_NETB_REST_TT: "#header Target#!\\n#v +[{REST}|1]%#! Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nWhere our network ends up if we keep {months}. It grows toward this in calm months, or shrinks back if it is above it."
+ SPEC_NETB_PANIC_TAG: "#b Panic#!"
+ SPEC_NETB_PANIC_TT: "#header If a Panic Began Now#!\\n#N -[{LOSS}|1]%#! Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nA [concept_spec_financial_panic] would break #N [{CUT}|0]%#! of our network. The more [concept_spec_leverage], the bigger the share it breaks."
+ SPEC_NETB_BAR_TT: "#header [concept_spec_credit_network]#!\\n$SPEC_NETB_NETWORK_V$ Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nThe white line is the network's target at our current [concept_spec_leverage]. Borrow more and it moves right; pay loans off and it moves left."
  SPEC_NETB_PRICE: "Price of Credit $SPEC_NETB_PRICE_X$"
  SPEC_NETB_PRICE_X: "[SelectLocalization(GreaterThan_CFixedPoint({RATE}, {fx(1)}), 'SPEC_NETB_PRICE_HI', SelectLocalization(LessThan_CFixedPoint({RATE}, {fx(1)}), 'SPEC_NETB_PRICE_LO', 'SPEC_NETB_PRICE_EVEN'))]"
  SPEC_NETB_PRICE_HI: "#N x[{RATE}|2]#!"
  SPEC_NETB_PRICE_LO: "#P x[{RATE}|2]#!"
  SPEC_NETB_PRICE_EVEN: "#v x[{RATE}|2]#!"
- SPEC_NETB_PRICE_TT: "#header Price of Credit#!\\n$SPEC_NETB_PRICE_X$ on our {service}\\n$TOOLTIP_DELIMITER$\\n#v x[{MKT}|2]#! from the market{calc.lines(rate_rows, lambda n: sv(n))}\\n#v x[{TRUST}|2]#! from our [concept_spec_exchange]'s [concept_spec_trust]"
+ SPEC_NETB_PRICE_TT: "#header Price of Credit#!\\n$SPEC_NETB_PRICE_X$ on our {service}\\n$TOOLTIP_DELIMITER$\\nHow costly our {service} is. It rises when the market is nervous or investors distrust our [concept_spec_exchange].\\n\\n#v x[{MKT}|2]#! from the market{calc.lines(rate_rows, lambda n: sv(n))}\\n#v x[{TRUST}|2]#! from our [concept_spec_exchange]'s [concept_spec_trust]"
  SPEC_CREDIT_DEAR: "#N Credit is getting expensive#!"
  SPEC_CREDIT_DEAR_TT: "#header Credit Is Getting Expensive#!\\n$TOOLTIP_DELIMITER$\\nOur {service} is growing faster than our [concept_spec_credit_network], so what credit gives our builders, now $SPEC_NETB_NET$, is shrinking.\\n\\nPaying loans off, or going back under what Normal credit lends, brings it down."
 """
