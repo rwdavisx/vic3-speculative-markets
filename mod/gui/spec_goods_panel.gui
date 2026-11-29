@@ -105,7 +105,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 0
 											max = 1
@@ -249,7 +249,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 1
 											max = 2
@@ -403,7 +403,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 2
 											max = 3
@@ -567,7 +567,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 3
 											max = 4
@@ -741,7 +741,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 4
 											max = 5
@@ -925,7 +925,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 5
 											max = 6

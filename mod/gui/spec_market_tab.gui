@@ -20,7 +20,7 @@
 				state = {
 					name = progress_changed
 					using = Animation_Curve_Default
-					duration = 6
+					duration = 0.5
 				}
 				min = 0
 				max = 1
@@ -166,7 +166,7 @@
 				state = {
 					name = progress_changed
 					using = Animation_Curve_Default
-					duration = 6
+					duration = 0.5
 				}
 				min = 1
 				max = 2
@@ -322,7 +322,7 @@
 				state = {
 					name = progress_changed
 					using = Animation_Curve_Default
-					duration = 6
+					duration = 0.5
 				}
 				min = 2
 				max = 3
@@ -488,7 +488,7 @@
 				state = {
 					name = progress_changed
 					using = Animation_Curve_Default
-					duration = 6
+					duration = 0.5
 				}
 				min = 3
 				max = 4
@@ -664,7 +664,7 @@
 				state = {
 					name = progress_changed
 					using = Animation_Curve_Default
-					duration = 6
+					duration = 0.5
 				}
 				min = 4
 				max = 5
@@ -850,7 +850,7 @@
 				state = {
 					name = progress_changed
 					using = Animation_Curve_Default
-					duration = 6
+					duration = 0.5
 				}
 				min = 5
 				max = 6
@@ -13363,7 +13363,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 0
 															max = 100
@@ -13402,7 +13402,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 0
 															max = 100
@@ -13441,7 +13441,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 0
 															max = 100
@@ -13480,7 +13480,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 0
 															max = 100
@@ -13519,7 +13519,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 0
 															max = 100
@@ -13558,7 +13558,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 0
 															max = 100
@@ -13597,7 +13597,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 0
 															max = 100
@@ -13636,7 +13636,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 0
 															max = 20
@@ -13735,7 +13735,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 20
 															max = 40
@@ -13834,7 +13834,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 40
 															max = 60
@@ -13933,7 +13933,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 60
 															max = 80
@@ -14032,7 +14032,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 80
 															max = 100
@@ -15161,7 +15161,7 @@
 													state = {
 														name = progress_changed
 														using = Animation_Curve_Default
-														duration = 6
+														duration = 0.5
 													}
 													min = 0
 													max = 300
@@ -15182,7 +15182,7 @@
 													state = {
 														name = progress_changed
 														using = Animation_Curve_Default
-														duration = 6
+														duration = 0.5
 													}
 													min = 0
 													max = 300
@@ -15202,7 +15202,7 @@
 													state = {
 														name = progress_changed
 														using = Animation_Curve_Default
-														duration = 6
+														duration = 0.5
 													}
 													min = 0
 													max = 300
@@ -15222,7 +15222,7 @@
 													state = {
 														name = progress_changed
 														using = Animation_Curve_Default
-														duration = 6
+														duration = 0.5
 													}
 													min = 0
 													max = 300
@@ -66732,11 +66732,12 @@
 									}
 								}
 								widget = {
-									size = { 500 44 }
+									size = { 500 28 }
 									parentanchor = hcenter
 									tooltip = "SPEC_NETB_BAR_TT"
 									widget = {
 										size = { 500 22 }
+										parentanchor = vcenter
 										widget = {
 											size = { 500 22 }
 											parentanchor = hcenter
@@ -66757,8 +66758,7 @@
 											progressbar = {
 												size = { 100% 100% }
 												visible = "[GreaterThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), '(CFixedPoint)0')]"
-												alpha = 0.6
-												progresstexture = "gfx/interface/progressbar/progressbar_bad.dds"
+												progresstexture = "gfx/interface/progressbar/progressbar_green.dds"
 												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
 												spriteType = Corneredtiled
 												spriteborder = { 4 4 }
@@ -66769,11 +66769,38 @@
 												state = {
 													name = progress_changed
 													using = Animation_Curve_Default
-													duration = 6
+													duration = 0.5
 												}
 												min = 0
 												max = 1
-												value = "[FixedPointToFloat(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Multiply_CFixedPoint(Max_CFixedPoint(Max_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Multiply_CFixedPoint(Multiply_CFixedPoint(Country.MakeScope.Var('spec_credit_net_rest').GetValueWithDefault(Country.MakeScope.ScriptValue('spec_credit_net_to')), '(CFixedPoint)0.075'), Country.MakeScope.ScriptValue('spec_impact'))), '(CFixedPoint)0.1'), '(CFixedPoint)1.25')))]"
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+											}
+											progressbar = {
+												size = { 100% 100% }
+												progresstexture = "gfx/interface/progressbar/progressbar_bad.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												spriteType = Corneredtiled
+												spriteborder = { 4 4 }
+												texture_density = 2
+												alwaystransparent = yes
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												state = {
+													name = 1
+													next = 2
+													alpha = 0.15
+													duration = 1.4
+													using = Animation_Curve_Default
+													trigger_on_create = yes
+												}
+												state = {
+													name = 2
+													next = 1
+													alpha = 0.45
+													duration = 1.4
+													using = Animation_Curve_Default
+												}
 											}
 											progressbar = {
 												size = { 100% 100% }
@@ -66789,11 +66816,282 @@
 												state = {
 													name = progress_changed
 													using = Animation_Curve_Default
-													duration = 6
+													duration = 0.5
 												}
 												min = 0
 												max = 1
-												value = "[FixedPointToFloat(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Multiply_CFixedPoint(Max_CFixedPoint(Max_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Multiply_CFixedPoint(Multiply_CFixedPoint(Country.MakeScope.Var('spec_credit_net_rest').GetValueWithDefault(Country.MakeScope.ScriptValue('spec_credit_net_to')), '(CFixedPoint)0.075'), Country.MakeScope.ScriptValue('spec_impact'))), '(CFixedPoint)0.1'), '(CFixedPoint)1.25')))]"
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[GreaterThanOrEqualTo_CFixedPoint(Subtract_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Country.MakeScope.ScriptValue('spec_credit_net_kept_pct')), '(CFixedPoint)0.05')]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 0.5
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												marker = {
+													widget = {
+														size = { 100% 100% }
+														icon = {
+															position = { -1 0 }
+															size = { 3 100% }
+															texture = "gfx/interface/graph/white.dds"
+															color = { 0.8 0.2 0.15 1 }
+															tooltip = "SPEC_NETB_PANIC_TT"
+														}
+														textbox = {
+															position = { -5 0 }
+															size = { 60 100% }
+															widgetanchor = right
+															align = right|nobaseline
+															using = fontsize_small
+															text = "SPEC_NETB_PANIC_TAG"
+															tooltip = "SPEC_NETB_PANIC_TT"
+														}
+													}
+												}
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[LessThan_CFixedPoint('(CFixedPoint)10', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1'))]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 0.5
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint('(CFixedPoint)10', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												marker = {
+													icon = {
+														size = { 3 20 }
+														parentanchor = vcenter
+														widgetanchor = center
+														texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
+														texture_density = 2
+														alpha = 0.5
+													}
+												}
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[LessThan_CFixedPoint('(CFixedPoint)20', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1'))]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 0.5
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint('(CFixedPoint)20', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												marker = {
+													icon = {
+														size = { 3 20 }
+														parentanchor = vcenter
+														widgetanchor = center
+														texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
+														texture_density = 2
+														alpha = 0.5
+													}
+												}
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[LessThan_CFixedPoint('(CFixedPoint)30', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1'))]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 0.5
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint('(CFixedPoint)30', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												marker = {
+													icon = {
+														size = { 3 20 }
+														parentanchor = vcenter
+														widgetanchor = center
+														texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
+														texture_density = 2
+														alpha = 0.5
+													}
+												}
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[LessThan_CFixedPoint('(CFixedPoint)40', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1'))]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 0.5
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint('(CFixedPoint)40', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												marker = {
+													icon = {
+														size = { 3 20 }
+														parentanchor = vcenter
+														widgetanchor = center
+														texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
+														texture_density = 2
+														alpha = 0.5
+													}
+												}
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[LessThan_CFixedPoint('(CFixedPoint)50', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1'))]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 0.5
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint('(CFixedPoint)50', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												marker = {
+													icon = {
+														size = { 3 20 }
+														parentanchor = vcenter
+														widgetanchor = center
+														texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
+														texture_density = 2
+														alpha = 0.5
+													}
+												}
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[LessThan_CFixedPoint('(CFixedPoint)60', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1'))]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 0.5
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint('(CFixedPoint)60', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												marker = {
+													icon = {
+														size = { 3 20 }
+														parentanchor = vcenter
+														widgetanchor = center
+														texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
+														texture_density = 2
+														alpha = 0.5
+													}
+												}
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[LessThan_CFixedPoint('(CFixedPoint)70', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1'))]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 0.5
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint('(CFixedPoint)70', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												marker = {
+													icon = {
+														size = { 3 20 }
+														parentanchor = vcenter
+														widgetanchor = center
+														texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
+														texture_density = 2
+														alpha = 0.5
+													}
+												}
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[LessThan_CFixedPoint('(CFixedPoint)80', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1'))]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 0.5
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint('(CFixedPoint)80', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												marker = {
+													icon = {
+														size = { 3 20 }
+														parentanchor = vcenter
+														widgetanchor = center
+														texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
+														texture_density = 2
+														alpha = 0.5
+													}
+												}
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[LessThan_CFixedPoint('(CFixedPoint)90', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1'))]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 0.5
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint('(CFixedPoint)90', Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
+												marker = {
+													icon = {
+														size = { 3 20 }
+														parentanchor = vcenter
+														widgetanchor = center
+														texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
+														texture_density = 2
+														alpha = 0.5
+													}
+												}
 											}
 											progressbar = {
 												size = { 100% 100% }
@@ -66805,40 +67103,632 @@
 												state = {
 													name = progress_changed
 													using = Animation_Curve_Default
-													duration = 6
+													duration = 0.5
 												}
 												min = 0
 												max = 1
-												value = "[FixedPointToFloat(Divide_CFixedPoint(Multiply_CFixedPoint(Multiply_CFixedPoint(Country.MakeScope.Var('spec_credit_net_rest').GetValueWithDefault(Country.MakeScope.ScriptValue('spec_credit_net_to')), '(CFixedPoint)0.075'), Country.MakeScope.ScriptValue('spec_impact')), Multiply_CFixedPoint(Max_CFixedPoint(Max_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Multiply_CFixedPoint(Multiply_CFixedPoint(Country.MakeScope.Var('spec_credit_net_rest').GetValueWithDefault(Country.MakeScope.ScriptValue('spec_credit_net_to')), '(CFixedPoint)0.075'), Country.MakeScope.ScriptValue('spec_impact'))), '(CFixedPoint)0.1'), '(CFixedPoint)1.25')))]"
+												value = "[FixedPointToFloat(Min_CFixedPoint(Divide_CFixedPoint(Multiply_CFixedPoint(Multiply_CFixedPoint(Country.MakeScope.Var('spec_credit_net_rest').GetValueWithDefault(Country.MakeScope.ScriptValue('spec_credit_net_to')), '(CFixedPoint)0.075'), Country.MakeScope.ScriptValue('spec_impact')), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1'))]"
 												marker = {
+													# 2026-11-29 the user: a line, not vanilla's large goal marker; the widget is wider than it, for the tooltip
 													widget = {
-														size = { 44 22 }
+														size = { 14 28 }
 														parentanchor = vcenter
 														widgetanchor = center
 														tooltip = "SPEC_NETB_REST_TT"
 														icon = {
-															size = { 100% 100% }
-															texture = "gfx/interface/progressbar/progressbar_marker.dds"
+															size = { 3 28 }
+															parentanchor = center
+															texture = "gfx/interface/graph/white.dds"
+															color = { 1 1 1 0.9 }
 														}
 													}
 												}
 											}
+											widget = {
+												size = { 100% 100% }
+												tooltip = "SPEC_NETB_BAR_TT"
+												widget = {
+													position = { 0 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.01', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 5 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.01', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.02', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 10 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.02', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.03', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 15 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.03', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.04', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 20 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.04', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.05', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 25 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.05', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.06', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 30 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.06', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.07', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 35 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.07', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.08', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 40 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.08', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.09', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 45 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.09', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.1', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 50 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.1', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.11', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 55 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.11', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.12', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 60 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.12', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.13', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 65 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.13', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.14', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 70 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.14', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.15', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 75 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.15', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.16', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 80 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.16', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.17', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 85 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.17', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.18', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 90 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.18', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.19', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 95 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.19', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.2', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 100 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.2', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.21', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 105 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.21', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.22', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 110 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.22', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.23', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 115 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.23', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.24', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 120 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.24', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.25', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 125 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.25', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.26', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 130 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.26', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.27', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 135 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.27', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.28', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 140 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.28', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.29', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 145 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.29', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.3', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 150 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.3', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.31', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 155 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.31', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.32', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 160 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.32', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.33', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 165 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.33', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.34', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 170 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.34', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.35', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 175 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.35', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.36', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 180 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.36', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.37', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 185 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.37', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.38', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 190 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.38', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.39', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 195 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.39', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.4', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 200 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.4', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.41', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 205 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.41', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.42', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 210 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.42', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.43', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 215 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.43', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.44', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 220 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.44', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.45', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 225 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.45', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.46', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 230 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.46', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.47', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 235 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.47', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.48', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 240 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.48', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.49', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 245 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.49', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.5', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 250 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.5', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.51', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 255 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.51', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.52', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 260 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.52', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.53', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 265 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.53', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.54', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 270 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.54', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.55', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 275 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.55', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.56', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 280 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.56', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.57', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 285 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.57', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.58', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 290 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.58', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.59', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 295 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.59', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.6', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 300 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.6', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.61', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 305 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.61', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.62', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 310 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.62', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.63', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 315 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.63', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.64', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 320 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.64', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.65', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 325 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.65', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.66', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 330 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.66', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.67', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 335 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.67', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.68', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 340 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.68', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.69', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 345 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.69', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.7', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 350 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.7', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.71', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 355 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.71', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.72', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 360 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.72', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.73', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 365 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.73', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.74', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 370 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.74', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.75', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 375 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.75', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.76', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 380 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.76', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.77', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 385 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.77', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.78', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 390 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.78', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.79', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 395 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.79', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.8', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 400 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.8', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.81', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 405 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.81', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.82', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 410 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.82', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.83', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 415 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.83', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.84', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 420 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.84', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.85', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 425 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.85', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.86', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 430 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.86', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.87', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 435 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.87', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.88', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 440 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.88', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.89', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 445 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.89', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.9', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 450 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.9', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.91', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 455 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.91', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.92', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 460 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.92', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.93', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 465 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.93', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.94', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 470 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.94', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.95', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 475 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.95', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.96', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 480 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.96', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.97', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 485 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.97', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.98', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 490 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.98', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)0.99', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+												widget = {
+													position = { 495 0 }
+													size = { 5 100% }
+													visible = "[And(GreaterThanOrEqualTo_CFixedPoint('(CFixedPoint)0.99', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')), LessThanOrEqualTo_CFixedPoint('(CFixedPoint)1', Min_CFixedPoint(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Max_CFixedPoint(Multiply_CFixedPoint('(CFixedPoint)48.75', Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.1')), '(CFixedPoint)1')))]"
+													tooltip = "SPEC_NETB_PANIC_TT"
+												}
+											}
 										}
-									}
-									textbox = {
-										position = { 0 26 }
-										size = { 500 18 }
-										align = left|nobaseline
-										using = fontsize_small
-										text = "SPEC_NETB_BAR_LEFT"
-									}
-									textbox = {
-										position = { 0 26 }
-										size = { 500 18 }
-										align = right|nobaseline
-										using = fontsize_small
-										text = "SPEC_NETB_BAR_RIGHT"
-										visible = "[GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), '(CFixedPoint)0.05')]"
 									}
 								}
 								flowcontainer = {
@@ -67065,7 +67955,7 @@
 										state = {
 											name = progress_changed
 											using = Animation_Curve_Default
-											duration = 6
+											duration = 0.5
 										}
 										min = 0
 										max = 1
@@ -67085,7 +67975,7 @@
 										state = {
 											name = progress_changed
 											using = Animation_Curve_Default
-											duration = 6
+											duration = 0.5
 										}
 										min = 0
 										max = 1
@@ -67144,7 +68034,7 @@
 										state = {
 											name = progress_changed
 											using = Animation_Curve_Default
-											duration = 6
+											duration = 0.5
 										}
 										min = 0
 										max = 1
@@ -67164,7 +68054,7 @@
 										state = {
 											name = progress_changed
 											using = Animation_Curve_Default
-											duration = 6
+											duration = 0.5
 										}
 										min = 0
 										max = 1
@@ -67184,7 +68074,7 @@
 										state = {
 											name = progress_changed
 											using = Animation_Curve_Default
-											duration = 6
+											duration = 0.5
 										}
 										min = 0
 										max = 1
@@ -67277,7 +68167,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 0
 											max = 0.2
@@ -67382,7 +68272,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 0.2
 											max = 0.4
@@ -67487,7 +68377,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 0.4
 											max = 0.6
@@ -67592,7 +68482,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 0.6
 											max = 0.8
@@ -67697,7 +68587,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 0.8
 											max = 1
@@ -67931,15 +68821,6 @@
 										margin = { 3 3 }
 									}
 									icon = {
-										position = { 333 0 }
-										size = { 167 100% }
-										texture = "gfx/interface/progressbar/progressbar_bad.dds"
-										spriteType = Corneredtiled
-										spriteborder = { 4 4 }
-										texture_density = 2
-										alpha = 0.2
-									}
-									icon = {
 										position = { 0 0 }
 										size = { 125 100% }
 										visible = "[Not(GreaterThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_limit'), '(CFixedPoint)2.5'))]"
@@ -67981,7 +68862,7 @@
 										state = {
 											name = progress_changed
 											using = Animation_Curve_Default
-											duration = 6
+											duration = 0.5
 										}
 										min = 0
 										max = 12
@@ -68001,7 +68882,7 @@
 										state = {
 											name = progress_changed
 											using = Animation_Curve_Default
-											duration = 6
+											duration = 0.5
 										}
 										min = 0
 										max = 12
@@ -68021,7 +68902,7 @@
 										state = {
 											name = progress_changed
 											using = Animation_Curve_Default
-											duration = 6
+											duration = 0.5
 										}
 										min = 0
 										max = 12
@@ -68113,7 +68994,7 @@
 										state = {
 											name = progress_changed
 											using = Animation_Curve_Default
-											duration = 6
+											duration = 0.5
 										}
 										min = 0
 										max = 12
@@ -68188,10 +69069,10 @@
 									}
 								}
 								widget = {
-									size = { 500 46 }
+									size = { 500 30 }
 									parentanchor = hcenter
 									widget = {
-										size = { 310 46 }
+										size = { 310 30 }
 										widget = {
 											size = { 310 22 }
 											parentanchor = hcenter
@@ -68223,7 +69104,7 @@
 												state = {
 													name = progress_changed
 													using = Animation_Curve_Default
-													duration = 6
+													duration = 0.5
 												}
 												min = 0
 												max = 15
@@ -68244,19 +69125,12 @@
 												state = {
 													name = progress_changed
 													using = Animation_Curve_Default
-													duration = 6
+													duration = 0.5
 												}
 												min = 0
 												max = 15
 												value = "[FixedPointToFloat(Country.MakeScope.ScriptValue('spec_crunch_bite_sv'))]"
 											}
-										}
-										textbox = {
-											position = { 190 28 }
-											size = { 120 16 }
-											align = right|nobaseline
-											using = fontsize_small
-											text = "SPEC_BAD_SCALE_END"
 										}
 									}
 									button = {
@@ -68355,7 +69229,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 0
 											max = 1
@@ -68375,7 +69249,7 @@
 											state = {
 												name = progress_changed
 												using = Animation_Curve_Default
-												duration = 6
+												duration = 0.5
 											}
 											min = 0
 											max = 100
@@ -86782,7 +87656,7 @@
 												state = {
 													name = progress_changed
 													using = Animation_Curve_Default
-													duration = 6
+													duration = 0.5
 												}
 												min = 0
 												max = 6
@@ -86922,7 +87796,7 @@
 												state = {
 													name = progress_changed
 													using = Animation_Curve_Default
-													duration = 6
+													duration = 0.5
 												}
 												min = 0
 												max = 12
@@ -87362,7 +88236,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 0
 															max = 50
@@ -87477,7 +88351,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 50
 															max = 100
@@ -88064,7 +88938,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 0
 															max = 50
@@ -88179,7 +89053,7 @@
 															state = {
 																name = progress_changed
 																using = Animation_Curve_Default
-																duration = 6
+																duration = 0.5
 															}
 															min = 50
 															max = 100

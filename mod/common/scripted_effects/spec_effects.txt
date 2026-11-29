@@ -206,7 +206,10 @@ spec_every_tied = {
 	root = { save_scope_as = spec_tie_src }
 	market ?= {
 		every_scope_country = {
-			limit = { NOT = { this = root } }
+			limit = {
+				has_variable = spec_conf
+				NOT = { this = root }
+			}
 			$EFFECT$ = { WEIGHT = spec_tie_market }
 		}
 	}
@@ -216,22 +219,26 @@ spec_every_tied = {
 	every_overlord_or_above = {
 		$EFFECT$ = { WEIGHT = 0.8 }
 	}
+	# one pass over the world, skipping countries without a market economy before the costly treaty and
+	# ownership checks: every EFFECT does nothing without spec_conf
 	every_country = {
 		limit = {
+			has_variable = spec_conf
 			NOT = { this = root }
-			any_scope_treaty = {
-				binds = root
-				any_scope_article = { has_type = foreign_investment_rights }
+		}
+		if = {
+			limit = {
+				any_scope_treaty = {
+					binds = root
+					any_scope_article = { has_type = foreign_investment_rights }
+				}
 			}
+			$EFFECT$ = { WEIGHT = spec_tie_investment }
 		}
-		$EFFECT$ = { WEIGHT = spec_tie_investment }
-	}
-	every_country = {
-		limit = {
-			NOT = { this = root }
-			spec_owned_share >= spec_cfg_owned_from
+		if = {
+			limit = { spec_owned_share >= spec_cfg_owned_from }
+			$EFFECT$ = { WEIGHT = spec_tie_owned }
 		}
-		$EFFECT$ = { WEIGHT = spec_tie_owned }
 	}
 	every_market = {
 		limit = {
@@ -239,7 +246,10 @@ spec_every_tied = {
 			market_trade_reliance = { target = root.market value > spec_cfg_trade_reliance }
 		}
 		every_scope_country = {
-			limit = { spec_no_embargo_with_root = yes }
+			limit = {
+				has_variable = spec_conf
+				spec_no_embargo_with_root = yes
+			}
 			$EFFECT$ = { WEIGHT = spec_tie_trade }
 		}
 	}
