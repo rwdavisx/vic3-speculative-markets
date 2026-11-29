@@ -1,0 +1,1440 @@
+{
+ "editable": [
+  "AI_BAILOUT_CHANCE",
+  "AI_CONF",
+  "AI_CONVERT_CHANCE",
+  "AI_FEVER",
+  "AI_FUNDS",
+  "AI_INQUIRY_CHANCE",
+  "AI_LEV_LIMIT",
+  "AI_LOOSE",
+  "AI_LOOSE_ROOM",
+  "AI_MARGIN",
+  "AI_MARGIN_BACK",
+  "AI_MARGIN_FROM",
+  "AI_MARGIN_LEAN",
+  "AI_MARGIN_LOOSE",
+  "AI_PLEDGE_DEBT",
+  "AI_PLEDGE_LEAVE",
+  "AI_RELIEF_CHANCE",
+  "AI_RISK",
+  "BAND_GAIN",
+  "BC_BELL_TRUST",
+  "BC_CAP",
+  "BC_COTY_TRUST",
+  "BC_DIVIDEND",
+  "BC_FALL_TRUST",
+  "BC_PROP_GDP",
+  "BC_PULL",
+  "BC_RATTLE_DAYS",
+  "BC_SHARES",
+  "BC_SHELTER",
+  "BLUECHIPS_CALM",
+  "BLUE_BONUS",
+  "BLUE_LOSE",
+  "BLUE_MONTHS",
+  "BLUE_PROSPER",
+  "BURST_BELOW",
+  "BURST_PER_HEAT",
+  "BUST_PER_HYPE",
+  "CAUGHT_DAYS",
+  "CAUGHT_FROM",
+  "CENTRES_AI_CROWD",
+  "CENTRES_AI_SWITCH",
+  "CENTRES_CAUGHT_CUT",
+  "CENTRES_CHARTER_ROOM",
+  "CENTRES_PANIC_OVER_CUT",
+  "CENTRES_PLEDGE_BROKEN_MONTHS",
+  "CENTRES_PURSUE_BASE",
+  "CENTRES_TIE_EDGE",
+  "CENTRE_MONTHS",
+  "CLAW_FLOOR",
+  "COMPANIES_BUST_DAYS",
+  "COMPANIES_SWEEP",
+  "CONF_BOOM_MAX",
+  "CONF_PER_CRASH_HYPE",
+  "CONF_PER_HOT",
+  "CONTAGION",
+  "CORRECTION_PER_HYPE",
+  "CREDIT_CEILING",
+  "CREDIT_FLOW_MAX",
+  "CREDIT_RUNOFF",
+  "CREDIT_RUNOFF_TIGHT",
+  "CREDIT_SHARE",
+  "CYCLE_BB_FULL",
+  "CYCLE_BURN_LEVEL",
+  "DEPRESSION_CRASH_MONTHS",
+  "DEPRESSION_EVENT_GAP",
+  "DEPRESSION_MAX",
+  "DEPRESSION_MAX_PER_GAME",
+  "DEPRESSION_OWN_DRIFT",
+  "DEPRESSION_RECOVERY_MONTHS",
+  "DEPRESSION_TARIFF_HIT",
+  "DEPRESSION_WINDOW_DAYS",
+  "DEPTH_MAX",
+  "DIPLOMACY_FLIGHT_FROM",
+  "DIPLOMACY_FLIGHT_GAIN",
+  "DIPLOMACY_WAR_ALL_MAX",
+  "DIPLOMACY_WAR_END",
+  "DIPLOMACY_WAR_GDP_FREE",
+  "DIPLOMACY_WAR_GRACE_MONTHS",
+  "DIPLOMACY_WAR_RISK_ARMY",
+  "DIPLOMACY_WAR_RISK_NAVY",
+  "DIPLOMACY_WAR_STAKES_FULL",
+  "DIPLOMACY_WAR_STAKES_MIN",
+  "ECONOMY_BROKE_WEEKS",
+  "ECONOMY_DEFAULT_FROM",
+  "ECONOMY_GROWTH_K",
+  "ECONOMY_GROWTH_NORMAL",
+  "EXCH_CAP_PER",
+  "EXCH_CO_CAP",
+  "EXCH_CO_STEP",
+  "EXCH_CO_STRENGTH",
+  "EXCH_EARN_CO",
+  "EXCH_EARN_PROSPER",
+  "EXCH_EARN_SOUND",
+  "EXCH_EARN_TC",
+  "EXCH_ECON",
+  "EXCH_FD_CAP",
+  "EXCH_FD_STEP",
+  "EXCH_FLIGHT",
+  "EXCH_HYPE",
+  "EXCH_ISSUE_EXPO",
+  "EXCH_KNOWN_CREDIT",
+  "EXCH_KNOWN_HYPE",
+  "EXCH_KNOWN_LOSS",
+  "EXCH_LIMIT_STEP",
+  "EXCH_LINK_PROSPER",
+  "EXCH_PANIC_CUT",
+  "EXCH_PLEDGE_COST",
+  "EXCH_PLEDGE_DEBT",
+  "EXCH_PLEDGE_FLIGHT",
+  "EXCH_PLEDGE_NOTICE",
+  "EXCH_PLEDGE_PANIC",
+  "EXCH_RANK",
+  "EXCH_REACH",
+  "EXCH_RIVAL_FLIGHT",
+  "EXCH_SEAT_MARGIN",
+  "EXCH_SIZE_X",
+  "EXCH_SMOOTH",
+  "EXCH_TECHS",
+  "EXCH_WEALTH",
+  "EXCH_WORLD_PLACES",
+  "EXCH_WORLD_SHELTER",
+  "EXPOSURE_RESTRAINED",
+  "EXP_MULT_MAX",
+  "EXP_PER_MONTH",
+  "EXP_PULL",
+  "EXP_SHARE_MAX",
+  "GENERATE_RESCUE_SCALE",
+  "GLUT_HYPE",
+  "HEAT_FROM",
+  "HYPE_GAIN",
+  "IG_STANCES_DEAL",
+  "IG_STANCES_DISLIKE_CHANCE",
+  "IG_STANCES_EAGER",
+  "IG_STANCES_REROLL_CHANCE",
+  "INVESTOR_SENTIMENT_BONUS",
+  "INVESTOR_SENTIMENT_CONF_MID",
+  "INVESTOR_SENTIMENT_EFFECT_TILT",
+  "INVESTOR_SENTIMENT_FADE_FROM",
+  "INVESTOR_SENTIMENT_GAP_FULL",
+  "INVESTOR_SENTIMENT_PASS_PER_TERM",
+  "INVESTOR_SENTIMENT_PASS_WEIGHT",
+  "INVESTOR_SENTIMENT_SHARE",
+  "INVESTOR_SENTIMENT_SHARE_REF",
+  "INVESTOR_SENTIMENT_SHARE_WEIGHT",
+  "INVESTOR_SENTIMENT_TP_SHARE",
+  "JOURNAL_CONVERT_COOLDOWN_YEARS",
+  "JOURNAL_CONVERT_DEBT",
+  "JOURNAL_CONVERT_FROM",
+  "JOURNAL_HAZARD_YEARS",
+  "JOURNAL_INQUIRY_CALM",
+  "JOURNAL_SUSPEND_CONF",
+  "JOURNAL_SUSPEND_MONTHS",
+  "LAND_DEEP",
+  "LAX_BADSTOP",
+  "LAX_COST",
+  "LAX_CREDIT",
+  "LAX_PULL",
+  "LAX_RECALL",
+  "LAX_START",
+  "LD_PRESSURE",
+  "LEVERS_GRACE_DAYS",
+  "LEVERS_ISSUE_AI_CONF",
+  "LEVERS_ISSUE_WORD",
+  "LEVERS_RESTRAIN_TO",
+  "LEVERS_WAIT_MONTHS",
+  "LEVER_EASE",
+  "LEVY_SHARE",
+  "LEV_BAD_STOP",
+  "LEV_BONUS_FADE",
+  "LEV_CRUNCH_FADE",
+  "LEV_CRUNCH_FADE_TIGHT",
+  "LEV_CRUNCH_MAX",
+  "LEV_CRUNCH_RAMP",
+  "LEV_INCOME_FLOOR",
+  "LEV_INCOME_SMOOTH",
+  "LEV_PANIC_SPAN",
+  "LEV_RECORD_FROM",
+  "LEV_RECORD_GAIN",
+  "LEV_RECORD_PAST",
+  "LEV_RELIEF_MONTHS",
+  "LOOSE_CREDIT",
+  "MANIA",
+  "MANIA_RESET",
+  "MOOD_KEEP",
+  "MOVEMENTS_HEAT",
+  "MOVEMENTS_HEAT_BASE",
+  "OVER_PER",
+  "OWNED_FROM",
+  "PANIC_ENDS_AT",
+  "PANIC_LEV_LEN",
+  "PANIC_MIN_MONTHS",
+  "PANIC_RADICALS",
+  "PANIC_SHALLOW",
+  "POWER_BLOC_SHARE",
+  "REACH",
+  "REACH_MINOR",
+  "RESCUE_CONF",
+  "RESCUE_CUT",
+  "RESCUE_FLOOR",
+  "RESCUE_REF_MONTHS",
+  "RIVALS_AI_CUT",
+  "RIVALS_AI_LEV",
+  "RIVALS_AI_PICK_CHANCE",
+  "RIVALS_AI_REACH",
+  "RIVALS_AI_RESERVE",
+  "RIVALS_CALM_GAIN",
+  "RIVALS_CALM_STAND",
+  "RIVALS_CONTESTS",
+  "RIVALS_COUNTER_GDP",
+  "RIVALS_EV_GAP",
+  "RIVALS_INVOLVE_MONTH",
+  "RIVALS_INVOLVE_START",
+  "RIVALS_LURE_DEBT",
+  "RIVALS_PRESS_EXPOSE",
+  "RIVALS_REACH",
+  "RIVALS_THIN",
+  "RIVALS_UPKEEP",
+  "RIVALS_VS_HI",
+  "RIVALS_VS_LO",
+  "RIVAL_LURE_SHARE",
+  "RIVAL_RAID_CAP",
+  "RIVAL_RAID_GDP",
+  "RIVAL_STAKE",
+  "SECOND_CHANCE",
+  "SPREAD_MIN",
+  "STANCE_COOLDOWN",
+  "STANCE_HYPE",
+  "STEADY_MAX",
+  "STEADY_MIN",
+  "STORIES_CRASH_SEEN",
+  "STORIES_FOREIGN_SEEN",
+  "STORIES_HUSH",
+  "STORIES_REMEMBER",
+  "STORIES_STORY_GAP",
+  "STORIES_WARN_EXPOSURE",
+  "SUBSIDY_SHARE",
+  "TEMPER_SHIFT",
+  "TIGHT_FROM",
+  "TIGHT_PULL",
+  "TRADE_RELIANCE",
+  "VANILLA_TIES_FD_SHARE_FULL",
+  "VANILLA_TIES_MANOR_STEADY",
+  "VANILLA_TIES_MANOR_TYPICAL",
+  "WEEKS_PER_MONTH"
+ ],
+ "not": {
+  "BB_STEP": {
+   "error": "spec_cfg_bb_step: two values, ('BB_STEP', '0.225') and 0.22499999999999998"
+  },
+  "CENTRE_CALM": {
+   "common/scripted_effects/spec_centre_effects.txt": [
+    2443,
+    2499,
+    2505,
+    2510,
+    4034,
+    4047,
+    4048,
+    4061
+   ]
+  },
+  "CLAWBACK": {
+   "error": "spec_cfg_clawback: two values, ('CLAWBACK', '0.8250000000000001') and 0.825"
+  },
+  "COMPANIES_TIE_PER_TECH": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    77,
+    83
+   ]
+  },
+  "CONF_CRASH_MAX": {
+   "common/on_actions/spec_on_actions.txt": [
+    35902,
+    35903,
+    35905
+   ]
+  },
+  "CONF_RECOVER": {
+   "common/script_values/spec_values.txt": [
+    1119
+   ]
+  },
+  "CONF_START": {
+   "common/script_values/spec_credit_ai_values.txt": [
+    28
+   ],
+   "common/scripted_progress_bars/spec_bars.txt": [
+    4
+   ]
+  },
+  "CREDIT_FROM": {
+   "common/script_values/spec_values.txt": [
+    351,
+    368,
+    394
+   ]
+  },
+  "CRUNCH_FLOOR": {
+   "common/script_values/spec_values.txt": [
+    119
+   ]
+  },
+  "CYCLE_LAX_CUTS": {
+   "common/on_actions/spec_on_actions.txt": [
+    37935,
+    37936
+   ]
+  },
+  "DEPTH_MIN": {
+   "common/script_values/spec_ties_values.txt": [
+    111
+   ],
+   "common/script_values/spec_values.txt": [
+    204
+   ]
+  },
+  "DIPLOMACY_PLAY_TURMOIL": {
+   "common/on_actions/spec_on_actions.txt": [
+    36184,
+    36185,
+    36338
+   ]
+  },
+  "DIPLOMACY_WAR_ALL_MIN": {
+   "common/on_actions/spec_on_actions.txt": [
+    36341
+   ]
+  },
+  "DIPLOMACY_WAR_BASE": {
+   "common/script_values/spec_war_values.txt": [
+    132
+   ]
+  },
+  "ECONOMY_DEFAULT_COST": {
+   "common/on_actions/spec_on_actions.txt": [
+    36189,
+    36190
+   ]
+  },
+  "ECONOMY_GROWTH_KEEP": {
+   "common/on_actions/spec_on_actions.txt": [
+    36223
+   ]
+  },
+  "ECONOMY_GROWTH_MAX": {
+   "common/on_actions/spec_on_actions.txt": [
+    36221
+   ]
+  },
+  "EXCH_LINK_CRUNCH": {
+   "common/scripted_effects/spec_centre_effects.txt": [
+    2495,
+    5057,
+    5058,
+    5059,
+    5060,
+    5061,
+    5062,
+    5063,
+    5064,
+    5065,
+    5066
+   ]
+  },
+  "EXCH_LINK_RECOVER": {
+   "common/script_values/spec_values.txt": [
+    1121,
+    1217
+   ]
+  },
+  "EXCH_NATIONAL": {
+   "common/scripted_effects/spec_centre_effects.txt": [
+    5047
+   ]
+  },
+  "EXCH_REG_NATIONAL": {
+   "common/scripted_effects/spec_centre_effects.txt": [
+    5048
+   ]
+  },
+  "EXCH_TRUST_END": {
+   "common/on_actions/spec_on_actions.txt": [
+    195,
+    200,
+    337,
+    342,
+    442,
+    755,
+    760,
+    897,
+    902,
+    1002,
+    1315,
+    1320,
+    1457,
+    1462,
+    1562,
+    1875,
+    1880,
+    2017,
+    2022,
+    2122
+   ]
+  },
+  "EXPOSURE_FULL": {
+   "common/on_actions/spec_on_actions.txt": [
+    155,
+    193,
+    215,
+    294,
+    335,
+    357,
+    435,
+    457,
+    609,
+    715,
+    753,
+    775,
+    854,
+    895,
+    917,
+    995,
+    1017,
+    1169,
+    1275,
+    1313
+   ]
+  },
+  "EXPOSURE_HEAT_FROM": {
+   "common/script_values/spec_values.txt": [
+    1453,
+    1499,
+    1545,
+    1591,
+    1637,
+    1683,
+    1729,
+    1775,
+    1821,
+    1867,
+    1913,
+    1959,
+    2005,
+    2051,
+    2097,
+    2143,
+    2189,
+    2235,
+    2281,
+    2327
+   ]
+  },
+  "FAST": {
+   "common/script_values/spec_values.txt": [
+    5856,
+    6124,
+    6392,
+    6660,
+    6928,
+    7196,
+    7464,
+    7732,
+    8000,
+    8268,
+    8536,
+    8804,
+    9072,
+    9340,
+    9608,
+    9876,
+    10144,
+    10412,
+    10680,
+    10948
+   ]
+  },
+  "FIN_BOOM": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    3,
+    11
+   ]
+  },
+  "FIN_BOOM_BASE": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    3,
+    11
+   ]
+  },
+  "FIN_RISK": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    27
+   ]
+  },
+  "FLIGHT_BASE": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    40,
+    46
+   ]
+  },
+  "FLIGHT_TECHS": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    40,
+    46
+   ]
+  },
+  "HEAT_COOL": {
+   "common/script_values/spec_journal_values.txt": [
+    248,
+    256
+   ]
+  },
+  "HEAT_COOL_TIGHT": {
+   "common/script_values/spec_journal_values.txt": [
+    256
+   ]
+  },
+  "HOT_HYPE": {
+   "common/on_actions/spec_on_actions.txt": [
+    534,
+    562,
+    576,
+    1094,
+    1122,
+    1136,
+    1654,
+    1682,
+    1696,
+    2214,
+    2242,
+    2256,
+    2774,
+    2802,
+    2816,
+    3334,
+    3362,
+    3376,
+    3894,
+    3922
+   ],
+   "common/scripted_effects/spec_ui_effects.txt": [
+    20,
+    24
+   ],
+   "common/script_values/spec_values.txt": [
+    458
+   ]
+  },
+  "HYPE_MAX": {
+   "common/scripted_effects/spec_ui_effects.txt": [
+    8,
+    28
+   ],
+   "common/script_values/spec_values.txt": [
+    5941,
+    5997,
+    6209,
+    6265,
+    6477,
+    6533,
+    6745,
+    6801,
+    7013,
+    7069,
+    7281,
+    7337,
+    7549,
+    7605,
+    7817,
+    7873,
+    8085,
+    8141,
+    8353,
+    8409
+   ]
+  },
+  "IG_STANCES_FAVORED": {
+   "common/scripted_effects/spec_igs_effects.txt": [
+    1144,
+    1145,
+    1146,
+    1147,
+    1148,
+    1714,
+    1715,
+    1716,
+    1717,
+    1718,
+    2114,
+    2115,
+    2116,
+    2117,
+    2118,
+    2441,
+    2442,
+    2443,
+    2444,
+    2807
+   ]
+  },
+  "IMPACT": {
+   "common/script_values/spec_values.txt": [
+    1071
+   ]
+  },
+  "INTEREST_THROUGHPUT": {
+   "common/scripted_effects/spec_company_effects.txt": [
+    1333,
+    1334,
+    1337,
+    1338,
+    1341,
+    1342,
+    1356,
+    1357,
+    1360,
+    1361,
+    1364,
+    1365,
+    1371,
+    1372,
+    1381,
+    1383,
+    1384,
+    1387,
+    1388,
+    1390
+   ],
+   "common/scripted_effects/spec_lever_effects.txt": [
+    38,
+    40,
+    41,
+    44,
+    45,
+    48,
+    49
+   ],
+   "common/static_modifiers/spec_company_modifiers.txt": [
+    377,
+    382,
+    385,
+    386,
+    387,
+    390,
+    391,
+    392,
+    395,
+    396,
+    397,
+    406,
+    411,
+    414,
+    415,
+    416,
+    419,
+    420,
+    421,
+    424
+   ]
+  },
+  "INVESTOR_SENTIMENT_PREMIUM": {
+   "common/scripted_effects/spec_effects.txt": [
+    5979
+   ]
+  },
+  "JOURNAL_EXCESS_MAX": {
+   "common/journal_entries/spec_journal.txt": [
+    91,
+    148
+   ],
+   "common/scripted_progress_bars/spec_journal_bars.txt": [
+    6
+   ]
+  },
+  "JOURNAL_HAZARD_HEAT": {
+   "common/script_values/spec_journal_values.txt": [
+    233
+   ]
+  },
+  "JOURNAL_REFORMS": {
+   "common/script_values/spec_journal_values.txt": [
+    197
+   ]
+  },
+  "JOURNAL_RELIEF_MONTHS": {
+   "common/scripted_effects/spec_journal_effects.txt": [
+    22,
+    26,
+    32
+   ]
+  },
+  "LEVERAGE_DANGER": {
+   "common/script_values/spec_values.txt": [
+    119,
+    597,
+    598,
+    599,
+    600,
+    601,
+    602,
+    603
+   ]
+  },
+  "LEVERS_COOL_MONTHS": {
+   "common/scripted_effects/spec_lever_effects.txt": [
+    1139
+   ]
+  },
+  "LEVERS_ISSUE_MONTHS": {
+   "common/scripted_effects/spec_lever_effects.txt": [
+    1139
+   ]
+  },
+  "LEVERS_LEVER_FLOOR": {
+   "common/script_values/spec_values_levers.txt": [
+    8,
+    22,
+    36,
+    50,
+    64,
+    78,
+    92,
+    106,
+    120,
+    134,
+    148,
+    162,
+    176,
+    190,
+    204,
+    218,
+    232,
+    246,
+    260,
+    274
+   ]
+  },
+  "LEV_LADDER": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    13,
+    48,
+    60
+   ],
+   "common/script_values/spec_values.txt": [
+    319,
+    323,
+    327,
+    588,
+    589,
+    595,
+    596,
+    602,
+    603,
+    604,
+    605,
+    606,
+    607,
+    608,
+    609,
+    616,
+    617,
+    854,
+    862,
+    870
+   ],
+   "common/script_values/spec_bloc_values.txt": [
+    17,
+    21,
+    25
+   ]
+  },
+  "LEV_RUIN": {
+   "common/script_values/spec_values.txt": [
+    156,
+    567,
+    589,
+    596,
+    603,
+    610,
+    617,
+    688,
+    690,
+    694,
+    695,
+    696,
+    700,
+    701,
+    702,
+    706,
+    707,
+    708,
+    712,
+    713
+   ],
+   "common/script_values/spec_centre_values.txt": [
+    527
+   ]
+  },
+  "LEV_SAFE": {
+   "common/script_values/spec_values.txt": [
+    119,
+    156,
+    567,
+    588,
+    589,
+    596,
+    603,
+    610,
+    617,
+    811
+   ],
+   "common/script_values/spec_centre_values.txt": [
+    527
+   ]
+  },
+  "LINKS": {
+   "common/scripted_effects/spec_effects.txt": [
+    210,
+    213,
+    322,
+    325
+   ],
+   "common/script_values/spec_ties_values.txt": [
+    54
+   ]
+  },
+  "MONETARY_FX": {
+   "common/laws/spec_monetary_laws.txt": [
+    8,
+    9,
+    41,
+    42,
+    204,
+    205,
+    206,
+    207,
+    208,
+    266,
+    267,
+    269
+   ],
+   "common/script_values/spec_journal_values.txt": [
+    209
+   ]
+  },
+  "MOOD_SHOCK": {
+   "common/on_actions/spec_on_actions.txt": [
+    36472
+   ],
+   "common/script_values/spec_values.txt": [
+    305
+   ]
+  },
+  "PANIC": {
+   "common/scripted_effects/spec_effects.txt": [
+    87,
+    89
+   ]
+  },
+  "PANIC_BUILD": {
+   "common/static_modifiers/spec_modifiers.txt": [
+    60
+   ]
+  },
+  "PANIC_COOLDOWN": {
+   "events/spec_markets_story_events.txt": [
+    550
+   ]
+  },
+  "PANIC_INVEST": {
+   "common/static_modifiers/spec_modifiers.txt": [
+    53,
+    54,
+    55
+   ]
+  },
+  "PANIC_THROUGHPUT": {
+   "common/static_modifiers/spec_modifiers.txt": [
+    59
+   ]
+  },
+  "PEAK_FOR_CRASH": {
+   "common/on_actions/spec_on_actions.txt": [
+    135,
+    530,
+    546,
+    550,
+    566,
+    572,
+    588,
+    695,
+    1090,
+    1106,
+    1110,
+    1126,
+    1132,
+    1148,
+    1255,
+    1650,
+    1666,
+    1670,
+    1686,
+    1692
+   ],
+   "common/scripted_effects/spec_ui_effects.txt": [
+    8,
+    12,
+    24,
+    28
+   ],
+   "common/script_values/spec_values.txt": [
+    431,
+    467
+   ]
+  },
+  "POWER_BLOC_SHELTER": {
+   "common/power_bloc_principles/spec_bloc_principles.txt": [
+    10,
+    51,
+    71
+   ]
+  },
+  "RESCUE_COST": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    63
+   ]
+  },
+  "RESCUE_COST_PRIVATE": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    63
+   ]
+  },
+  "RESCUE_MONTHS": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    64
+   ]
+  },
+  "RESCUE_MONTHS_PRIVATE": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    64
+   ]
+  },
+  "RESTRAIN_DEFLATE": {
+   "common/script_values/spec_values.txt": [
+    6013,
+    6281,
+    6549,
+    6817,
+    7085,
+    7353,
+    7621,
+    7889,
+    8157,
+    8425,
+    8693,
+    8961,
+    9229,
+    9497,
+    9765,
+    10033,
+    10301,
+    10569,
+    10837,
+    11105
+   ]
+  },
+  "RISING_HYPE": {
+   "common/script_values/spec_values.txt": [
+    440,
+    443,
+    449
+   ],
+   "common/scripted_effects/spec_ui_effects.txt": [
+    12,
+    16,
+    20
+   ],
+   "common/on_actions/spec_on_actions.txt": [
+    271,
+    413,
+    538,
+    542,
+    554,
+    558,
+    580,
+    584,
+    831,
+    973,
+    1098,
+    1102,
+    1114,
+    1118,
+    1140,
+    1144,
+    1391,
+    1533,
+    1658,
+    1662
+   ]
+  },
+  "RIVALS_DECISIVE": {
+   "common/scripted_effects/spec_rival_effects.txt": [
+    151,
+    711,
+    1114,
+    3253,
+    3256,
+    3278,
+    3422
+   ]
+  },
+  "RIVALS_DRAW": {
+   "error": "spec_cfg_rivals_draw: two values, ('RIVALS_DRAW', '0.22000000000000003') and 0.22"
+  },
+  "RIVALS_EVEN": {
+   "common/script_values/spec_rival_values.txt": [
+    267,
+    271,
+    275,
+    279,
+    283,
+    287,
+    294,
+    298,
+    302,
+    306,
+    310,
+    314,
+    318,
+    322,
+    326,
+    330,
+    334,
+    338,
+    345,
+    349
+   ],
+   "common/scripted_effects/spec_rival_effects.txt": [
+    16
+   ]
+  },
+  "RIVALS_INTEREST_TIER": {
+   "common/interest_tier_types/zzz_spec_interest_tiers.txt": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ]
+  },
+  "RIVALS_LURE_MONTHS": {
+   "common/script_values/spec_rival_values.txt": [
+    165,
+    294,
+    298,
+    302,
+    306,
+    310,
+    314,
+    318,
+    322,
+    326,
+    330,
+    331,
+    332,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    423
+   ],
+   "common/scripted_effects/spec_rival_effects.txt": [
+    117,
+    118,
+    119,
+    120,
+    121,
+    1270,
+    1271,
+    1272,
+    1273,
+    1274,
+    1403,
+    1404,
+    1405,
+    1425,
+    1427,
+    1428,
+    1429,
+    1430,
+    1433,
+    1435
+   ]
+  },
+  "RIVALS_PRESS_INFL": {
+   "common/static_modifiers/spec_rival_modifiers.txt": [
+    3,
+    8,
+    13
+   ]
+  },
+  "RIVALS_PRESS_MONTHS": {
+   "common/scripted_effects/spec_rival_effects.txt": [
+    141,
+    142,
+    143,
+    144,
+    145,
+    1294,
+    1295,
+    1296,
+    1297,
+    1298,
+    1415,
+    1416,
+    1417,
+    1425,
+    1429,
+    1430,
+    1433,
+    1441,
+    1442,
+    1449
+   ],
+   "common/script_values/spec_rival_values.txt": [
+    345,
+    349,
+    353,
+    357,
+    361,
+    365,
+    369,
+    373,
+    377,
+    381,
+    382,
+    383,
+    384,
+    385,
+    386,
+    387,
+    388,
+    389,
+    474,
+    478
+   ]
+  },
+  "RIVALS_PRESS_TRUST": {
+   "events/spec_rival_events.txt": [
+    233
+   ]
+  },
+  "RIVALS_PUSH": {
+   "common/scripted_effects/spec_rival_effects.txt": [
+    3278
+   ],
+   "common/script_values/spec_rival_values.txt": [
+    267,
+    271,
+    275,
+    279,
+    283,
+    287,
+    294,
+    298,
+    302,
+    306,
+    310,
+    314,
+    318,
+    322,
+    326,
+    330,
+    334,
+    338,
+    345,
+    349
+   ]
+  },
+  "RIVALS_RAID_FAIL": {
+   "common/script_values/spec_rival_values.txt": [
+    152
+   ]
+  },
+  "RIVALS_RAID_FAIL_MORE": {
+   "common/script_values/spec_rival_values.txt": [
+    152
+   ]
+  },
+  "RIVALS_RAID_MONTHS": {
+   "common/scripted_effects/spec_rival_effects.txt": [
+    95,
+    96,
+    97,
+    1248,
+    1249,
+    1250,
+    1392,
+    1393,
+    1433,
+    1434,
+    1435,
+    1436,
+    1443,
+    1445,
+    1453,
+    1454,
+    1455,
+    1456,
+    1465,
+    1471
+   ],
+   "common/scripted_effects/spec_effects.txt": [
+    3829,
+    3830,
+    3874,
+    3875
+   ],
+   "events/spec_rival_events.txt": [
+    201,
+    202
+   ],
+   "common/script_values/spec_rival_values.txt": [
+    88,
+    267,
+    271,
+    275,
+    279,
+    283,
+    284,
+    285,
+    286,
+    287,
+    396,
+    400,
+    404,
+    408,
+    412,
+    413,
+    414,
+    415,
+    416,
+    568
+   ]
+  },
+  "RIVALS_ROUND": {
+   "common/scripted_effects/spec_centre_effects.txt": [
+    8261,
+    8267,
+    8268,
+    8559,
+    8560,
+    8561,
+    8562,
+    8563,
+    8564,
+    8565,
+    8566,
+    8567,
+    8568,
+    8569,
+    8570,
+    8571,
+    8572,
+    8573,
+    8574,
+    8575
+   ],
+   "common/scripted_effects/spec_rival_effects.txt": [
+    16,
+    43,
+    57,
+    224,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "common/script_values/spec_rival_values.txt": [
+    240,
+    243,
+    260,
+    961,
+    962,
+    963,
+    964,
+    965,
+    966,
+    967,
+    968,
+    969,
+    970,
+    971,
+    972,
+    973,
+    1027,
+    1028,
+    1029,
+    1030
+   ]
+  },
+  "RIVALS_SHORE_MONTHS": {
+   "common/scripted_effects/spec_rival_effects.txt": [
+    2514,
+    2515,
+    2516,
+    2517,
+    2518,
+    2519,
+    2520,
+    2521,
+    2522,
+    2523,
+    2524,
+    2525,
+    2526,
+    2527,
+    2528,
+    2529,
+    2530,
+    2531,
+    2532,
+    2533
+   ],
+   "common/script_values/spec_rival_values.txt": [
+    29,
+    32,
+    104
+   ]
+  },
+  "RIVALS_WIN_X": {
+   "common/scripted_effects/spec_rival_effects.txt": [
+    176,
+    712,
+    1122
+   ]
+  },
+  "SECTORS_CATEGORY_WEIGHT": {
+   "common/script_values/spec_values.txt": [
+    5881,
+    5894,
+    6149,
+    6162,
+    6417,
+    6430,
+    6685,
+    6698,
+    6953,
+    6966,
+    7221,
+    7234,
+    7489,
+    7502,
+    7757,
+    7770,
+    8025,
+    8038,
+    8293,
+    8306
+   ]
+  },
+  "SLOW": {
+   "common/script_values/spec_values.txt": [
+    5865,
+    6133,
+    6401,
+    6669,
+    6937,
+    7205,
+    7473,
+    7741,
+    8009,
+    8277,
+    8545,
+    8813,
+    9081,
+    9349,
+    9617,
+    9885,
+    10153,
+    10421,
+    10689,
+    10957
+   ]
+  },
+  "VANILLA_TIES_DEBT_FROM": {
+   "common/script_values/spec_ties_values.txt": [
+    75
+   ]
+  },
+  "VANILLA_TIES_EXCHANGE_TIE": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    47
+   ]
+  },
+  "VANILLA_TIES_STOCK_HYPE": {
+   "common/technology/technologies/zzz_spec_techs.txt": [
+    70
+   ]
+  },
+  "VANILLA_TIES_TRADE_TIE": {
+   "common/laws/zzz_spec_laws.txt": [
+    3,
+    9,
+    15,
+    21
+   ]
+  }
+ }
+}

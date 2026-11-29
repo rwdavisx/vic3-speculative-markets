@@ -13149,7 +13149,7 @@
 									margin_bottom = 8
 									using = entry_bg_fancy
 									widget = {
-										size = { 540 216 }
+										size = { 540 220 }
 
 										### gauge: the ring around an icon, as the law enactment gauge does
 										widget = {
@@ -13270,9 +13270,9 @@
 
 										widget = {
 											position = { 20 150 }
-											size = { 500 60 }
+											size = { 500 64 }
 											widget = {
-												size = { 500 60 }
+												size = { 500 64 }
 												textbox = {
 													size = { 100 20 }
 													position = { 0 0 }
@@ -14268,7 +14268,7 @@
 																	texture = "gfx/interface/progressbar/progressbar_white_glow_line.dds"
 																}
 																textbox = {  # no tooltip: panic_hover lies over the bar, its tooltip says where risks would leave it
-																	position = { -30 22 }
+																	position = { -30 26 }
 																	size = { 60 16 }
 																	align = center|nobaseline
 																	using = fontsize_small
@@ -65659,6 +65659,1252 @@
 								}
 							}
 						}
+						flowcontainer = {
+							direction = vertical
+							parentanchor = hcenter
+							default_header_2texts = {
+								parentanchor = hcenter
+								blockoverride "text1" {
+									text = "SPEC_H_NET_HISTORY"
+									tooltip = "SPEC_H_NET_HISTORY_TT"
+								}
+								blockoverride "text2" {
+									text = "SPEC_H_NET_HISTORY_RIGHT"
+		
+		
+								}
+							}
+							flowcontainer = {
+								direction = vertical
+								parentanchor = hcenter
+								margin_top = 6
+								margin_bottom = 12
+								widget = {
+									parentanchor = hcenter
+									size = { 441 126 }
+									textbox = {
+										position = { 0 0 }
+										size = { 20 16 }
+										align = right|nobaseline
+										fontsize = 12
+										raw_text = "#low +70#!"
+									}
+									textbox = {
+										position = { 0 70 }
+										size = { 20 16 }
+										align = right|nobaseline
+										fontsize = 12
+										raw_text = "#low +0#!"
+									}
+									textbox = {
+										position = { 0 100 }
+										size = { 20 16 }
+										align = right|nobaseline
+										fontsize = 12
+										raw_text = "#low -30#!"
+									}
+									widget = {
+										position = { 26 8 }
+										size = { 359 100 }
+										icon = {
+											position = { 0 70 }
+											size = { 100% 1 }
+											texture = "gfx/interface/graph/white.dds"
+											color = { 1 1 1 0.35 }
+										}
+										widget = {
+											position = { 0 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_36_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist36').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist36').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 10 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_35_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist35').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist35').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 20 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_34_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist34').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist34').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 30 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_33_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist33').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist33').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 40 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_32_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist32').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist32').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 50 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_31_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist31').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist31').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 60 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_30_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist30').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist30').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 70 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_29_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist29').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist29').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 80 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_28_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist28').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist28').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 90 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_27_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist27').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist27').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 100 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_26_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist26').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist26').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 110 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_25_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist25').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist25').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 120 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_24_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist24').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist24').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 130 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_23_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist23').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist23').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 140 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_22_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist22').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist22').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 150 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_21_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist21').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist21').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 160 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_20_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist20').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist20').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 170 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_19_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist19').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist19').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 180 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_18_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist18').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist18').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 190 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_17_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist17').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist17').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 200 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_16_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist16').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist16').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 210 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_15_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist15').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist15').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 220 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_14_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist14').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist14').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 230 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_13_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist13').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist13').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 240 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_12_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist12').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist12').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 250 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_11_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist11').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist11').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 260 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_10_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist10').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist10').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 270 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_9_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist9').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist9').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 280 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_8_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist8').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist8').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 290 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_7_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist7').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist7').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 300 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_6_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist6').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist6').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 310 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_5_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist5').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist5').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 320 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_4_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist4').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist4').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 330 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_3_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist3').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist3').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 340 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_2_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist2').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist2').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+										widget = {
+											position = { 350 0 }
+											size = { 9 100 }
+											tooltip = "SPEC_NHIST_1_TT"
+											progressbar = {
+												size = { 100% 70 }
+												direction = vertical
+												progresstexture = "gfx/interface/graph/white.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												color = { 0.24 0.58 0.32 0.9 }
+												min = 0
+												max = 70
+												value = "[FixedPointToFloat(Country.MakeScope.Var('spec_nhist1').GetValueWithDefault('(CFixedPoint)0'))]"
+											}
+											progressbar = {
+												position = { 0 70 }
+												size = { 100% 30 }
+												direction = vertical
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/graph/white.dds"
+												color = { 0.74 0.24 0.20 0.9 }
+												min = 0
+												max = 30
+												value = "[FixedPointToFloat(Add_CFixedPoint('(CFixedPoint)30', Country.MakeScope.Var('spec_nhist1').GetValueWithDefault('(CFixedPoint)0')))]"
+											}
+										}
+									}
+									textbox = {
+										position = { 26 110 }
+										autoresize = yes
+										fontsize = 12
+										text = "SPEC_LHIST_OLDEST"
+									}
+									textbox = {
+										position = { 325 110 }
+										size = { 60 16 }
+										align = right|nobaseline
+										fontsize = 12
+										text = "SPEC_LHIST_NOW"
+									}
+									textbox = {
+										position = { 26 8 }
+										size = { 359 100 }
+										align = center|nobaseline
+										visible = "[Not(Country.MakeScope.Var('spec_nhist1').IsSet)]"
+										text = "SPEC_LHIST_EMPTY"
+									}
+								}
+							}
+						}
+					}
+					flowcontainer = {
+						direction = vertical
+						parentanchor = hcenter
+						default_header_2texts = {
+							parentanchor = hcenter
+							blockoverride "text1" {
+								text = "SPEC_H_NET"
+								tooltip = "SPEC_H_NET_TT"
+							}
+							blockoverride "text2" {
+								text = "SPEC_H_NET_RIGHT"
+								tooltip = "SPEC_EFFECT_NET_TT"
+		
+							}
+						}
+						flowcontainer = {
+							direction = vertical
+							parentanchor = hcenter
+							margin_top = 6
+							margin_bottom = 12
+							flowcontainer = {
+								direction = vertical
+								parentanchor = hcenter
+								spacing = 6
+								ignoreinvisible = yes
+								widget = {
+									size = { 540 60 }
+									tooltip = "SPEC_EFFECT_NET_TT"
+									icon = {
+										size = { 48 48 }
+										position = { 20 0 }
+										parentanchor = vcenter
+										texture = "gfx/interface/icons/spec_markets/credit_network.dds"
+									}
+									textbox = {
+										position = { 80 4 }
+										size = { 200 32 }
+										align = left|nobaseline
+										using = fontsize_xxl
+										text = "SPEC_NETB_NET"
+									}
+									textbox = {
+										position = { 80 34 }
+										size = { 260 22 }
+										align = left|nobaseline
+										elide = right
+										fontsize_min = 12
+										text = "SPEC_NETB_LABEL"
+									}
+									textbox = {
+										position = { -20 0 }
+										parentanchor = right|vcenter
+										autoresize = yes
+										align = right|nobaseline
+										using = fontsize_large
+										text = "SPEC_NETB_STATE"
+									}
+								}
+								widget = {
+									size = { 500 44 }
+									parentanchor = hcenter
+									tooltip = "SPEC_NETB_BAR_TT"
+									widget = {
+										size = { 500 22 }
+										widget = {
+											size = { 500 22 }
+											parentanchor = hcenter
+											background = {
+												texture = "gfx/interface/progressbar/progressbar_empty.dds"
+												spriteType = Corneredtiled
+												spriteborder = { 4 4 }
+												texture_density = 2
+												using = progressbar_texture_properties
+											}
+											background = {
+												texture = "gfx/interface/progressbar/progressbar_frame.dds"
+												spriteType = Corneredstretched
+												spriteborder = { 6 6 }
+												texture_density = 2
+												margin = { 3 3 }
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[GreaterThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), '(CFixedPoint)0')]"
+												alpha = 0.6
+												progresstexture = "gfx/interface/progressbar/progressbar_bad.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												spriteType = Corneredtiled
+												spriteborder = { 4 4 }
+												texture_density = 2
+												using = progressbar_texture_properties
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 6
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Multiply_CFixedPoint(Max_CFixedPoint(Max_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Multiply_CFixedPoint(Multiply_CFixedPoint(Country.MakeScope.Var('spec_credit_net_rest').GetValueWithDefault(Country.MakeScope.ScriptValue('spec_credit_net_to')), '(CFixedPoint)0.075'), Country.MakeScope.ScriptValue('spec_impact'))), '(CFixedPoint)0.1'), '(CFixedPoint)1.25')))]"
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[GreaterThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), '(CFixedPoint)0')]"
+												progresstexture = "gfx/interface/progressbar/progressbar_green.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												spriteType = Corneredtiled
+												spriteborder = { 4 4 }
+												texture_density = 2
+												using = progressbar_texture_properties
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 6
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Divide_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_kept_pct'), Multiply_CFixedPoint(Max_CFixedPoint(Max_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Multiply_CFixedPoint(Multiply_CFixedPoint(Country.MakeScope.Var('spec_credit_net_rest').GetValueWithDefault(Country.MakeScope.ScriptValue('spec_credit_net_to')), '(CFixedPoint)0.075'), Country.MakeScope.ScriptValue('spec_impact'))), '(CFixedPoint)0.1'), '(CFixedPoint)1.25')))]"
+											}
+											progressbar = {
+												size = { 100% 100% }
+												visible = "[GreaterThanOrEqualTo_CFixedPoint(Multiply_CFixedPoint(Multiply_CFixedPoint(Country.MakeScope.Var('spec_credit_net_rest').GetValueWithDefault(Country.MakeScope.ScriptValue('spec_credit_net_to')), '(CFixedPoint)0.075'), Country.MakeScope.ScriptValue('spec_impact')), '(CFixedPoint)0.05')]"
+												progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+												skip_initial_animation = yes
+												animate_negative_changes = yes
+												state = {
+													name = progress_changed
+													using = Animation_Curve_Default
+													duration = 6
+												}
+												min = 0
+												max = 1
+												value = "[FixedPointToFloat(Divide_CFixedPoint(Multiply_CFixedPoint(Multiply_CFixedPoint(Country.MakeScope.Var('spec_credit_net_rest').GetValueWithDefault(Country.MakeScope.ScriptValue('spec_credit_net_to')), '(CFixedPoint)0.075'), Country.MakeScope.ScriptValue('spec_impact')), Multiply_CFixedPoint(Max_CFixedPoint(Max_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), Multiply_CFixedPoint(Multiply_CFixedPoint(Country.MakeScope.Var('spec_credit_net_rest').GetValueWithDefault(Country.MakeScope.ScriptValue('spec_credit_net_to')), '(CFixedPoint)0.075'), Country.MakeScope.ScriptValue('spec_impact'))), '(CFixedPoint)0.1'), '(CFixedPoint)1.25')))]"
+												marker = {
+													widget = {
+														size = { 44 22 }
+														parentanchor = vcenter
+														widgetanchor = center
+														tooltip = "SPEC_NETB_REST_TT"
+														icon = {
+															size = { 100% 100% }
+															texture = "gfx/interface/progressbar/progressbar_marker.dds"
+														}
+													}
+												}
+											}
+										}
+									}
+									textbox = {
+										position = { 0 26 }
+										size = { 500 18 }
+										align = left|nobaseline
+										using = fontsize_small
+										text = "SPEC_NETB_BAR_LEFT"
+									}
+									textbox = {
+										position = { 0 26 }
+										size = { 500 18 }
+										align = right|nobaseline
+										using = fontsize_small
+										text = "SPEC_NETB_BAR_RIGHT"
+										visible = "[GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_net_pct'), '(CFixedPoint)0.05')]"
+									}
+								}
+								flowcontainer = {
+									parentanchor = hcenter
+									widget = {
+										size = { 166 30 }
+										tooltip = "SPEC_NETB_NETWORK_TT"
+										textbox = {
+											size = { 100% 100% }
+											margin = { 6 0 }
+											align = center|nobaseline
+											fontsize_min = 12
+											elide = right
+											text = "SPEC_NETB_STAT_NET"
+										}
+									}
+									vertical_divider = {}
+									widget = {
+										size = { 166 30 }
+										tooltip = "SPEC_EFFECT_CARRY_TT"
+										textbox = {
+											size = { 100% 100% }
+											margin = { 6 0 }
+											align = center|nobaseline
+											fontsize_min = 12
+											elide = right
+											text = "SPEC_NETB_STAT_CARRY"
+										}
+									}
+									vertical_divider = {}
+									widget = {
+										size = { 166 30 }
+										tooltip = "SPEC_NETB_PRICE_TT"
+										textbox = {
+											size = { 100% 100% }
+											margin = { 6 0 }
+											align = center|nobaseline
+											fontsize_min = 12
+											elide = right
+											text = "SPEC_NETB_PRICE"
+										}
+									}
+								}
+								widget = {
+									size = { 500 28 }
+									parentanchor = hcenter
+									visible = "[GreaterThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_dear'), '(CFixedPoint)0')]"
+									flowcontainer = {
+										parentanchor = vcenter
+										spacing = 6
+										tooltip = "SPEC_CREDIT_DEAR_TT"
+										icon = {
+											size = { 24 24 }
+											parentanchor = vcenter
+											texture = "gfx/interface/icons/generic_icons/warning.dds"
+										}
+										textbox = {
+											autoresize = yes
+											parentanchor = vcenter
+											align = left|nobaseline
+											text = "SPEC_CREDIT_DEAR"
+										}
+									}
+								}
+							}
+						}
 					}
 					flowcontainer = {
 						direction = vertical
@@ -66702,21 +67948,21 @@
 									}
 									icon = {
 										position = { 125 0 }
-										size = { 208 100% }
-										visible = "[Not(GreaterThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_limit'), '(CFixedPoint)7.5'))]"
+										size = { 125 100% }
+										visible = "[Not(GreaterThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_limit'), '(CFixedPoint)5.5'))]"
 										texture = "gfx/interface/graph/white.dds"
 										color = { 0 0 0 0.6 }
 									}
 									icon = {
-										position = { 333 0 }
-										size = { 83 100% }
-										visible = "[Not(GreaterThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_limit'), '(CFixedPoint)9.5'))]"
+										position = { 250 0 }
+										size = { 125 100% }
+										visible = "[Not(GreaterThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_limit'), '(CFixedPoint)8.5'))]"
 										texture = "gfx/interface/graph/white.dds"
 										color = { 0 0 0 0.6 }
 									}
 									icon = {
-										position = { 416 0 }
-										size = { 84 100% }
+										position = { 375 0 }
+										size = { 125 100% }
 										visible = "[Not(GreaterThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_limit'), '(CFixedPoint)11.5'))]"
 										texture = "gfx/interface/graph/white.dds"
 										color = { 0 0 0 0.6 }
@@ -66789,14 +68035,14 @@
 										alpha = 0.5
 									}
 									icon = {
-										position = { 332 1 }
+										position = { 249 1 }
 										size = { 3 20 }
 										texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
 										texture_density = 2
 										alpha = 0.5
 									}
 									icon = {
-										position = { 415 1 }
+										position = { 374 1 }
 										size = { 3 20 }
 										texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
 										texture_density = 2
@@ -66813,26 +68059,26 @@
 									}
 									icon = {
 										position = { 125 0 }
-										size = { 208 100% }
-										visible = "[And(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.ScriptValue('spec_lev'), '(CFixedPoint)3'), LessThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_lev'), '(CFixedPoint)8'))]"
+										size = { 125 100% }
+										visible = "[And(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.ScriptValue('spec_lev'), '(CFixedPoint)3'), LessThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_lev'), '(CFixedPoint)6'))]"
 										texture = "gfx/interface/progressbar/progressbar_active_level.dds"
 										spriteType = Corneredstretched
 										spriteborder = { 6 6 }
 										texture_density = 2
 									}
 									icon = {
-										position = { 333 0 }
-										size = { 83 100% }
-										visible = "[And(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.ScriptValue('spec_lev'), '(CFixedPoint)8'), LessThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_lev'), '(CFixedPoint)10'))]"
+										position = { 250 0 }
+										size = { 125 100% }
+										visible = "[And(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.ScriptValue('spec_lev'), '(CFixedPoint)6'), LessThan_CFixedPoint(Country.MakeScope.ScriptValue('spec_lev'), '(CFixedPoint)9'))]"
 										texture = "gfx/interface/progressbar/progressbar_active_level.dds"
 										spriteType = Corneredstretched
 										spriteborder = { 6 6 }
 										texture_density = 2
 									}
 									icon = {
-										position = { 416 0 }
-										size = { 84 100% }
-										visible = "[GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.ScriptValue('spec_lev'), '(CFixedPoint)10')]"
+										position = { 375 0 }
+										size = { 125 100% }
+										visible = "[GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.ScriptValue('spec_lev'), '(CFixedPoint)9')]"
 										texture = "gfx/interface/progressbar/progressbar_active_level.dds"
 										spriteType = Corneredstretched
 										spriteborder = { 6 6 }
@@ -66845,18 +68091,51 @@
 									}
 									widget = {
 										position = { 125 0 }
-										size = { 208 100% }
+										size = { 125 100% }
 										tooltip = "SPEC_LEV_TIER_1_TT"
 									}
 									widget = {
-										position = { 333 0 }
-										size = { 83 100% }
+										position = { 250 0 }
+										size = { 125 100% }
 										tooltip = "SPEC_LEV_TIER_2_TT"
 									}
 									widget = {
-										position = { 416 0 }
-										size = { 84 100% }
+										position = { 375 0 }
+										size = { 125 100% }
 										tooltip = "SPEC_LEV_TIER_3_TT"
+									}
+									progressbar = {
+										size = { 100% 100% }
+										progresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+										noprogresstexture = "gfx/interface/icons/generic_icons/transparent.dds"
+										skip_initial_animation = yes
+										animate_negative_changes = yes
+										state = {
+											name = progress_changed
+											using = Animation_Curve_Default
+											duration = 6
+										}
+										min = 0
+										max = 12
+										value = "[FixedPointToFloat(Country.MakeScope.ScriptValue('spec_normal_limit'))]"
+										marker = {
+											widget = {
+												size = { 100% 100% }
+												icon = {
+													size = { 2 100% }
+													widgetanchor = right
+													texture = "gfx/interface/graph/white.dds"
+													color = { 0.85 0.9 1 0.95 }
+												}
+												icon = {
+													size = { 12 100% }
+													position = { 5 0 }
+													widgetanchor = right
+													texture = "gfx/interface/icons/generic_icons/transparent.dds"
+													tooltip = "SPEC_EFFECT_NORMAL_TT"
+												}
+											}
+										}
 									}
 								}
 								textbox = {
@@ -66867,18 +68146,18 @@
 									raw_text = "3"
 								}
 								textbox = {
-									position = { 313 24 }
+									position = { 230 24 }
 									size = { 40 16 }
 									align = center|nobaseline
 									using = fontsize_small
-									raw_text = "8"
+									raw_text = "6"
 								}
 								textbox = {
-									position = { 396 24 }
+									position = { 355 24 }
 									size = { 40 16 }
 									align = center|nobaseline
 									using = fontsize_small
-									raw_text = "10"
+									raw_text = "9"
 								}
 								textbox = {
 									position = { 460 24 }
@@ -66947,7 +68226,7 @@
 													duration = 6
 												}
 												min = 0
-												max = 20
+												max = 15
 												value = "[FixedPointToFloat(Country.MakeScope.ScriptValue('spec_crunch_if'))]"
 												color = { 1 1 1 0.3 }
 											}
@@ -66968,58 +68247,16 @@
 													duration = 6
 												}
 												min = 0
-												max = 20
+												max = 15
 												value = "[FixedPointToFloat(Country.MakeScope.ScriptValue('spec_crunch_bite_sv'))]"
 											}
-											icon = {
-												position = { 77 1 }
-												size = { 3 20 }
-												texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
-												texture_density = 2
-												alpha = 0.5
-											}
-											icon = {
-												position = { 154 1 }
-												size = { 3 20 }
-												texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
-												texture_density = 2
-												alpha = 0.5
-											}
-											icon = {
-												position = { 231 1 }
-												size = { 3 20 }
-												texture = "gfx/interface/progressbar/progressbar_center_divider.dds"
-												texture_density = 2
-												alpha = 0.5
-											}
 										}
 										textbox = {
-											position = { 58 28 }
-											size = { 40 16 }
-											align = center|nobaseline
-											using = fontsize_small
-											raw_text = "-15%"
-										}
-										textbox = {
-											position = { 135 28 }
-											size = { 40 16 }
-											align = center|nobaseline
-											using = fontsize_small
-											raw_text = "-30%"
-										}
-										textbox = {
-											position = { 212 28 }
-											size = { 40 16 }
-											align = center|nobaseline
-											using = fontsize_small
-											raw_text = "-45%"
-										}
-										textbox = {
-											position = { 270 28 }
-											size = { 40 16 }
+											position = { 190 28 }
+											size = { 120 16 }
 											align = right|nobaseline
 											using = fontsize_small
-											raw_text = "-60%"
+											text = "SPEC_BAD_SCALE_END"
 										}
 									}
 									button = {
@@ -67453,7 +68690,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_1').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)3')]"
-											tooltip = "SPEC_CENTRE_TT_1"
+											tooltip = "SPEC_CENTRE_ROW_TT_1"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -67651,7 +68888,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_2').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)3')]"
-											tooltip = "SPEC_CENTRE_TT_2"
+											tooltip = "SPEC_CENTRE_ROW_TT_2"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -67849,7 +69086,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_3').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)3')]"
-											tooltip = "SPEC_CENTRE_TT_3"
+											tooltip = "SPEC_CENTRE_ROW_TT_3"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -68047,7 +69284,7 @@
 											using = default_button
 		
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)3')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -68333,7 +69570,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_1').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_1"
+											tooltip = "SPEC_CENTRE_ROW_TT_1"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -68531,7 +69768,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_2').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_2"
+											tooltip = "SPEC_CENTRE_ROW_TT_2"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -68729,7 +69966,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_3').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_3"
+											tooltip = "SPEC_CENTRE_ROW_TT_3"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -68927,7 +70164,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_4').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_4"
+											tooltip = "SPEC_CENTRE_ROW_TT_4"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -69125,7 +70362,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_5').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_5"
+											tooltip = "SPEC_CENTRE_ROW_TT_5"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -69323,7 +70560,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_6').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -69521,7 +70758,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_7').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -69719,7 +70956,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_8').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -69917,7 +71154,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_9').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -70115,7 +71352,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_10').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -70313,7 +71550,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_11').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -70511,7 +71748,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_12').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -70709,7 +71946,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_13').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -70907,7 +72144,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_14').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -71105,7 +72342,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_15').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -71303,7 +72540,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_16').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -71501,7 +72738,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_17').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -71699,7 +72936,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_18').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -71897,7 +73134,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_19').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -72095,7 +73332,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_20').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -72293,7 +73530,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_21').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -72491,7 +73728,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_22').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -72689,7 +73926,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_23').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -72887,7 +74124,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_24').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -73085,7 +74322,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_25').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -73283,7 +74520,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_26').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -73481,7 +74718,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_27').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -73679,7 +74916,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_28').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -73877,7 +75114,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_29').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -74075,7 +75312,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_30').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -74273,7 +75510,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_31').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -74471,7 +75708,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_32').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -74669,7 +75906,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_33').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -74867,7 +76104,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_34').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -75065,7 +76302,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_35').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -75263,7 +76500,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_36').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -75461,7 +76698,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_37').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -75659,7 +76896,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_38').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -75857,7 +77094,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_39').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -76055,7 +77292,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_40').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -76253,7 +77490,7 @@
 											using = default_button
 		
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -76539,7 +77776,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_1').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_1"
+											tooltip = "SPEC_CENTRE_ROW_TT_1"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -76737,7 +77974,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_2').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_2"
+											tooltip = "SPEC_CENTRE_ROW_TT_2"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -76935,7 +78172,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_3').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_3"
+											tooltip = "SPEC_CENTRE_ROW_TT_3"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -77133,7 +78370,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_4').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_4"
+											tooltip = "SPEC_CENTRE_ROW_TT_4"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -77331,7 +78568,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_5').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_5"
+											tooltip = "SPEC_CENTRE_ROW_TT_5"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -77529,7 +78766,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_6').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -77727,7 +78964,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_7').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -77925,7 +79162,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_8').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -78123,7 +79360,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_9').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -78321,7 +79558,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_10').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -78519,7 +79756,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_11').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -78717,7 +79954,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_12').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -78915,7 +80152,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_13').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -79113,7 +80350,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_14').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -79311,7 +80548,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_15').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -79509,7 +80746,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_16').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -79707,7 +80944,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_17').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -79905,7 +81142,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_18').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -80103,7 +81340,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_19').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -80301,7 +81538,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_20').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -80499,7 +81736,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_21').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -80697,7 +81934,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_22').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -80895,7 +82132,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_23').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -81093,7 +82330,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_24').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -81291,7 +82528,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_25').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -81489,7 +82726,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_26').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -81687,7 +82924,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_27').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -81885,7 +83122,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_28').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -82083,7 +83320,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_29').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -82281,7 +83518,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_30').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -82479,7 +83716,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_31').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -82677,7 +83914,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_32').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -82875,7 +84112,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_33').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -83073,7 +84310,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_34').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -83271,7 +84508,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_35').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -83469,7 +84706,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_36').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -83667,7 +84904,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_37').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -83865,7 +85102,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_38').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -84063,7 +85300,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_39').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -84261,7 +85498,7 @@
 											using = default_button
 											datacontext = "[GetGlobalVariable('spec_centre_40').GetCountry]"
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -84459,7 +85696,7 @@
 											using = default_button
 		
 											visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')]"
-											tooltip = "SPEC_CENTRE_TT_OWN"
+											tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 											onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 											onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 											onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -84739,7 +85976,7 @@
 									visible = "[Not(GetVariableSystem.Exists('spec_exch_fold_0'))]"
 									flowcontainer = {
 										direction = vertical
-										datamodel = "[GetPlayer.MakeScope.GetList('spec_exch_prov')]"
+										datamodel = "[GetGlobalVariable('spec_centre_1').GetCountry.MakeScope.GetList('spec_exch_prov')]"
 										item = {
 											flowcontainer = {
 												ignoreinvisible = yes
@@ -84749,7 +85986,7 @@
 													using = default_button
 													datacontext = "[Scope.GetCountry]"
 													visible = "[EqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)0')]"
-													tooltip = "SPEC_CENTRE_TT_OWN"
+													tooltip = "SPEC_CENTRE_ROW_TT_OWN"
 													onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 													onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 													onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"

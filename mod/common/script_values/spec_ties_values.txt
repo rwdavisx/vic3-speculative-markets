@@ -107,10 +107,10 @@ spec_depth = {
 			value = building_levels
 			min = 1
 		}
-		divide = 0.03
+		divide = spec_cfg_vanilla_ties_fd_share_full
 		multiply = 0.2
 		add = 0.8
-		max = 1.2
+		max = spec_cfg_depth_max
 	}
 }
 
@@ -127,10 +127,10 @@ spec_steady = {
 				value = var:spec_mh
 				add = var:spec_fd
 			}
-			subtract = 0.9
-			multiply = 0.5
+			subtract = spec_cfg_vanilla_ties_manor_typical
+			multiply = spec_cfg_vanilla_ties_manor_steady
 		}
-		min = 0.85
-		max = 1.1
+		min = spec_cfg_steady_min
+		max = spec_cfg_steady_max
 	}
 }

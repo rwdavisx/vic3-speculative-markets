@@ -128,7 +128,7 @@ spec_depression.2 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_ld_event_cd value = yes days = 300 }
+		set_variable = { name = spec_ld_event_cd value = yes days = spec_cfg_depression_event_gap }
 	}
 
 	option = {
@@ -266,7 +266,7 @@ spec_depression.3 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_ld_event_cd value = yes days = 300 }
+		set_variable = { name = spec_ld_event_cd value = yes days = spec_cfg_depression_event_gap }
 	}
 
 	option = {
@@ -372,7 +372,7 @@ spec_depression.4 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_ld_event_cd value = yes days = 300 }
+		set_variable = { name = spec_ld_event_cd value = yes days = spec_cfg_depression_event_gap }
 	}
 
 	option = {
@@ -441,8 +441,12 @@ spec_depression.4 = {
 		ai_chance = {
 			base = 30
 			modifier = {
-				trigger = { var:spec_temper ?= 1 }
+				trigger = { OR = { has_law_or_variant = law_type:law_interventionism has_law_or_variant = law_type:law_command_economy } }
 				add = 30
+			}
+			modifier = {
+				trigger = { OR = { in_default = yes scaled_debt >= 0.6 spec_nearly_broke = yes } }
+				factor = 0
 			}
 		}
 	}
@@ -472,7 +476,7 @@ spec_depression.4 = {
 		ai_chance = {
 			base = 30
 			modifier = {
-				trigger = { var:spec_temper ?= -1 }
+				trigger = { OR = { has_law_or_variant = law_type:law_laissez_faire } }
 				add = 30
 			}
 		}
@@ -517,7 +521,7 @@ spec_depression.5 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_ld_event_cd value = yes days = 300 }
+		set_variable = { name = spec_ld_event_cd value = yes days = spec_cfg_depression_event_gap }
 	}
 
 	option = {
@@ -647,7 +651,7 @@ spec_depression.6 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_ld_event_cd value = yes days = 300 }
+		set_variable = { name = spec_ld_event_cd value = yes days = spec_cfg_depression_event_gap }
 	}
 
 	option = {
@@ -740,7 +744,7 @@ spec_depression.7 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_ld_event_cd value = yes days = 300 }
+		set_variable = { name = spec_ld_event_cd value = yes days = spec_cfg_depression_event_gap }
 	}
 
 	option = {

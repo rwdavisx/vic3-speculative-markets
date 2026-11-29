@@ -4,6 +4,8 @@ Constants read through get(name, default); the tuner finds them by that call and
 import json
 import math
 import os
+import re
+import sys
 from pathlib import Path
 
 PATH = Path(os.environ.get("SPEC_TUNING") or Path(__file__).resolve().parent / "tuning.json")  # SPEC_TUNING: a sweep's own values
@@ -13,11 +15,123 @@ except FileNotFoundError:
     _VALUES = {}
 
 
+HOOK = None  # tools/inventory.py: called with each setting's name and value as it is read, for the value to use
+
+
 def get(name, default):
     v = _VALUES.get(name, default)
     if isinstance(default, dict) and isinstance(v, dict):  # JSON keys are strings: map back onto the default's keys
-        return {k: v.get(str(k), d) for k, d in default.items()}
+        v = {k: v.get(str(k), d) for k, d in default.items()}
+    if HOOK:
+        v = HOOK(name, v)
+    return named(name, v) if CONFIG == "all" or name in EXPOSED else v
+
+
+# ---------- settings a player can edit in the built mod ----------
+# A setting in values/config.json keeps its name wherever a generator prints it as it is, and write() puts spec_cfg_<name>
+# there instead of the number; common/script_values/00_spec_config.txt then gives it its value. tools/inventory.py config
+# proves which settings can be: changing one may move its own line of that file and nothing else in the game's script.
+# SPEC_CONFIG: 0 the numbers as they are, 1 (generate.py's) the settings in config.json, all: every one (the proof)
+CONFIG = os.environ.get("SPEC_CONFIG") or ("1" if Path(sys.argv[0]).name == "generate.py" else "0")
+CONFIG_FILE = "common/script_values/00_spec_config.txt"
+DOCS = Path(__file__).resolve().parent / "values/config.json"
+EXPOSED = json.loads(DOCS.read_text(encoding="utf-8")) if CONFIG == "1" and DOCS.exists() else {}
+USED = {}  # spec_cfg_<name> -> (its setting, its value as printed), as written in the last build
+OPEN, MID, CLOSE = "", "", ""
+_MARK = re.compile(f"{OPEN}([^{MID}]+){MID}([^{CLOSE}]+){CLOSE}")
+
+
+class _Named:
+    def __format__(self, spec):
+        text = self._plain().__format__(spec)
+        return f"{OPEN}{self.name}{MID}{text}{CLOSE}" if spec in ("", "g") else text
+
+    def __str__(self):
+        return self.__format__("")
+
+
+class NamedInt(_Named, int):
+    def _plain(self):
+        return int(self)
+
+
+class NamedFloat(_Named, float):
+    def _plain(self):
+        return float(self)
+
+
+def named(name, v):
+    """v with its setting's name on it; a table's numbers each take the name and their key or place."""
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)):
+        x = (NamedInt if isinstance(v, int) else NamedFloat)(v)
+        x.name = name
+        return x
+    if type(v) is dict:
+        return {k: named(f"{name}_{str(k).replace('-', 'm')}", x) for k, x in v.items()}
+    if type(v) in (list, tuple):
+        return type(v)(named(f"{name}_{i}", x) for i, x in enumerate(v, 1))
     return v
+
+
+def plain(text):
+    """Text with every named number back to its digits."""
+    return _MARK.sub(lambda m: m[2], text) if OPEN in text else text
+
+
+_TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|#[^\n]*|[{}]|[<>!?]?=|[<>]|[^\s{}=<>!?"#]+')
+_FILES = ("common/script_values/", "common/scripted_effects/", "common/scripted_triggers/", "common/on_actions/", "common/scripted_buttons/",
+          "common/scripted_guis/", "common/diplomatic_actions/", "common/buildings/", "events/")
+# where vanilla's own script puts a script value's name for a number (1.15.2)
+_MATH = {"value", "add", "subtract", "multiply", "divide", "min", "max"}
+_IN = {"days": {"add_modifier", "set_variable", "set_global_variable", "trigger_event", "cooldown"}, "months": {"add_modifier", "set_variable"},
+       "years": {"set_variable"}, "multiplier": {"add_modifier"}, "chance": {"random"}, "add_treasury": None}
+
+
+def _takes(key, op, parent):
+    if op in ("<", ">", "<=", ">=", "!="):
+        return True
+    if key in _MATH:  # not an iterator's own min and max, nor a weight's modifier
+        return parent != "modifier" and not parent.startswith(("ordered_", "every_", "random_", "any_"))
+    return key in _IN and (_IN[key] is None or parent in _IN[key])
+
+
+def resolve(rel, text):
+    """A built file's text with each named number as its name where the game reads one there, else as its digits."""
+    if OPEN not in text:
+        return text
+    if not rel.startswith(_FILES):
+        return plain(text)
+    out, at, stack, key, op, word = [], 0, [], "", "", ""
+    for m in _TOKEN.finditer(text):
+        t = m[0]
+        if t == "{":
+            stack.append(key)
+            key = op = word = ""
+        elif t == "}":
+            if stack:
+                stack.pop()
+            key = op = word = ""
+        elif t in ("=", "<", ">", "<=", ">=", "!=", "?="):
+            key, op = plain(word), t
+        elif t[0] != "#":
+            if (k := _MARK.fullmatch(t)) and _takes(key, op, stack[-1] if stack else ""):
+                name = "spec_cfg_" + re.sub(r"\W", "_", k[1]).lower()
+                if USED.setdefault(name, (k[1], k[2])) != (k[1], k[2]):
+                    raise SystemExit(f"{name}: two values, {USED[name]} and {k[2]}")
+                out += [plain(text[at:m.start()]), name]
+                at = m.end()
+            word = t
+            if op:
+                key = op = ""
+    return "".join(out) + plain(text[at:])
+
+
+def config_text():
+    """common/script_values/00_spec_config.txt."""
+    import config_file
+    return config_file.text(USED, EXPOSED)
 
 
 def snap(x, whole=False):

@@ -1,14 +1,16 @@
 """Panics and manias move vanilla political movements, through timed decaying country modifiers on
 state_pop_support_movement_<x>_mult, the way vanilla events nudge them (modifier_resurgent_labor_movement)."""
+import tuning
+
 
 # after a panic, the movements whose core ideology wants the state to run or rein in the economy
 # (Interventionism, Command Economy, Cooperative Ownership, Regulatory Bodies) gain support
-PANIC = {"labor": 0.2, "socialist": 0.1, "communist": 0.1, "corporatist": 0.1, "bonapartist": 0.1}
+PANIC = tuning.get("MOVEMENTS_PANIC", {"labor": 0.2, "socialist": 0.1, "communist": 0.1, "corporatist": 0.1, "bonapartist": 0.1})
 # after a long or large mania, Laissez Faire's one vanilla backer gains and those against it lose
-MANIA = {"orleanist": 0.15, "labor": -0.1, "socialist": -0.1}
+MANIA = tuning.get("MOVEMENTS_MANIA", {"orleanist": 0.15, "labor": -0.1, "socialist": -0.1})
 DAYS = "normal_modifier_time"   # 5 years, decaying, as vanilla's modifier_corporatist_consolidation
-HEAT_BASE = 70                  # each mania month at or above MANIA adds confidence minus this
-HEAT = 120                      # 12 months at 80, 6 at 90, 4 at 100
+HEAT_BASE = tuning.get("MOVEMENTS_HEAT_BASE", 70)                  # each mania month at or above MANIA adds confidence minus this
+HEAT = tuning.get("MOVEMENTS_HEAT", 120)                      # 12 months at 80, 6 at 90, 4 at 100
 
 
 def state_vars():

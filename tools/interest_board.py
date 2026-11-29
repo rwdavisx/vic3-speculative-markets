@@ -26,7 +26,7 @@ def eq(a, n):
 
 def cuts(k):
     """Where each band starts, Fleeing to Feverish, then the cap on interest."""
-    return [k["HYPE_MIN"], k["CRASH_BELOW"], k["COOLING_HYPE"], k["RISING_HYPE"], k["HOT_HYPE"], k["PEAK_FOR_CRASH"], k["HYPE_MAX"]]
+    return [k["HYPE_MIN"], k["CRASH_BELOW"], k["COOLING_HYPE"], k["RISING_HYPE"], k.get("EAGER_HYPE", k["HOT_HYPE"]), k["PEAK_FOR_CRASH"], k["HYPE_MAX"]]
 
 
 # -- script ------------------------------------------------------------------------------------------------

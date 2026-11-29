@@ -13,8 +13,8 @@ spec_rv_vs = {
 			min = 1
 		}
 	}
-	min = 0.75
-	max = 1.33
+	min = spec_cfg_rivals_vs_lo
+	max = spec_cfg_rivals_vs_hi
 }
 
 spec_rv_heft = {
@@ -56,7 +56,7 @@ spec_rv_raid_applied = {
 		limit = { has_variable = spec_rv_raid_pm }
 		value = var:spec_rv_raid_pm
 		max = {
-			value = 4
+			value = spec_cfg_rival_raid_cap
 			if = { limit = { has_variable = spec_rv_raid_year } subtract = var:spec_rv_raid_year }
 		}
 		min = 0
@@ -65,7 +65,7 @@ spec_rv_raid_applied = {
 
 spec_rv_cost_base = {
 	value = gdp
-	multiply = 0.04
+	multiply = spec_cfg_rival_raid_gdp
 	min = 0
 }
 
@@ -82,7 +82,7 @@ spec_rv_cost_neg = {
 # the AI pays for a money action only with this much gold in reserve (Hold the Line pays at once; a campaign by the month)
 spec_rv_ai_money = {
 	value = spec_rv_cost
-	multiply = 3
+	multiply = spec_cfg_rivals_ai_reserve
 }
 
 # Raid: its cost a month over its 6 months (a campaign, spec_rv_campaigns)
@@ -98,7 +98,7 @@ spec_rv_month_raid_neg = {
 
 spec_rv_ai_money_raid = {
 	value = spec_rv_month_raid
-	multiply = 3
+	multiply = spec_cfg_rivals_ai_reserve
 }
 
 # Shore: its cost a month over its 12 months (a campaign, spec_rv_campaigns)
@@ -114,13 +114,13 @@ spec_rv_month_shore_neg = {
 
 spec_rv_ai_money_shore = {
 	value = spec_rv_month_shore
-	multiply = 3
+	multiply = spec_cfg_rivals_ai_reserve
 }
 
 # the competitor event's fitted counter (rivals.COUNTER_GDP)
 spec_rv_counter_cost = {
 	value = gdp
-	multiply = 0.01
+	multiply = spec_cfg_rivals_counter_gdp
 }
 
 spec_rv_counter_cost_neg = {
@@ -130,7 +130,7 @@ spec_rv_counter_cost_neg = {
 
 # Press Campaign: the % chance it is exposed, by the target's speech law (target scope)
 spec_rv_press_expose = {
-	value = 30
+	value = spec_cfg_rivals_press_expose
 	if = { limit = { has_law = law_type:law_outlawed_dissent } value = 10 }
 	if = { limit = { has_law = law_type:law_censorship } value = 20 }
 	if = { limit = { has_law = law_type:law_right_of_assembly } value = 35 }
@@ -154,7 +154,7 @@ spec_rv_raid_fail = {
 
 spec_rv_lure_debt_base = {
 	value = spec_pool_month
-	multiply = 6
+	multiply = spec_cfg_rivals_lure_debt
 }
 
 spec_rv_lure_debt = {
@@ -179,7 +179,7 @@ spec_rv_raid_rate_now = {
 
 # the yearly contest's stake, in the winner's scope against scope:spec_rv_l: an upset pays more, the expected less
 spec_rv_stake = {
-	value = 3
+	value = spec_cfg_rival_stake
 	if = {
 		limit = { var:spec_exch_stand > scope:spec_rv_l.var:spec_exch_stand }
 		divide = {
@@ -216,8 +216,8 @@ spec_rv_bc_me = {
 		limit = { scope:spec_rival_me = { has_variable = spec_bc_n } }
 		add = {
 			value = 0
-			add = { value = scope:spec_rival_me.var:spec_bc_n max = 8 }
-			multiply = 0.03
+			add = { value = scope:spec_rival_me.var:spec_bc_n max = spec_cfg_bc_cap }
+			multiply = spec_cfg_bc_pull
 		}
 	}
 }
@@ -225,7 +225,7 @@ spec_rv_bc_it = {
 	value = 0
 	if = {
 		limit = { has_variable = spec_bc_n }
-		add = { value = spec_bc_counted multiply = 0.03 }
+		add = { value = spec_bc_counted multiply = spec_cfg_bc_pull }
 	}
 }
 # what the two Exchanges bring to a whole contest, and a month of it in points (like Liberty Desire's weekly change)
@@ -863,18 +863,18 @@ spec_rv_n_push_it = {
 
 # rivals an Exchange may name, and the Standings it may name them from
 spec_rv_slots = {
-	value = 1
+	value = spec_cfg_rivals_contests_1
 	if = {
 		limit = { var:spec_exch_stand ?= 1 }
-		value = 2
+		value = spec_cfg_rivals_contests_2
 	}
 	if = {
 		limit = { var:spec_exch_stand ?= 2 }
-		value = 4
+		value = spec_cfg_rivals_contests_3
 	}
 	if = {
 		limit = { var:spec_exch_stand ?= 3 }
-		value = 6
+		value = spec_cfg_rivals_contests_4
 	}
 }
 
@@ -885,7 +885,7 @@ spec_rv_focus_sv = {
 		value = var:spec_rv_n_all
 		subtract = 1
 		min = 0
-		multiply = 0.25
+		multiply = spec_cfg_rivals_thin
 		add = 1
 	}
 }
@@ -906,70 +906,72 @@ spec_rv_it_eff = {
 	}
 }
 
-# years into a contest (its clock in months, spec_rv_age_<k> on the side that named the other): from this to scope:target
+# years into a contest (its clock in months, spec_rv_age_<k> on the side that named the other): from this to scope:target.
+# The highest clock that matches (a pair that named each other has two), tried from the top so it stops at the first:
+# ifs in rising order, each overwriting the last, came to the same but always tried all 59 (2026-11-26)
 spec_rv_age_t = {
 	value = 0
 	if = {
 		limit = { exists = scope:target }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_1 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_1 target = prev } } } } value = 1 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_2 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_2 target = prev } } } } value = 2 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_3 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_3 target = prev } } } } value = 3 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_4 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_4 target = prev } } } } value = 4 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_5 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_5 target = prev } } } } value = 5 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_6 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_6 target = prev } } } } value = 6 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_7 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_7 target = prev } } } } value = 7 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_8 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_8 target = prev } } } } value = 8 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_9 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_9 target = prev } } } } value = 9 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_10 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_10 target = prev } } } } value = 10 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_11 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_11 target = prev } } } } value = 11 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_12 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_12 target = prev } } } } value = 12 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_13 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_13 target = prev } } } } value = 13 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_14 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_14 target = prev } } } } value = 14 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_15 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_15 target = prev } } } } value = 15 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_16 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_16 target = prev } } } } value = 16 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_17 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_17 target = prev } } } } value = 17 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_18 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_18 target = prev } } } } value = 18 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_19 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_19 target = prev } } } } value = 19 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_20 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_20 target = prev } } } } value = 20 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_21 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_21 target = prev } } } } value = 21 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_22 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_22 target = prev } } } } value = 22 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_23 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_23 target = prev } } } } value = 23 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_24 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_24 target = prev } } } } value = 24 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_25 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_25 target = prev } } } } value = 25 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_26 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_26 target = prev } } } } value = 26 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_27 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_27 target = prev } } } } value = 27 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_28 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_28 target = prev } } } } value = 28 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_29 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_29 target = prev } } } } value = 29 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_30 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_30 target = prev } } } } value = 30 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_31 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_31 target = prev } } } } value = 31 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_32 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_32 target = prev } } } } value = 32 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_33 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_33 target = prev } } } } value = 33 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_34 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_34 target = prev } } } } value = 34 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_35 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_35 target = prev } } } } value = 35 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_36 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_36 target = prev } } } } value = 36 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_37 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_37 target = prev } } } } value = 37 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_38 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_38 target = prev } } } } value = 38 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_39 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_39 target = prev } } } } value = 39 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_40 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_40 target = prev } } } } value = 40 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_41 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_41 target = prev } } } } value = 41 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_42 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_42 target = prev } } } } value = 42 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_43 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_43 target = prev } } } } value = 43 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_44 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_44 target = prev } } } } value = 44 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_45 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_45 target = prev } } } } value = 45 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_46 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_46 target = prev } } } } value = 46 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_47 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_47 target = prev } } } } value = 47 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_48 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_48 target = prev } } } } value = 48 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_49 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_49 target = prev } } } } value = 49 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_50 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_50 target = prev } } } } value = 50 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_51 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_51 target = prev } } } } value = 51 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_52 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_52 target = prev } } } } value = 52 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_53 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_53 target = prev } } } } value = 53 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_54 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_54 target = prev } } } } value = 54 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_55 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_55 target = prev } } } } value = 55 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_56 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_56 target = prev } } } } value = 56 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_57 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_57 target = prev } } } } value = 57 }
-		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_58 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_58 target = prev } } } } value = 58 }
 		if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_59 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_59 target = prev } } } } value = 59 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_58 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_58 target = prev } } } } value = 58 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_57 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_57 target = prev } } } } value = 57 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_56 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_56 target = prev } } } } value = 56 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_55 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_55 target = prev } } } } value = 55 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_54 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_54 target = prev } } } } value = 54 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_53 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_53 target = prev } } } } value = 53 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_52 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_52 target = prev } } } } value = 52 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_51 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_51 target = prev } } } } value = 51 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_50 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_50 target = prev } } } } value = 50 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_49 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_49 target = prev } } } } value = 49 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_48 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_48 target = prev } } } } value = 48 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_47 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_47 target = prev } } } } value = 47 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_46 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_46 target = prev } } } } value = 46 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_45 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_45 target = prev } } } } value = 45 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_44 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_44 target = prev } } } } value = 44 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_43 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_43 target = prev } } } } value = 43 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_42 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_42 target = prev } } } } value = 42 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_41 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_41 target = prev } } } } value = 41 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_40 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_40 target = prev } } } } value = 40 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_39 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_39 target = prev } } } } value = 39 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_38 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_38 target = prev } } } } value = 38 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_37 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_37 target = prev } } } } value = 37 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_36 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_36 target = prev } } } } value = 36 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_35 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_35 target = prev } } } } value = 35 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_34 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_34 target = prev } } } } value = 34 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_33 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_33 target = prev } } } } value = 33 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_32 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_32 target = prev } } } } value = 32 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_31 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_31 target = prev } } } } value = 31 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_30 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_30 target = prev } } } } value = 30 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_29 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_29 target = prev } } } } value = 29 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_28 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_28 target = prev } } } } value = 28 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_27 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_27 target = prev } } } } value = 27 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_26 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_26 target = prev } } } } value = 26 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_25 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_25 target = prev } } } } value = 25 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_24 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_24 target = prev } } } } value = 24 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_23 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_23 target = prev } } } } value = 23 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_22 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_22 target = prev } } } } value = 22 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_21 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_21 target = prev } } } } value = 21 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_20 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_20 target = prev } } } } value = 20 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_19 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_19 target = prev } } } } value = 19 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_18 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_18 target = prev } } } } value = 18 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_17 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_17 target = prev } } } } value = 17 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_16 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_16 target = prev } } } } value = 16 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_15 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_15 target = prev } } } } value = 15 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_14 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_14 target = prev } } } } value = 14 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_13 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_13 target = prev } } } } value = 13 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_12 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_12 target = prev } } } } value = 12 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_11 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_11 target = prev } } } } value = 11 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_10 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_10 target = prev } } } } value = 10 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_9 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_9 target = prev } } } } value = 9 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_8 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_8 target = prev } } } } value = 8 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_7 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_7 target = prev } } } } value = 7 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_6 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_6 target = prev } } } } value = 6 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_5 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_5 target = prev } } } } value = 5 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_4 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_4 target = prev } } } } value = 4 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_3 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_3 target = prev } } } } value = 3 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_2 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_2 target = prev } } } } value = 2 }
+		else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_1 target = scope:target } scope:target = { is_target_in_variable_list = { name = spec_rv_age_1 target = prev } } } } value = 1 }
 	}
 	divide = 12
 }
@@ -977,92 +979,92 @@ spec_rv_age_t = {
 # the same from scope:spec_rival_me to this (a player's rows)
 spec_rv_age_m = {
 	value = 0
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_1 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_1 target = prev } } } } value = 1 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_2 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_2 target = prev } } } } value = 2 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_3 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_3 target = prev } } } } value = 3 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_4 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_4 target = prev } } } } value = 4 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_5 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_5 target = prev } } } } value = 5 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_6 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_6 target = prev } } } } value = 6 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_7 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_7 target = prev } } } } value = 7 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_8 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_8 target = prev } } } } value = 8 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_9 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_9 target = prev } } } } value = 9 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_10 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_10 target = prev } } } } value = 10 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_11 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_11 target = prev } } } } value = 11 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_12 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_12 target = prev } } } } value = 12 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_13 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_13 target = prev } } } } value = 13 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_14 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_14 target = prev } } } } value = 14 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_15 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_15 target = prev } } } } value = 15 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_16 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_16 target = prev } } } } value = 16 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_17 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_17 target = prev } } } } value = 17 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_18 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_18 target = prev } } } } value = 18 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_19 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_19 target = prev } } } } value = 19 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_20 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_20 target = prev } } } } value = 20 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_21 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_21 target = prev } } } } value = 21 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_22 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_22 target = prev } } } } value = 22 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_23 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_23 target = prev } } } } value = 23 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_24 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_24 target = prev } } } } value = 24 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_25 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_25 target = prev } } } } value = 25 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_26 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_26 target = prev } } } } value = 26 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_27 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_27 target = prev } } } } value = 27 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_28 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_28 target = prev } } } } value = 28 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_29 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_29 target = prev } } } } value = 29 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_30 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_30 target = prev } } } } value = 30 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_31 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_31 target = prev } } } } value = 31 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_32 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_32 target = prev } } } } value = 32 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_33 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_33 target = prev } } } } value = 33 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_34 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_34 target = prev } } } } value = 34 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_35 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_35 target = prev } } } } value = 35 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_36 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_36 target = prev } } } } value = 36 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_37 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_37 target = prev } } } } value = 37 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_38 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_38 target = prev } } } } value = 38 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_39 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_39 target = prev } } } } value = 39 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_40 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_40 target = prev } } } } value = 40 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_41 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_41 target = prev } } } } value = 41 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_42 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_42 target = prev } } } } value = 42 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_43 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_43 target = prev } } } } value = 43 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_44 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_44 target = prev } } } } value = 44 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_45 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_45 target = prev } } } } value = 45 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_46 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_46 target = prev } } } } value = 46 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_47 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_47 target = prev } } } } value = 47 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_48 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_48 target = prev } } } } value = 48 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_49 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_49 target = prev } } } } value = 49 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_50 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_50 target = prev } } } } value = 50 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_51 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_51 target = prev } } } } value = 51 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_52 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_52 target = prev } } } } value = 52 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_53 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_53 target = prev } } } } value = 53 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_54 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_54 target = prev } } } } value = 54 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_55 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_55 target = prev } } } } value = 55 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_56 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_56 target = prev } } } } value = 56 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_57 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_57 target = prev } } } } value = 57 }
-	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_58 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_58 target = prev } } } } value = 58 }
 	if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_59 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_59 target = prev } } } } value = 59 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_58 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_58 target = prev } } } } value = 58 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_57 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_57 target = prev } } } } value = 57 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_56 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_56 target = prev } } } } value = 56 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_55 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_55 target = prev } } } } value = 55 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_54 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_54 target = prev } } } } value = 54 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_53 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_53 target = prev } } } } value = 53 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_52 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_52 target = prev } } } } value = 52 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_51 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_51 target = prev } } } } value = 51 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_50 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_50 target = prev } } } } value = 50 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_49 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_49 target = prev } } } } value = 49 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_48 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_48 target = prev } } } } value = 48 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_47 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_47 target = prev } } } } value = 47 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_46 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_46 target = prev } } } } value = 46 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_45 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_45 target = prev } } } } value = 45 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_44 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_44 target = prev } } } } value = 44 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_43 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_43 target = prev } } } } value = 43 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_42 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_42 target = prev } } } } value = 42 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_41 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_41 target = prev } } } } value = 41 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_40 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_40 target = prev } } } } value = 40 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_39 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_39 target = prev } } } } value = 39 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_38 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_38 target = prev } } } } value = 38 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_37 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_37 target = prev } } } } value = 37 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_36 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_36 target = prev } } } } value = 36 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_35 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_35 target = prev } } } } value = 35 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_34 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_34 target = prev } } } } value = 34 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_33 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_33 target = prev } } } } value = 33 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_32 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_32 target = prev } } } } value = 32 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_31 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_31 target = prev } } } } value = 31 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_30 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_30 target = prev } } } } value = 30 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_29 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_29 target = prev } } } } value = 29 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_28 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_28 target = prev } } } } value = 28 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_27 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_27 target = prev } } } } value = 27 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_26 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_26 target = prev } } } } value = 26 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_25 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_25 target = prev } } } } value = 25 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_24 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_24 target = prev } } } } value = 24 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_23 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_23 target = prev } } } } value = 23 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_22 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_22 target = prev } } } } value = 22 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_21 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_21 target = prev } } } } value = 21 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_20 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_20 target = prev } } } } value = 20 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_19 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_19 target = prev } } } } value = 19 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_18 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_18 target = prev } } } } value = 18 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_17 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_17 target = prev } } } } value = 17 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_16 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_16 target = prev } } } } value = 16 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_15 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_15 target = prev } } } } value = 15 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_14 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_14 target = prev } } } } value = 14 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_13 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_13 target = prev } } } } value = 13 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_12 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_12 target = prev } } } } value = 12 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_11 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_11 target = prev } } } } value = 11 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_10 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_10 target = prev } } } } value = 10 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_9 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_9 target = prev } } } } value = 9 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_8 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_8 target = prev } } } } value = 8 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_7 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_7 target = prev } } } } value = 7 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_6 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_6 target = prev } } } } value = 6 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_5 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_5 target = prev } } } } value = 5 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_4 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_4 target = prev } } } } value = 4 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_3 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_3 target = prev } } } } value = 3 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_2 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_2 target = prev } } } } value = 2 }
+	else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_1 target = scope:spec_rival_me } scope:spec_rival_me = { is_target_in_variable_list = { name = spec_rv_age_1 target = prev } } } } value = 1 }
 	divide = 12
 }
 
 spec_rv_reach_lo = {
 	value = var:spec_exch_stand
-	subtract = 1
+	subtract = spec_cfg_rivals_reach
 }
 
 spec_rv_reach_hi = {
 	value = var:spec_exch_stand
-	add = 1
+	add = spec_cfg_rivals_reach
 }
 
 # influence maintenance of rivalling this country, by its Standing (none counts as the lowest)
 spec_rv_tier_cost = {
-	value = 25
+	value = spec_cfg_rivals_upkeep_1
 	if = {
 		limit = { has_variable = spec_exch_stand var:spec_exch_stand = 1 }
-		value = 50
+		value = spec_cfg_rivals_upkeep_2
 	}
 	if = {
 		limit = { has_variable = spec_exch_stand var:spec_exch_stand = 2 }
-		value = 100
+		value = spec_cfg_rivals_upkeep_3
 	}
 	if = {
 		limit = { has_variable = spec_exch_stand var:spec_exch_stand = 3 }
-		value = 150
+		value = spec_cfg_rivals_upkeep_4
 	}
 }
 
@@ -1079,10 +1081,11 @@ spec_rv_upkeep_total = {
 	}
 }
 
-# the AI's pick, in a candidate against scope:spec_rival_me (the AI): its side of the bar, plus the bigger prize of
-# beating a higher Standing (rivals' spec_rv_stake)
+# the AI's pick, in a candidate against scope:spec_rival_me (the AI): its side of the bar (spec_rv_edge, which
+# spec_rv_ai_pick works out once a look for each it may name, spec_rv_ai_e), plus the bigger prize of beating a higher
+# Standing (rivals' spec_rv_stake)
 spec_rv_ai_pick_v = {
-	value = spec_rv_edge
+	value = var:spec_rv_ai_e
 	add = {
 		value = var:spec_exch_stand
 		subtract = scope:spec_rival_me.var:spec_exch_stand

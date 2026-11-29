@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 STORE = HERE / "i18n"
 MOD = Path(os.environ.get("SPEC_MOD_OUT") or HERE.parent / "mod")  # SPEC_MOD_OUT: the side build, as in generate.py
-GAME = Path("G:/SteamLibrary/steamapps/common/Victoria 3/game")
+from game_path import GAME
 LANGUAGES = ["braz_por", "french", "german", "japanese", "korean", "polish", "russian", "simp_chinese", "spanish", "turkish"]
 ENTRY = re.compile(r'^\s+([A-Za-z0-9_.\-]+):\d*\s+"(.*)"\s*$')
 NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?![A-Za-z\d])")
@@ -216,7 +216,8 @@ def pick(table, key, masked, past):
     if (text := table.get(string_id(masked))) is not None:
         return text, "own"
     for i in reversed(past.get(key, [])):
-        if (text := table.get(i)) is not None and not problems(masked, text):
+        # fit_icons: one translated from the English with its concept icons (the source export) fits the plain English too
+        if (text := table.get(i)) is not None and not problems(masked, text := fit_icons(text, masked)):
             return text, "outdated"
     return None, "missing"
 

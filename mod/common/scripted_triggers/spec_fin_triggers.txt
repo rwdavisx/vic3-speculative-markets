@@ -1,0 +1,9 @@
+﻿spec_has_fin = {
+	OR = {
+		has_trait = spec_financier_1
+		has_trait = spec_financier_2
+		has_trait = spec_financier_3
+		has_trait = spec_financier_4
+		has_trait = spec_financier_5
+	}
+}

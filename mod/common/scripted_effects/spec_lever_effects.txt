@@ -61,41 +61,74 @@
 # the levers' modifiers: the money and Authority ones with their amount as the multiplier, and each lever's
 # throughput on its good's producers; then the tab's figures
 spec_update_levers = {
-	if = {
-		limit = { has_modifier = spec_lever_restrain }
-		remove_modifier = spec_lever_restrain
-	}
 	set_local_variable = { name = spec_lever_n value = spec_lever_levy }
 	if = {
-		limit = { local_var:spec_lever_n > 0 }
-		add_modifier = {
-			name = spec_lever_restrain
-			multiplier = local_var:spec_lever_n
+		limit = {
+			OR = {
+				AND = { local_var:spec_lever_n > 0 NOT = { has_modifier = spec_lever_restrain } }
+				AND = { local_var:spec_lever_n <= 0 has_modifier = spec_lever_restrain }
+				NOT = { has_variable = spec_lm_spec_lever_restrain }
+				NOT = { var:spec_lm_spec_lever_restrain = local_var:spec_lever_n }
+			}
 		}
-	}
-	if = {
-		limit = { has_modifier = spec_lever_encourage }
-		remove_modifier = spec_lever_encourage
+		if = {
+			limit = { has_modifier = spec_lever_restrain }
+			remove_modifier = spec_lever_restrain
+		}
+		if = {
+			limit = { local_var:spec_lever_n > 0 }
+			add_modifier = {
+				name = spec_lever_restrain
+				multiplier = local_var:spec_lever_n
+			}
+		}
+		set_variable = { name = spec_lm_spec_lever_restrain value = local_var:spec_lever_n }
 	}
 	set_local_variable = { name = spec_lever_n value = spec_lever_spend }
 	if = {
-		limit = { local_var:spec_lever_n > 0 }
-		add_modifier = {
-			name = spec_lever_encourage
-			multiplier = local_var:spec_lever_n
+		limit = {
+			OR = {
+				AND = { local_var:spec_lever_n > 0 NOT = { has_modifier = spec_lever_encourage } }
+				AND = { local_var:spec_lever_n <= 0 has_modifier = spec_lever_encourage }
+				NOT = { has_variable = spec_lm_spec_lever_encourage }
+				NOT = { var:spec_lm_spec_lever_encourage = local_var:spec_lever_n }
+			}
 		}
-	}
-	if = {
-		limit = { has_modifier = spec_levers }
-		remove_modifier = spec_levers
+		if = {
+			limit = { has_modifier = spec_lever_encourage }
+			remove_modifier = spec_lever_encourage
+		}
+		if = {
+			limit = { local_var:spec_lever_n > 0 }
+			add_modifier = {
+				name = spec_lever_encourage
+				multiplier = local_var:spec_lever_n
+			}
+		}
+		set_variable = { name = spec_lm_spec_lever_encourage value = local_var:spec_lever_n }
 	}
 	set_local_variable = { name = spec_lever_n value = spec_lever_authority }
 	if = {
-		limit = { local_var:spec_lever_n > 0 }
-		add_modifier = {
-			name = spec_levers
-			multiplier = local_var:spec_lever_n
+		limit = {
+			OR = {
+				AND = { local_var:spec_lever_n > 0 NOT = { has_modifier = spec_levers } }
+				AND = { local_var:spec_lever_n <= 0 has_modifier = spec_levers }
+				NOT = { has_variable = spec_lm_spec_levers }
+				NOT = { var:spec_lm_spec_levers = local_var:spec_lever_n }
+			}
 		}
+		if = {
+			limit = { has_modifier = spec_levers }
+			remove_modifier = spec_levers
+		}
+		if = {
+			limit = { local_var:spec_lever_n > 0 }
+			add_modifier = {
+				name = spec_levers
+				multiplier = local_var:spec_lever_n
+			}
+		}
+		set_variable = { name = spec_lm_spec_levers value = local_var:spec_lever_n }
 	}
 	if = {
 		limit = { has_modifier = spec_lever_encourage_industry }
@@ -106,16 +139,15 @@ spec_update_levers = {
 		remove_modifier = spec_lever_encourage_land
 	}
 	if = {
-		limit = { has_variable = spec_conf }
+		limit = {
+			has_variable = spec_conf
+			NOT = { AND = { has_local_variable = spec_bp_clean local_var:spec_bp_clean = var:spec_conf } }
+		}
 		spec_bp_refresh = yes
+		if = { limit = { has_local_variable = spec_bp_clean } set_local_variable = { name = spec_bp_clean value = var:spec_conf } }
 	}
 	if = {
-		limit = {
-			OR = {
-				is_player = yes
-				market ?= { owner ?= root }
-			}
-		}
+		limit = { spec_tab_shown = yes }
 		spec_lever_ui = { G = aeroplanes }
 		spec_lever_ui = { G = ammunition }
 		spec_lever_ui = { G = artillery }
@@ -182,10 +214,11 @@ spec_lever_flip = {
 	else = {
 		set_variable = { name = spec_$KIND$_$G$ value = 1 }
 		set_variable = spec_lever_pending_$G$
-		set_variable = { name = spec_lever_grace_$G$ days = 7 }
+		set_variable = { name = spec_lever_grace_$G$ days = spec_cfg_levers_grace_days }
 	}
 	# either way the good's levers wait (WAIT_MONTHS), after a few days to change our mind
-	set_variable = { name = spec_lever_wait_$G$ value = 3 }
+	set_variable = { name = spec_lever_wait_$G$ value = spec_cfg_levers_wait_months }
+	if = { limit = { has_local_variable = spec_bp_clean } remove_local_variable = spec_bp_clean }
 }
 
 # from the scripted GUIs: switch lever KIND on or off for scope:spec_good

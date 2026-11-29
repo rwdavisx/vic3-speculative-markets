@@ -29,22 +29,22 @@ LAX_PANIC = tuning.get("LAX_PANIC", 0.4)             # the share of spec_lax los
 LAX_PANIC_RESCUED = tuning.get("LAX_PANIC_RESCUED", 0.5)  # the part of that lesson rescued banks still learn (2026-11-24; was none)
 LAX_SOBER_YEARS = tuning.get("LAX_SOBER_YEARS", 20)  # while Bad Debts last, spec_lax falls 1 / this a year; twice that under Tight (2026-11-24; it held still)
 SOBER_STEP = 1 / (12 * LAX_SOBER_YEARS)
-LAX_SCALE = 2  # the drift is x LAX_SCALE x (1 - spec_lax), a boom's ending x LAX_SCALE x spec_lax: x1 at Sound (0.5)
+LAX_SCALE = tuning.get("CYCLE_LAX_SCALE", 2)  # the drift is x LAX_SCALE x (1 - spec_lax), a boom's ending x LAX_SCALE x spec_lax: x1 at Sound (0.5)
 # what the two ends do, against the middle (Sound): credit lent, the share of it lent into booms, a rescue's cost
 LAX_CREDIT = tuning.get("LAX_CREDIT", 0.25)
 LAX_PULL = tuning.get("LAX_PULL", 0.5)
 LAX_COST = tuning.get("LAX_COST", 0.5)
 LAX_RECALL = tuning.get("LAX_RECALL", 0.3)  # the share of credit a panic calls back: 1.2 made it x0.7 Strict to x1.3 Reckless, was a flat 50%
 LAX_BADSTOP = tuning.get("LAX_BADSTOP", 0.5)  # the Bad Debts that stop lending: x0.5 Strict to x1.5 Reckless (1.2; any Bad Debts stopped it)
-LAX_CUTS = [0.2, 0.4, 0.6, 0.8]
+LAX_CUTS = tuning.get("CYCLE_LAX_CUTS", [0.2, 0.4, 0.6, 0.8])
 SOUND_MID = (LAX_CUTS[1] + LAX_CUTS[2]) / 2
 LAX_WORDS = ["Strict", "Cautious", "Sound", "Lax", "Reckless"]
 
 BB_STEP = tuning.get("BB_STEP", 0.1)      # construction efficiency an industry gains with every good Eager; twice it, its most, with every good Feverish
-BB_FULL = 0.03                            # an industry smaller than this share of our trade gains less, in proportion
+BB_FULL = tuning.get("CYCLE_BB_FULL", 0.03)                            # an industry smaller than this share of our trade gains less, in proportion
 OVER_PER = tuning.get("OVER_PER", 0.5)    # a boom's ending is this much harder for supply doubled since it began
 OVER_SHOWN = 0.05
-BURN_LEVEL = 3  # a state is hit where one of the good's buildings is at least this big
+BURN_LEVEL = tuning.get("CYCLE_BURN_LEVEL", 3)  # a state is hit where one of the good's buildings is at least this big
 
 # the building groups vanilla has a construction-efficiency modifier for; services, power and the arts have none
 BUILD_GROUPS = ["agriculture", "extraction", "heavy_industry", "infrastructure", "light_industry", "military_industry",
@@ -70,7 +70,12 @@ def setup(game, sells, upgrades):
         return zip(parts[1::2], parts[2::2])
     field = lambda body, key: (re.search(rf"^\t{key}\s*=\s*(\w+)", body, re.M) or [None, None])[1]
     parent = {name: field(body, "parent_group") for name, body in blocks("common/building_groups")}
-    group = {name: field(body, "building_group") for name, body in blocks("common/buildings")}
+    group = {}
+    for name, body in blocks("common/buildings"):
+        # an INJECT:/TRY_INJECT: block without building_group (Tech & Res adds PMs to 46 vanilla buildings this way)
+        # keeps the building's earlier group instead of wiping it
+        if (g := field(body, "building_group")) or name not in group:
+            group[name] = g
     _GROUPS.clear()
     _MAKERS.clear()
 
@@ -174,8 +179,9 @@ def _bump(by, t):
     return f"{t}set_variable = {{ name = spec_lax value = {{ value = var:spec_lax {how} }} }}\n"
 
 
-def monthly(t="\t\t\t"):
-    """Once a month, after the goods' interest and the month's confidence losses are worked out."""
+def monthly(t="\t\t\t", light=False):
+    """Once a month, after the goods' interest and the month's confidence losses are worked out. light
+    (generate.PROVINCIAL_LIGHT): the boom construction part runs only in a full market (spec_light unset)."""
     if not ON:
         return ""
     a = (f"{t}# lending standards and boom construction (cycle.py)\n"
@@ -196,15 +202,24 @@ def monthly(t="\t\t\t"):
          # spec_c_crash and spec_c_restrain are the month's loss from booms ending and wound down, negative numbers
          f"{t}change_variable = {{ name = spec_lax add = {{ value = var:spec_c_crash add = var:spec_c_restrain multiply = {LAX_PER_CONF * LAX_SCALE:g} multiply = var:spec_lax }} }}\n"
          f"{t}set_variable = {{ name = spec_lax value = {{ value = var:spec_lax min = 0 max = 1 }} }}\n")
-    b = "".join(
-        f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_bbv_{grp} }} }}\n"
-        f"{t}\tset_variable = {{ name = spec_bbv_{grp} value = 0 }}\n{t}}}\n"
-        f"{t}set_local_variable = {{ name = spec_bb_now value = spec_bb_{grp} }}\n"
-        f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ var:spec_bbv_{grp} = local_var:spec_bb_now }} }}\n"
-        f"{t}\tif = {{\n{t}\t\tlimit = {{ has_modifier = spec_boom_build_{grp} }}\n{t}\t\tremove_modifier = spec_boom_build_{grp}\n{t}\t}}\n"
-        f"{t}\tif = {{\n{t}\t\tlimit = {{ local_var:spec_bb_now > 0 }}\n"
-        f"{t}\t\tadd_modifier = {{ name = spec_boom_build_{grp} multiplier = local_var:spec_bb_now }}\n{t}\t}}\n"
-        f"{t}\tset_variable = {{ name = spec_bbv_{grp} value = local_var:spec_bb_now }}\n{t}}}\n" for grp in _GROUPS)
+    def build(t, now):
+        """Each industry's boom construction modifier, at `now` (a line setting local spec_bb_now)."""
+        return "".join(
+            f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_bbv_{grp} }} }}\n"
+            f"{t}\tset_variable = {{ name = spec_bbv_{grp} value = 0 }}\n{t}}}\n"
+            + now(t, grp) +
+            f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ var:spec_bbv_{grp} = local_var:spec_bb_now }} }}\n"
+            f"{t}\tif = {{\n{t}\t\tlimit = {{ has_modifier = spec_boom_build_{grp} }}\n{t}\t\tremove_modifier = spec_boom_build_{grp}\n{t}\t}}\n"
+            f"{t}\tif = {{\n{t}\t\tlimit = {{ local_var:spec_bb_now > 0 }}\n"
+            f"{t}\t\tadd_modifier = {{ name = spec_boom_build_{grp} multiplier = local_var:spec_bb_now }}\n{t}\t}}\n"
+            f"{t}\tset_variable = {{ name = spec_bbv_{grp} value = local_var:spec_bb_now }}\n{t}}}\n" for grp in _GROUPS)
+    b = build(t, lambda t, grp: f"{t}set_local_variable = {{ name = spec_bb_now value = spec_bb_{grp} }}\n")
+    if light:  # a light market has no booms: its boom construction is its donor's (generate.LIGHT_STANDIN, scope:spec_donor)
+        donor = build(t + "\t", lambda t, grp: (
+            f"{t}set_local_variable = {{ name = spec_bb_now value = 0 }}\n"
+            f"{t}if = {{\n{t}\tlimit = {{ exists = scope:spec_donor scope:spec_donor = {{ has_variable = spec_bbv_{grp} }} }}\n"
+            f"{t}\tset_local_variable = {{ name = spec_bb_now value = scope:spec_donor.var:spec_bbv_{grp} }}\n{t}}}\n"))
+        b = f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_light }} }}\n{build(t + chr(9), lambda t, grp: f'{t}set_local_variable = {{ name = spec_bb_now value = spec_bb_{grp} }}' + chr(10))}{t}}}\n{t}else = {{\n{donor}{t}}}\n"
     return a + b
 
 

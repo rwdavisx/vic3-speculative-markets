@@ -743,7 +743,7 @@ spec_update_companies = {
 			limit = {
 				OR = {
 					NOT = { has_variable = spec_investor_on }
-					var:spec_ia_n >= 3
+					var:spec_ia_n >= spec_cfg_companies_sweep
 				}
 			}
 			set_local_variable = { name = spec_ia_all value = 1 }
@@ -752,7 +752,7 @@ spec_update_companies = {
 			limit = {
 				OR = {
 					NOT = { has_variable = spec_investor_on }
-					var:spec_ia_n >= 3
+					var:spec_ia_n >= spec_cfg_companies_sweep
 					NOT = { has_variable = spec_ia_aeroplanes } NOT = { var:spec_ia_aeroplanes = var:spec_word_aeroplanes } NOT = { has_variable = spec_ia_ammunition } NOT = { var:spec_ia_ammunition = var:spec_word_ammunition } NOT = { has_variable = spec_ia_artillery } NOT = { var:spec_ia_artillery = var:spec_word_artillery } NOT = { has_variable = spec_ia_automobiles } NOT = { var:spec_ia_automobiles = var:spec_word_automobiles } NOT = { has_variable = spec_ia_clippers } NOT = { var:spec_ia_clippers = var:spec_word_clippers } NOT = { has_variable = spec_ia_clothes } NOT = { var:spec_ia_clothes = var:spec_word_clothes } NOT = { has_variable = spec_ia_coal } NOT = { var:spec_ia_coal = var:spec_word_coal } NOT = { has_variable = spec_ia_coffee } NOT = { var:spec_ia_coffee = var:spec_word_coffee } NOT = { has_variable = spec_ia_copper } NOT = { var:spec_ia_copper = var:spec_word_copper } NOT = { has_variable = spec_ia_dye } NOT = { var:spec_ia_dye = var:spec_word_dye } NOT = { has_variable = spec_ia_electricity } NOT = { var:spec_ia_electricity = var:spec_word_electricity } NOT = { has_variable = spec_ia_engines } NOT = { var:spec_ia_engines = var:spec_word_engines } NOT = { has_variable = spec_ia_explosives } NOT = { var:spec_ia_explosives = var:spec_word_explosives } NOT = { has_variable = spec_ia_fabric } NOT = { var:spec_ia_fabric = var:spec_word_fabric } NOT = { has_variable = spec_ia_fertilizer } NOT = { var:spec_ia_fertilizer = var:spec_word_fertilizer } NOT = { has_variable = spec_ia_fine_art } NOT = { var:spec_ia_fine_art = var:spec_word_fine_art } NOT = { has_variable = spec_ia_fish } NOT = { var:spec_ia_fish = var:spec_word_fish } NOT = { has_variable = spec_ia_furniture } NOT = { var:spec_ia_furniture = var:spec_word_furniture } NOT = { has_variable = spec_ia_glass } NOT = { var:spec_ia_glass = var:spec_word_glass } NOT = { has_variable = spec_ia_grain } NOT = { var:spec_ia_grain = var:spec_word_grain } NOT = { has_variable = spec_ia_groceries } NOT = { var:spec_ia_groceries = var:spec_word_groceries } NOT = { has_variable = spec_ia_iron } NOT = { var:spec_ia_iron = var:spec_word_iron } NOT = { has_variable = spec_ia_lead } NOT = { var:spec_ia_lead = var:spec_word_lead } NOT = { has_variable = spec_ia_liquor } NOT = { var:spec_ia_liquor = var:spec_word_liquor } NOT = { has_variable = spec_ia_luxury_clothes } NOT = { var:spec_ia_luxury_clothes = var:spec_word_luxury_clothes } NOT = { has_variable = spec_ia_luxury_furniture } NOT = { var:spec_ia_luxury_furniture = var:spec_word_luxury_furniture } NOT = { has_variable = spec_ia_meat } NOT = { var:spec_ia_meat = var:spec_word_meat } NOT = { has_variable = spec_ia_merchant_marine } NOT = { var:spec_ia_merchant_marine = var:spec_word_merchant_marine } NOT = { has_variable = spec_ia_oil } NOT = { var:spec_ia_oil = var:spec_word_oil } NOT = { has_variable = spec_ia_opium } NOT = { var:spec_ia_opium = var:spec_word_opium } NOT = { has_variable = spec_ia_paper } NOT = { var:spec_ia_paper = var:spec_word_paper } NOT = { has_variable = spec_ia_porcelain } NOT = { var:spec_ia_porcelain = var:spec_word_porcelain } NOT = { has_variable = spec_ia_radios } NOT = { var:spec_ia_radios = var:spec_word_radios } NOT = { has_variable = spec_ia_rubber } NOT = { var:spec_ia_rubber = var:spec_word_rubber } NOT = { has_variable = spec_ia_silk } NOT = { var:spec_ia_silk = var:spec_word_silk } NOT = { has_variable = spec_ia_small_arms } NOT = { var:spec_ia_small_arms = var:spec_word_small_arms } NOT = { has_variable = spec_ia_steamers } NOT = { var:spec_ia_steamers = var:spec_word_steamers } NOT = { has_variable = spec_ia_steel } NOT = { var:spec_ia_steel = var:spec_word_steel } NOT = { has_variable = spec_ia_sugar } NOT = { var:spec_ia_sugar = var:spec_word_sugar } NOT = { has_variable = spec_ia_sulfur } NOT = { var:spec_ia_sulfur = var:spec_word_sulfur } NOT = { has_variable = spec_ia_tanks } NOT = { var:spec_ia_tanks = var:spec_word_tanks } NOT = { has_variable = spec_ia_tea } NOT = { var:spec_ia_tea = var:spec_word_tea } NOT = { has_variable = spec_ia_telephones } NOT = { var:spec_ia_telephones = var:spec_word_telephones } NOT = { has_variable = spec_ia_tobacco } NOT = { var:spec_ia_tobacco = var:spec_word_tobacco } NOT = { has_variable = spec_ia_tools } NOT = { var:spec_ia_tools = var:spec_word_tools } NOT = { has_variable = spec_ia_wine } NOT = { var:spec_ia_wine = var:spec_word_wine }
 				}
 			}
@@ -17660,13 +17660,14 @@ spec_update_companies = {
 			spec_bp_direct = yes
 		}
 		spec_bp_record = yes
+		set_local_variable = { name = spec_bp_clean value = var:spec_conf }  # the totals as of this confidence (CLEAN)
 		set_local_variable = { name = spec_nx_bc value = spec_nx_blue }
 		set_local_variable = { name = spec_bc_cnt value = 0 }
 		every_company = {
 			remove_variable = spec_bc_new
 			remove_variable = spec_bc_wobble
 			if = {
-				limit = { prosperity >= 70 }
+				limit = { prosperity >= spec_cfg_blue_prosper }
 				remove_variable = spec_bc_low
 				if = {
 					limit = { NOT = { has_variable = spec_blue_chip } }
@@ -17676,7 +17677,7 @@ spec_update_companies = {
 					}
 					change_variable = { name = spec_bc_months add = local_var:spec_nx_bc }
 					if = {
-						limit = { var:spec_bc_months >= 12 }
+						limit = { var:spec_bc_months >= spec_cfg_blue_months }
 						set_variable = spec_blue_chip
 						remove_variable = spec_bc_months
 						set_variable = { name = spec_bc_new days = 60 }
@@ -17699,7 +17700,7 @@ spec_update_companies = {
 					if = {
 						limit = {
 							OR = {
-								var:spec_bc_low >= 3
+								var:spec_bc_low >= spec_cfg_blue_lose
 								has_variable = spec_bc_fragile
 							}
 						}
@@ -17751,7 +17752,7 @@ spec_update_companies = {
 			if = {
 				limit = { has_variable = spec_centre_trust }
 				if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
-				set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = { value = local_var:spec_bc_fell multiply = 2 } multiply = spec_exch_loss } min = 0 } }
+				set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = { value = local_var:spec_bc_fell multiply = spec_cfg_bc_fall_trust } multiply = spec_exch_loss } min = 0 } }
 				if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_chips_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
 			}
 			spec_story_conf = { AMOUNT = -3 }
@@ -17770,6 +17771,11 @@ spec_update_companies = {
 		}
 	}
 	else = {
+		spec_clear_companies = yes
+	}
+}
+
+spec_clear_companies = {
 		if = {
 			limit = { has_modifier = spec_company_bust_aeroplanes }
 			remove_modifier = spec_company_bust_aeroplanes
@@ -19501,13 +19507,13 @@ spec_update_companies = {
 			limit = { has_modifier = spec_bc_index }
 			remove_modifier = spec_bc_index
 		}
-	}
 }
 
 # country scope: each good's total, and whether it differs from the one last applied
 spec_bp_values = {
-	set_local_variable = { name = spec_bpv_aeroplanes value = spec_bp_aeroplanes }
-	set_local_variable = { name = spec_bpw_aeroplanes value = spec_bpn_aeroplanes }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_aeroplanes }
+	set_local_variable = { name = spec_bpv_aeroplanes value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_aeroplanes } add = { value = var:spec_bust_aeroplanes multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_aeroplanes value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_aeroplanes value = 0 }
 	if = {
 		limit = {
@@ -19519,8 +19525,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_aeroplanes value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_ammunition value = spec_bp_ammunition }
-	set_local_variable = { name = spec_bpw_ammunition value = spec_bpn_ammunition }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_ammunition }
+	set_local_variable = { name = spec_bpv_ammunition value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_ammunition } add = { value = var:spec_bust_ammunition multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_ammunition value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_ammunition value = 0 }
 	if = {
 		limit = {
@@ -19532,8 +19539,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_ammunition value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_artillery value = spec_bp_artillery }
-	set_local_variable = { name = spec_bpw_artillery value = spec_bpn_artillery }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_artillery }
+	set_local_variable = { name = spec_bpv_artillery value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_artillery } add = { value = var:spec_bust_artillery multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_artillery value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_artillery value = 0 }
 	if = {
 		limit = {
@@ -19545,8 +19553,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_artillery value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_automobiles value = spec_bp_automobiles }
-	set_local_variable = { name = spec_bpw_automobiles value = spec_bpn_automobiles }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_automobiles }
+	set_local_variable = { name = spec_bpv_automobiles value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_automobiles } add = { value = var:spec_bust_automobiles multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_automobiles value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_automobiles value = 0 }
 	if = {
 		limit = {
@@ -19558,8 +19567,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_automobiles value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_clippers value = spec_bp_clippers }
-	set_local_variable = { name = spec_bpw_clippers value = spec_bpn_clippers }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_clippers }
+	set_local_variable = { name = spec_bpv_clippers value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_clippers } add = { value = var:spec_bust_clippers multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_clippers value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_clippers value = 0 }
 	if = {
 		limit = {
@@ -19571,8 +19581,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_clippers value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_clothes value = spec_bp_clothes }
-	set_local_variable = { name = spec_bpw_clothes value = spec_bpn_clothes }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_clothes }
+	set_local_variable = { name = spec_bpv_clothes value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_clothes } add = { value = var:spec_bust_clothes multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_clothes value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_clothes value = 0 }
 	if = {
 		limit = {
@@ -19584,8 +19595,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_clothes value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_coal value = spec_bp_coal }
-	set_local_variable = { name = spec_bpw_coal value = spec_bpn_coal }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_coal }
+	set_local_variable = { name = spec_bpv_coal value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_coal } add = { value = var:spec_bust_coal multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_coal value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_coal value = 0 }
 	if = {
 		limit = {
@@ -19597,8 +19609,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_coal value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_coffee value = spec_bp_coffee }
-	set_local_variable = { name = spec_bpw_coffee value = spec_bpn_coffee }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_coffee }
+	set_local_variable = { name = spec_bpv_coffee value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_coffee } add = { value = var:spec_bust_coffee multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_coffee value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_coffee value = 0 }
 	if = {
 		limit = {
@@ -19610,8 +19623,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_coffee value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_copper value = spec_bp_copper }
-	set_local_variable = { name = spec_bpw_copper value = spec_bpn_copper }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_copper }
+	set_local_variable = { name = spec_bpv_copper value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_copper } add = { value = var:spec_bust_copper multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_copper value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_copper value = 0 }
 	if = {
 		limit = {
@@ -19623,8 +19637,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_copper value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_dye value = spec_bp_dye }
-	set_local_variable = { name = spec_bpw_dye value = spec_bpn_dye }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_dye }
+	set_local_variable = { name = spec_bpv_dye value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_dye } add = { value = var:spec_bust_dye multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_dye value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_dye value = 0 }
 	if = {
 		limit = {
@@ -19636,8 +19651,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_dye value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_electricity value = spec_bp_electricity }
-	set_local_variable = { name = spec_bpw_electricity value = spec_bpn_electricity }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_electricity }
+	set_local_variable = { name = spec_bpv_electricity value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_electricity } add = { value = var:spec_bust_electricity multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_electricity value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_electricity value = 0 }
 	if = {
 		limit = {
@@ -19649,8 +19665,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_electricity value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_engines value = spec_bp_engines }
-	set_local_variable = { name = spec_bpw_engines value = spec_bpn_engines }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_engines }
+	set_local_variable = { name = spec_bpv_engines value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_engines } add = { value = var:spec_bust_engines multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_engines value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_engines value = 0 }
 	if = {
 		limit = {
@@ -19662,8 +19679,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_engines value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_explosives value = spec_bp_explosives }
-	set_local_variable = { name = spec_bpw_explosives value = spec_bpn_explosives }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_explosives }
+	set_local_variable = { name = spec_bpv_explosives value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_explosives } add = { value = var:spec_bust_explosives multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_explosives value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_explosives value = 0 }
 	if = {
 		limit = {
@@ -19675,8 +19693,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_explosives value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_fabric value = spec_bp_fabric }
-	set_local_variable = { name = spec_bpw_fabric value = spec_bpn_fabric }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_fabric }
+	set_local_variable = { name = spec_bpv_fabric value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_fabric } add = { value = var:spec_bust_fabric multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_fabric value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_fabric value = 0 }
 	if = {
 		limit = {
@@ -19688,8 +19707,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_fabric value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_fertilizer value = spec_bp_fertilizer }
-	set_local_variable = { name = spec_bpw_fertilizer value = spec_bpn_fertilizer }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_fertilizer }
+	set_local_variable = { name = spec_bpv_fertilizer value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_fertilizer } add = { value = var:spec_bust_fertilizer multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_fertilizer value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_fertilizer value = 0 }
 	if = {
 		limit = {
@@ -19701,8 +19721,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_fertilizer value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_fine_art value = spec_bp_fine_art }
-	set_local_variable = { name = spec_bpw_fine_art value = spec_bpn_fine_art }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_fine_art }
+	set_local_variable = { name = spec_bpv_fine_art value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_fine_art } add = { value = var:spec_bust_fine_art multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_fine_art value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_fine_art value = 0 }
 	if = {
 		limit = {
@@ -19714,8 +19735,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_fine_art value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_fish value = spec_bp_fish }
-	set_local_variable = { name = spec_bpw_fish value = spec_bpn_fish }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_fish }
+	set_local_variable = { name = spec_bpv_fish value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_fish } add = { value = var:spec_bust_fish multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_fish value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_fish value = 0 }
 	if = {
 		limit = {
@@ -19727,8 +19749,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_fish value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_furniture value = spec_bp_furniture }
-	set_local_variable = { name = spec_bpw_furniture value = spec_bpn_furniture }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_furniture }
+	set_local_variable = { name = spec_bpv_furniture value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_furniture } add = { value = var:spec_bust_furniture multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_furniture value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_furniture value = 0 }
 	if = {
 		limit = {
@@ -19740,8 +19763,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_furniture value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_glass value = spec_bp_glass }
-	set_local_variable = { name = spec_bpw_glass value = spec_bpn_glass }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_glass }
+	set_local_variable = { name = spec_bpv_glass value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_glass } add = { value = var:spec_bust_glass multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_glass value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_glass value = 0 }
 	if = {
 		limit = {
@@ -19753,8 +19777,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_glass value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_grain value = spec_bp_grain }
-	set_local_variable = { name = spec_bpw_grain value = spec_bpn_grain }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_grain }
+	set_local_variable = { name = spec_bpv_grain value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_grain } add = { value = var:spec_bust_grain multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_grain value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_grain value = 0 }
 	if = {
 		limit = {
@@ -19766,8 +19791,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_grain value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_groceries value = spec_bp_groceries }
-	set_local_variable = { name = spec_bpw_groceries value = spec_bpn_groceries }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_groceries }
+	set_local_variable = { name = spec_bpv_groceries value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_groceries } add = { value = var:spec_bust_groceries multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_groceries value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_groceries value = 0 }
 	if = {
 		limit = {
@@ -19779,8 +19805,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_groceries value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_hardwood value = spec_bp_hardwood }
-	set_local_variable = { name = spec_bpw_hardwood value = spec_bpn_hardwood }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_hardwood }
+	set_local_variable = { name = spec_bpv_hardwood value = { value = local_var:spec_bpr_now round = yes } }
+	set_local_variable = { name = spec_bpw_hardwood value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_hardwood value = 0 }
 	if = {
 		limit = {
@@ -19792,8 +19819,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_hardwood value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_iron value = spec_bp_iron }
-	set_local_variable = { name = spec_bpw_iron value = spec_bpn_iron }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_iron }
+	set_local_variable = { name = spec_bpv_iron value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_iron } add = { value = var:spec_bust_iron multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_iron value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_iron value = 0 }
 	if = {
 		limit = {
@@ -19805,8 +19833,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_iron value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_lead value = spec_bp_lead }
-	set_local_variable = { name = spec_bpw_lead value = spec_bpn_lead }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_lead }
+	set_local_variable = { name = spec_bpv_lead value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_lead } add = { value = var:spec_bust_lead multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_lead value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_lead value = 0 }
 	if = {
 		limit = {
@@ -19818,8 +19847,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_lead value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_liquor value = spec_bp_liquor }
-	set_local_variable = { name = spec_bpw_liquor value = spec_bpn_liquor }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_liquor }
+	set_local_variable = { name = spec_bpv_liquor value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_liquor } add = { value = var:spec_bust_liquor multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_liquor value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_liquor value = 0 }
 	if = {
 		limit = {
@@ -19831,8 +19861,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_liquor value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_luxury_clothes value = spec_bp_luxury_clothes }
-	set_local_variable = { name = spec_bpw_luxury_clothes value = spec_bpn_luxury_clothes }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_luxury_clothes }
+	set_local_variable = { name = spec_bpv_luxury_clothes value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_luxury_clothes } add = { value = var:spec_bust_luxury_clothes multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_luxury_clothes value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_luxury_clothes value = 0 }
 	if = {
 		limit = {
@@ -19844,8 +19875,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_luxury_clothes value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_luxury_furniture value = spec_bp_luxury_furniture }
-	set_local_variable = { name = spec_bpw_luxury_furniture value = spec_bpn_luxury_furniture }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_luxury_furniture }
+	set_local_variable = { name = spec_bpv_luxury_furniture value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_luxury_furniture } add = { value = var:spec_bust_luxury_furniture multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_luxury_furniture value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_luxury_furniture value = 0 }
 	if = {
 		limit = {
@@ -19857,8 +19889,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_luxury_furniture value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_meat value = spec_bp_meat }
-	set_local_variable = { name = spec_bpw_meat value = spec_bpn_meat }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_meat }
+	set_local_variable = { name = spec_bpv_meat value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_meat } add = { value = var:spec_bust_meat multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_meat value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_meat value = 0 }
 	if = {
 		limit = {
@@ -19870,8 +19903,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_meat value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_merchant_marine value = spec_bp_merchant_marine }
-	set_local_variable = { name = spec_bpw_merchant_marine value = spec_bpn_merchant_marine }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_merchant_marine }
+	set_local_variable = { name = spec_bpv_merchant_marine value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_merchant_marine } add = { value = var:spec_bust_merchant_marine multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_merchant_marine value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_merchant_marine value = 0 }
 	if = {
 		limit = {
@@ -19883,8 +19917,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_merchant_marine value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_oil value = spec_bp_oil }
-	set_local_variable = { name = spec_bpw_oil value = spec_bpn_oil }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_oil }
+	set_local_variable = { name = spec_bpv_oil value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_oil } add = { value = var:spec_bust_oil multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_oil value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_oil value = 0 }
 	if = {
 		limit = {
@@ -19896,8 +19931,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_oil value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_opium value = spec_bp_opium }
-	set_local_variable = { name = spec_bpw_opium value = spec_bpn_opium }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_opium }
+	set_local_variable = { name = spec_bpv_opium value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_opium } add = { value = var:spec_bust_opium multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_opium value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_opium value = 0 }
 	if = {
 		limit = {
@@ -19909,8 +19945,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_opium value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_paper value = spec_bp_paper }
-	set_local_variable = { name = spec_bpw_paper value = spec_bpn_paper }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_paper }
+	set_local_variable = { name = spec_bpv_paper value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_paper } add = { value = var:spec_bust_paper multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_paper value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_paper value = 0 }
 	if = {
 		limit = {
@@ -19922,8 +19959,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_paper value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_porcelain value = spec_bp_porcelain }
-	set_local_variable = { name = spec_bpw_porcelain value = spec_bpn_porcelain }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_porcelain }
+	set_local_variable = { name = spec_bpv_porcelain value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_porcelain } add = { value = var:spec_bust_porcelain multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_porcelain value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_porcelain value = 0 }
 	if = {
 		limit = {
@@ -19935,8 +19973,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_porcelain value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_radios value = spec_bp_radios }
-	set_local_variable = { name = spec_bpw_radios value = spec_bpn_radios }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_radios }
+	set_local_variable = { name = spec_bpv_radios value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_radios } add = { value = var:spec_bust_radios multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_radios value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_radios value = 0 }
 	if = {
 		limit = {
@@ -19948,8 +19987,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_radios value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_rubber value = spec_bp_rubber }
-	set_local_variable = { name = spec_bpw_rubber value = spec_bpn_rubber }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_rubber }
+	set_local_variable = { name = spec_bpv_rubber value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_rubber } add = { value = var:spec_bust_rubber multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_rubber value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_rubber value = 0 }
 	if = {
 		limit = {
@@ -19961,8 +20001,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_rubber value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_silk value = spec_bp_silk }
-	set_local_variable = { name = spec_bpw_silk value = spec_bpn_silk }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_silk }
+	set_local_variable = { name = spec_bpv_silk value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_silk } add = { value = var:spec_bust_silk multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_silk value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_silk value = 0 }
 	if = {
 		limit = {
@@ -19974,8 +20015,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_silk value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_small_arms value = spec_bp_small_arms }
-	set_local_variable = { name = spec_bpw_small_arms value = spec_bpn_small_arms }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_small_arms }
+	set_local_variable = { name = spec_bpv_small_arms value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_small_arms } add = { value = var:spec_bust_small_arms multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_small_arms value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_small_arms value = 0 }
 	if = {
 		limit = {
@@ -19987,8 +20029,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_small_arms value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_steamers value = spec_bp_steamers }
-	set_local_variable = { name = spec_bpw_steamers value = spec_bpn_steamers }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_steamers }
+	set_local_variable = { name = spec_bpv_steamers value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_steamers } add = { value = var:spec_bust_steamers multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_steamers value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_steamers value = 0 }
 	if = {
 		limit = {
@@ -20000,8 +20043,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_steamers value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_steel value = spec_bp_steel }
-	set_local_variable = { name = spec_bpw_steel value = spec_bpn_steel }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_steel }
+	set_local_variable = { name = spec_bpv_steel value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_steel } add = { value = var:spec_bust_steel multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_steel value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_steel value = 0 }
 	if = {
 		limit = {
@@ -20013,8 +20057,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_steel value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_sugar value = spec_bp_sugar }
-	set_local_variable = { name = spec_bpw_sugar value = spec_bpn_sugar }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_sugar }
+	set_local_variable = { name = spec_bpv_sugar value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_sugar } add = { value = var:spec_bust_sugar multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_sugar value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_sugar value = 0 }
 	if = {
 		limit = {
@@ -20026,8 +20071,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_sugar value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_sulfur value = spec_bp_sulfur }
-	set_local_variable = { name = spec_bpw_sulfur value = spec_bpn_sulfur }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_sulfur }
+	set_local_variable = { name = spec_bpv_sulfur value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_sulfur } add = { value = var:spec_bust_sulfur multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_sulfur value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_sulfur value = 0 }
 	if = {
 		limit = {
@@ -20039,8 +20085,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_sulfur value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_tanks value = spec_bp_tanks }
-	set_local_variable = { name = spec_bpw_tanks value = spec_bpn_tanks }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_tanks }
+	set_local_variable = { name = spec_bpv_tanks value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_tanks } add = { value = var:spec_bust_tanks multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_tanks value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_tanks value = 0 }
 	if = {
 		limit = {
@@ -20052,8 +20099,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_tanks value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_tea value = spec_bp_tea }
-	set_local_variable = { name = spec_bpw_tea value = spec_bpn_tea }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_tea }
+	set_local_variable = { name = spec_bpv_tea value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_tea } add = { value = var:spec_bust_tea multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_tea value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_tea value = 0 }
 	if = {
 		limit = {
@@ -20065,8 +20113,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_tea value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_telephones value = spec_bp_telephones }
-	set_local_variable = { name = spec_bpw_telephones value = spec_bpn_telephones }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_telephones }
+	set_local_variable = { name = spec_bpv_telephones value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_telephones } add = { value = var:spec_bust_telephones multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_telephones value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_telephones value = 0 }
 	if = {
 		limit = {
@@ -20078,8 +20127,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_telephones value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_tobacco value = spec_bp_tobacco }
-	set_local_variable = { name = spec_bpw_tobacco value = spec_bpn_tobacco }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_tobacco }
+	set_local_variable = { name = spec_bpv_tobacco value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_tobacco } add = { value = var:spec_bust_tobacco multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_tobacco value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_tobacco value = 0 }
 	if = {
 		limit = {
@@ -20091,8 +20141,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_tobacco value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_tools value = spec_bp_tools }
-	set_local_variable = { name = spec_bpw_tools value = spec_bpn_tools }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_tools }
+	set_local_variable = { name = spec_bpv_tools value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_tools } add = { value = var:spec_bust_tools multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_tools value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_tools value = 0 }
 	if = {
 		limit = {
@@ -20104,8 +20155,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_tools value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_wine value = spec_bp_wine }
-	set_local_variable = { name = spec_bpw_wine value = spec_bpn_wine }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_wine }
+	set_local_variable = { name = spec_bpv_wine value = { value = local_var:spec_bpr_now if = { limit = { has_variable = spec_bust_wine } add = { value = var:spec_bust_wine multiply = -10 } } round = yes } }
+	set_local_variable = { name = spec_bpw_wine value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_wine value = 0 }
 	if = {
 		limit = {
@@ -20117,8 +20169,9 @@ spec_bp_values = {
 		}
 		set_local_variable = { name = spec_bpt_wine value = 1 }
 	}
-	set_local_variable = { name = spec_bpv_wood value = spec_bp_wood }
-	set_local_variable = { name = spec_bpw_wood value = spec_bpn_wood }
+	set_local_variable = { name = spec_bpr_now value = spec_bpr_wood }
+	set_local_variable = { name = spec_bpv_wood value = { value = local_var:spec_bpr_now round = yes } }
+	set_local_variable = { name = spec_bpw_wood value = { value = local_var:spec_bpr_now round = yes } }
 	set_local_variable = { name = spec_bpt_wood value = 0 }
 	if = {
 		limit = {

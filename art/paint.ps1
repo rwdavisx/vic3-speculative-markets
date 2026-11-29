@@ -5,7 +5,8 @@ $refs = @{ excess = 'refs/alert_expensive_goods.png refs/alert_market_over_capac
            rival = 'refs/investment_banks.png refs/rivalry.png raw/name_companies.png'
            name = 'raw/name_price.png raw/name_harbour.png raw/name_companies.png'
            so = 'refs/investment_charter.png refs/gdp.png refs/basic_construction.png refs/trade.png'
-           picture ='refs/event_trade.png refs/investment_banks.png' }
+           picture ='refs/event_trade.png refs/investment_banks.png'
+           credit = 'raw/concept_leverage.png raw/concept_outstanding_credit.png raw/mod_loose.png' }
 $jobs = foreach ($n in $Names) {
     if (Test-Path "raw/$n.png") { "skip $n"; continue }
     $desc = py -3 -c "import sys; sys.path.insert(0, '../tools'); import icons; print(icons.PICTURES.get('$n') or icons.SLOTS['$n'][2])"

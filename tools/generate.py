@@ -62,13 +62,13 @@ import tuning
 import mod_sources
 import vanilla_ties
 
-GAME =Path("G:/SteamLibrary/steamapps/common/Victoria 3/game")
+from game_path import GAME
 HAND_MADE = set()  # files under the built folders that no script writes: none since the unused map mode's heat_glow.dds went
 MOD = Path(os.environ.get("SPEC_MOD_OUT") or Path(__file__).resolve().parent.parent / "mod")  # SPEC_MOD_OUT: build elsewhere while the game runs
 WRITTEN = set()
 
 FAST = tuning.get("FAST", 0.15)  # monthly smoothing of the two price averages; 0.3 let interest jitter month to month
-SLOW = 0.05
+SLOW = tuning.get("SLOW", 0.05)
 # a good changes interest word only once its hype is past the cut by this share of the cut (for cuts below 1, the
 # same on the 1/x side), else it keeps last month's word, so a good sitting on a cut does not flip every month
 WORD_BUFFER = tuning.get("WORD_BUFFER", 0.04)
@@ -93,7 +93,10 @@ PANIC_SHALLOW = tuning.get("PANIC_SHALLOW", 5)  # and how far under PANIC its pa
 # C2 a mania feeds itself: interest in a rising price, by confidence band (falling prices are untouched)
 BAND_GAIN = tuning.get("BAND_GAIN", {"wary": 0.8, "buoyant": 1.15, "mania": 1.3})
 MOOD_KEEP = tuning.get("MOOD_KEEP", 0.75)
-HOT_HYPE = tuning.get("HOT_HYPE", 3)                # a good this hyped is booming
+HOT_HYPE = tuning.get("HOT_HYPE", 3)                # a good this hyped is booming (its confidence counts)
+# 1.4.0: the Eager word, a boom that can end in a Bust and the AI's lever lift start here, apart from HOT_HYPE (the tuner
+# moved only the booming test: tools/tuner/engine.py reads g.EAGER_HYPE for the words, endings and levers)
+EAGER_HYPE = tuning.get("EAGER_HYPE", 3)
 RISING_HYPE = tuning.get("RISING_HYPE", 2)             # the goods board's Keen word starts here
 COOLING_HYPE = 1 / RISING_HYPE  # and Doubtful below this, the mirror of Keen; Calm sits between
 assert levers.PUSH["encourage"] > RISING_HYPE * (1 + WORD_BUFFER), "Encourage must lift a flat market past Keen's word buffer at CONF_START"
@@ -102,15 +105,15 @@ CONF_PER_HOT = tuning.get("CONF_PER_HOT", 0.85)        # confidence a month per 
 # financial research: booms grow with the market's machinery, so they are small in 1836 and large by the 1880s, as
 # the century's manias were (railways 1845, 1857, the founders' boom of 1873, Argentina 1890, mining around 1900)
 FIN_BOOM_BASE = tuning.get("FIN_BOOM_BASE", 0.7)        # booms' size without the techs below
-FIN_BOOM = {"stock_exchange": 0.245, "investment_banks": 0.28}   # added to it by each: +35% and +40% of the base (0.15 each left Mania at 1.5 to 3.5% of months after 1846)
-FIN_RISK = {"mutual_funds": 0.85}   # boom-ending losses x this: funds spread the risk
+FIN_BOOM = tuning.get("FIN_BOOM", {"stock_exchange": 0.245, "investment_banks": 0.28})   # added to it by each: +35% and +40% of the base (0.15 each left Mania at 1.5 to 3.5% of months after 1846)
+FIN_RISK = tuning.get("FIN_RISK", {"mutual_funds": 0.85})   # boom-ending losses x this: funds spread the risk
 FIN_LEVERAGE = ("modern_financial_instruments", 1.1)   # booms and boom-ending losses both x this
 MACRO = ("macroeconomics", 1.5)     # the drift back to CONF_START and a country's own Long Depression recovery, x this
 # capital flight into a calm Great Power (diplomacy.FLIGHT_GAIN) x this base, plus each tech's share: money moves
 # with trade, and moves fastest under common exchange standards. Most countries start with International Trade, so
 # the tuned figure (1, then 2 with the standards) holds for them
-FLIGHT_BASE = 0.5
-FLIGHT_TECHS = {"international_trade": 0.5, "international_exchange_standards": 1}
+FLIGHT_BASE = tuning.get("FLIGHT_BASE", 0.5)
+FLIGHT_TECHS = tuning.get("FLIGHT_TECHS", {"international_trade": 0.5, "international_exchange_standards": 1})
 # foreign panic losses x this without a standard currency: investors trust no paper they cannot price. Most
 # countries start with Currency Standards, so the tuned contagion holds for them
 UNSTANDARD = ("currency_standards", 1.25)
@@ -135,17 +138,34 @@ BURST_PER_HEAT = tuning.get("BURST_PER_HEAT", 0.2)  # no cap since 1.2: a pop ta
 # 0.25 x heat, booms x1.25), which gave the 40 largest economies 6.1 panics per 100 country years to history's 4.
 # 1.3.1: heat 70 -> 78, booms 1.1 -> 1, as the base boom size grew
 # the Market Impact rule: every leverage, panic and Bad Debts effect times this (Standard is what the tuner tunes)
-IMPACT = {"flavor": 0.4, "standard": 1, "strong": 1.6}
+IMPACT = tuning.get("IMPACT", {"flavor": 0.4, "standard": 1, "strong": 1.6})
 VOLATILITY = {"historical": {"heat": HEAT_FROM, "per": BURST_PER_HEAT, "boom": 1},
-              "heightened": {"heat": 78, "per": 0.25, "boom": 1}}
-CONF_BOOM_MAX = 3
+              # 1.4.0: tuning.json keys (stage 6 of the tuner, build_scratch/progress/stage_6.json), today's values until then
+              "heightened": {"heat": tuning.get("HV_HEAT", 78), "per": tuning.get("HV_PER", 0.25), "boom": tuning.get("HV_BOOM", 1)}}
+HV_HEAT, HV_PER, HV_BOOM = (VOLATILITY["heightened"][k] for k in ("heat", "per", "boom"))
+HV_RISK = tuning.get("HV_RISK", 1)  # and a boom's ending takes this much more confidence (spec_fin_risk)
+# 1.4.0 (build_scratch/redesign/DESIGN.md): for AFTER_MONTHS after a panic ends, the climb back to resting runs at
+# AFTER_RECOVER of its rate (below resting only); every month at its end, confidence loses CONF_PANIC_CUT while a panic runs
+# and CONF_BAD_CUT x the Bad Debts felt over LEV_CRUNCH_MAX (spec_c_strain, the tab's "Banking Strain")
+AFTER_MONTHS, AFTER_RECOVER = tuning.get("AFTER_MONTHS", 0), tuning.get("AFTER_RECOVER", 1)
+# the refit (2026-11-27, tools/tuner/engine.py; build_scratch/redesign/DESIGN.md 12): euphoria, a Mania feeding on itself.
+# From EUPHORIA_FROM confidence up (the month's starting confidence), the drift back to resting runs at EUPHORIA_DRIFT of
+# its rate and the month's boom lift is EUPHORIA_BOOM times as large; and under CONF_RECOVER_LOW_BELOW the drift back up
+# runs at CONF_RECOVER_LOW of its rate (a slump is slow to lift). All 1: as before
+EUPHORIA_DRIFT, EUPHORIA_BOOM, EUPHORIA_FROM = tuning.get("EUPHORIA_DRIFT", 1), tuning.get("EUPHORIA_BOOM", 1), tuning.get("EUPHORIA_FROM", 75)
+CONF_RECOVER_LOW, CONF_RECOVER_LOW_BELOW = tuning.get("CONF_RECOVER_LOW", 1), tuning.get("CONF_RECOVER_LOW_BELOW", 40)
+# in the monthly pulse, after a panic stops the booms' lift: euphoria multiplies it (var:spec_conf is still the month's start)
+EUPHORIA_LIFT = ("\t\t\tif = {\n\t\t\t\tlimit = { var:spec_conf >= " + f"{EUPHORIA_FROM:g}" + " }\n"
+                 "\t\t\t\tchange_variable = { name = spec_c_boom multiply = " + f"{EUPHORIA_BOOM:g}" + " }\n\t\t\t}\n") if EUPHORIA_BOOM != 1 else ""
+CONF_PANIC_CUT, CONF_BAD_CUT = tuning.get("CONF_PANIC_CUT", 0), tuning.get("CONF_BAD_CUT", 0)
+CONF_BOOM_MAX = tuning.get("CONF_BOOM_MAX", 3)
 PEAK_FOR_CRASH = tuning.get("PEAK_FOR_CRASH", 6)          # a good that peaked this high and falls below CRASH_BELOW has crashed
 CRASH_BELOW = round(1 / PEAK_FOR_CRASH, 3)  # Fleeing, the mirror of Feverish
 CONF_PER_CRASH_HYPE = tuning.get("CONF_PER_CRASH_HYPE", 6) # confidence lost per point of the crashed good's peak above 1, at full weight
 # every boom ends, more gently the lower it peaked: severity (var:spec_sev_<g>), the peak it needs, the interest it
 # ends below, confidence lost per point of peak above 1 at full weight, months the good then stays in a glut
 UNWINDS = [(3, PEAK_FOR_CRASH, CRASH_BELOW, CONF_PER_CRASH_HYPE, 12),   # Collapse: Feverish to Fleeing
-           (2, HOT_HYPE, COOLING_HYPE, tuning.get("BUST_PER_HYPE", 2.5), 6),   # Bust: Eager to Doubtful
+           (2, EAGER_HYPE, COOLING_HYPE, tuning.get("BUST_PER_HYPE", 2.5), 6),   # Bust: Eager to Doubtful
            (1, RISING_HYPE, COOLING_HYPE, tuning.get("CORRECTION_PER_HYPE", 1.25), 3)]   # Correction: Keen to Doubtful
 # ponytail: replaying data/cycle_1856_v03_contagion.txt with Busts and Corrections at 1.6 and 1.9 times the Collapse
 # rate (their ratio in loop_x20_1856.txt) put panics up about a third at 2.5 a point; 2.2 brings them back level.
@@ -160,18 +180,18 @@ UNWINDS = [(3, PEAK_FOR_CRASH, CRASH_BELOW, CONF_PER_CRASH_HYPE, 12),   # Collap
 # ends as a Correction at most; one under it by less than LAND_DEEP of base price as a Bust at most. Only a price that
 # falls well below where the boom began (an overbuilt glut) can Collapse, so building to meet real demand is not punished
 LAND_DEEP = tuning.get("LAND_DEEP", 0.1)
-GLUT_HYPE = 0.4             # a glut sets interest to this, Doubtful: the overbuilt industry waits out its stock
+GLUT_HYPE = tuning.get("GLUT_HYPE", 0.4)             # a glut sets interest to this, Doubtful: the overbuilt industry waits out its stock
 GLUT_MONTHS = {sev: months for sev, *_, months in UNWINDS}  # for the loc
 CONF_CRASH_MAX = tuning.get("CONF_CRASH_MAX", 40)         # most a month of crashes can take, after scaling by confidence and depth
-EXPOSURE_FULL = 0.03        # a good with this share of the market's trade counts fully toward confidence
+EXPOSURE_FULL = tuning.get("EXPOSURE_FULL", 0.03)        # a good with this share of the market's trade counts fully toward confidence
 TOAST_SHARE = centres.MAIN_SHARE  # boom-end and Feverish toasts only for goods with this share of the market's trade (measured: 3 to 6 endings a year without it)
 # tight credit pulls confidence down by this share of its height above TIGHT_FROM each month (at 85, -2.5). It was a cap
 # at 75: the AI tightening at the Mania line then ended the largest economies' manias within a month (tune6: median
 # 1 month, against 3 elsewhere), so they never built bubbles and panicked half as often as history
-TIGHT_PULL, TIGHT_FROM = tuning.get("TIGHT_PULL", 0.1), 60
+TIGHT_PULL, TIGHT_FROM = tuning.get("TIGHT_PULL", 0.1), tuning.get("TIGHT_FROM", 60)
 # PANIC 25 (was 20): at 20 the 40 largest panicked 3.2 times per 100 country years in three worlds, under the target of
 # about 4, and the 10 largest hardly ever; 25 with CONTAGION 20 gave 3.7 to 5.7 (tune9, tune11)
-MANIA, MANIA_RESET, PANIC = tuning.get("MANIA", 80), 65, tuning.get("PANIC", 25)
+MANIA, MANIA_RESET, PANIC = tuning.get("MANIA", 80), tuning.get("MANIA_RESET", 65), tuning.get("PANIC", 25)
 PANIC_NEAR = PANIC + 5                                 # a player is warned when confidence first falls below this
 WARY = tuning.get("WARY", 35)                   # AI loosens credit below this (40 had it Loose 43% of the time, feeding panics)
 # investment by Capitalists, Aristocrats and Shopkeepers in each confidence band (market_tab.TIERS); Steady has none
@@ -187,31 +207,31 @@ BAND_TRADE_STEP = tuning.get("BAND_TRADE_STEP", 0.05)  # trade volume: merchants
 BAND_TRADE = {t: round(TIER_STEPS[t] * BAND_TRADE_STEP, 4) for t in ("panic", "wary", "buoyant", "mania")}
 PANIC_DAYS = tuning.get("PANIC_DAYS", 195)  # 6.5 months, rounded up by law: 4 to 8 months, 7 at x1; no cap, so a reckless stack (Laissez-Faire, Classical Gold, Currency School, weak legitimacy) runs 16, and about 30 at ruinous leverage (PANIC_LEV_LEN). 180 cuts a month at x0.8 and x1, 210 adds one at x0.6 and x1.2
 PANIC_ENDS_AT = tuning.get("PANIC_ENDS_AT", 40)      # a panic ends early once confidence is back here (out of Wary), PANIC_DAYS at the latest
-PANIC_MIN_MONTHS = 2       # but never sooner than this
-PANIC_COOLDOWN = 12         # months after a panic ends before another can start
+PANIC_MIN_MONTHS = tuning.get("PANIC_MIN_MONTHS", 2)       # but never sooner than this
+PANIC_COOLDOWN = tuning.get("PANIC_COOLDOWN", 12)         # months after a panic ends before another can start
 # leverage (leverage.py) makes a panic worse, both fixed as it starts: PANIC_LEV_LEN longer a month of leverage past
 # leverage.SAFE, to leverage.RUIN (x1.9), and a deeper cut to private construction, from CRUNCH_FLOOR of the law's share
 # at the safe line to all of it at leverage.DANGER. A rescue halves the cut
-PANIC_LEV_LEN = 0.1
-CRUNCH_FLOOR = 0.5
+PANIC_LEV_LEN = tuning.get("PANIC_LEV_LEN", 0.1)
+CRUNCH_FLOOR = tuning.get("CRUNCH_FLOOR", 0.5)
 # 55 (was 60), where confidence rests: at 60 banks lent only in booms, 35 to 37% of months, and the AI held a median 0.5
 # months of debt; at 55 about double, past the safe line twice as often (tune12)
 CREDIT_FROM = tuning.get("CREDIT_FROM", 55)            # credit flows above this confidence
 # ponytail: credit was 0.05% of GDP a month, about 1% of the investment pool's income in a 1836-1842 run (runs/
 # 20261103_005410_credit_sev): flavour only. Now sized on the pool: at Mania (80) banks add about 15% of a month's
 # pool income, a long boom builds up about 5 months of it owed, and a panic recalls half of that at once
-VERSION = "1.3.1"
+VERSION = "1.4.1"
 CREDIT_SHARE = tuning.get("CREDIT_SHARE", 1.5)         # monthly credit at full confidence, as a share of a month's pool income
 CREDIT_FLOW_MAX = tuning.get("CREDIT_FLOW_MAX", 0.4)       # confidence's part of a month's credit is at most this share of a month's pool income
 CREDIT_CEILING = tuning.get("CREDIT_CEILING", 0.6)        # then times the lending rate (stance, laws, techs...), and never more than this share
 CREDIT_CAP_MONTHS = 12      # banks stop lending once outstanding credit reaches this many months of pool income
-WEEKS_PER_MONTH = 4.3       # investment_pool_gross_income is weekly
+WEEKS_PER_MONTH = tuning.get("WEEKS_PER_MONTH", 4.3)       # investment_pool_gross_income is weekly
 CREDIT_RUNOFF = tuning.get("CREDIT_RUNOFF", 0.02)        # share of outstanding credit repaid each month: loans of about four years (was 0.03, tune12)
 CLAW_FLOOR = tuning.get("CLAW_FLOOR", 0.25)  # the most of the pool a panic takes at low leverage; all of it from leverage.DANGER
 CREDIT_RUNOFF_TIGHT = tuning.get("CREDIT_RUNOFF_TIGHT", CREDIT_RUNOFF)  # and under Tight credit, as far as the pool can pay it
 CLAWBACK = tuning.get("CLAWBACK", 0.5)              # share of outstanding credit a panic pulls back out of the investment pool
-RESCUE_COST = 0.042         # share of GDP, with Central Banking: -30% of the private 6% (was 0.02: with the discounts it fell to 0.4%)
-RESCUE_FLOOR = 0.015        # the share after every discount (reform, Lending Standards, pledge) never falls below this
+RESCUE_COST = tuning.get("RESCUE_COST", 0.042)         # share of GDP, with Central Banking: -30% of the private 6% (was 0.02: with the discounts it fell to 0.4%)
+RESCUE_FLOOR = tuning.get("RESCUE_FLOOR", 0.015)        # the share after every discount (reform, Lending Standards, pledge) never falls below this
 # a panic crashes the economy: every building's throughput, the taxes collected, and relief for the jobless paid from
 # the treasury each week (a share of a year's GDP) until it ends; a rescue halves the first two and ends it sooner
 PANIC_THROUGHPUT = tuning.get("PANIC_THROUGHPUT", -0.1)
@@ -219,22 +239,22 @@ PANIC_TAX = tuning.get("PANIC_TAX", -0.15)
 PANIC_RELIEF = tuning.get("PANIC_RELIEF", 0.04)
 # the panic's own modifier (spec_panic): the investing classes' investment and their interest groups' approval; and
 # the share of each investing class radicalized as it begins (spec_start_panic)
-PANIC_INVEST, PANIC_APPROVAL = tuning.get("PANIC_INVEST", -0.4), -2
+PANIC_INVEST, PANIC_APPROVAL = tuning.get("PANIC_INVEST", -0.4), tuning.get("PANIC_APPROVAL", -2)
 PANIC_BUILD = tuning.get("PANIC_BUILD", 0)  # construction efficiency while it lasts; what is not built is not caught up
-PANIC_RADICALS = {"capitalists": 0.1, "aristocrats": 0.05, "shopkeepers": 0.05}
-RESCUE_MONTHS = 2
+PANIC_RADICALS = tuning.get("PANIC_RADICALS", {"capitalists": 0.1, "aristocrats": 0.05, "shopkeepers": 0.05})
+RESCUE_MONTHS = tuning.get("RESCUE_MONTHS", 2)
 # Banking alone: private banks club together, dearer and slower
-RESCUE_COST_PRIVATE, RESCUE_MONTHS_PRIVATE = 0.06, 6
+RESCUE_COST_PRIVATE, RESCUE_MONTHS_PRIVATE = tuning.get("RESCUE_COST_PRIVATE", 0.06), tuning.get("RESCUE_MONTHS_PRIVATE", 6)
 # the share is for a panic with RESCUE_REF_MONTHS left, scaled by the months it actually has left within RESCUE_SCALE:
 # a flat cost made an early rescue of a long panic as cheap as a late one (2026-10-31 review). Never under x1, or a
 # last-month rescue was half price
-RESCUE_REF_MONTHS, RESCUE_SCALE = 6, (1, 2)
-RESCUE_CONF = 20
-RESCUE_CUT = 0.5            # a rescued panic's ongoing penalties, as a share of an unrescued one's
-STANCE_HYPE = {"tight": 0.5, "loose": 1.3}  # credit stance's multiplier on investor reaction (loose: to rising prices only)
+RESCUE_REF_MONTHS, RESCUE_SCALE = tuning.get("RESCUE_REF_MONTHS", 6), tuning.get("GENERATE_RESCUE_SCALE", (1, 2))
+RESCUE_CONF = tuning.get("RESCUE_CONF", 20)
+RESCUE_CUT = tuning.get("RESCUE_CUT", 0.5)            # a rescued panic's ongoing penalties, as a share of an unrescued one's
+STANCE_HYPE = tuning.get("STANCE_HYPE", {"tight": 0.5, "loose": 1.3})  # credit stance's multiplier on investor reaction (loose: to rising prices only)
 STANCE_CREDIT = {"tight": 0, "loose": tuning.get("LOOSE_CREDIT", 1.6)}  # credit stance's multiplier on new lending (spec_stance_credit)
-MANIA_CAUTION = 10          # confidence the mania event's warning takes off
-MANIA_TAX, MANIA_TAX_CONF = 0.0025, 5   # the mania event's levy: share of GDP raised, confidence lost
+MANIA_CAUTION = tuning.get("MANIA_CAUTION", 10)          # confidence the mania event's warning takes off
+MANIA_TAX, MANIA_TAX_CONF = tuning.get("MANIA_TAX", 0.0025), tuning.get("MANIA_TAX_CONF", 5)   # the mania event's levy: share of GDP raised, confidence lost
 # the AI's ai_chance in the mania event (spec_markets.1): ride it, the warning, the levy; each with its temperament's addition
 MANIA_AI_RIDE, MANIA_AI_RIDE_BOLD = tuning.get("MANIA_AI_RIDE", 50), tuning.get("MANIA_AI_RIDE_BOLD", 30)
 MANIA_AI_WARN, MANIA_AI_WARN_CAUTIOUS = tuning.get("MANIA_AI_WARN", 30), tuning.get("MANIA_AI_WARN_CAUTIOUS", 30)
@@ -252,20 +272,20 @@ EVENT_MODIFIERS = [
     ("spec_blamed_for_panic", "modifier_fist_negative", -2, "Blamed for the Panic"),
     ("spec_speculators_blamed", "modifier_fist_positive", 2, "Speculators Blamed"),
 ]
-STANCE_COOLDOWN = 6         # months before the credit stance can change again
+STANCE_COOLDOWN = tuning.get("STANCE_COOLDOWN", 6)         # months before the credit stance can change again
 CONTAGION = tuning.get("CONTAGION", 20)              # confidence a linked country loses when a panic starts, before weighting
 # how close each tie is: the share of CONTAGION a linked country takes, before scaling by the two GDPs
-LINKS = {"market": 1, "subject": 0.8, "investment": 0.6, "trade": 0.4, "owned": 0.9}
+LINKS = tuning.get("LINKS", {"market": 1, "subject": 0.8, "investment": 0.6, "trade": 0.4, "owned": 0.9})
 # ownership tie: from OWNED_FROM of a country's GDP owned by the panicking country, growing to LINKS["owned"] at OWNED_FULL
 OWNED_FROM, OWNED_FULL = tuning.get("OWNED_FROM", 0.1), tuning.get("OWNED_FULL", 0.3)
-TRADE_RELIANCE = 0.2        # a market relying this much on trade with the panicking market is linked
+TRADE_RELIANCE = tuning.get("TRADE_RELIANCE", 0.2)        # a market relying this much on trade with the panicking market is linked
 # how far a panic reaches, by the panicking country's rank (vanilla rank_value: 7 Great Power, 6 Major, 5 unrecognized
 # Major): the 1866 to 1906 run without it had 1 in 5 country months take a full hit, the British market's members
 # panicking as often as the cooldown let them (30 panics per 100 country years)
 REACH = tuning.get("REACH", {7: 1, 6: 0.5, 5: 0.5})
 REACH_MINOR = tuning.get("REACH_MINOR", 0.15)
 # a panic that starts within this many days of a hit of CAUGHT_FROM or more was caught, not home grown: it passes nothing on
-CAUGHT_DAYS, CAUGHT_FROM = 90, 3
+CAUGHT_DAYS, CAUGHT_FROM = tuning.get("CAUGHT_DAYS", 90), tuning.get("CAUGHT_FROM", 3)
 
 # economic system law -> how strongly hype moves investors and how long panics last
 LAWS = [("laissez_faire", 1.5, 1.2), ("interventionism", 0.7, 0.7), ("extraction_economy", 1, 0.8),
@@ -431,7 +451,7 @@ def building_inject(s, name, good):
     base = re.sub(r"(?m)^([ \t]*)owner([ \t]*)=([ \t]*)(?=\{)",
                   r"\1exists = owner\n\1owner\2?=\3", base)
     ai = f"{{\n\t\tvalue = pmr_ai_value_{name}\n{hype_ops(watched(name, good))}\t}}"
-    return f"INJECT:building_{name} = {{\n\tai_value = {ai}\n}}\n", f"pmr_ai_value_{name} = {base}\n"
+    return f"TRY_INJECT:building_{name} = {{\n\tai_value = {ai}\n}}\n", f"pmr_ai_value_{name} = {base}\n"
 
 
 BUILDINGS_FILE = "common/buildings/zzz_spec_investors.txt"
@@ -454,6 +474,7 @@ def _rounded(m):
 def write(rel, text):
     p = MOD / rel
     p.parent.mkdir(parents=True, exist_ok=True)
+    text = tuning.resolve(rel, text)  # settings a player can edit keep their names (tuning.CONFIG)
     if rel.endswith(".yml"):  # a loc value passed as a string inside [...] must be quote-escaped, as vanilla's '$concept_x|q$'
         text = re.sub(r"'\$(\w+)\$'", r"'$\1|q$'", text)
         text = _NUMBER.sub(_rounded, text)
@@ -486,8 +507,7 @@ def _free(g):
 
 def log_values():
     """Values only the --log line reads; written to spec_log_values.txt in a log build only."""
-    sv = ["spec_expo_raw_next = {\n\tvalue = 0\n" + "".join(_free(g) for g in GOODS) + "\tmultiply = spec_crash_scale\n}",
-          "spec_log_wsum = {\n\tvalue = 0\n" + "".join(f"\tadd = spec_weight_{g}\n" for g in GOODS) + "}"]
+    sv = ["spec_log_wsum = {\n\tvalue = 0\n" + "".join(f"\tadd = spec_weight_{g}\n" for g in GOODS) + "}"]
     sv += [f"spec_log_{k} = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ has_variable = {v} }}\n\t\tvalue = var:{v}\n\t}}\n}}"
            for k, v in (("heat", "spec_heat"), ("burst", "spec_c_burst"))]
     sv.append("spec_log_braw = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_boom_raw }\n\t\tvalue = var:spec_boom_raw\n\t}\n}")
@@ -521,8 +541,9 @@ def _be_log(g, sev):
     return ("\t\t\t\tset_variable = { name = spec_log_rr value = local_var:spec_rr }\n"
             f"\t\t\t\tdebug_log = \"SPECBE tag=[THIS.GetCountry.GetTagName] date=[TimeKeeper.GetCurrentDate.GetString] good={g} sev={sev}"
             f" w=[THIS.ScriptValue('spec_weight_{g}')] peak=[THIS.Var('spec_peak_{g}').GetValue] rr=[THIS.Var('spec_log_rr').GetValue]"
-            f" scale=[THIS.ScriptValue('spec_crash_scale')] now=[THIS.ScriptValue('spec_calendar_day')] start=[THIS.Var('spec_lb_start_{g}').GetValue]\"\n"
-            f"\t\t\t\tremove_variable = spec_lb_start_{g}\n")
+            f" scale=[THIS.ScriptValue('spec_crash_scale')] now=[THIS.ScriptValue('spec_calendar_day')] start=[THIS.Var('spec_lb_start_{g}').GetValue]"
+            + (f" over=[THIS.ScriptValue('spec_over_{g}')]" if cycle.ON else "")  # engine's over_end
+            + "\"\n" f"\t\t\t\tremove_variable = spec_lb_start_{g}\n")
 
 
 def _bf_log(g):
@@ -542,6 +563,46 @@ def flag(name, trigger):
     return f"{name} = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ {trigger} }}\n\t\tvalue = 1\n\t}}\n}}"
 
 
+# spec_monthly works each good's spec_mv_<g> and spec_dev_<g> out once, at its top, and the rest of the pulse reads
+# these locals: the market's figures do not change during the pulse, and the game works a script value out afresh at
+# every reference (2026-11-26, monthly cost). Read only in effects' limits and at the top of a value's (sub-)block,
+# never inside a script value or an if within a value
+LMV = lambda g: f"local_var:spec_lmv_{g}"
+LDEV = lambda g: f"local_var:spec_ldev_{g}"
+
+
+def one_line(lines):
+    """Lines of script (no comments) as one line."""
+    text = " ".join(lines)
+    assert "#" not in text, text
+    return " ".join(text.split())
+
+
+def market_value_ops(mv):
+    """spec_market_value's steps, from each good's trade value mv(g); one text for the script value and the pulse."""
+    return ["value = 0"] + [f"add = {mv(g)}" for g in GOODS] + ["min = 1"]
+
+
+def weight_ops(g, mv):
+    """spec_weight_<g>'s steps, from the good's trade value mv."""
+    return [f"value = {mv}", "divide = var:spec_mv_total", f"divide = {EXPOSURE_FULL}", "max = 1"]
+
+
+def ema_ops(g, kind, rate, dev):
+    """spec_<kind>_next_<g>'s steps (kind fast or slow), from the good's price deviation dev."""
+    return [f"value = var:spec_{kind}_{g}", f"multiply = {1 - rate:g}", "add = {", f"\tvalue = {dev}", f"\tmultiply = {rate}", "}"]
+
+
+def risk_raw_body(g, sev):
+    """spec_risk_raw_<g>'s body (one tab deep), the boom's ending tier read from sev: spec_sev_next_<g> in the script
+    value; var:spec_sev_<g> in the goods loop, where it holds that (monthly)."""
+    sev_tiers = lambda body: "".join(f"\t{'if' if i == 0 else 'else_if'} = {{\n\t\tlimit = {{ {sev} = {n} }}\n{body(n, rate)}\t}}\n"
+                                     for i, (n, peak, _, rate, _) in enumerate(UNWINDS))
+    return ("\tvalue = 0\n"
+            + sev_tiers(lambda n, rate: f"\t\tvalue = var:spec_peak_{g}\n\t\tsubtract = 1\n\t\tmultiply = {rate:g}\n"
+                        f"\t\tmultiply = spec_weight_{g}\n\t\tmultiply = spec_exp_mult_{g}\n{cycle.over_mult(g).replace(chr(9), chr(9) * 2, 1)}"))
+
+
 def values():
     # a decentralized country has no market of its own to speculate in: 0 keeps the monthly engine off it
     sv = [law_value("spec_law_mult", {law: h for law, h, _ in LAWS}, "is_country_type = decentralized"),
@@ -556,7 +617,7 @@ def values():
               "\t\tvalue = var:spec_panic_cut\n\t}\n}")
     sv.append("spec_panic_crunch_full = {\n\tvalue = spec_alloc_base\n\tmultiply = spec_panic_cut_now\n}")
     sv.append(f"spec_panic_crunch_rescued = {{\n\tvalue = spec_panic_crunch_full\n\tmultiply = {RESCUE_CUT:g}\n}}")
-    sv.append(f"spec_panic_cut_shown = {{\n\tvalue = spec_panic_cut_now\n\tif = {{\n\t\tlimit = {{ has_variable = spec_rescued }}\n\t\tmultiply = {RESCUE_CUT:g}\n\t}}\n}}")
+    sv.append(f"spec_panic_cut_shown = {{\n\tvalue = spec_panic_cut_now\n\tif = {{\n\t\tlimit = {{ has_variable = spec_rescued NOT = {{ has_variable = spec_suspended }} }}\n\t\tmultiply = {RESCUE_CUT:g}\n\t}}\n}}")
     lev_len = (f"\tadd = {{\n\t\tvalue = spec_lev\n\t\tsubtract = {leverage.SAFE}\n\t\tmin = 0\n\t\tmax = {leverage.RUIN - leverage.SAFE}\n"
                f"\t\tmultiply = {PANIC_LEV_LEN:g}\n\t}}\n") if leverage.ON else ""
     sv.append(f"spec_panic_lev_len = {{\n\tvalue = 1\n{lev_len}}}")
@@ -603,8 +664,10 @@ def values():
     sv.append(f"spec_credit_ceiling = {{\n\tvalue = spec_pool_month\n\tmultiply = {CREDIT_CEILING}\n\tmultiply = spec_nx_ceiling\n}}")
     if leverage.ON:
         sv.append(leverage.limit(centres.LIMIT_REF + power_bloc.LIMIT_REF))
-    sv.append(f"spec_credit_room = {{\n\tvalue = {'spec_lev_income' if leverage.ON else 'spec_pool_month'}\n{leverage.cap(CREDIT_CAP_MONTHS)}"
-              "\tif = {\n\t\tlimit = { has_variable = spec_debt }\n\t\tsubtract = var:spec_debt\n\t}\n\tmin = 0\n}")
+    # this stance's room, and Normal's and Loose's for the stance previews (1.4.0: Normal lends to leverage.NORMAL_SHARE of the limit)
+    for name, lim in (("spec_credit_room", "spec_lend_limit"), ("spec_credit_room_normal", "spec_normal_limit"), ("spec_credit_room_loose", "spec_credit_limit")):
+        sv.append(f"{name} = {{\n\tvalue = {'spec_lev_income' if leverage.ON else 'spec_pool_month'}\n{leverage.cap(CREDIT_CAP_MONTHS, lim)}"
+                  "\tif = {\n\t\tlimit = { has_variable = spec_debt }\n\t\tsubtract = var:spec_debt\n\t}\n\tmin = 0\n}")
     capped = "\tmax = spec_credit_ceiling\n\tmax = spec_credit_room\n\tmin = 0\n"
     base = (f"\tvalue = 0\n\tif = {{\n\t\tlimit = {{ has_variable = spec_conf }}\n\t\tadd = var:spec_conf\n\t}}\n\tsubtract = {CREDIT_FROM}\n\tdivide = {100 - CREDIT_FROM}\n"
             f"\tmultiply = {CREDIT_SHARE}\n\tmax = {CREDIT_FLOW_MAX}\n\tmultiply = spec_pool_month\n")
@@ -612,15 +675,15 @@ def values():
     # display only: this month's credit under Normal and Loose, for the tab's stance tooltips
     preview = (f"{base}\tmultiply = spec_law_mult\n\tmultiply = spec_tech_credit\n\tmultiply = spec_reform_credit\n{cycle.CREDIT}{centres.CREDIT}{leverage.CREDIT}"
                "{loose}\tif = {\n\t\tlimit = { " + leverage.BLOCKED + " }\n\t\tvalue = 0\n\t}\n" + capped)
-    sv.append("spec_credit_preview = {\n" + preview.replace("{loose}", "") + "}")
-    sv.append("spec_credit_preview_loose = {\n" + preview.replace("{loose}", "\tmultiply = 1.6\n") + "}")
+    sv.append("spec_credit_preview = {\n" + preview.replace("{loose}", "").replace("max = spec_credit_room\n", "max = spec_credit_room_normal\n") + "}")
+    sv.append("spec_credit_preview_loose = {\n" + preview.replace("{loose}", f"\tmultiply = {STANCE_CREDIT['loose']:g}\n").replace("max = spec_credit_room\n", "max = spec_credit_room_loose\n") + "}")
     sv.append("spec_reach = {\n\tvalue = " + f"{REACH_MINOR:g}\n" + "".join(
         f"\t{'if' if i == 0 else 'else_if'} = {{\n\t\tlimit = {{ country_rank = rank_value:{r} }}\n\t\tvalue = {REACH[v]:g}\n\t}}\n"
         for i, (v, r) in enumerate([(7, "great_power"), (6, "major_power"), (5, "unrecognized_major_power")])) + "}")
     # display only: the price trend at which each interest level starts here, levels 2 to 6 (the tab's level
     # tooltips). Interest is 1 + trend x HYPE_GAIN x spec_hype_mult rising, 1 / (1 - that) falling, so a cut c sits at
     # c - 1 or 1 - 1/c of a trend point
-    for i, c in enumerate([CRASH_BELOW, COOLING_HYPE, RISING_HYPE, HOT_HYPE, PEAK_FOR_CRASH], 2):
+    for i, c in enumerate([CRASH_BELOW, COOLING_HYPE, RISING_HYPE, EAGER_HYPE, PEAK_FOR_CRASH], 2):
         sv.append(f"spec_level_from_{i} = {{\n\tvalue = {(c - 1 if c >= 1 else 1 - 1 / c):.4g}\n\tdivide = {HYPE_GAIN}\n"
                   f"\tdivide = {{\n\t\tvalue = spec_hype_mult{'' if c >= 1 else '_down'}\n\t\tmin = 0.01\n\t}}\n}}")
     # read by the tab as well, so it must not assume the variable exists yet
@@ -647,8 +710,9 @@ def values():
     tech = lambda t: f"\tif = {{\n\t\tlimit = {{ has_technology_researched = {t} }}\n"
     sv.append(f"spec_fin_boom = {{\n\tvalue = {FIN_BOOM_BASE:g}\n" + "".join(f"{tech(t)}\t\tadd = {n:g}\n\t}}\n" for t, n in FIN_BOOM.items())
               + f"{tech(FIN_LEVERAGE[0])}\t\tmultiply = {FIN_LEVERAGE[1]:g}\n\t}}\n\tmultiply = spec_reform_boom\n}}")
+    hv_risk = (f"\tif = {{\n\t\tlimit = {{ has_game_rule = spec_volatility_heightened }}\n\t\tmultiply = {HV_RISK:g}\n\t}}\n" if HV_RISK != 1 else "")
     sv.append("spec_fin_risk = {\n\tvalue = 1\n" + "".join(f"{tech(t)}\t\tmultiply = {n:g}\n\t}}\n" for t, n in [*FIN_RISK.items(), FIN_LEVERAGE])
-              + "\tmultiply = spec_reform_risk\n}")
+              + "\tmultiply = spec_reform_risk\n" + hv_risk + "}")
     rule = lambda name, key: (f"{name} = {{\n\tvalue = {VOLATILITY['historical'][key]:g}\n\tif = {{\n"
                               f"\t\tlimit = {{ has_game_rule = spec_volatility_heightened }}\n"
                               f"\t\tvalue = {VOLATILITY['heightened'][key]:g}\n\t}}\n}}")
@@ -657,7 +721,13 @@ def values():
     sv += [rule("spec_heat_from", "heat"), rule("spec_burst_per_heat", "per"), rule("spec_boom_rule", "boom"),
            f"spec_heat_cool = {{\n\tvalue = {HEAT_COOL:g}\n\tif = {{\n\t\tlimit = {{ spec_stance_value < 0 }}\n\t\tvalue = {HEAT_COOL_TIGHT:g}\n\t}}\n}}"]
     sv.append(f"spec_macro = {{\n\tvalue = 1\n{tech(MACRO[0])}\t\tvalue = {MACRO[1]:g}\n\t}}\n}}")
-    sv.append(f"spec_recover_pct = {{\n\tvalue = {CONF_RECOVER * 100:g}\n\tmultiply = spec_macro\n{centres.RECOVER_REF}}}")  # display only
+    # display only: the drift's rate this month, its slump, euphoria and aftermath shares in it (the Return to Baseline tooltip)
+    sv.append(f"spec_recover_pct = {{\n\tvalue = {CONF_RECOVER * 100:g}\n\tmultiply = spec_macro\n{centres.RECOVER_REF}\tmultiply = spec_recover_mult\n}}")
+    sv.append("spec_recover_mult = {\n\tvalue = spec_recover_low\n\tmultiply = spec_recover_euphoria\n\tmultiply = spec_recover_after\n}")
+    sv.append(f"spec_recover_low = {{\n\tvalue = 1\n\tif = {{\n\t\tlimit = {{ has_variable = spec_conf var:spec_conf < {CONF_RECOVER_LOW_BELOW:g} }}\n\t\tvalue = {CONF_RECOVER_LOW:g}\n\t}}\n}}")
+    sv.append(f"spec_recover_euphoria = {{\n\tvalue = 1\n\tif = {{\n\t\tlimit = {{ has_variable = spec_conf var:spec_conf >= {EUPHORIA_FROM:g} }}\n\t\tvalue = {EUPHORIA_DRIFT:g}\n\t}}\n}}")
+    sv.append("spec_recover_after = {\n\tvalue = 1\n" + (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_after_m NOT = {{ has_variable = spec_panic }} has_variable = spec_conf var:spec_conf < {CONF_START} }}\n"
+                                                      f"\t\tvalue = {AFTER_RECOVER:g}\n\t}}\n" if AFTER_MONTHS else "") + "}")
     sv.append(f"spec_ld_own_drift = {{\n\tvalue = {depression.OWN_DRIFT:g}\n\tmultiply = spec_macro\n}}")
     sv.append(f"spec_flight_mult = {{\n\tvalue = {FLIGHT_BASE:g}\n" + "".join(f"{tech(t)}\t\tadd = {n:g}\n\t}}\n" for t, n in FLIGHT_TECHS.items()) + centres.FLIGHT_REF + "}")
     sv.append(f"spec_world_shelter = {{\n\tvalue = 1\n\tif = {{\n\t\tlimit = {{ has_variable = spec_exch_stand var:spec_exch_stand = 3 }}\n\t\tvalue = {centres.WORLD_SHELTER:g}\n\t}}\n}}")
@@ -674,7 +744,20 @@ def values():
               "\tround = yes\n\tmultiply = 1000\n\tmin = 1000\n}")
     sv.append(f"spec_panic_months = {{\n\tvalue = {PANIC_DAYS / 30:g}\n\tmultiply = spec_panic_mult\n\tmultiply = spec_nx_panic\n"
               "\tceiling = yes\n\tmin = 1\n}")
-    sv.append(f"spec_conf_recover = {{\n\tvalue = {CONF_START}\n\tsubtract = var:spec_conf\n\tmultiply = {CONF_RECOVER}\n\tmultiply = spec_macro\n{centres.RECOVER_REF}}}")
+    # the aftermath (AFTER_MONTHS): after a panic, the climb back (from below resting only) runs at AFTER_RECOVER of its rate
+    after = (f"\tif = {{\n\t\tlimit = {{\n\t\t\thas_variable = spec_after_m\n\t\t\tNOT = {{ has_variable = spec_panic }}\n\t\t\tvar:spec_conf < {CONF_START}\n\t\t}}\n"
+             f"\t\tmultiply = {AFTER_RECOVER:g}\n\t}}\n") if AFTER_MONTHS else ""
+    # the slow climb out of a slump (CONF_RECOVER_LOW): under CONF_RECOVER_LOW_BELOW the drift runs at that share
+    low = (f"\tif = {{\n\t\tlimit = {{ var:spec_conf < {CONF_RECOVER_LOW_BELOW:g} }}\n\t\tmultiply = {CONF_RECOVER_LOW:g}\n\t}}\n") if CONF_RECOVER_LOW != 1 else ""
+    # euphoria (EUPHORIA_DRIFT): from EUPHORIA_FROM up, the drift back down runs at that share, so a Mania has momentum
+    euphoria = (f"\tif = {{\n\t\tlimit = {{ var:spec_conf >= {EUPHORIA_FROM:g} }}\n\t\tmultiply = {EUPHORIA_DRIFT:g}\n\t}}\n") if EUPHORIA_DRIFT != 1 else ""
+    sv.append(f"spec_conf_recover = {{\n\tvalue = {CONF_START}\n\tsubtract = var:spec_conf\n\tmultiply = {CONF_RECOVER}\n\tmultiply = spec_macro\n{centres.RECOVER_REF}{low}{euphoria}{after}}}")
+    sv.append(f"spec_euphoria = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ has_variable = spec_conf var:spec_conf >= {EUPHORIA_FROM:g} }}\n\t\tvalue = 1\n\t}}\n}}")  # display: euphoria now
+    # Banking Strain (CONF_PANIC_CUT, CONF_BAD_CUT): what the month's end takes from confidence, before the 0 limit
+    sv.append(f"spec_strain = {{\n\tvalue = 0\n"
+              + (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_panic }}\n\t\tadd = {CONF_PANIC_CUT:g}\n\t}}\n" if CONF_PANIC_CUT else "")
+              + (f"\tadd = {{\n\t\tvalue = spec_crunch_bite_sv\n\t\tmultiply = {round(CONF_BAD_CUT / leverage.CRUNCH_MAX, 5):g}\n\t}}\n" if CONF_BAD_CUT and leverage.ON else "")
+              + "}")
     sv.append("spec_conf_pre = {\n\tvalue = var:spec_conf\n\tadd = var:spec_c_recover\n\tadd = var:spec_c_boom\n"
               "\tadd = var:spec_c_crash\n\tadd = var:spec_c_restrain\n\tadd = var:spec_c_turmoil\n\tadd = var:spec_c_debt\n\tadd = var:spec_c_foreign\n\tadd = var:spec_c_world\n"
               "\tadd = var:spec_c_mood\n\tadd = var:spec_c_growth\n\tadd = var:spec_c_business\n"
@@ -690,7 +773,7 @@ def values():
     sv.append(interest_list.risk_order_value(GOODS))
     sv.append(interest_list.trend_order_value(GOODS))
     sv.append(sectors.chart_order_value())
-    sv.append("spec_market_value = {\n\tvalue = 0\n" + "".join(f"\tadd = spec_mv_{g}\n" for g in GOODS) + "\tmin = 1\n}")
+    sv.append("spec_market_value = {\n" + "".join(f"\t{l}\n" for l in market_value_ops(lambda g: f"spec_mv_{g}")) + "}")
     sv.extend(exposure.values(GOODS))
     sv.extend(cycle.values(GOODS))
     sv.extend(hero.values(BAND_INVEST, BAND_RATE, BAND_TRADE, PANIC_INVEST, PANIC_THROUGHPUT, PANIC_BUILD, RESCUE_CUT))
@@ -701,24 +784,27 @@ def values():
         sv.append(f"spec_mv_{g} = {{\n\tvalue = 0\n\tmarket ?= {{\n\t\tmg:{g} ?= {{\n\t\t\tadd = market_goods_sell_orders\n\t\t}}\n\t}}\n"
                   f"\tmultiply = {cost[g]:g}\n}}")
         # how much this good moves confidence: its share of the market's trade, full at EXPOSURE_FULL
-        sv.append(f"spec_weight_{g} = {{\n\tvalue = spec_mv_{g}\n\tdivide = var:spec_mv_total\n\tdivide = {EXPOSURE_FULL}\n\tmax = 1\n}}")
-        sv.append(f"spec_fast_next_{g} = {{\n\tvalue = var:spec_fast_{g}\n\tmultiply = {1 - FAST:g}\n"
-                  f"\tadd = {{\n\t\tvalue = spec_dev_{g}\n\t\tmultiply = {FAST}\n\t}}\n}}")
-        sv.append(f"spec_slow_next_{g} = {{\n\tvalue = var:spec_slow_{g}\n\tmultiply = {1 - SLOW:g}\n"
-                  f"\tadd = {{\n\t\tvalue = spec_dev_{g}\n\t\tmultiply = {SLOW}\n\t}}\n}}")
+        sv.append(f"spec_weight_{g} = {{\n" + "".join(f"\t{l}\n" for l in weight_ops(g, f"spec_mv_{g}")) + "}")
+        sv += [f"spec_{k}_next_{g} = {{\n" + "".join(f"\t{l}\n" for l in ema_ops(g, k, rate, f"spec_dev_{g}")) + "}"
+               for k, rate in (("fast", FAST), ("slow", SLOW))]
         # raw: what the market alone makes of it; next: after the speculation levers (levers.py)
         sv.append(sectors.price_signal(g, sectors.BY_GOOD[g]))
         sv.append(f"spec_trend_{g} = {{\n\tvalue = spec_supported_spread_{g}\n"
                   f"\tmultiply = {HYPE_GAIN}\n\tif = {{\n\t\tlimit = {{ var:spec_fast_{g} >= var:spec_slow_{g} }}\n\t\tmultiply = var:spec_hm\n\t}}\n"
                   f"\telse = {{\n\t\tmultiply = var:spec_hmd\n\t}}\n}}")
-        sv.append(f"spec_hype_raw_{g} = {{\n\tvalue = 1\n\tif = {{\n\t\tlimit = {{ spec_trend_{g} >= 0 }}\n\t\tadd = spec_trend_{g}\n\t}}\n"
-                  f"\telse = {{\n\t\tdivide = {{\n\t\t\tvalue = 1\n\t\t\tsubtract = spec_trend_{g}\n\t\t}}\n\t}}\n"
-                  f"\tmin = {HYPE_MIN}\n\tmax = {HYPE_MAX}\n}}")
+        up, down, clamp = _hype_raw_parts(f"spec_trend_{g}")
+        lines = lambda ls, n: "".join("\t" * n + l + "\n" for l in ls)
+        sv.append(f"spec_hype_raw_{g} = {{\n\tvalue = 1\n\tif = {{\n\t\tlimit = {{ spec_trend_{g} >= 0 }}\n{lines(up, 2)}\t}}\n"
+                  f"\telse = {{\n{lines(down, 2)}\t}}\n{lines(clamp, 1)}}}")
         # a glut sets interest to Doubtful; a lever (levers.py) then pushes it, but Encourage is not allowed in a glut
         sv.extend(investor_sentiment.values(g))
         sv += levers.push_values(g)
-        sv.append(f"spec_hype_next_{g} = {{\n\tvalue = spec_hype_raw_{g}\n\tmultiply = spec_sentiment_factor_{g}\n"
-                  f"\tif = {{\n\t\tlimit = {{ has_variable = spec_glut_{g} }}\n\t\tvalue = {GLUT_HYPE}\n\t}}\n"
+        # a glut's value replaces the market's, which is then not worked out; without a term the sentiment factor is
+        # 1 (companies.term_zero), and not worked out either (2026-11-26, monthly cost). The monthly pulse has its
+        # own copy, hype_set: keep the two alike
+        sv.append(f"spec_hype_next_{g} = {{\n\tif = {{\n\t\tlimit = {{ has_variable = spec_glut_{g} }}\n\t\tvalue = {GLUT_HYPE}\n\t}}\n"
+                  f"\telse = {{\n\t\tvalue = spec_hype_raw_{g}\n\t\tif = {{\n\t\t\tlimit = {{ {companies.term_zero(g)} }}\n"
+                  f"\t\t\tmultiply = spec_sentiment_factor_{g}\n\t\t}}\n\t}}\n"
                   f"{levers.hype_push(g, HYPE_MIN, HYPE_MAX)}}}")
         # the peak drifts back to 1 so an old boom stops counting; pushed down, a restrained boom only drifts
         # restrained, it deflates faster: the boom winds down as a Correction over about a year (spec_c_restrain)
@@ -738,14 +824,10 @@ def values():
                   f"\tif = {{\n\t\tlimit = {{ has_variable = spec_start_{g} spec_dev_{g} >= var:spec_start_{g} }}\n\t\tmax = 1\n\t}}\n"
                   f"\telse_if = {{\n\t\tlimit = {{ has_variable = spec_start_{g} spec_dev_{g} > spec_land_{g} }}\n\t\tmax = 2\n\t}}\n}}")
         # the multiplications inside each tier: a good with no boom to end stays 0 without working them out
-        sev_tiers = lambda body: "".join(f"\t{'if' if i == 0 else 'else_if'} = {{\n\t\tlimit = {{ spec_sev_next_{g} = {sev} }}\n{body(sev, rate)}\t}}\n"
-                                         for i, (sev, peak, _, rate, _) in enumerate(UNWINDS))
-        sv.append(f"spec_risk_raw_{g} = {{\n\tvalue = 0\n"
-                  + sev_tiers(lambda sev, rate: f"\t\tvalue = var:spec_peak_{g}\n\t\tsubtract = 1\n\t\tmultiply = {rate:g}\n"
-                              f"\t\tmultiply = spec_weight_{g}\n\t\tmultiply = spec_exp_mult_{g}\n{cycle.over_mult(g).replace(chr(9), chr(9) * 2, 1)}")
-                  + "}")
+        sv.append(f"spec_risk_raw_{g} = {{\n{risk_raw_body(g, f'spec_sev_next_{g}')}}}")
         sv.append(f"spec_risk_next_{g} = {{\n\tvalue = spec_risk_raw_{g}\n\tmultiply = spec_crash_scale\n\tmax = {CONF_CRASH_MAX}\n}}")
-    # all of them collapsing at once, scaled and capped as a month's collapses are
+    # all of them collapsing at once, scaled and capped as a month's collapses are (risk_refresh; the goods loop sums
+    # the costs it kept instead, monthly)
     sv.append("spec_exposure_next = {\n\tvalue = 0\n" + "".join(_free(g) for g in GOODS)
               + f"\tmultiply = spec_crash_scale\n\tmax = {CONF_CRASH_MAX}\n}}")
     # how many booms could end (the Booms at Risk tooltip)
@@ -762,6 +844,8 @@ def values():
     sv += [flag("spec_in_panic", "has_variable = spec_panic"), flag("spec_has_je", "has_journal_entry = je_spec_markets"),
            flag("spec_has_central_banking", "has_technology_researched = central_banking"),
            flag("spec_rescued_value", "has_variable = spec_rescued"),
+           # the Bank Rescue halved the panic's penalties; a suspended Bank Act leaves them in full (1.4.1)
+           flag("spec_eased_value", "has_variable = spec_rescued NOT = { has_variable = spec_suspended }"),
            "spec_stance_value = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_stance }\n\t\tvalue = var:spec_stance\n\t}\n}"]
     # a trusted government steadies the market: panic length x1.2 at 0 legitimacy, x1 at 50, x0.8 at 100
     sv.append("spec_trust_mult = {\n\tvalue = 1.2\n\tsubtract = {\n\t\tvalue = government_legitimacy\n\t\tdivide = 250\n\t}\n"
@@ -770,11 +854,56 @@ def values():
     write("common/script_values/spec_values.txt", "\n\n".join(sv) + "\n")
 
 
+def goods_vars():
+    """The variables of the per-good work: a market going light (PROVINCIAL_LIGHT) clears them once (spec_goods_clear),
+    and nothing else. Confidence, credit, leverage, Bad Debts, the Credit Network, panics and the Exchange keep theirs."""
+    keep = (set(leverage.STATE_VARS) | set(charts.STATE_VARS) | {"spec_lax", "spec_donor", "spec_trust_end_up", "spec_trust_end_down", "spec_crash_base"}
+            | {f"spec_{k}_{g}" for g in GOODS for k in ("fast", "slow", "peak")})  # the averages stand still; the peak rests (goods_clear)
+    sums = {"spec_hm", "spec_hmd", "spec_mv_total", "spec_exposure", "spec_expo_raw", "spec_n_risk", "spec_n_held", "spec_risk_top",
+            "spec_risk_top_good", "spec_boom_raw", "spec_crash_raw", "spec_restrain_raw", "spec_crashed", "spec_crash_top"}
+    prefixes = ("spec_bbv_", "spec_ui_bb_", "spec_cat_trend_", "spec_review_", "spec_sector_share_", "spec_sector_rank_", "spec_bhype_",
+                "spec_n_w", "spec_top", "spec_low", "spec_iw_", "spec_bank_", "spec_sentiment")
+    group = (set(market_visual.STATE_VARS) | set(interest_board.state_vars(GOODS)) | set(exposure.state_vars(GOODS))
+             | set(levers.state_vars(GOODS)) | set(investor_sentiment.state_vars(GOODS)) | set(cycle.state_vars(GOODS)))
+    out = []
+    for v in state_vars():
+        if v in keep:
+            continue
+        if v in sums or v in group or v.startswith(prefixes) or any(v.endswith("_" + g) for g in GOODS):
+            out.append(v)
+    return out
+
+
+def goods_clear():
+    """spec_goods_clear: the goods' state of a market going light, once (PROVINCIAL_LIGHT): each good's variables and
+    the tab's goods lists, the boom construction and company modifiers, the levers' (spec_update_levers drops them)."""
+    if not PROVINCIAL_LIGHT:
+        return ""
+    lists = (charts.LISTS + investor_sentiment.LISTS + ["spec_goods_by_risk"] + [f"spec_goods_by_risk_{c}" for c in market_tab.CATEGORIES]
+             + [f"spec_goods_by_trend{d}_{c}" for d in ("", "_up") for c in market_tab.CATEGORIES]
+             + [f"spec_goods_w{w}" for w in range(1, 7)] + [f"spec_goods_w{w}_{c}" for w in range(1, 7) for c in market_tab.CATEGORIES])
+    return ("\n# a market going light (PROVINCIAL_LIGHT): its goods' state goes once, so no boom stays frozen; their price\n"
+            "# averages stay, standing still while it is light, and each peak rests\nspec_goods_clear = {\n"
+            + cycle.shut_down() + "".join(f"\tremove_variable = {v}\n" for v in goods_vars())
+            + "".join(f"\tif = {{\n\t\tlimit = {{ has_variable = spec_peak_{g} }}\n\t\tset_variable = {{ name = spec_peak_{g} value = 1 }}\n\t}}\n" for g in GOODS)
+            + "".join(f"\tclear_variable_list = {l}\n" for l in lists)
+            + "\tspec_clear_companies = yes\n\tspec_update_levers = yes\n}\n"
+            # the stand-in's donor (LIGHT_STANDIN): the market's owner when it runs in full; else the one kept while it does;
+            # else a full market drawn (random_country: only as a light spell starts or its donor goes light). scope:spec_donor
+            "\n# a light market's donor (PROVINCIAL_LIGHT's stand-in), scope:spec_donor; none when no market runs in full\n"
+            "spec_light_donor = {\n\tif = {\n\t\tlimit = { market ?= { owner ?= { spec_full_market = yes } } }\n"
+            "\t\tmarket = { owner = { save_scope_as = spec_donor } }\n\t}\n\telse = {\n"
+            "\t\tif = {\n\t\t\tlimit = { NOT = { spec_donor_ok = yes } }\n\t\t\tremove_variable = spec_donor\n"
+            "\t\t\trandom_country = {\n\t\t\t\tlimit = { spec_full_market = yes }\n\t\t\t\tsave_scope_as = spec_donor_new\n\t\t\t}\n"
+            "\t\t\tif = {\n\t\t\t\tlimit = { exists = scope:spec_donor_new }\n\t\t\t\tset_variable = { name = spec_donor value = scope:spec_donor_new }\n\t\t\t}\n\t\t}\n"
+            "\t\tif = {\n\t\t\tlimit = { spec_donor_ok = yes }\n\t\t\tvar:spec_donor = { save_scope_as = spec_donor }\n\t\t}\n\t}\n}\n")
+
+
 def state_vars():
     """Every variable the mod keeps on a country, so leaving the market economy can clear them."""
     per_good = [f"spec_{k}_{g}" for g in GOODS for k in ("fast", "slow", "hype", "hprev", "peak", "start")]
     ranks = [f"spec_{k}{s}" for k in ("top1", "top2", "top3", "low1", "low2") for s in ("", "_v")]
-    return (["spec_centre_score", "spec_conf", "spec_conf_shown", "spec_conf_aim", "spec_conf_step", "spec_stance", "spec_stance_cooldown", "spec_panic", "spec_panic_len", "spec_panic_elapsed", "spec_panic_cut", "spec_rescued",
+    return (["spec_centre_score", "spec_conf", "spec_conf_shown", "spec_conf_aim", "spec_conf_step", "spec_stance", "spec_stance_cooldown", "spec_panic", "spec_panic_len", "spec_panic_elapsed", "spec_panic_cut", "spec_rescued", "spec_suspended",
              "spec_panic_cooldown", "spec_mania", "spec_debt", "spec_clawed", "spec_crashed", "spec_crash_top",
              "spec_foreign_pending", "spec_foreign_src", "spec_caught", "spec_src_gdp", "spec_je_added", "spec_temper",
              "spec_calm", "spec_inquired"]
@@ -792,8 +921,8 @@ def state_vars():
             + ["spec_mood_random", "spec_mood_shift", "spec_restrain_raw", "spec_fh_size", "spec_fh_tie", "spec_fh_reach", "spec_fh_world", "spec_fh_bc", "spec_fh_pb"]
             + ["spec_expo_raw", "spec_n_risk", "spec_n_held", "spec_risk_top", "spec_risk_top_good", "spec_n_end_1", "spec_n_end_2", "spec_n_end_3"]
             + [f"spec_p{n}" for n in range(1, len(market_tab.PRESSURES) + 1)]
-            + ["spec_hm", "spec_hmd", "spec_c_limit", "spec_c_rescue", "spec_c_burst", "spec_heat", "spec_c_caution", "spec_c_mood", "spec_c_restrain"]
-            + leverage.STATE_VARS + levers.state_vars(GOODS) + interest_board.state_vars(GOODS) + exposure.state_vars(GOODS) + cycle.state_vars(GOODS) + charts.state_vars(GOODS) + diplomacy.STATE_VARS + economy.STATE_VARS + movements.state_vars() + vanilla_ties.STATE_VARS
+            + ["spec_hm", "spec_hmd", "spec_c_limit", "spec_c_rescue", "spec_c_burst", "spec_heat", "spec_c_caution", "spec_c_mood", "spec_c_restrain", "spec_c_strain", "spec_after_m"] + (["spec_light", "spec_donor", "spec_trust_end_up", "spec_trust_end_down", "spec_crash_base"] if PROVINCIAL_LIGHT else [])
+            + leverage.STATE_VARS + leverage.boom_vars() + levers.state_vars(GOODS) + interest_board.state_vars(GOODS) + exposure.state_vars(GOODS) + cycle.state_vars(GOODS) + charts.state_vars(GOODS) + diplomacy.STATE_VARS + economy.STATE_VARS + movements.state_vars() + vanilla_ties.STATE_VARS
             # the Exchange's trust and charter: a country coming back to the market economy starts its Exchange afresh
             + (["spec_centre_trust", "spec_centre_calm", "spec_centre_yrs", "spec_exch_known"] if centres.ON else [])
             + (["spec_charter_lock", "spec_pursue_n", "spec_pw_sum"] + [f"spec_{p}_{k}" for k, *_ in centres.NAMES for p in ("pu", "pw")] + [f"spec_{p}_{k}" for k, *_ in centres.NAMES for p in ("has", "lead")]
@@ -802,16 +931,46 @@ def state_vars():
 
 def skip_idle(g, block):
     """D6: a good this market does not trade, with nothing left to wind down, is left alone: the month's block would
-    only write back the values it already holds. Any trade, price move, lever or glut makes it run again."""
+    only write back the values it already holds. Any trade, price move, lever or glut makes it run again. The trade
+    value and price come first, as the pulse's locals (LMV, LDEV): a traded good fails on the first test (2026-11-26,
+    monthly cost; the tests read nothing that another changes, so their order does not change the outcome)."""
     near = lambda v, at: f"var:{v} > {at - 0.001:g} var:{v} < {at + 0.001:g}"
     t = "\t\t\t"
-    idle = [f"has_variable = spec_word_{g}", f"var:spec_word_{g} = 0", f"has_variable = spec_hprev_{g}",
+    idle = [f"{LMV(g)} = 0", f"{LDEV(g)} = 0",
+            f"has_variable = spec_word_{g}", f"var:spec_word_{g} = 0", f"has_variable = spec_hprev_{g}",
             f"NOT = {{ has_variable = spec_glut_{g} }}", f"NOT = {{ has_variable = spec_restrain_{g} }}",
             f"NOT = {{ has_variable = spec_encourage_{g} }}", f"var:spec_sev_{g} = 0", near(f"spec_fast_{g}", 0),
-            near(f"spec_slow_{g}", 0), near(f"spec_hype_{g}", 1), near(f"spec_hprev_{g}", 1), f"var:spec_peak_{g} < 1.01",
-            f"spec_mv_{g} = 0", f"spec_dev_{g} = 0"]
+            near(f"spec_slow_{g}", 0), near(f"spec_hype_{g}", 1), near(f"spec_hprev_{g}", 1), f"var:spec_peak_{g} < 1.01"]
     return (f"{t}if = {{\n{t}\tlimit = {{\n{t}\t\tNOT = {{\n{t}\t\t\tAND = {{\n" + "".join(f"{t}\t\t\t\t{c}\n" for c in idle)
             + f"{t}\t\t\t}}\n{t}\t\t}}\n{t}\t}}\n" + "".join("\t" + l for l in block.splitlines(True)) + f"{t}}}\n")
+
+
+def _hype_raw_parts(t):
+    """spec_hype_raw_<g>'s steps from the trend t, as lines: from 1, up by a rising trend, down to 1 / (1 - a falling
+    one), within the market's bounds. One text for the script value and for hype_set."""
+    return [f"add = {t}"], ["divide = {", "\tvalue = 1", f"\tsubtract = {t}", "}"], [f"min = {HYPE_MIN}", f"max = {HYPE_MAX}"]
+
+
+def hype_set(g, t="\t\t\t"):
+    """spec_hype_<g> = spec_hype_next_<g>, step by step as the script value has it (values()), with the trend in a
+    local: spec_hype_raw_<g> works spec_trend_<g> out twice, its test and its step (2026-11-26, monthly cost). The
+    locals are read only at the top of a value, never in a script value's own limit. A running term's factor is
+    spec_sentiment_factor_<g>'s steps with its side tested here and the good's trade value and price from the
+    pulse's locals (investor_sentiment.factor_inline); with no side the factor is 1, and multiplying by it changes nothing."""
+    up, down, clamp = _hype_raw_parts("local_var:spec_tr")
+    one = lambda ls: " ".join(" ".join(ls).split())
+    push = " ".join(levers.hype_push(g, HYPE_MIN, HYPE_MAX).split())
+    put = lambda v, n: f"{t}{chr(9) * n}set_local_variable = {{ name = spec_hn value = {v} }}\n"
+    return (f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_glut_{g} }}\n" + put(GLUT_HYPE, 1) + f"{t}}}\n"
+            f"{t}else = {{\n{t}\tset_local_variable = {{ name = spec_tr value = spec_trend_{g} }}\n"
+            f"{t}\tif = {{\n{t}\t\tlimit = {{ local_var:spec_tr >= 0 }}\n" + put(f"{{ value = 1 {one(up)} {one(clamp)} }}", 2) + f"{t}\t}}\n"
+            f"{t}\telse = {{\n" + put(f"{{ value = 1 {one(down)} {one(clamp)} }}", 2) + f"{t}\t}}\n"
+            f"{t}\tif = {{\n{t}\t\tlimit = {{ {companies.term_zero(g)} }}\n"
+            + "".join(f"{t}\t\t{'if' if sign > 0 else 'else_if'} = {{\n{t}\t\t\tlimit = {{ {investor_sentiment.side_limit(g, sign, LMV(g))} }}\n"
+                      + put(f"{{ value = local_var:spec_hn multiply = {{ {investor_sentiment.factor_inline(g, sign, LMV(g), LDEV(g))} }} }}", 3)
+                      + f"{t}\t\t}}\n" for sign in (1, -1))
+            + f"{t}\t}}\n{t}}}\n"
+            f"{t}set_variable = {{ name = spec_hype_{g} value = {{ value = local_var:spec_hn {push} }} }}\n")
 
 
 def word_block(g, cuts):
@@ -831,7 +990,7 @@ def word_block(g, cuts):
              + [(f"{var} > {w} {h} < {c:.4g}", w) for w, c in zip(range(1, 6), down)])
     held = "".join(f"{t}{'if' if i == 0 else 'else_if'} = {{\n{t}\tlimit = {{ {test} }}\n" + put(w)
                    for i, (test, w) in enumerate(moves))
-    return (f"\t\t\tif = {{\n\t\t\t\tlimit = {{ spec_mv_{g} > 0 }}\n"
+    return (f"\t\t\tif = {{\n\t\t\t\tlimit = {{ {LMV(g)} > 0 }}\n"
             f"\t\t\t\tif = {{\n\t\t\t\t\tlimit = {{\n\t\t\t\t\t\thas_variable = spec_word_{g}\n\t\t\t\t\t\t{var} > 0\n\t\t\t\t\t}}\n"
             f"{held}\t\t\t\t}}\n\t\t\t\telse = {{\n{raw}\t\t\t\t}}\n\t\t\t}}\n"
             f"\t\t\telse = {{\n\t\t\t\tset_variable = {{ name = spec_word_{g} value = 0 }}\n\t\t\t}}\n")
@@ -884,9 +1043,147 @@ def ranked_interest_effect():
     return "spec_refresh_ranked_interest = {\n" + rank_init + "".join(rank) + rank_cleanup + "}\n"
 
 
+def mv_local(g, text):
+    """sectors.accumulate's text with the good's trade value from the pulse's local (LMV)."""
+    old = f"value = spec_mv_{g} divide = var:spec_mv_total"
+    assert text.count(old) == 1, text
+    return text.replace(old, f"value = {LMV(g)} divide = var:spec_mv_total")
+
+
+# the aftermath's clock (AFTER_MONTHS): spec_after_m, months since a panic ended (engine: since_end), set to 0 as it ends
+# and raised by 1 each pulse before the panic block, gone once it reaches AFTER_MONTHS. spec_conf_recover reads it earlier
+# in the month (the slow climb back while it is under AFTER_MONTHS), the credit rate after the panic block (RATE_AFTER)
+AFTER_SET = f"""	set_variable = {{ name = spec_after_m value = 0 }}
+""" if AFTER_MONTHS else ""
+AFTER_TICK = f"""			if = {{
+				limit = {{ has_variable = spec_after_m }}
+				change_variable = {{ name = spec_after_m add = 1 }}
+				if = {{
+					limit = {{ var:spec_after_m >= {AFTER_MONTHS} }}
+					remove_variable = spec_after_m
+				}}
+			}}
+""" if AFTER_MONTHS else ""
+# the month's end, after the AI's rules (engine: after the month's results): Banking Strain, then the Exchange's trust
+# under Loose credit (centres.LOOSE_TRUST). A one-off jump for the tab, as a burst's
+END_MONTH = ("""			if = {
+				limit = { spec_strain > 0 }
+				set_variable = { name = spec_c_strain value = { value = spec_strain multiply = -1 min = { value = var:spec_conf multiply = -1 } } }
+				set_variable = { name = spec_conf value = { value = var:spec_conf add = var:spec_c_strain min = 0 } }
+				if = {
+					limit = { NOT = { has_variable = spec_c_total } }
+					set_variable = { name = spec_c_total value = 0 }
+				}
+				change_variable = { name = spec_c_total add = var:spec_c_strain }
+				if = {
+					limit = { has_variable = spec_hist1 }
+					set_variable = { name = spec_hist1 value = var:spec_conf }
+				}
+				spec_pick_driver = yes
+				spec_update_band = yes
+			}
+""" if CONF_PANIC_CUT or CONF_BAD_CUT else "") + centres.LOOSE_TRUST
+
+
+# PROVINCIAL_LIGHT (performance, 2026-11-28): an AI country whose Exchange is Provincial (spec_exch_stand 0, or none)
+# runs a light market. It keeps every month confidence's other terms, panics, credit, leverage, Bad Debts, the Credit
+# Network, its AI's credit rules and its Exchange's trust and score; it skips the per-good work (the market reads, the
+# goods' interest, booms and their endings, boom construction, boom lending, investor sentiment, companies and blue
+# chips, the AI's levers, the goods lists). The player's country always runs in full. Off: today's script, exactly
+PROVINCIAL_LIGHT = bool(tuning.get("PROVINCIAL_LIGHT", 0) and centres.ON)
+T = chr(9)  # a tab, for the light market's script below
+NOT_LIGHT = " NOT = { has_variable = spec_light }" if PROVINCIAL_LIGHT else ""
+# a light market has no goods weights (spec_mv_total), which the interest groups' first stances are drawn from: they roll
+# once its market runs in full
+IG_ROLL = ig_stances.MONTHLY.replace("limit = { NOT = { has_variable = spec_igs_rolled } }",
+                                     "limit = { NOT = { has_variable = spec_igs_rolled }" + NOT_LIGHT + " }")
+assert not PROVINCIAL_LIGHT or IG_ROLL != ig_stances.MONTHLY
+
+
+def light_wrap(text, t=T * 3, light=""):
+    """text only in a full market (spec_light unset); `light` instead in a light one. Switch off: text as it is."""
+    if not PROVINCIAL_LIGHT or not text:
+        return text
+    return (f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_light }} }}\n{text}{t}}}\n"
+            + (f"{t}else = {{\n{light}{t}}}\n" if light else ""))
+
+
+# the month's light flag, first thing in a market: newly light, the goods' state is cleared once (spec_goods_clear), so
+# no boom stays frozen; their price averages are kept, standing still, and carry on as the market runs in full again
+LIGHT_SET = "" if not PROVINCIAL_LIGHT else (
+    f"{T*3}# PROVINCIAL_LIGHT: a Provincial AI market runs light (spec_market_light)\n"
+    f"{T*3}if = {{\n{T*4}limit = {{ spec_market_light = yes }}\n"
+    f"{T*4}if = {{\n{T*5}limit = {{ NOT = {{ has_variable = spec_light }} }}\n{T*5}set_variable = spec_light\n{T*5}spec_goods_clear = yes\n{T*4}}}\n{T*3}}}\n"
+    f"{T*3}else_if = {{\n{T*4}limit = {{ has_variable = spec_light }}\n{T*4}remove_variable = spec_light\n{T*4}remove_variable = spec_donor\n{T*3}}}\n")
+# what a light month leaves where the goods' sums would be (read by the rest of the pulse, the Risks bar and the tab)
+LIGHT_ZEROS = "".join(f"{T*4}set_variable = {{ name = {v} value = 0 }}\n" for v in
+                      ("spec_exposure", "spec_n_risk", "spec_n_held", "spec_risk_top", "spec_boom_raw", "spec_crash_raw", "spec_restrain_raw"))
+# the stand-in: a light market takes a donor's goods-driven terms (spec_light_donor: its market's owner when that runs in
+# full, else a full market it keeps until that one goes light): the month's booms, endings (without the donor's exposure
+# and oversupply: a light market lends nothing into booms) and restrained booms, the sums before scaling, which this market's own scaling then takes as a full market's (its crash scale, cap, steadiness,
+# finance techs, the rule, no booms in a panic, euphoria), and the trust the donor's endings moved, at this Exchange's
+# loss. Its boom construction is the donor's too (cycle.monthly). The tuner's engine does the same (LIGHT_STANDIN)
+LIGHT_STANDIN = (
+    f"{T*4}spec_light_donor = yes\n{T*4}if = {{\n{T*5}limit = {{ exists = scope:spec_donor }}\n"
+    # each 0 until the donor has run this version's pulse (an older save's first month: 2026-11-28 old-save test)
+    + "".join(f"{T*5}set_variable = {{ name = spec_c_{k} value = {{ value = 0 if = {{ limit = {{ scope:spec_donor = {{ has_variable = spec_{v} }} }} "
+              f"value = scope:spec_donor.var:spec_{v} }} }} }}\n" for k, v in (("boom", "boom_raw"), ("crash", "crash_base"), ("restrain", "restrain_raw")))
+    + (f"{T*5}if = {{\n{T*6}limit = {{ has_variable = spec_centre_trust scope:spec_donor = {{ has_variable = spec_trust_end_up has_variable = spec_trust_end_down }} }}\n"
+       f"{T*6}set_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust add = scope:spec_donor.var:spec_trust_end_up "
+       f"add = {{ value = scope:spec_donor.var:spec_trust_end_down multiply = spec_exch_loss }} min = 0 max = {centres.CALM} }} }}\n{T*5}}}\n")
+    + f"{T*4}}}\n{T*4}set_local_variable = {{ name = spec_cs value = spec_crash_scale }}\n")
+
+
+def crash_base_record(g, sev):
+    """PROVINCIAL_LIGHT: in g's boom-ending branch, the ending's cost without the exposure and oversupply multipliers
+    (spec_risk_raw_<g>'s first factors), for the light markets that take this one as their donor: they lend nothing into
+    booms, so their own multipliers are 1."""
+    if not PROVINCIAL_LIGHT:
+        return ""
+    rate = next(r for n, _, _, r, _ in UNWINDS if n == sev)
+    return (f"\t\t\t\tchange_variable = {{ name = spec_crash_base subtract = {{ value = var:spec_peak_{g} subtract = 1 multiply = {rate:g} "
+            f"multiply = spec_weight_{g} }} }}\n")
+
+
+def trust_end_record(g, sev):
+    """PROVINCIAL_LIGHT: in g's boom-ending branch, the trust the ending moves before an Exchange's loss (centres.boom_end's
+    gate without its Exchange), for the light markets that take this one as their donor."""
+    if not PROVINCIAL_LIGHT:
+        return ""
+    d = centres.TRUST_END[sev]
+    return (f"\t\t\t\tif = {{\n\t\t\t\t\tlimit = {{ spec_weight_{g} >= {TOAST_SHARE / EXPOSURE_FULL:.3f} }}\n"
+            f"\t\t\t\t\tchange_variable = {{ name = spec_trust_end_{'up' if d > 0 else 'down'} add = {d} }}\n\t\t\t\t}}\n")
+
+
+# QUIET_FAST (performance, 2026-11-28): a good whose interest, peak and severity are all far from a boom takes a short
+# path after its interest is set: the peak's update (it stays under QUIET_LINE) and the interest word, nothing else.
+# Every step it skips leaves its rest value, as tests/test_quiet_fast.py proves against a model of the full path:
+# with severity 0, peak and interest under QUIET_LINE (the lowest of the Keen line, the booming line and the tiers' peaks),
+# no boom start and no supply mark, the peak stays under every tier (so the severity stays 0, no ending fires, no boom
+# start is marked, no supply mark is set), interest is under the booming line (no boom lift), no Encourage lifts, and
+# the risk is 0 (last month's risk_refresh saw the same peak). Off: today's script, exactly; never in a log build
+QUIET_FAST = bool(tuning.get("QUIET_FAST", 0))
+QUIET_LINE = min(RISING_HYPE, HOT_HYPE, *(peak for _, peak, *_ in UNWINDS))
+
+
+def quiet_test(g):
+    """The quiet path's condition, after the good's interest is set this month."""
+    return (f"has_variable = spec_sev_{g} var:spec_sev_{g} = 0 var:spec_peak_{g} < {QUIET_LINE:g} var:spec_hype_{g} < {QUIET_LINE:g} "
+            f"NOT = {{ has_variable = spec_start_{g} }}" + (f" NOT = {{ has_variable = spec_sup_{g} }}" if cycle.ON else ""))
+
+
+def quiet_open(g, cuts, log):
+    """QUIET_FAST: the short path, then the full one's opening else (the full tail closes it)."""
+    if not QUIET_FAST or log:
+        return ""
+    return (f"\t\t\tif = {{\n\t\t\t\tlimit = {{ {quiet_test(g)} }}\n"
+            f"\t\t\t\tset_variable = {{ name = spec_peak_{g} value = spec_peak_next_{g} }}\n"
+            + market_tab.ind(word_block(g, cuts), 1) + "\t\t\t}\n\t\t\telse = {\n")
+
+
 def monthly(log):
     # the goods board's interest words start at these levels: Doubtful, Calm, Keen, Eager, Feverish
-    word_cuts = [CRASH_BELOW, COOLING_HYPE, RISING_HYPE, HOT_HYPE, PEAK_FOR_CRASH]
+    word_cuts = [CRASH_BELOW, COOLING_HYPE, RISING_HYPE, EAGER_HYPE, PEAK_FOR_CRASH]
     # the goods board's counts and lists and the Market Heat shares only matter where a player can see them
     shown = ["".join(f"\t\t\tset_variable = {{ name = spec_n_w{w} value = 0 }}\n\t\t\tclear_variable_list = spec_goods_w{w}\n"
                      + "".join(f"\t\t\tset_variable = {{ name = spec_n_w{w}_{c} value = 0 }}\n\t\t\tclear_variable_list = spec_goods_w{w}_{c}\n"
@@ -901,29 +1198,36 @@ def monthly(log):
     shown.append(cycle.ui(GOODS))
     # D4: the country-wide interest multipliers, worked out once here instead of twice for each good
     goods = ["\t\t\tset_variable = { name = spec_hm value = spec_hype_mult }\n"
-             "\t\t\tset_variable = { name = spec_hmd value = spec_hype_mult_down }\n"]
+             "\t\t\tset_variable = { name = spec_hmd value = spec_hype_mult_down }\n"
+             # spec_crash_scale, worked out once for the goods loop, the exposure sum and the month's crash scaling
+             # instead of once for each good: nothing it reads (spec_conf, spec_fd, spec_mh, spec_note, spec_company_law,
+             # spec_bc_n, the charter powers spec_pw_*, techs, laws, building levels) changes before spec_c_restrain is
+             # scaled below (2026-11-26, monthly cost)
+             "\t\t\tset_local_variable = { name = spec_cs value = spec_crash_scale }\n"]
     goods.append(sectors.start(sectors.GROUPS, "\t\t\t"))
     for g in GOODS:
         goods.append(skip_idle(g,
             f"\t\t\tif = {{\n\t\t\t\tlimit = {{ NOT = {{ has_variable = spec_fast_{g} }} }}\n"
-            f"\t\t\t\tset_variable = {{ name = spec_fast_{g} value = spec_dev_{g} }}\n"
-            f"\t\t\t\tset_variable = {{ name = spec_slow_{g} value = spec_dev_{g} }}\n"
+            f"\t\t\t\tset_variable = {{ name = spec_fast_{g} value = {LDEV(g)} }}\n"
+            f"\t\t\t\tset_variable = {{ name = spec_slow_{g} value = {LDEV(g)} }}\n"
             f"\t\t\t\tset_variable = {{ name = spec_peak_{g} value = 1 }}\n\t\t\t}}\n"
-            f"\t\t\tset_variable = {{ name = spec_fast_{g} value = spec_fast_next_{g} }}\n"
-            f"\t\t\tset_variable = {{ name = spec_slow_{g} value = spec_slow_next_{g} }}\n"
-            + sectors.accumulate(g, sectors.BY_GOOD[g], "\t\t\t") +
+            # spec_fast_next_<g> and spec_slow_next_<g>, step by step, the price from the pulse's local (LDEV)
+            + "".join(f"\t\t\tset_variable = {{ name = spec_{k}_{g} value = {{ {one_line(ema_ops(g, k, rate, LDEV(g)))} }} }}\n"
+                      for k, rate in (("fast", FAST), ("slow", SLOW)))
+            + mv_local(g, sectors.accumulate(g, sectors.BY_GOOD[g], "\t\t\t")) +
             # last month's interest, so the tab can show which way it is moving
             f"\t\t\tif = {{\n\t\t\t\tlimit = {{ has_variable = spec_hype_{g} }}\n"
             f"\t\t\t\tset_variable = {{ name = spec_hprev_{g} value = var:spec_hype_{g} }}\n\t\t\t}}\n"
-            f"\t\t\tset_variable = {{ name = spec_hype_{g} value = spec_hype_next_{g} }}\n"
-            + levers.push_update(g) +
+            + hype_set(g) + levers.push_update(g) +
             f"\t\t\tif = {{\n\t\t\t\tlimit = {{ has_variable = spec_restrain_{g} }}\n"
             f"\t\t\t\tchange_variable = {{ name = spec_c_restrain subtract = spec_restrain_cost_{g} }}\n\t\t\t}}\n"
+            + quiet_open(g, word_cuts, log) +
             f"\t\t\tset_variable = {{ name = spec_peak_{g} value = spec_peak_next_{g} }}\n"
             f"\t\t\tif = {{\n\t\t\t\tlimit = {{ var:spec_hype_{g} >= {HOT_HYPE} }}\n"
-            f"\t\t\t\tchange_variable = {{ name = spec_c_boom add = {{ value = spec_weight_{g} multiply = {CONF_PER_HOT} }} }}\n"
-            # this good's part, before the cap and Manor Houses scale the sum (the Goods chip scales it back)
-            f"\t\t\t\tset_variable = {{ name = spec_cb_{g} value = {{ value = spec_weight_{g} multiply = {CONF_PER_HOT} }} }}\n"
+            # this good's part, before the cap and Manor Houses scale the sum (the Goods chip scales it back): spec_weight_<g>'s
+            # steps from the pulse's local, worked out once and added to the sum from the variable
+            f"\t\t\t\tset_variable = {{ name = spec_cb_{g} value = {{ {one_line(weight_ops(g, LMV(g)))} multiply = {CONF_PER_HOT} }} }}\n"
+            f"\t\t\t\tchange_variable = {{ name = spec_c_boom add = var:spec_cb_{g} }}\n"
             f"\t\t\t\tchange_variable = {{ name = spec_n_boom add = 1 }}\n\t\t\t}}\n"
             # where the price stood as the boom began (its slow average), for the soft landing (LAND_DEEP)
             f"\t\t\tif = {{\n\t\t\t\tlimit = {{ var:spec_peak_{g} >= {RISING_HYPE} NOT = {{ has_variable = spec_start_{g} }} }}\n"
@@ -934,19 +1238,21 @@ def monthly(log):
             # the bigger the boom and the more of the market it was, the bigger the loss, and the industry is left in a glut
             f"\t\t\tset_variable = {{ name = spec_sev_{g} value = spec_sev_next_{g} }}\n"
             + (_lb_start(g) if log else "") +
-            # Encourage lifts once the good is in a boom that could end in a Bust or Collapse, so its push never feeds one
-            f"\t\t\tif = {{\n\t\t\t\tlimit = {{ has_variable = spec_encourage_{g} var:spec_sev_{g} >= 2 }}\n"
+            # Encourage lifts once the good is in a boom that could end in a Bust or Collapse, so its push never feeds one,
+            # or at Eager, as its concept says (1.4.1: the soft landing holds sev at 1 while the price is above the boom's start)
+            f"\t\t\tif = {{\n\t\t\t\tlimit = {{ has_variable = spec_encourage_{g} OR = {{ var:spec_sev_{g} >= 2 "
+            f"AND = {{ has_variable = spec_word_{g} var:spec_word_{g} >= 5 }} }} }}\n"  # 5: Eager
             f"\t\t\t\tremove_variable = spec_encourage_{g}\n\t\t\t}}\n"
             + "".join(f"\t\t\t{'if' if i == 0 else 'else_if'} = {{\n\t\t\t\tlimit = {{\n\t\t\t\t\tvar:spec_sev_{g} = {sev}\n"
                       f"\t\t\t\t\tvar:spec_hype_{g} < {below}\n\t\t\t\t}}\n"
                       # the ending's cost, worked out once
                       f"\t\t\t\tset_local_variable = {{ name = spec_rr value = spec_risk_raw_{g} }}\n"
                       + (_be_log(g, sev) if log else "") +
-                      f"\t\t\t\tchange_variable = {{ name = spec_c_crash subtract = local_var:spec_rr }}\n"
+                      f"\t\t\t\tchange_variable = {{ name = spec_c_crash subtract = local_var:spec_rr }}\n" + crash_base_record(g, sev) +
                       f"\t\t\t\tset_variable = {{ name = spec_cc_{g} value = local_var:spec_rr days = 28 }}\n"
                       f"\t\t\t\tif = {{\n\t\t\t\t\tlimit = {{ OR = {{ NOT = {{ has_variable = spec_crash_top }} local_var:spec_rr > var:spec_crash_top }} }}\n"
                       f"\t\t\t\t\tset_variable = {{ name = spec_crashed value = g:{g} }}\n"
-                      f"\t\t\t\t\tset_variable = {{ name = spec_crash_top value = local_var:spec_rr days = 28 }}\n\t\t\t\t}}\n{companies.crash(g, sev)}{cycle.burn(g, sev, TOAST_SHARE / EXPOSURE_FULL)}{ig_stances.boom_end(g, sev)}{centres.boom_end(g, sev, TOAST_SHARE / EXPOSURE_FULL)}"
+                      f"\t\t\t\t\tset_variable = {{ name = spec_crash_top value = local_var:spec_rr days = 28 }}\n\t\t\t\t}}\n{companies.crash(g, sev)}{cycle.burn(g, sev, TOAST_SHARE / EXPOSURE_FULL)}{ig_stances.boom_end(g, sev)}{centres.boom_end(g, sev, TOAST_SHARE / EXPOSURE_FULL)}{trust_end_record(g, sev)}"
                       + (f"\t\t\t\tchange_variable = {{ name = spec_n_end_{sev} add = 1 }}\n" if log else "") +  # only the log line reads it
                       f"\t\t\t\tset_variable = {{ name = spec_glut_{g} value = {sev} days = {months * 30} }}\n"
                       f"\t\t\t\tset_variable = {{ name = spec_glut_until_{g} value = {{ value = game_date add = {months * 30} }} days = {months * 30} }}\n"
@@ -971,10 +1277,28 @@ def monthly(log):
             f"\t\t\t\t\tlocal_var:spec_wold > 0\n\t\t\t\t\tlocal_var:spec_wold < 6\n\t\t\t\t\tspec_weight_{g} >= {TOAST_SHARE / EXPOSURE_FULL:.3f}\n\t\t\t\t}}\n"
             + market_news.alternate(f"\t\t\t\tg:{g} = {{ save_scope_as = spec_note_good }}\n\t\t\t\tpost_notification = spec_feverish\n",
                                     "\t\t\t\t", g, 0) + "\t\t\t}\n"
-            + f"\t\t\tset_variable = {{ name = spec_risk_{g} value = spec_risk_next_{g} }}\n"))
+            # what this boom's ending would cost, worked out once (spec_risk_raw_<g>) and kept in a local for the
+            # exposure sum below: nothing it reads changes between here and there. As spec_risk_next_<g>, which
+            # risk_refresh still works out afresh (rivals.py lures can move spec_debt in between). spec_risk_raw_<g>
+            # is 0 unless spec_sev_next_<g> is 1 to 3, and var:spec_sev_<g> holds it here (set above from it; an
+            # ending resets it to 0 with the peak at 1, where spec_sev_next_<g> is 0 too), so a good with no boom to
+            # end is not worked out (2026-11-26, monthly cost). Its steps here read that tier from var:spec_sev_<g>, not
+            # spec_sev_next_<g>, which each of its tests worked out afresh
+            + f"\t\t\tif = {{\n\t\t\t\tlimit = {{ var:spec_sev_{g} > 0 }}\n"
+            f"\t\t\t\tset_local_variable = {{\n\t\t\t\t\tname = spec_rraw_{g}\n\t\t\t\t\tvalue = {{\n"
+            + market_tab.ind(risk_raw_body(g, f"var:spec_sev_{g}"), 5) + "\t\t\t\t\t}\n\t\t\t\t}\n"
+            f"\t\t\t\tset_variable = {{ name = spec_risk_{g} value = {{ value = local_var:spec_rraw_{g} multiply = local_var:spec_cs max = {CONF_CRASH_MAX} }} }}\n\t\t\t}}\n"
+            f"\t\t\telse = {{\n\t\t\t\tset_local_variable = {{ name = spec_rraw_{g} value = 0 }}\n"
+            f"\t\t\t\tset_variable = {{ name = spec_risk_{g} value = 0 }}\n\t\t\t}}\n"
+            + ("\t\t\t}\n" if QUIET_FAST and not log else "")))
     goods.append(sectors.finish(sectors.GROUPS, "\t\t\t"))
-    goods.append("\t\t\tset_variable = { name = spec_exposure value = spec_exposure_next }\n"
-                 + ("\t\t\tset_variable = { name = spec_expo_raw value = spec_expo_raw_next }\n" if log else "") +  # a sum over every good that only the log line reads
+    # spec_exposure_next from the kept costs: a good skipped as idle (skip_idle) has no local, and its cost is 0 (its
+    # peak is under 1.01, so spec_sev_next_<g> is 0)
+    goods.append("\t\t\tset_local_variable = { name = spec_rsum value = 0 }\n"
+                 + "".join(f"\t\t\tif = {{\n\t\t\t\tlimit = {{ has_local_variable = spec_rraw_{g} NOT = {{ has_variable = spec_restrain_{g} }} }}\n"
+                           f"\t\t\t\tchange_local_variable = {{ name = spec_rsum add = local_var:spec_rraw_{g} }}\n\t\t\t}}\n" for g in GOODS)
+                 + f"\t\t\tset_variable = {{ name = spec_exposure value = {{ value = local_var:spec_rsum multiply = local_var:spec_cs max = {CONF_CRASH_MAX} }} }}\n"
+                 + ("\t\t\tset_variable = { name = spec_expo_raw value = { value = local_var:spec_rsum multiply = local_var:spec_cs } }\n" if log else "") +  # only the log line reads it
                  "\t\t\tset_variable = { name = spec_n_risk value = spec_n_risk_next }\n"
                  "\t\t\tset_variable = { name = spec_n_held value = spec_n_held_next }\n")
     # the boom whose ending would cost most, for the Booms at Risk chip
@@ -1005,10 +1329,8 @@ def monthly(log):
     shown.append(charts.interest_script(GOODS))  # needs the word lists just built
     shown.append("\t\t\tspec_refresh_risk_list = yes\n")
     shown.append("\t\t\tspec_refresh_trend_list = yes\n")
-    # the tab's own figures: a player's country (its own market tab), or a market owner (any other market's tab shows
-    # its owner's figures, for whoever opens it, observers too). Market members that are neither never show them
-    goods.append("\t\t\tif = {\n\t\t\t\tlimit = {\n\t\t\t\t\tOR = {\n\t\t\t\t\t\tis_player = yes\n"
-                 "\t\t\t\t\t\tmarket ?= { owner ?= root }\n\t\t\t\t\t}\n\t\t\t\t}\n"
+    # the tab's arranged figures, where the tab can be seen (spec_tab_shown: the Finance window reads GetPlayer)
+    goods.append("\t\t\tif = {\n\t\t\t\tlimit = { spec_tab_shown = yes }\n"
                  + market_tab.ind("".join(shown), 1) + "\t\t\t}\n")
     baskets ="".join(f"\t\t\tset_variable = {{ name = spec_bhype_{b} value = spec_bhype_next_{b} }}\n" for b in UPGRADES)
     log_line = ""
@@ -1025,9 +1347,12 @@ def monthly(log):
                     " expo=[THIS.Var('spec_exposure').GetValue] expo_raw=[THIS.Var('spec_expo_raw').GetValue] nrisk=[THIS.Var('spec_n_risk').GetValue]"
                     " risktop=[THIS.Var('spec_risk_top').GetValue] wsum=[THIS.ScriptValue('spec_log_wsum')]"
                     " heat=[THIS.ScriptValue('spec_log_heat')] burst=[THIS.ScriptValue('spec_log_burst')]"
-                    " bankbooms=[THIS.ScriptValue('spec_exp_booms')] restrain=[THIS.Var('spec_c_restrain').GetValue]" + leverage.LOG + cycle.LOG + centres.LOG +
+                    " bankbooms=[THIS.ScriptValue('spec_exp_booms')] restrain=[THIS.Var('spec_c_restrain').GetValue]" + leverage.LOG + cycle.LOG + centres.LOG + credit_ai.LOG +
                     " braw=[THIS.ScriptValue('spec_log_braw')] econ=[THIS.ScriptValue('spec_log_econ')] money=[THIS.ScriptValue('spec_log_money')] techs=[THIS.ScriptValue('spec_log_techs')] iapp=[THIS.ScriptValue('spec_ind_approval')] igov=[THIS.ScriptValue('spec_log_igov')]"
                     " hm=[THIS.ScriptValue('spec_log_hm')] hmd=[THIS.ScriptValue('spec_log_hmd')] nboom=[THIS.ScriptValue('spec_log_nboom')]"
+                    # the treasury as the AI's rescue rule sees it (tools/tuner: fit.py --history, the parity gates)
+                    " pleft=[THIS.ScriptValue('spec_log_pleft')] temper=[THIS.ScriptValue('spec_log_temper')] cash=[THIS.ScriptValue('spec_log_cash')]"
+                    " sdebt=[THIS.ScriptValue('spec_log_sdebt')] afford=[THIS.ScriptValue('spec_log_afford')]"
                     " wrisk=[THIS.ScriptValue('spec_log_wrisk')]" + "".join(f" wd{w}=[THIS.ScriptValue('spec_log_wd{w}')]" for w in range(1, 7)) + ""
                     " end1=[THIS.Var('spec_n_end_1').GetValue] end2=[THIS.Var('spec_n_end_2').GetValue] end3=[THIS.Var('spec_n_end_3').GetValue]"
                     # every pressure on confidence this month (the tab's own list), 0 when unset, for the Stats tab
@@ -1042,8 +1367,16 @@ def monthly(log):
         log_line += ("\t\t\tif = {\n\t\t\t\tlimit = { market ?= { owner ?= root } }\n"
                      "\t\t\t\tdebug_log = \"SPECPX tag=[THIS.GetCountry.GetTagName] date=[TimeKeeper.GetCurrentDate.GetString]"
                      + "".join(f" {g}=[THIS.ScriptValue('spec_dev_{g}')]:[THIS.ScriptValue('spec_weight_{g}')]" for g in GOODS) + "\"\n\t\t\t}\n")
+    # each good's trade value and price, worked out once for the pulse (LMV, LDEV), and their total (spec_market_value's
+    # steps): the investor terms, the goods loop and the weights read them (2026-11-26, monthly cost)
+    market_locals = ("".join(f"\t\t\tset_local_variable = {{ name = spec_lmv_{g} value = spec_mv_{g} }}\n" for g in GOODS)
+                     + "".join(f"\t\t\tset_local_variable = {{ name = spec_ldev_{g} value = spec_dev_{g} }}\n" for g in GOODS)
+                     + "\t\t\tset_variable = {\n\t\t\t\tname = spec_mv_total\n\t\t\t\tvalue = {\n"
+                     + "".join(f"\t\t\t\t\t{l}\n" for l in market_value_ops(LMV)) + "\t\t\t\t}\n\t\t\t}\n")
+    assert all(LMV(g) == f"local_var:spec_lmv_{g}" and LDEV(g) == f"local_var:spec_ldev_{g}" for g in GOODS)
     counters = "".join(f"\t\t\tset_variable = {{ name = spec_{k} value = 0 }}\n" for k in
-                       ("c_boom", "c_crash", "c_tight", "c_foreign", "c_world", "credit_given", "n_boom", "n_end_1", "n_end_2", "n_end_3", "c_restrain")) \
+                       ("c_boom", "c_crash", "c_tight", "c_foreign", "c_world", "credit_given", "n_boom", "n_end_1", "n_end_2", "n_end_3", "c_restrain")
+                       + (("trust_end_up", "trust_end_down", "crash_base") if PROVINCIAL_LIGHT else ())) \
         + "\t\t\tremove_variable = spec_crash_top\n"  # this month's largest ending only: its days = 28 can outlive a 28-day February
     # in a log build, a line at game start that proves which build loaded (tools/observe.py checks for it); only an
     # on_actions list on the vanilla on_action, never an effect block, which would replace vanilla's
@@ -1092,15 +1425,13 @@ spec_monthly = {{
 				limit = {{ NOT = {{ has_variable = spec_debt }} }}
 				set_variable = {{ name = spec_debt value = 0 }}
 			}}
-{counters}{vanilla_ties.MONTHLY}			set_variable = {{ name = spec_mv_total value = spec_market_value }}
-			spec_sentiment_monthly = yes
-{"".join(goods)}{baskets}			if = {{
+{LIGHT_SET}{counters}{vanilla_ties.MONTHLY}{light_wrap(market_locals + chr(9) * 3 + 'spec_sentiment_monthly = yes' + chr(10) + ''.join(goods) + baskets, light=LIGHT_ZEROS + LIGHT_STANDIN)}			if = {{
 				limit = {{ var:spec_c_boom > {CONF_BOOM_MAX} }}
 				set_variable = {{ name = spec_c_boom value = {CONF_BOOM_MAX} }}
 			}}
 			# scaled first, then capped: capping first let a deep market at high confidence lose 80 in a month
-			change_variable = {{ name = spec_c_crash multiply = spec_crash_scale }}
-			change_variable = {{ name = spec_c_restrain multiply = spec_crash_scale }}
+			change_variable = {{ name = spec_c_crash multiply = local_var:spec_cs }}
+			change_variable = {{ name = spec_c_restrain multiply = local_var:spec_cs }}
 			if = {{
 				limit = {{ var:spec_c_crash < -{CONF_CRASH_MAX} }}
 				set_variable = {{ name = spec_c_crash value = -{CONF_CRASH_MAX} }}
@@ -1118,7 +1449,7 @@ spec_monthly = {{
 				limit = {{ has_variable = spec_panic }}
 				set_variable = {{ name = spec_c_boom value = 0 }}
 			}}
-			set_variable = {{ name = spec_c_turmoil value = 0 }}
+{EUPHORIA_LIFT}			set_variable = {{ name = spec_c_turmoil value = 0 }}
 			remove_variable = spec_tm_play
 			remove_variable = spec_tm_default
 			remove_variable = spec_tm_revolution
@@ -1174,10 +1505,11 @@ spec_monthly = {{
 			remove_variable = spec_c_rescue
 			remove_variable = spec_c_warend
 			remove_variable = spec_c_burst
+			remove_variable = spec_c_strain
 			remove_variable = spec_c_caution
 {leverage.CLEAR_DROP}			set_local_variable = {{ name = spec_conf_was value = var:spec_conf }}
 			set_variable = {{ name = spec_conf value = spec_conf_next }}
-{risk_refresh()}			if = {{
+{light_wrap(risk_refresh())}			if = {{
 				limit = {{
 					is_player = yes
 					NOT = {{ has_variable = spec_panic }}
@@ -1187,7 +1519,12 @@ spec_monthly = {{
 				}}
 				post_notification = spec_near_panic
 			}}
-			# the card's pressure chips: this month's three biggest drivers, where a player can see the tab
+			# the card's pressure chips: this month's three biggest drivers, where the tab can be seen
+			if = {{
+				limit = {{ spec_tab_shown = yes }}
+				spec_pick_driver = yes
+			}}
+			# the confidence history, every month for every market owner and player (the tab's chart)
 			if = {{
 				limit = {{
 					OR = {{
@@ -1195,19 +1532,17 @@ spec_monthly = {{
 						market ?= {{ owner ?= root }}
 					}}
 				}}
-				spec_pick_driver = yes
 {"".join(f"				if = {{ limit = {{ has_variable = spec_hist{n - 1} }} set_variable = {{ name = spec_hist{n} value = var:spec_hist{n - 1} }} }}{chr(10)}" for n in range(market_tab.HISTORY, 1, -1))}				set_variable = {{ name = spec_hist1 value = var:spec_conf }}
 			}}
 			spec_update_band = yes
-			spec_update_companies = yes
-
+{light_wrap(chr(9) * 3 + 'spec_update_companies = yes' + chr(10))}
 			# credit: high confidence pours money into the investment pool; it runs off slowly, repaid out of the pool
 			# as far as the pool can, and what the pool cannot cover this month is written off
 			set_local_variable = {{ name = spec_repaid value = spec_credit_repay }}
 			set_local_variable = {{ name = spec_runoff value = spec_credit_runoff }}
 			add_investment_pool = {{ value = local_var:spec_repaid multiply = -1 }}
 {leverage.ON_REPAY}			change_variable = {{ name = spec_debt subtract = local_var:spec_runoff }}
-{exposure.clear(GOODS)}			set_local_variable = {{ name = spec_lent value = 0 }}  # leverage.MONTHLY: no new loans, no bigger bonus
+{light_wrap(exposure.clear(GOODS))}			set_local_variable = {{ name = spec_lent value = 0 }}  # leverage.MONTHLY: no new loans, no bigger bonus
 			set_variable = {{ name = spec_credit_given value = 0 }}  # the tab's "this month" figure: none in a month banks don't lend
 			if = {{
 				limit = {{
@@ -1218,9 +1553,9 @@ spec_monthly = {{
 				set_variable = {{ name = spec_credit_given value = spec_credit }}
 				set_local_variable = {{ name = spec_lent value = var:spec_credit_given }}
 				add_investment_pool = var:spec_credit_given
-{exposure.lend(GOODS)}				change_variable = {{ name = spec_debt add = var:spec_credit_given }}
+{light_wrap(exposure.lend(GOODS), chr(9) * 4)}				change_variable = {{ name = spec_debt add = var:spec_credit_given }}
 			}}
-{cycle.monthly()}{leverage.MONTHLY}
+{cycle.monthly(light=PROVINCIAL_LIGHT)}{leverage.MONTHLY}
 			# Leverage History and the bank chart's goods: after this month's repayment and lending, so they match the Leverage bar and the shares shown
 			if = {{
 				limit = {{
@@ -1229,7 +1564,10 @@ spec_monthly = {{
 						market ?= {{ owner ?= root }}
 					}}
 				}}
-{exposure.ui(GOODS, chr(9) * 4)}{charts.history_shift()}{charts.script(GOODS, chr(9) * 4)}			}}
+{charts.history_shift()}			}}
+			if = {{
+				limit = {{ spec_tab_shown = yes{NOT_LIGHT} }}
+{exposure.ui(GOODS, chr(9) * 4)}{charts.script(GOODS, chr(9) * 4)}			}}
 			# mania warning, once per boom
 			if = {{
 				limit = {{
@@ -1314,7 +1652,7 @@ spec_monthly = {{
 					remove_variable = spec_panic_cooldown
 				}}
 			}}
-			if = {{
+{AFTER_TICK}{leverage.NET_MARK}			if = {{
 				limit = {{ has_variable = spec_panic }}
 				if = {{
 					limit = {{ NOT = {{ has_variable = spec_panic_elapsed }} }}
@@ -1342,7 +1680,7 @@ spec_monthly = {{
 				}}
 				spec_start_panic = yes
 {leverage.AFTER_PANIC}			}}
-{journal.MONTHLY}
+{leverage.net_monthly()}{journal.MONTHLY}
 			if = {{
 				limit = {{
 					is_player = yes
@@ -1364,10 +1702,10 @@ spec_monthly = {{
 {credit_ai.STANCE}				if = {{
 					limit = {{
 						spec_can_rescue = yes
-						# the AI pays only from money it has, never by borrowing
+						# the AI pays as a player does, borrowing what its gold lacks; it will not while in default, deep
+						# in debt or nearly broke (its own prudence, not a rule the player has)
 						in_default = no
 						scaled_debt < 0.6
-						gold_reserves >= spec_rescue_cost
 						NOT = {{ spec_nearly_broke = yes }}
 					}}
 					if = {{
@@ -1375,8 +1713,8 @@ spec_monthly = {{
 						spec_ai_rescue_roll = yes
 					}}
 				}}
-{leverage.AI_BAILOUT}{journal.MONTHLY_AI}{levers.ai_block(GOODS, HOT_HYPE, RISING_HYPE, COOLING_HYPE)}			}}
-{levers.MONTHLY}{ig_stances.MONTHLY}			# for everyone: the levers' Authority cost moves with each good's share of the market, their money with its output
+{leverage.AI_BAILOUT}{journal.MONTHLY_AI}{light_wrap(levers.ai_block(GOODS, EAGER_HYPE, RISING_HYPE, COOLING_HYPE), chr(9) * 4)}			}}
+{levers.MONTHLY}{IG_ROLL}			# for everyone: the levers' Authority cost moves with each good's share of the market, their money with its output
 			spec_update_levers = yes
 			if = {{
 				limit = {{ has_variable = spec_news_age }}
@@ -1384,7 +1722,7 @@ spec_monthly = {{
 				else = {{ spec_clear_market_news = yes }}
 			}}
 
-			je:je_spec_markets ?= {{
+{END_MONTH}			je:je_spec_markets ?= {{
 				set_bar_progress = {{ name = spec_confidence_bar value = root.var:spec_conf }}
 {journal.BARS}			}}
 
@@ -1696,11 +2034,12 @@ spec_end_panic = {{
 	remove_variable = spec_panic_elapsed
 	remove_variable = spec_panic_cut
 	remove_variable = spec_rescued
+	remove_variable = spec_suspended
 	remove_modifier = spec_panic
 	remove_modifier = spec_panic_crunch
 	remove_modifier = spec_panic_relief
 	set_variable = {{ name = spec_panic_cooldown value = {PANIC_COOLDOWN} }}
-	spec_update_band = yes
+{AFTER_SET}	spec_update_band = yes
 }}
 
 # the bank rescue, once per panic, from the tab, the journal entry or the panic event
@@ -1764,8 +2103,40 @@ spec_shut_down = {{
 		limit = {{ has_modifier = spec_panic_crunch }}
 		remove_modifier = spec_panic_crunch
 	}}
-{leverage.SHUT_DOWN}{cycle.shut_down()}{unband}	spec_remove_credit_igs = yes
+{leverage.SHUT_DOWN}{leverage.boom_shut()}{cycle.shut_down()}{unband}	spec_remove_credit_igs = yes
 {clear}}}
+{goods_clear()}"""
+
+
+TAB_SHOWN = """# where the Finance tab can be seen: the player's own country (its window reads GetPlayer); with no player in
+# the game (an observer), every market owner, as before
+spec_tab_shown = {
+	OR = {
+		is_player = yes
+		AND = {
+			NOT = { has_global_variable = spec_players_in_game }
+			market ?= { owner ?= root }
+		}
+	}
+}
+"""
+PLAYERS_PULSE = """on_monthly_pulse = {
+	on_actions = { spec_players_pulse }
+}
+
+spec_players_pulse = {
+	effect = {
+		if = {
+			limit = { any_country = { is_player = yes } }
+			set_global_variable = spec_players_in_game
+		}
+		else_if = {
+			limit = { has_global_variable = spec_players_in_game }
+			remove_global_variable = spec_players_in_game
+		}
+	}
+}
+
 """
 
 
@@ -1795,6 +2166,13 @@ def triggers():
 }
 """)
     out.append(leverage.BAILOUT_TRIGGER)
+    out.append(TAB_SHOWN)
+    if PROVINCIAL_LIGHT:  # an AI country whose Exchange is Provincial, or that has none, runs a light market
+        out.append("spec_market_light = {\n\tis_player = no\n\tOR = {\n\t\tNOT = { has_variable = spec_exch_stand }\n\t\tvar:spec_exch_stand < 1\n\t}\n}\n")
+        # the stand-in's donors (spec_light_donor): a market running in full this month, and the kept one still one
+        out.append("spec_full_market = {\n\tis_country_alive = yes\n\thas_variable = spec_conf\n\thas_variable = spec_boom_raw\n"
+                   "\tNOT = { has_variable = spec_light }\n}\n")
+        out.append("spec_donor_ok = {\n\thas_variable = spec_donor\n\texists = var:spec_donor\n\tvar:spec_donor = { spec_full_market = yes }\n}\n")
     return "\n".join(out)
 
 
@@ -1856,6 +2234,8 @@ def modifiers():
 	interest_group_ig_industrialists_approval_add = {PANIC_APPROVAL:g}
 	interest_group_ig_petty_bourgeoisie_approval_add = {PANIC_APPROVAL:g}
 	building_throughput_add = {PANIC_THROUGHPUT:g}
+	# government buildings (administration, universities) keep their output: the panic is in private business
+	building_group_bg_government_throughput_add = {-PANIC_THROUGHPUT:g}
 	state_construction_mult = {PANIC_BUILD:g}
 	state_tax_collection_mult = {PANIC_TAX:g}
 {companies.PANIC}}}
@@ -1866,7 +2246,7 @@ spec_panic_relief = {{
 	country_expenses_add = 1
 }}
 
-{cycle.modifiers()}{leverage.modifiers(icons.path('mod_loose'), icons.path('mod_crunch'))}# applied with spec_panic_cut of the law's allocation as its multiplier: a panic takes half of private construction, all of it at leverage.DANGER
+{cycle.modifiers()}{leverage.modifiers(icons.path('mod_loose'), icons.path('mod_crunch'), icons.path('credit_network'))}# applied with spec_panic_cut of the law's allocation as its multiplier: a panic takes half of private construction, all of it at leverage.DANGER
 spec_panic_crunch = {{
 	icon = {icons.path('mod_crunch')}
 	country_private_construction_allocation_mult = -1
@@ -2049,7 +2429,7 @@ def unwind_loc():
     out = [f' SPEC_UNWIND: "{pick("SPEC_UNWIND")}"', f' SPEC_UNWIND_LINK: "{pick("SPEC_UNWIND_C")}"', f' SPEC_UNWIND_DESC: "{pick("SPEC_UNWIND_DESC")}"',
            f" SPEC_RISK_NONE: \"[SelectLocalization({at(1)}, 'SPEC_RISK_SLIGHT', SelectLocalization("
            f"GreaterThan_CFixedPoint({glut}, {fx(0)}), 'SPEC_RISK_GLUT', 'SPEC_RISK_CALM'))]\"",
-           ' SPEC_RISK_SLIGHT: "#header Risk of a $SPEC_UNWIND$: #v Slight#!#!'
+           ' SPEC_RISK_SLIGHT: "#header Risk of a $SPEC_UNWIND$ #v Slight#!#!'
            '\\n$TOOLTIP_DELIMITER$\\nIf the boom ended now, it would barely move our [concept_spec_market_confidence].\\n\\n$SPEC_UNWIND_DESC$"',
            ' SPEC_RISK_GLUT: "#header Recovering#!\\n$TOOLTIP_DELIMITER$\\n[Goods.GetName] is getting over its last boom. '
            'Investors stay away for a while, so its [concept_spec_investor_interest] stays at #v Doubtful#!."',
@@ -2077,7 +2457,7 @@ def loc():
                 "Needs [GetTechnology('central_banking').GetName]")
     return f"""l_english:
  spec_confidence_bar: "Market Confidence"
- spec_confidence_bar_desc: "[concept_spec_market_confidence]: #v [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|0]#!"
+ spec_confidence_bar_desc: "[concept_spec_market_confidence] #v [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|0]#!"
  spec_stance_current_tt: "This is not the current [concept_spec_credit_policy]"
  spec_stance_cooldown_tt: "[concept_spec_credit_policy] has not changed in the last #v {STANCE_COOLDOWN}#! months"
  spec_rescued_tt: "We have neither lent to the banks nor suspended the Bank Act during this [concept_spec_financial_panic]"
@@ -2108,7 +2488,7 @@ def loc():
  spec_panic_desc: "Effects of a [concept_spec_financial_panic] in the [concept_market]"
  spec_panic_crunch: "Credit Crunch"
  spec_panic_crunch_desc: "The banks have stopped lending for the duration of the [concept_spec_financial_panic], and [concept_private_construction] has slowed sharply"
-{leverage.LOC} spec_loose_credit: "Loose Credit"
+{leverage.LOC}{leverage.boom_loc()} spec_loose_credit: "Loose Credit"
  spec_loose_credit_desc: "Effects of the [concept_spec_credit_policy]"
  spec_tight_credit: "Tight Credit"
  spec_tight_credit_desc: "Effects of the [concept_spec_credit_policy]"
@@ -2127,9 +2507,9 @@ def loc():
  spec_markets.2.a.tt: "The [concept_spec_financial_panic] runs its full course unless we later #v Lend to the Banks#!, which also removes this $ig_industrialists$ [concept_approval] change"
  spec_markets.2.b: "We must lend to the banks."
  spec_markets.2.b.tt: "The [concept_spec_financial_panic] ends within #v [{root}.ScriptValue('spec_rescue_months')|0]#! months and its effects are halved\\n[concept_spec_market_confidence] rises by #v {RESCUE_CONF}#!"
- spec_rescue_cost_tt: "[concept_treasury]: #N -@money![{root}.ScriptValue('spec_rescue_cost')|D]#!, about #v [{root}.ScriptValue('spec_rescue_share_now')|%1]#! of [concept_gdp]"
- spec_levy_tt: "[concept_treasury]: #P +@money![{root}.ScriptValue('spec_speculator_tax')|D]#!, about #v {MANIA_TAX * 100:g}%#! of [concept_gdp]"
- spec_bank_bailout_tt: "$ig_trade_unions$ and $ig_rural_folk$ [concept_approval]: #N {bailout}#! for #v 2.5#! years"
+ spec_rescue_cost_tt: "[concept_treasury] #N -@money![{root}.ScriptValue('spec_rescue_cost')|D]#!, about #v [{root}.ScriptValue('spec_rescue_share_now')|%1]#! of [concept_gdp]"
+ spec_levy_tt: "[concept_treasury] #P +@money![{root}.ScriptValue('spec_speculator_tax')|D]#!, about #v {MANIA_TAX * 100:g}%#! of [concept_gdp]"
+ spec_bank_bailout_tt: "$ig_trade_unions$ and $ig_rural_folk$ [concept_approval] #N {bailout}#! for #v 2.5#! years"
  spec_markets.2.c: "The speculators brought this upon us."
 {"".join(f' {k}: "{name}"{chr(10)}' for k, _, _, name in EVENT_MODIFIERS)}{unwind_loc()}"""
 
@@ -2451,6 +2831,7 @@ def main(log=False):
     if log and MOD.resolve() == (Path(__file__).resolve().parent.parent / "mod").resolve():
         raise SystemExit("Debug builds require SPEC_MOD_OUT pointing outside mod/. The release was not changed.")
     WRITTEN.clear()
+    tuning.USED.clear()
     painted = icons.build(MOD) + icons.rings(MOD, GAME / "gfx/interface/progressbar/progress_round_default.dds",
                                             {s: journal.MAP_COLORS[s] for _, s in journal.STAGES})
     WRITTEN.update((Path(icons.DIR) / f"{name}.dds").as_posix() for name in painted)
@@ -2475,12 +2856,19 @@ def main(log=False):
                         for n, v in market_tab.DRIVERS)
               # the investment pool's weekly gross income and its balance, to size credit against them
               + "spec_log_ipi = {\n\tvalue = investment_pool_gross_income\n}\nspec_log_ip = {\n\tvalue = investment_pool\n}\n"
+              # months of panic left, the AI's temperament (-1 Cautious to 1 Bold, 9 unset), gold reserves, scaled debt, and
+              # whether the AI's rescue rule would let it pay (credit_ai's limit, less the panic itself)
+              + "spec_log_pleft = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_panic }\n\t\tvalue = var:spec_panic\n\t}\n}\n"
+              + "spec_log_temper = {\n\tvalue = 9\n\tif = {\n\t\tlimit = { has_variable = spec_temper }\n\t\tvalue = var:spec_temper\n\t}\n}\n"
+              + "spec_log_cash = {\n\tvalue = gold_reserves\n}\nspec_log_sdebt = {\n\tvalue = scaled_debt\n}\n"
+              + "spec_log_afford = {\n\tvalue = 0\n\tif = {\n\t\tlimit = {\n\t\t\tin_default = no\n\t\t\tscaled_debt < 0.6\n"
+                "\t\t\tNOT = { spec_nearly_broke = yes }\n\t\t}\n\t\tvalue = 1\n\t}\n}\n"
               + "\n".join(log_values()) + "\n")
     # before monthly(), which places companies.crash()
     for rel, text in companies.script(GAME, SELLS, UPGRADES, lambda n: f"gfx/interface/icons/timed_modifier_icons/{n}.dds").items():
         write(rel, text)
-    write("common/on_actions/spec_on_actions.txt", monthly(log))
-    write("common/scripted_effects/spec_effects.txt", effects(log) + "\n" + interest_list.risk_list_effect(categories()) + interest_list.trend_list_effect(categories()) + ranked_interest_effect() + sectors.rank_chart() + investor_sentiment.effects(GOODS))
+    write("common/on_actions/spec_on_actions.txt", PLAYERS_PULSE + monthly(log))
+    write("common/scripted_effects/spec_effects.txt", effects(log) + "\n" + interest_list.risk_list_effect(categories()) + interest_list.trend_list_effect(categories()) + ranked_interest_effect() + sectors.rank_chart() + investor_sentiment.effects(GOODS, LMV, LDEV))
     write("common/scripted_triggers/spec_triggers.txt", triggers())
     (MOD / "common/scripted_buttons/spec_buttons.txt").unlink(missing_ok=True)  # the journal's Credit Policy and Lend: tab only now
     write("common/scripted_guis/spec_sguis.txt", sguis() + ig_stances.SGUI)
@@ -2523,6 +2911,7 @@ def main(log=False):
           loc() + journal.loc(k) + market_tab.loc(k) + hero.loc() + market_tab.item_loc(GOODS, k) + concepts.loc(k) + levers.loc() + stories.loc(k) + notify.loc(PANIC) + movements.loc() + vanilla_ties.loc(k) + companies.loc() + __import__("company_section").loc() + __import__("centres").loc() + market_visual.loc(k) + goods_panel.loc() + depression.loc() + tech_ties.loc() + cycle.loc() + ig_stances.loc())
     english += power_bloc.loc()
     english += __import__("monetary").loc()
+    english = tuning.plain(english)
     write("localization/english/spec_markets_l_english.yml", english)
     write("localization/english/replace/spec_markets_replace_l_english.yml", pool_breakdown())
     write("common/game_rules/spec_game_rules.txt", "spec_market_volatility = {\n\tdefault = spec_volatility_historical\n\n"
@@ -2575,6 +2964,8 @@ def main(log=False):
     # GUI overrides must be regenerated after a game update. Side builds carry their own provenance too.
     built = MOD.parent / "built_against.txt" if MOD.resolve() == live.resolve() else meta.parent / "built_against.txt"
     built.write_text(game_version(), encoding="utf-8")
+    if tuning.CONFIG != "0":  # last: the settings the files above name
+        write(tuning.CONFIG_FILE, tuning.config_text())
     # a file this build did not write is from an older version of the mod and would still load in the game
     stale = remove_stale()
     if stale:

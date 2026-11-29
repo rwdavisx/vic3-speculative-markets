@@ -1040,7 +1040,7 @@ def loc(k):
         f' SPEC_IL_LEVEL_{w}_TT: "#header @spec_interest_{WORDS[w]}! {WORDS[w].capitalize()}#!'
         f"[AddLocalizationIf(EqualTo_CFixedPoint({WORD}, {fx(w)}), 'SPEC_IL_LEVEL_CURRENT')]"
         f"\\n$TOOLTIP_DELIMITER$\\nA good is at this level while its price trend is {where[w]}.\\n\\n$SPEC_II_TREND$"
-        f'\\n$TOOLTIP_DELIMITER$\\n#title Effects:#!\\n{effects[WORDS[w]]}{allows[w]}"\n'
+        f'\\n$TOOLTIP_DELIMITER$\\n#title Effects#!\\n{effects[WORDS[w]]}{allows[w]}"\n'
         for w in range(1, 7))
     levels += ' SPEC_IL_LEVEL_CURRENT: "\\n#P [Goods.GetName] is at this level#!"\n'
     return months + tiers + levels + (
@@ -1081,9 +1081,9 @@ def loc(k):
         ' SPEC_IL_DANGER_TT: "#header Collapse Zone#!\\n$TOOLTIP_DELIMITER$\\n'
         'If [concept_spec_investor_interest] falls this far, the boom ends in a [concept_spec_collapse], '
         f'costing about #N [{RISK}|1]#! [concept_spec_market_confidence]"\n'
-        f' SPEC_IL_CRASHED_TT: "#header [Goods.GetName]: Boom Ended#!\\n$TOOLTIP_DELIMITER$\\n'
+        f' SPEC_IL_CRASHED_TT: "#header [Goods.GetName] Boom Ended#!\\n$TOOLTIP_DELIMITER$\\n'
         f'Investors pulled out of [Goods.GetName] this month, ending its boom in a {pick(crash, "SPEC_UNWIND_C")}.\\n\\n'
-        f'For the next {pick(crash, "SPEC_IL_MONTHS")} it is #N Recovering#!: [concept_spec_investor_interest] stays at '
+        f'For the next {pick(crash, "SPEC_IL_MONTHS")} it is #N Recovering#!, [concept_spec_investor_interest] stays at '
         f'#v Doubtful#! or lower and we cannot Encourage Investment in it.{loses}"\n'
         f' SPEC_IL_GLUT_TT: "#header [Goods.GetName] Recovering#!\\n$TOOLTIP_DELIMITER$\\n'
         f'Its boom ended in a {pick(glut, "SPEC_UNWIND_C")} and investors are still wary of it.\\n\\n'

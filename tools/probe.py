@@ -49,8 +49,8 @@ spec_probe_monthly = {{
 
 def build(write, log):
     """Adds the probe to a --log build of our mod; a release build gets none (generate.py clears the files)."""
-    if log:
-        for rel, text in files().items():
+    if log:  # with the treasury's figures a month (tools/tuner/fiscal.py reads the March ones)
+        for rel, text in files(fiscal=True).items():
             write(rel, text)
 
 

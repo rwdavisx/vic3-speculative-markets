@@ -43,7 +43,7 @@ BASE = dict(lev_on=True, avg_income=True, reward=lv.REWARD, reward_max=lv.REWARD
             mood_keep=g.MOOD_KEEP, mood=g.MOOD_SHOCK, mania=g.MANIA, mania_reset=g.MANIA_RESET, heat_from=g.HEAT_FROM, burst_below=g.BURST_BELOW, heat_cool=g.HEAT_COOL,
             burst_per=g.BURST_PER_HEAT, burst_max=g.BURST_BELOW,  # ponytail: no cap since 1.2; Tight cooling (HEAT_COOL_TIGHT) not modelled
             panic_back=0, cooldown=g.PANIC_COOLDOWN, rescue_conf=g.RESCUE_CONF, rescue_months=g.RESCUE_MONTHS,
-            rescue_months_private=g.RESCUE_MONTHS_PRIVATE, rescue_chance=dict(credit_ai.RESCUE_CHANCE), rescue_able=1.0, stance_cooldown=g.STANCE_COOLDOWN, tight_pull=g.TIGHT_PULL,
+            rescue_months_private=g.RESCUE_MONTHS_PRIVATE, rescue_chance={t: credit_ai.RESCUE_CHANCE['other'] for t in (-1, 0, 1)}, rescue_able=1.0, stance_cooldown=g.STANCE_COOLDOWN, tight_pull=g.TIGHT_PULL,
             tight_from=g.TIGHT_FROM, easy=0.2, ai_tight=80, ai_loose=g.WARY, temper_shift=credit_ai.TEMPER_SHIFT, boom_scale=g.CONF_PER_HOT / .72, crash_scale=1.0, crash_max=g.CONF_CRASH_MAX,
             stance_moves_hype=True, ladder=lv.LADDER, fever=lv.FEVER, flow_top=None, played_share=g.CREDIT_SHARE, foreign_scale=1.0, tight_cap=None, scale={}, logged_stance=False, warning=g.MANIA_CAUTION, levy=g.MANIA_TAX_CONF)
 # history's readings for the 40 largest economies (FINDINGS.md, Benchmarks): centre, low, high

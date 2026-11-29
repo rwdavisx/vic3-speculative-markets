@@ -12,7 +12,7 @@
 	custom_tooltip = {
 		text = spec_convert_conf_cost_tt
 		spec_cool_conf = { AMOUNT = 5 }
-		set_variable = { name = spec_converted years = 10 }
+		set_variable = { name = spec_converted years = spec_cfg_journal_convert_cooldown_years }
 	}
 }
 
@@ -46,9 +46,9 @@ spec_do_suspend = {
 	}
 	custom_tooltip = {
 		text = spec_suspend_tt
-		set_variable = { name = spec_panic value = { value = var:spec_panic max = 2 } }
+		set_variable = { name = spec_panic value = { value = var:spec_panic max = spec_cfg_journal_suspend_months } }
 		set_local_variable = { name = spec_jump_was value = var:spec_conf }
-		set_variable = { name = spec_conf value = { value = var:spec_conf add = 15 max = 100 } }
+		set_variable = { name = spec_conf value = { value = var:spec_conf add = spec_cfg_journal_suspend_conf max = 100 } }
 		if = {
 			limit = { NOT = { has_variable = spec_c_rescue } }
 			set_variable = { name = spec_c_rescue value = 0 }
@@ -57,7 +57,8 @@ spec_do_suspend = {
 		change_variable = { name = spec_c_rescue add = local_var:spec_jump }
 		change_variable = { name = spec_c_total add = local_var:spec_jump }
 		set_variable = spec_rescued
-		set_variable = { name = spec_hazard years = 10 }
+		set_variable = spec_suspended  # the penalties stay in full: what the tab shows (spec_eased_value)
+		set_variable = { name = spec_hazard years = spec_cfg_journal_hazard_years }
 		spec_pick_driver = yes
 		spec_update_band = yes
 	}

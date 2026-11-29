@@ -1,4 +1,4 @@
-"""Companies and Financial Districts.
+﻿"""Companies and Financial Districts.
 
 Vanilla gives script no way to change a company's prosperity: no effect sets it, companies take no modifiers, and no
 modifier type targets it. Prosperity's target rises with the productivity of the company's buildings against the world
@@ -31,6 +31,8 @@ import re
 import icons
 import tuning
 import mod_sources
+# PROVINCIAL_LIGHT (generate.py): the clear branch is an effect of its own, for a market going light
+LIGHT = bool(tuning.get("PROVINCIAL_LIGHT", 0) and tuning.get("EXCHANGE_ON", 1))
 
 # interest word (1 Fleeing to 6 Feverish) -> throughput of the good's buildings, in percent
 INTEREST_THROUGHPUT = tuning.get("INTEREST_THROUGHPUT", {1: -10, 2: -5, 3: 0, 4: 2, 5: 4, 6: 6})  # 3/5/8 stacked to +23% with the boom and Blue Chips
@@ -114,18 +116,18 @@ BLUE_UPDATE = f"""		set_local_variable = {{ name = spec_nx_bc value = spec_nx_bl
 BLUE_CLEAR = ("\t\tevery_company = {\n\t\t\tremove_variable = spec_blue_chip\n\t\t\tremove_variable = spec_bc_months\n"
               "\t\t\tremove_variable = spec_bc_low\n\t\t\tremove_variable = spec_bc_fragile\n\t\t\tremove_variable = spec_bc_propped\n\t\t}\n"
               "\t\tremove_variable = spec_bc_n\n\t\tif = {\n\t\t\tlimit = { has_modifier = spec_bc_index }\n\t\t\tremove_modifier = spec_bc_index\n\t\t}\n")
-BUST_DAYS = 365
+BUST_DAYS = tuning.get("COMPANIES_BUST_DAYS", 365)
 # severity of the boom's end (generate.UNWINDS) -> share of COMPANY_BUST, days
 UNWIND = {3: (1, BUST_DAYS), 2: (0.5, 180), 1: (0.25, 90)}
 TIE_TECHS = ("corporate_charters", "corporate_management")
-TIE_PER_TECH = 0.25      # each tech multiplies both by this much more
-PANIC_COMPANY = -0.05    # company throughput bonus in a panic; vanilla's base is +0.1, a rescue halves this
+TIE_PER_TECH = tuning.get("COMPANIES_TIE_PER_TECH", 0.25)      # each tech multiplies both by this much more
+PANIC_COMPANY = tuning.get("COMPANIES_PANIC_COMPANY", -0.05)    # company throughput bonus in a panic; vanilla's base is +0.1, a rescue halves this
 # the game logs these as unknown modifier types: resource buildings with no throughput modifier
 NO_THROUGHPUT = {"logging_camp", "oil_rig", "banana_plantation"}
 TP_VIA_GROUP = {"logging_camp", "oil_rig"}  # levers.GROUPS: their goods' levers and terms reached them through a group modifier
 COMPANY_DIR = "common/company_types"
 FD_SOL = "building_group_bg_financial_districts_standard_of_living_add"
-FD_MANIA, FD_PANIC = 3, -2   # Standard of Living of Financial District employees; a rescue halves the panic's
+FD_MANIA, FD_PANIC = tuning.get("COMPANIES_FD_MANIA", 3), tuning.get("COMPANIES_FD_PANIC", -2)   # Standard of Living of Financial District employees; a rescue halves the panic's
 # by confidence band (2026-11-21: Shaken -3, Wary -1, Buoyant +1, Mania +3); a panic's FD_PANIC adds to Shaken's
 FD_BANDS = {"panic": -3, "wary": -1, "buoyant": 1, "mania": FD_MANIA}
 
@@ -137,7 +139,7 @@ def band(t):
 
 
 def band_tip(t):
-    return f"\\n${FD_SOL}$: #{'P' if FD_BANDS[t] > 0 else 'N'} {FD_BANDS[t]:+g}#!" if t in FD_BANDS else ""
+    return f"\\n${FD_SOL}$ #{'P' if FD_BANDS[t] > 0 else 'N'} {FD_BANDS[t]:+g}#!" if t in FD_BANDS else ""
 
 
 @functools.cache
@@ -191,8 +193,15 @@ _GOODS = {}     # good -> trigger: the country has a company making it
 _INDUSTRY = {}  # good -> its buildings, for loc()
 _BP = {}  # building type -> its goods' throughput modifiers (bp_script), for loc()
 LEGACY = "spec_company_boom_{}"  # older saves' boom modifier per good: kept empty, removed on the first update
-SWEEP = 3  # months between building passes when no tier changed, for buildings built since
+SWEEP = tuning.get("COMPANIES_SWEEP", 3)  # months between building passes when no tier changed, for buildings built since
 ON = "spec_investor_on"  # a country whose buildings carry interest modifiers, so shutting down clears them once
+# a local variable: var:spec_conf when spec_update_companies recorded the goods' totals (spec_bp_record), so the monthly
+# pulse's spec_update_levers, later in the same pulse, can skip spec_bp_refresh when nothing those totals read has
+# changed since (levers.py). Their inputs: spec_term_<g> (with the market's sell orders and prices and var:spec_mv_total),
+# spec_conf, spec_encourage_<g>, spec_restrain_<g>, spec_bust_<g>. Between the two calls the pulse writes only spec_conf
+# (compared against this) and the AI's levers (levers.bp_dirty removes this); a write of the others there would need
+# bp_dirty too. A local variable, so it is gone after the pulse: no other caller sees it (2026-11-26, monthly cost)
+CLEAN = "spec_bp_clean"
 LEGACY_DONE = "spec_legacy_done"  # set once older saves' empty modifiers are gone
 TIER_WORDS = {1: "fleeing", 2: "doubtful", 3: "calm", 4: "keen", 5: "eager", 6: "feverish"}
 
@@ -230,6 +239,22 @@ def _bp_types(sells, upgrades):
     return out
 
 
+def term_zero(g):
+    """The test without which investor_sentiment's spec_term_effect_<g> is 0 for certain: its side (spec_term_side_<g>)
+    is 0 unless var:spec_term_<g> exists, and the effect is the side times its factors, so spec_term_tp_<g> is then 0
+    and spec_sentiment_factor_<g> 1, and a reader may skip working them out (2026-11-26, monthly cost: the chain
+    evaluates the side four times). Checked against investor_sentiment's text, so a change there fails the build."""
+    import investor_sentiment
+    side, *_, effect, tp, factor = investor_sentiment.values(g)
+    on = f"has_variable = spec_term_{g} "
+    assert re.fullmatch(rf"spec_term_side_{g} = \{{ value = 0 if = \{{ limit = \{{ {on}[^{{}}]*\}} value = -?1 \}} "
+                        rf"else_if = \{{ limit = \{{ {on}[^{{}}]*\}} value = -?1 \}} \}}", side), side
+    assert re.fullmatch(rf"spec_term_effect_{g} = \{{ value = spec_term_side_{g}( multiply = [^\s{{}}]+)+ \}}", effect), effect
+    assert re.fullmatch(rf"spec_term_tp_{g} = \{{ value = spec_term_effect_{g} multiply = [^\s{{}}]+ \}}", tp), tp
+    assert factor == f"spec_sentiment_factor_{g} = {{ value = spec_term_effect_{g} add = 1 min = 0 }}", factor
+    return f"has_variable = spec_term_{g}"
+
+
 def bp_script(bp, icon):
     """A good's throughput from its investor term, its lever and a recent company crash, summed into whole points
     (spec_bp_<g>; spec_bpn_<g> without the crash, for TP_VIA_GROUP types, which never took it) and put on the buildings
@@ -238,16 +263,20 @@ def bp_script(bp, icon):
     import levers  # levers imports this module
     goods = sorted({g for gs in bp.values() for g in gs})
     lever = levers.LEVER_THROUGHPUT * 100
+    # spec_bp_<g> and spec_bpn_<g> from spec_bpr_<g> (src): one text for the script values and for spec_bp_values,
+    # which works spec_bpr_<g> out once for both
+    bp_ops = lambda g, src: (f"\tvalue = {src}\n" + (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_bust_{g} }}\n\t\tadd = {{\n\t\t\tvalue = var:spec_bust_{g}\n"
+                                                    f"\t\t\tmultiply = {COMPANY_BUST * 100:g}\n\t\t}}\n\t}}\n" if g in _GOODS else "") + "\tround = yes\n")
+    bpn_ops = lambda src: f"\tvalue = {src}\n\tround = yes\n"
+    inline = lambda ops: " ".join(ops.split())
     values = []
     for g in goods:
-        values.append(f"spec_bpr_{g} = {{\n\tvalue = spec_term_tp_{g}\n\tmultiply = 100\n"
+        # no term: spec_term_tp_<g> is 0 (term_zero), as is 0 x 100
+        values.append(f"spec_bpr_{g} = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ {term_zero(g)} }}\n\t\tvalue = spec_term_tp_{g}\n\t\tmultiply = 100\n\t}}\n"
                       f"\tif = {{\n\t\tlimit = {{ has_variable = spec_encourage_{g} }}\n\t\tadd = {lever:g}\n\t}}\n"
                       f"\tif = {{\n\t\tlimit = {{ has_variable = spec_restrain_{g} }}\n\t\tsubtract = {lever:g}\n\t}}\n}}\n"
-                      f"spec_bpn_{g} = {{\n\tvalue = spec_bpr_{g}\n\tround = yes\n}}\n"
-                      f"spec_bp_{g} = {{\n\tvalue = spec_bpr_{g}\n"
-                      + (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_bust_{g} }}\n\t\tadd = {{\n\t\t\tvalue = var:spec_bust_{g}\n"
-                         f"\t\t\tmultiply = {COMPANY_BUST * 100:g}\n\t\t}}\n\t}}\n" if g in _GOODS else "")
-                      + "\tround = yes\n}\n")
+                      f"spec_bpn_{g} = {{\n{bpn_ops(f'spec_bpr_{g}')}}}\n"
+                      f"spec_bp_{g} = {{\n{bp_ops(g, f'spec_bpr_{g}')}}}\n")
     mods = "".join(f"spec_bp_{k}_{g} = {{\n\ticon = {icon(i)}\n\tbuilding_throughput_add = {s * 0.01:g}\n}}\n"
                    for g in goods for k, s, i in (("up", 1, "modifier_coins_positive"), ("down", -1, "modifier_coins_negative")))
     local = lambda b, g: f"spec_bp{'w' if b in TP_VIA_GROUP else 'v'}_{g}"
@@ -260,8 +289,9 @@ def bp_script(bp, icon):
                 + f"{t}if = {{ limit = {{ local_var:{L} > 0 }} add_modifier = {{ name = spec_bp_up_{g} multiplier = local_var:{L} }} }}\n"
                 f"{t}else_if = {{ limit = {{ local_var:{L} < 0 }} add_modifier = {{ name = spec_bp_down_{g} multiplier = {{ value = local_var:{L} multiply = -1 }} }} }}\n")
     effects = ("# country scope: each good's total, and whether it differs from the one last applied\nspec_bp_values = {\n"
-               + "".join(f"\tset_local_variable = {{ name = spec_bpv_{g} value = spec_bp_{g} }}\n"
-                         f"\tset_local_variable = {{ name = spec_bpw_{g} value = spec_bpn_{g} }}\n"
+               + "".join(f"\tset_local_variable = {{ name = spec_bpr_now value = spec_bpr_{g} }}\n"
+                         f"\tset_local_variable = {{ name = spec_bpv_{g} value = {{ {inline(bp_ops(g, 'local_var:spec_bpr_now'))} }} }}\n"
+                         f"\tset_local_variable = {{ name = spec_bpw_{g} value = {{ {inline(bpn_ops('local_var:spec_bpr_now'))} }} }}\n"
                          f"\tset_local_variable = {{ name = spec_bpt_{g} value = 0 }}\n"
                          f"\tif = {{\n\t\tlimit = {{\n\t\t\tOR = {{\n\t\t\t\tNOT = {{ has_variable = spec_bpa_{g} }}\n"
                          f"\t\t\t\tNOT = {{ var:spec_bpa_{g} = local_var:spec_bpv_{g} }}\n\t\t\t\tNOT = {{ var:spec_bpna_{g} = local_var:spec_bpw_{g} }}\n"
@@ -384,7 +414,8 @@ def script(game, sells, upgrades, icon):
                   + "\t\t\tif = {\n\t\t\t\tlimit = { local_var:spec_ia_all = 1 }\n\t\t\t\tevery_scope_building = {\n" + passes
                   + "\t\t\t\t}\n\t\t\t}\n\t\t\telse = {\n" + direct + "\t\t\t}\n\t\t}\n"
                   # the goods' throughput (bp_script): a full sweep applied every total; otherwise the changed ones now
-                  "\t\tif = {\n\t\t\tlimit = { local_var:spec_ia_all = 0 }\n\t\t\tspec_bp_direct = yes\n\t\t}\n\t\tspec_bp_record = yes\n")
+                  "\t\tif = {\n\t\t\tlimit = { local_var:spec_ia_all = 0 }\n\t\t\tspec_bp_direct = yes\n\t\t}\n\t\tspec_bp_record = yes\n"
+                  f"\t\tset_local_variable = {{ name = {CLEAN} value = var:spec_conf }}  # the totals as of this confidence (CLEAN)\n")
     update.insert(1, BP["once"] + "\t\tspec_bp_values = yes\n")
     clear.append(f"\t\tif = {{\n\t\t\tlimit = {{ has_variable = {ON} }}\n\t\t\tremove_variable = {ON}\n\t\t\tremove_variable = spec_ia_n\n"
                  + "".join(f"\t\t\tremove_variable = spec_ia_{g}\n" for g in goods)
@@ -416,7 +447,9 @@ def script(game, sells, upgrades, icon):
             "# monthly, after the interest words are set: each good's interest modifier, changed only when its tier did;\n"
             "# on shut down: every modifier here goes; once: the goods of each building type, for the tab\n"
             f"spec_update_companies = {{\n{bt_map}\tif = {{\n\t\tlimit = {{ has_variable = spec_conf }}\n{''.join(update)}{BLUE_UPDATE}\t}}\n"
-            f"\telse = {{\n{''.join(clear)}{BLUE_CLEAR}\t}}\n}}\n\n" + BP["effects"],
+            + (f"\telse = {{\n{''.join(clear)}{BLUE_CLEAR}\t}}\n}}\n\n" if not LIGHT else
+             # PROVINCIAL_LIGHT: the clear branch is an effect of its own, so a market going light can drop the modifiers
+             f"\telse = {{\n\t\tspec_clear_companies = yes\n\t}}\n}}\n\nspec_clear_companies = {{\n{''.join(clear)}{BLUE_CLEAR}}}\n\n") + BP["effects"],
         # as vanilla's building_group_bg_service_standard_of_living_add (01_building_modifier_types.txt:497)
         "common/modifier_type_definitions/spec_modifier_types.txt":
             f"{FD_SOL} = {{\n\tdecimals = 1\n\tcolor = good\n\tgame_data = {{\n\t\tai_value = 0\n\t}}\n}}\n",
@@ -441,8 +474,7 @@ def loc():
 
 
 if __name__ == "__main__":
-    from pathlib import Path
-    game = Path("G:/SteamLibrary/steamapps/common/Victoria 3/game")
+    from game_path import GAME as game
     out = script(game, {"x": {"steel_mill": "steel", "glassworks": "glass"}}, {"steel_mill": [("tanks", "t")]}, str)
     mods, fx = out["common/static_modifiers/spec_company_modifiers.txt"], out["common/scripted_effects/spec_company_effects.txt"]
     assert "spec_investor_steel_1 = {" in mods and "building_throughput_add = -0.1\n" in mods and "spec_investor_steel_3" not in mods
@@ -465,6 +497,12 @@ if __name__ == "__main__":
     assert "spec_investor_glass_6:" in loc() and "spec_investor_glass:" in loc() and "spec_company_boom_steel_desc" not in loc()
     assert "name = spec_bust_steel" in crash("steel") and "days = " in crash("steel", 1) and crash("nothing") == ""
     assert "add_modifier = { name = spec_bp_up_steel multiplier = local_var:spec_bpv_steel }" in fx
+    # CLEAN is set right after the record, inside the update branch (var:spec_conf exists), before the blue chips'
+    # confidence fall (spec_story_conf), which the levers' comparison then sees
+    upd = fx.split("spec_update_companies = {")[1].split("\n\telse = {")[0]
+    assert upd.count(f"name = {CLEAN} ") == 1 and fx.count(CLEAN) == 1 and "limit = { has_variable = spec_conf }" in upd
+    at = upd.index(CLEAN)
+    assert upd.index("\t\tspec_bp_record = yes\n") < at and ("spec_story_conf" not in upd or at < upd.index("spec_story_conf"))
     assert "spec_bp_up_steel = {\n\ticon = modifier_coins_positive\n\tbuilding_throughput_add = 0.01\n}" in mods
     assert "value = spec_company_tie_1" in crash("steel", 1) and "NOT = { has_variable = spec_bust_steel" in crash("steel", 2)
     assert "spec_company_tie_2 = {\n\tvalue = spec_company_tie\n\tmultiply = 0.5" in out["common/script_values/spec_company_values.txt"]

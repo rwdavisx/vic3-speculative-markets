@@ -50,14 +50,16 @@ spec_conf_panic_held = {
 
 spec_panic = {
 	icon = gfx/interface/icons/spec_markets/mod_panic.dds
-	state_capitalists_investment_pool_efficiency_mult = -0.4
-	state_aristocrats_investment_pool_efficiency_mult = -0.4
-	state_shopkeepers_investment_pool_efficiency_mult = -0.4
+	state_capitalists_investment_pool_efficiency_mult = -0.49
+	state_aristocrats_investment_pool_efficiency_mult = -0.49
+	state_shopkeepers_investment_pool_efficiency_mult = -0.49
 	# the investing classes' interest groups blame the government; a rescue halves this with the rest
 	interest_group_ig_industrialists_approval_add = -2
 	interest_group_ig_petty_bourgeoisie_approval_add = -2
 	building_throughput_add = -0.1
-	state_construction_mult = -0.3
+	# government buildings (administration, universities) keep their output: the panic is in private business
+	building_group_bg_government_throughput_add = 0.1
+	state_construction_mult = -0.33
 	state_tax_collection_mult = -0.15
 	country_company_throughput_bonus_add = -0.05
 	building_group_bg_financial_districts_standard_of_living_add = -2
@@ -71,50 +73,47 @@ spec_panic_relief = {
 
 spec_boom_build_light_industry = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
-	building_group_bg_light_industry_construction_efficiency_add = 0.15
+	building_group_bg_light_industry_construction_efficiency_add = 0.36
 }
 
 spec_boom_build_heavy_industry = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
-	building_group_bg_heavy_industry_construction_efficiency_add = 0.15
+	building_group_bg_heavy_industry_construction_efficiency_add = 0.36
 }
 
 spec_boom_build_military_industry = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
-	building_group_bg_military_industry_construction_efficiency_add = 0.15
+	building_group_bg_military_industry_construction_efficiency_add = 0.36
 }
 
 spec_boom_build_agriculture = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
-	building_group_bg_agriculture_construction_efficiency_add = 0.15
+	building_group_bg_agriculture_construction_efficiency_add = 0.36
 }
 
 spec_boom_build_ranching = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
-	building_group_bg_ranching_construction_efficiency_add = 0.15
+	building_group_bg_ranching_construction_efficiency_add = 0.36
 }
 
 spec_boom_build_extraction = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
-	building_group_bg_extraction_construction_efficiency_add = 0.15
+	building_group_bg_extraction_construction_efficiency_add = 0.36
 }
 
 spec_boom_build_plantations = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
-	building_group_bg_plantations_construction_efficiency_add = 0.15
+	building_group_bg_plantations_construction_efficiency_add = 0.36
 }
 
 spec_boom_build_infrastructure = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
-	building_group_bg_infrastructure_construction_efficiency_add = 0.15
+	building_group_bg_infrastructure_construction_efficiency_add = 0.36
 }
 
 spec_lev_boom = {
 	icon = gfx/interface/icons/spec_markets/mod_loose.dds
-	building_throughput_add = 0.24
-	state_capitalists_investment_pool_efficiency_mult = 0.06
-	state_aristocrats_investment_pool_efficiency_mult = 0.06
-	state_shopkeepers_investment_pool_efficiency_mult = 0.06
+	building_throughput_add = 0
 }
 
 spec_lev_record = {
@@ -122,9 +121,60 @@ spec_lev_record = {
 	state_construction_mult = 0.001
 }
 
+spec_credit_net_mod = {
+	icon = gfx/interface/icons/spec_markets/credit_network.dds
+	state_construction_mult = 0.001
+}
+
+spec_lev_carry_mod = {
+	icon = gfx/interface/icons/spec_markets/mod_crunch.dds
+	state_construction_mult = -0.001
+}
+
+spec_credit_net_bg_light_industry = {
+	icon = gfx/interface/icons/spec_markets/credit_network.dds
+	building_group_bg_light_industry_construction_efficiency_add = 0.001
+}
+
+spec_credit_net_bg_heavy_industry = {
+	icon = gfx/interface/icons/spec_markets/credit_network.dds
+	building_group_bg_heavy_industry_construction_efficiency_add = 0.001
+}
+
+spec_credit_net_bg_military_industry = {
+	icon = gfx/interface/icons/spec_markets/credit_network.dds
+	building_group_bg_military_industry_construction_efficiency_add = 0.001
+}
+
+spec_credit_net_bg_agriculture = {
+	icon = gfx/interface/icons/spec_markets/credit_network.dds
+	building_group_bg_agriculture_construction_efficiency_add = 0.001
+}
+
+spec_credit_net_bg_ranching = {
+	icon = gfx/interface/icons/spec_markets/credit_network.dds
+	building_group_bg_ranching_construction_efficiency_add = 0.001
+}
+
+spec_credit_net_bg_extraction = {
+	icon = gfx/interface/icons/spec_markets/credit_network.dds
+	building_group_bg_extraction_construction_efficiency_add = 0.001
+}
+
+spec_credit_net_bg_plantations = {
+	icon = gfx/interface/icons/spec_markets/credit_network.dds
+	building_group_bg_plantations_construction_efficiency_add = 0.001
+}
+
+spec_credit_net_bg_infrastructure = {
+	icon = gfx/interface/icons/spec_markets/credit_network.dds
+	building_group_bg_infrastructure_construction_efficiency_add = 0.001
+}
+
 spec_credit_crunch = {
 	icon = gfx/interface/icons/spec_markets/mod_crunch.dds
 	building_throughput_add = -0.004
+	building_group_bg_government_throughput_add = 0.004
 	state_capitalists_investment_pool_efficiency_mult = -0.0075
 	state_aristocrats_investment_pool_efficiency_mult = -0.0075
 	state_shopkeepers_investment_pool_efficiency_mult = -0.0075
@@ -133,7 +183,8 @@ spec_credit_crunch = {
 spec_credit_crunch_v2 = {
 	icon = gfx/interface/icons/spec_markets/mod_crunch.dds
 	building_throughput_add = -0.03
-	state_construction_mult = -0.05
+	building_group_bg_government_throughput_add = 0.03
+	state_construction_mult = -0.035
 	state_capitalists_investment_pool_efficiency_mult = -0.035
 	state_aristocrats_investment_pool_efficiency_mult = -0.035
 	state_shopkeepers_investment_pool_efficiency_mult = -0.035

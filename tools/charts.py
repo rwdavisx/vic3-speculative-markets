@@ -80,10 +80,14 @@ def script(goods, t="\t\t\t"):
 def history_shift(t="\t\t\t\t"):
     """Beside the confidence history (generate.monthly): this month's leverage into spec_lhist1, the rest one back."""
     return "".join(f"{t}if = {{ limit = {{ has_variable = spec_lhist{n - 1} }} set_variable = {{ name = spec_lhist{n} value = var:spec_lhist{n - 1} }} }}\n"
-                   for n in range(HISTORY, 1, -1)) + f"{t}set_variable = {{ name = spec_lhist1 value = spec_lev }}\n"
+                   for n in range(HISTORY, 1, -1)) + f"{t}set_variable = {{ name = spec_lhist1 value = spec_lev }}\n" + (
+        # 1.4.0: the credit effect (the Credit Network less debt service, in percent) beside it, for its own chart
+        "".join(f"{t}if = {{ limit = {{ has_variable = spec_nhist{n - 1} }} set_variable = {{ name = spec_nhist{n} value = var:spec_nhist{n - 1} }} }}\n"
+                for n in range(HISTORY, 1, -1)) + f"{t}set_variable = {{ name = spec_nhist1 value = spec_credit_net_effect }}\n" if NET_CHART else "")
 
 
-STATE_VARS = [f"spec_lhist{n}" for n in range(1, HISTORY + 1)]
+NET_CHART = bool(leverage.NETWORK and leverage.CARRY_ON)
+STATE_VARS = [f"spec_lhist{n}" for n in range(1, HISTORY + 1)] + ([f"spec_nhist{n}" for n in range(1, HISTORY + 1)] if NET_CHART else [])
 LEVELS = "spec_iw_levels"
 # The native chart takes a list of scopes. Each of these goods identifies one tier,
 # independently of that good's actual interest level in the player's market.
@@ -457,6 +461,97 @@ textbox = {{
     return block(header("SPEC_H_CREDIT_HISTORY", "SPEC_H_CREDIT_HISTORY_RIGHT"), chart + legend)
 
 
+NET_H, NET_POS, NET_NEG = 100, 70, 30  # the credit effect chart: its height, and the points it shows above and below none
+
+
+def credit_effect_history():
+    """1.4.0: the credit effect month by month (spec_nhist<n>: the Credit Network less debt service, in percent of
+    construction efficiency), newest on the right: green columns up from the zero line while the network is ahead, red
+    down while debt service is, and the warning while debt service grows faster than the network (spec_credit_dear)."""
+    if not NET_CHART:
+        return ""
+    px = NET_H / (NET_POS + NET_NEG)
+    y0 = round(NET_POS * px)
+    plot_w = HISTORY * (COL_W + COL_GAP) - COL_GAP
+
+    def col(n):
+        val = v(f"spec_nhist{n}")
+        # red: the bar's empty part, from the zero line down by the shortfall (its filled part is clear)
+        return f"""widget = {{
+	position = {{ {(HISTORY - n) * (COL_W + COL_GAP)} 0 }}
+	size = {{ {COL_W} {NET_H} }}
+	tooltip = "SPEC_NHIST_{n}_TT"
+	progressbar = {{
+		size = {{ 100% {y0} }}
+		direction = vertical
+		progresstexture = "{FLAT}"
+		noprogresstexture = "{CLEAR}"
+		color = {{ {GREEN} 0.9 }}
+		min = 0
+		max = {NET_POS}
+		value = "[FixedPointToFloat({val})]"
+	}}
+	progressbar = {{
+		position = {{ 0 {y0} }}
+		size = {{ 100% {NET_H - y0} }}
+		direction = vertical
+		progresstexture = "{CLEAR}"
+		noprogresstexture = "{FLAT}"
+		color = {{ {RED} 0.9 }}
+		min = 0
+		max = {NET_NEG}
+		value = "[FixedPointToFloat(Add_CFixedPoint({fx(NET_NEG)}, {val}))]"
+	}}
+}}
+"""
+    zero = f"""icon = {{
+	position = {{ 0 {y0} }}
+	size = {{ 100% 1 }}
+	texture = "{FLAT}"
+	color = {{ 1 1 1 0.35 }}
+}}
+"""
+    axis = "".join(f"""textbox = {{
+	position = {{ 0 {round((NET_POS - val) * px) - 8 + LEV_PAD} }}
+	size = {{ {AXIS_W - 6} 16 }}
+	align = right|nobaseline
+	fontsize = 12
+	raw_text = "#low {val:+d}#!"
+}}
+""" for val in (NET_POS, 0, -NET_NEG))
+    chart = f"""widget = {{
+	parentanchor = hcenter
+	size = {{ {AXIS_W + plot_w + PANIC_W} {NET_H + 18 + LEV_PAD} }}
+{ind(axis, 1)}	widget = {{
+		position = {{ {AXIS_W} {LEV_PAD} }}
+		size = {{ {plot_w} {NET_H} }}
+{ind(zero + "".join(col(n) for n in range(HISTORY, 0, -1)), 2)}	}}
+	textbox = {{
+		position = {{ {AXIS_W} {NET_H + 2 + LEV_PAD} }}
+		autoresize = yes
+		fontsize = 12
+		text = "SPEC_LHIST_OLDEST"
+	}}
+	textbox = {{
+		position = {{ {AXIS_W + plot_w - 60} {NET_H + 2 + LEV_PAD} }}
+		size = {{ 60 16 }}
+		align = right|nobaseline
+		fontsize = 12
+		text = "SPEC_LHIST_NOW"
+	}}
+	textbox = {{
+		position = {{ {AXIS_W} {LEV_PAD} }}
+		size = {{ {plot_w} {NET_H} }}
+		align = center|nobaseline
+		visible = "[Not({P}.Var('spec_nhist1').IsSet)]"
+		text = "SPEC_LHIST_EMPTY"
+	}}
+}}
+"""
+    # the "Credit is getting expensive" warning is in the Credit block (credit_block.py), not here
+    return block(header("SPEC_H_NET_HISTORY", "SPEC_H_NET_HISTORY_RIGHT"), chart)
+
+
 def lvl(w):
     return f"{P}.Var('spec_iw_lvl{w}').GetValueWithDefault({fx(0)})"
 
@@ -597,6 +692,23 @@ def interest_script(goods, t="\t\t\t"):
             + sorted_list(IW_SORTED, goods, lambda g: f"var:spec_ui_mv_{g}", t, "has_variable = spec_ui_mv_{g}"))
 
 
+def NET_LOC():
+    """The credit effect chart's texts (credit_effect_history)."""
+    when = lambda n: "This Month" if n == 1 else "Last Month" if n == 2 else f"{n - 1} Months Ago"
+    eff = sv("spec_credit_net_effect")
+    return (' SPEC_H_NET_HISTORY: "Credit Effect"\n'
+            f' SPEC_H_NET_HISTORY_TT: "#header Credit Effect#!\\n$TOOLTIP_DELIMITER$\\nWhat credit does to our construction efficiency each month over the last #v {HISTORY}#! months, '
+            'newest on the right, our [concept_spec_credit_network] less the debt service our [concept_spec_leverage] ties up (the Carrying Cost). '
+            '#P Green#! while the network is ahead, #N red#! while debt service is.\\n\\nThe network grows in calm months and a [concept_spec_financial_panic] breaks it; '
+            'debt service grows with every month of [concept_spec_leverage] carried."\n'
+            f' SPEC_H_NET_HISTORY_RIGHT: "Now [SelectLocalization(LessThan_CFixedPoint({eff}, {fx(0)}), \'SPEC_NET_EFFECT_NEG\', \'SPEC_NET_EFFECT_POS\')]"\n'
+            f' SPEC_NET_EFFECT_POS: "#P [{eff}|+=1]%#!"\n'
+            f' SPEC_NET_EFFECT_NEG: "#N [{eff}|+=1]%#!"\n'
+            # SPEC_CREDIT_DEAR and its tooltip: credit_block.loc, with the warning's row
+            + "".join(f' SPEC_NHIST_{n}_TT: "[SelectLocalization({P}.Var(\'spec_nhist{n}\').IsSet, \'SPEC_NHIST_{n}_ON\', \'SPEC_HIST_NONE\')]"\n'
+                      f' SPEC_NHIST_{n}_ON: "#header {when(n)}#!\\n#v [{v(f"spec_nhist{n}")}|+=1]%#! construction efficiency from credit"\n' for n in range(1, HISTORY + 1)))
+
+
 def loc(k):
     when = lambda n: "This Month" if n == 1 else "Last Month" if n == 2 else f"{n - 1} Months Ago"
     lev = lambda n: v(f"spec_lhist{n}")
@@ -646,11 +758,12 @@ def loc(k):
         ' SPEC_LHIST_KEY_RISKY: "Risky"\n'
         ' SPEC_LHIST_KEY_DANGER: "Dangerous"\n'
         + "".join(f' SPEC_LHIST_PANIC_{m}: "#low Panic {at(m)}#!"\n'
-                  f' SPEC_LHIST_PANIC_{m}_TT: "#header Panic Threshold: {at(m)}#!\\n$TOOLTIP_DELIMITER$\\n'
+                  f' SPEC_LHIST_PANIC_{m}_TT: "#header Panic Threshold {at(m)}#!\\n$TOOLTIP_DELIMITER$\\n'
                   f'At #v {m}#! months of [concept_spec_leverage], a [concept_spec_financial_panic] '
                   f'starts if [concept_spec_market_confidence] drops below #v {at(m)}#!"\n' for m in (leverage.SAFE, leverage.DANGER, leverage.LADDER[-1]))
         + "".join(f' SPEC_LHIST_{n}_TT: "[SelectLocalization({P}.Var(\'spec_lhist{n}\').IsSet, \'SPEC_LHIST_{n}_ON\', \'SPEC_HIST_NONE\')]"\n'
                   f' SPEC_LHIST_{n}_ON: "#header {when(n)}#!\\n#v [{lev(n)}|1]#! months of [concept_spec_leverage]"\n' for n in range(1, HISTORY + 1))
+        + (NET_LOC() if NET_CHART else "")
         + ' SPEC_BANK_OTHER: "Other Goods"\n'
         f' SPEC_BANK_OTHER_TT: "#header $SPEC_BANK_OTHER$#!\\n$TOOLTIP_DELIMITER$\\n#v {money(f"Multiply_CFixedPoint({OTHER_SHARE}, {debt})")}#! is lent into these booms, '
         f'$SPEC_BANK_OTHER_SHARE$ of boom loans and #v [{OTHER_SHARE}|%1]#! of all [concept_spec_outstanding_credit]."\n'

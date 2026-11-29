@@ -4,8 +4,27 @@
     {
       "name": "tuner",
       "runtimeExecutable": "py",
-      "runtimeArgs": ["-3", "-B", "tools/tuner/server.py", "8765"],
+      "runtimeArgs": [
+        "-3",
+        "-B",
+        "tools/tuner/server.py",
+        "8765"
+      ],
       "port": 8765
+    },
+    {
+      "name": "progress",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-3",
+        "-B",
+        "-m",
+        "http.server",
+        "8770",
+        "--directory",
+        "build_scratch/progress"
+      ],
+      "port": 8770
     }
   ]
 }

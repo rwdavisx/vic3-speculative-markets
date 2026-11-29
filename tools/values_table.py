@@ -161,7 +161,7 @@ GROUPS = [
         ("Temperament odds", f"{a.TEMPERS[-1][0]} / {a.TEMPERS[0][0]} / {a.TEMPERS[1][0]}", "Base weights for cautious, ordinary and bold. Rulers, heirs and laws shift them.", "a.TEMPERS"),
         ("Interest group shift", f"±{a.IG_SHIFT}", "Each interest group in government with a view.", "a.IG_SHIFT"),
         ("Interest group approval", f"±{a.IG_APPROVAL}", "Approval for the stance a group prefers.", "a.IG_APPROVAL"),
-        ("AI rescue chance", f"{a.RESCUE_CHANCE[-1]}% / {a.RESCUE_CHANCE[0]}% / {a.RESCUE_CHANCE[1]}%", "A month, cautious, ordinary and bold.", "a.RESCUE_CHANCE"),
+        ("AI rescue chance", f"{a.RESCUE_CHANCE['laissez_faire']}% / {a.RESCUE_CHANCE['other']}% / {a.RESCUE_CHANCE['interventionism']}%", "A month: laissez-faire, most systems, interventionism or a command economy.", "a.RESCUE_CHANCE"),
     ]),
     ("Technology and laws", "What finance techs and economic laws change.", [
         ("Boom size techs", pairs(g.FIN_BOOM, lambda n: f"+{n:g}"), "Added to the base boom size.", "g.FIN_BOOM"),

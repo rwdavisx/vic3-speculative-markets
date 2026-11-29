@@ -14,18 +14,31 @@ spec_pb_base_limit = {
 	value = 3
 	if = {
 		limit = { has_technology_researched = central_banking }
-		add = 5
+		add = 3
 	}
 	if = {
 		limit = { has_technology_researched = investment_banks }
-		add = 2
+		add = 3
 	}
 	if = {
 		limit = { has_technology_researched = international_exchange_standards }
-		add = 2
+		add = 3
 	}
 	add = spec_exch_limit
 	max = 12
+}
+
+spec_normal_limit = {
+	value = spec_credit_limit
+	multiply = 0.71
+}
+
+spec_lend_limit = {
+	value = spec_normal_limit
+	if = {
+		limit = { spec_stance_value = 1 }
+		value = spec_credit_limit
+	}
 }
 spec_pb_limit = {
 	value = 0
@@ -37,7 +50,7 @@ spec_pb_limit = {
 		}
 		value = power_bloc.power_bloc_leader.spec_pb_base_limit
 		subtract = spec_pb_base_limit
-		multiply = 0.5
+		multiply = spec_cfg_power_bloc_share
 		floor = yes
 		min = 0
 	}

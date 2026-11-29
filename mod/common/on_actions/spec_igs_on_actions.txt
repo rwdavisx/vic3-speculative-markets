@@ -15,7 +15,7 @@ spec_igs_new_leader = {
 	}
 	effect = {
 		random = {
-			chance = 33
+			chance = spec_cfg_ig_stances_reroll_chance
 			interest_group ?= {
 				if = {
 					limit = { is_interest_group_type = ig_landowners }

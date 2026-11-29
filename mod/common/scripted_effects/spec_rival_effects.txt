@@ -206,7 +206,7 @@ spec_rival_contest = {
 							limit = { spec_rv_active_lure = no }
 							set_variable = { name = spec_rv_lure value = 12 }
 							set_variable = { name = spec_rv_lurer value = scope:spec_rv_w }
-							set_variable = { name = spec_rv_lure_share value = 0.05 }
+							set_variable = { name = spec_rv_lure_share value = spec_cfg_rival_lure_share }
 						}
 					}
 					if = {
@@ -220,10 +220,12 @@ spec_rival_contest = {
 	# a year on every clock; a settled contest is over and frees its slot (2026-11-19: it used to start again)
 	every_country = {
 		limit = { has_variable_list = spec_rv_chosen }
+		save_temporary_scope_as = spec_rv_namer
 		every_in_list = {
 			variable = spec_rv_age_59
 			save_temporary_scope_as = spec_rv_x
 			prev = { remove_list_variable = { name = spec_rv_chosen target = scope:spec_rv_x } }
+			spec_rv_by_sub = { WHO = scope:spec_rv_namer }
 		}
 		clear_variable_list = spec_rv_age_59
 		every_in_list = {
@@ -697,7 +699,7 @@ spec_rv_ui_row = {
 		set_variable = {
 			name = spec_rv_ui_forfeit
 			value = {
-				value = 3
+				value = spec_cfg_rival_stake
 				if = {
 					limit = { var:spec_exch_stand > scope:spec_rival_me.var:spec_exch_stand }
 					divide = { value = var:spec_exch_stand subtract = scope:spec_rival_me.var:spec_exch_stand add = 1 }
@@ -770,6 +772,7 @@ spec_rv_count = {
 		limit = { is_country_alive = no }
 		save_temporary_scope_as = spec_rv_x
 		scope:spec_rv_cnt = { remove_list_variable = { name = spec_rv_chosen target = scope:spec_rv_x } }
+		spec_rv_by_sub = { WHO = scope:spec_rv_cnt }
 	}
 	set_variable = { name = spec_rv_n_chosen value = 0 }
 	set_variable = { name = spec_rv_upkeep_sum value = 0 }
@@ -1056,12 +1059,32 @@ spec_rv_tick = {
 	change_variable = { name = spec_rv_n_all add = 1 }
 }
 
+# who named this one (spec_rv_choosers, spec_rv_chosen the other way round), so the AI counts an Exchange's rivals from
+# its own list instead of every country's (2026-11-26). spec_rv_ai rebuilds it at the start of each pass, in
+# every_country's order; each change to a spec_rv_chosen (spec_rv_choose, spec_rv_drop_pair, spec_rv_count, a settled
+# contest, an old save's rival) keeps it between. $WHO$ is the country whose spec_rv_chosen changed
+spec_rv_by_add = {
+	if = {
+		limit = { NOT = { is_target_in_variable_list = { name = spec_rv_choosers target = $WHO$ } } }
+		add_to_variable_list = { name = spec_rv_choosers target = $WHO$ }
+	}
+}
+
+spec_rv_by_sub = {
+	if = {
+		limit = { $WHO$ = { NOT = { is_target_in_variable_list = { name = spec_rv_chosen target = prev } } } }
+		remove_list_variable = { name = spec_rv_choosers target = $WHO$ }
+	}
+}
+
 # name scope:target a rival, or drop it; a player's rows follow at once
 spec_rv_choose = {
 	add_to_variable_list = { name = spec_rv_chosen target = scope:target }
+	save_temporary_scope_as = spec_rv_namer
+	scope:target = { spec_rv_by_add = { WHO = scope:spec_rv_namer } }
 	if = {
 		limit = { scope:target = { exists = capital } }
-		add_involvement = { strategic_region = scope:target.capital.region value = 1000 }
+		add_involvement = { strategic_region = scope:target.capital.region value = spec_cfg_rivals_involve_start }
 	}
 	spec_rv_clock = yes
 	change_relations = { country = scope:target value = -10 }
@@ -1082,11 +1105,7 @@ spec_rv_sour = {
 		scope:spec_rv_me = {
 			if = {
 				limit = { scope:spec_rv_x = { exists = capital } }
-				add_involvement = { strategic_region = scope:spec_rv_x.capital.region value = 90 }
-			}
-			if = {
-				limit = { "relations(scope:spec_rv_x)" > relations_threshold:poor }
-				change_relations = { country = scope:spec_rv_x value = -1 }
+				add_involvement = { strategic_region = scope:spec_rv_x.capital.region value = spec_cfg_rivals_involve_month }
 			}
 		}
 	}
@@ -1148,7 +1167,7 @@ spec_rv_forfeit = {
 						limit = { spec_rv_active_lure = no }
 						set_variable = { name = spec_rv_lure value = 12 }
 						set_variable = { name = spec_rv_lurer value = scope:spec_rv_w }
-						set_variable = { name = spec_rv_lure_share value = 0.05 }
+						set_variable = { name = spec_rv_lure_share value = spec_cfg_rival_lure_share }
 					}
 				}
 			}
@@ -1160,6 +1179,7 @@ spec_rv_forfeit = {
 spec_rv_drop_pair = {
     save_temporary_scope_as = spec_rv_departing
     remove_list_variable = { name = spec_rv_chosen target = scope:target }
+    scope:target = { spec_rv_by_sub = { WHO = scope:spec_rv_departing } }
     remove_list_variable = { name = spec_rv_keep target = scope:target }
     remove_list_variable = { name = spec_rv_age_0 target = scope:target }
     remove_list_variable = { name = spec_rv_age_1 target = scope:target }
@@ -2838,7 +2858,7 @@ spec_rv_log = {
 				local_var:spec_rv_ok = 1
 				NOT = { has_variable = spec_rv_ev_gap }
 			}
-			set_variable = { name = spec_rv_ev_gap days = 180 }
+			set_variable = { name = spec_rv_ev_gap days = spec_cfg_rivals_ev_gap }
 			trigger_event = { id = spec_rival.1 popup = yes }
 		}
 	}
@@ -3050,7 +3070,7 @@ spec_rv_raided = {
 		change_local_variable = { name = spec_rv_pm multiply = local_var:spec_rv_amp }
 	}
 	if = {
-		limit = { has_variable = spec_conf var:spec_conf >= 80 }
+		limit = { has_variable = spec_conf var:spec_conf >= spec_cfg_mania }
 		change_local_variable = { name = spec_rv_pm multiply = 2 }
 	}
 	if = {
@@ -3068,7 +3088,7 @@ spec_rv_raided = {
 			has_variable = spec_blue_chip
 			NOT = { has_variable = spec_bc_fragile }
 		}
-		set_variable = { name = spec_bc_fragile value = { value = game_date add = 365 } days = 365 }
+		set_variable = { name = spec_bc_fragile value = { value = game_date add = spec_cfg_bc_rattle_days } days = spec_cfg_bc_rattle_days }
 	}
 	if = {
 		limit = { this = scope:spec_rv_actor }
@@ -3120,7 +3140,7 @@ spec_rv_lure = {
 	set_local_variable = { name = spec_rv_amp value = spec_nx_lure }
 	change_local_variable = { name = spec_rv_amp multiply = spec_rv_heft }
 	scope:target = {
-		set_local_variable = { name = spec_rv_share value = 0.05 }
+		set_local_variable = { name = spec_rv_share value = spec_cfg_rival_lure_share }
 		change_local_variable = { name = spec_rv_share multiply = local_var:spec_rv_amp }
 		if = {
 			limit = { OR = { AND = { this = scope:spec_rv_actor is_target_in_variable_list = { name = spec_rv_shield target = scope:target } } AND = { NOT = { this = scope:spec_rv_actor } is_target_in_variable_list = { name = spec_rv_shield target = scope:spec_rv_actor } } } }
@@ -3241,19 +3261,22 @@ spec_rv_shore = {
 # Lure most (it cannot fail), Press next, a Bear Raid mostly when our score is the higher (it fails less)
 spec_rv_ai_act = {
 	save_scope_as = spec_rival_me
-	scope:target = { set_local_variable = { name = spec_rv_ai_p value = spec_rv_proj } }
+	if = {  # spec_rv_ai_p is read only by this look's one move: once made, the rest need not work it out
+		limit = { NOT = { has_local_variable = spec_rv_ai_moved } }
+		scope:target = { set_local_variable = { name = spec_rv_ai_p value = spec_rv_proj } }
+	}
 	if = {
 		limit = {
 			NOT = { has_local_variable = spec_rv_ai_moved }
-			OR = {
+			OR = {  # the contest's clock (spec_rv_age_t, up to 59 tests) last, behind the plain ones (2026-11-26)
 				has_global_variable = spec_rv_ai_force
 				AND = { has_variable = spec_rv_hit_recent exists = var:spec_rv_hit_by var:spec_rv_hit_by = scope:target }
 				local_var:spec_rv_ai_p < -0.2
-				AND = { spec_rv_age_t >= 3 local_var:spec_rv_ai_p < 0.2 }
 				AND = { local_var:spec_rv_ai_p >= -0.9 local_var:spec_rv_ai_p <= -0.6 }
 				AND = { local_var:spec_rv_ai_p >= -0.35 local_var:spec_rv_ai_p <= -0.05 }
 				AND = { local_var:spec_rv_ai_p >= 0.05 local_var:spec_rv_ai_p <= 0.35 }
 				AND = { local_var:spec_rv_ai_p >= 0.6 local_var:spec_rv_ai_p <= 0.9 }
+				AND = { local_var:spec_rv_ai_p < 0.2 spec_rv_age_t >= 3 }
 			}
 		}
 		spec_rv_ai_move = yes
@@ -3288,7 +3311,7 @@ spec_rv_ai_move = {
 	else_if = {
 		limit = {
 			OR = {
-				AND = { spec_can_rv_lure = yes spec_lev < 2 }
+				AND = { spec_can_rv_lure = yes spec_lev < spec_cfg_rivals_ai_lev }
 				AND = { spec_can_rv_press = yes influence > 75 }
 				AND = { spec_can_rv_raid = yes gold_reserves >= spec_rv_ai_money_raid }
 			}
@@ -3296,7 +3319,7 @@ spec_rv_ai_move = {
 		set_local_variable = { name = spec_rv_ai_moved value = 1 }
 		random_list = {
 			3 = {
-				trigger = { spec_can_rv_lure = yes spec_lev < 2 }
+				trigger = { spec_can_rv_lure = yes spec_lev < spec_cfg_rivals_ai_lev }
 				modifier = {
 					if = {
 						limit = { spec_nx_lure > 1.05 }
@@ -3341,8 +3364,34 @@ spec_rv_ai_move = {
 	}
 }
 
+# the pass (2026-11-26: the same looks from lists, not every country each time): the Exchanges (spec_rv_exch, in
+# every_country's order, so each loop below meets them as every_country did; nothing in the pass gives or takes an
+# Exchange), and who named each country (spec_rv_choosers, which the pass's changes keep)
 spec_rv_ai = {
+	if = {
+		limit = { has_global_variable_list = spec_rv_exch }
+		clear_global_variable_list = spec_rv_exch
+	}
 	every_country = {
+		limit = { has_variable_list = spec_rv_choosers }
+		clear_variable_list = spec_rv_choosers
+	}
+	every_country = {
+		if = {
+			limit = { has_variable = spec_exch_stand has_variable = spec_centre_score has_variable = spec_centre_trust }
+			add_to_global_variable_list = { name = spec_rv_exch target = this }
+		}
+		if = {
+			limit = { has_variable_list = spec_rv_chosen }
+			save_temporary_scope_as = spec_rv_namer
+			every_in_list = {
+				variable = spec_rv_chosen
+				spec_rv_by_add = { WHO = scope:spec_rv_namer }
+			}
+		}
+	}
+	every_in_global_list = {
+		variable = spec_rv_exch
 		limit = {
 			is_player = no
 			has_variable = spec_exch_stand has_variable = spec_centre_score has_variable = spec_centre_trust
@@ -3358,7 +3407,8 @@ spec_rv_ai = {
 			}
 		}
 	}
-	every_country = {
+	every_in_global_list = {
+		variable = spec_rv_exch
 		limit = {
 			is_player = no
 			has_variable = spec_exch_stand has_variable = spec_centre_score has_variable = spec_centre_trust
@@ -3373,7 +3423,8 @@ spec_rv_ai = {
 			save_scope_as = target
 			scope:spec_rv_ai_me = { spec_rv_ai_act = yes }
 		}
-		every_country = {
+		every_in_global_list = {  # those that named it (an Exchange each), in every_country's order
+			variable = spec_rv_exch
 			limit = {
 				is_country_alive = yes has_variable = spec_exch_stand has_variable = spec_centre_score has_variable = spec_centre_trust
 				is_target_in_variable_list = { name = spec_rv_chosen target = scope:spec_rv_ai_me }
@@ -3384,6 +3435,7 @@ spec_rv_ai = {
 		}
 		spec_rv_ai_pick = yes
 	}
+	clear_global_variable_list = spec_rv_exch
 }
 
 # an AI's look (spec_rv_ai, every AI_EVERY days on its own clock; 2026-11-19: once a year, all on one day): it drops
@@ -3410,7 +3462,7 @@ spec_rv_ai_pick = {
 					NOT = { has_variable = spec_centre_score }
 					NOT = { has_variable = spec_centre_trust }
 					# (Standing drifting out of reach no longer drops one: quitting is a loss now, spec_rv_forfeit)
-					any_country = { count = 4 is_target_in_variable_list = { name = spec_rv_chosen target = prev } }
+					any_in_list = { variable = spec_rv_choosers count >= 4 }
 					# no longer Engaged in their capital's region (INTEREST_TIER, which came after many contests began)
 					NOT = { exists = capital }
 					scope:spec_rv_ai_me = { NOT = { has_strategic_region_interest_tier = { strategic_region = prev.capital.region value >= 2 } } }
@@ -3418,9 +3470,9 @@ spec_rv_ai_pick = {
 					# Decisive Loss quitting costs the same as staying, so it stays and hopes to recover
 					AND = {
 						has_variable = spec_exch_stand has_variable = spec_centre_score has_variable = spec_centre_trust
-						spec_rv_proj <= -0.65
-						spec_rv_proj > -0.75
 						scope:spec_rv_ai_me = { NOT = { is_target_in_variable_list = { name = spec_rv_keep target = prev } } }
+						spec_rv_proj <= spec_cfg_rivals_ai_cut
+						spec_rv_proj > -0.75
 					}
 				}
 			}
@@ -3438,11 +3490,20 @@ spec_rv_ai_pick = {
 		spec_rv_count = yes
 		set_local_variable = { name = spec_rv_go value = 0 }
 		random = {  # at most one new competitor a look, so the AIs fill their slots over years (2026-11-19: filled all at once)
-			chance = 16
+			chance = spec_cfg_rivals_ai_pick_chance
 			set_local_variable = { name = spec_rv_go value = 1 }
 		}
+		# the Exchanges it may name by every test but how the contest would start, which each then works out once
+		# (spec_rv_ai_e, spec_rv_edge) for the tests and the order below, in every_country's order (spec_rv_ai_c).
+		# 2026-11-26: each test went through every country, and every country again for each one's rivals
+		every_in_global_list = {
+			variable = spec_rv_exch
+			limit = { is_country_alive = yes has_variable = spec_exch_stand has_variable = spec_centre_score has_variable = spec_centre_trust NOT = { this = scope:spec_rv_ai_me } NOT = { scope:spec_rv_ai_me = { is_target_in_variable_list = { name = spec_rv_chosen target = prev } } } var:spec_exch_stand >= local_var:spec_rv_lo var:spec_exch_stand <= local_var:spec_rv_hi NOT = { is_target_in_variable_list = { name = spec_rv_chosen target = scope:spec_rv_ai_me } } exists = capital scope:spec_rv_ai_me = { has_strategic_region_interest_tier = { strategic_region = prev.capital.region value >= 2 } } NOT = { any_in_list = { variable = spec_rv_choosers count >= 3 } } }
+			set_variable = { name = spec_rv_ai_e value = spec_rv_edge }
+			add_to_global_variable_list = { name = spec_rv_ai_c target = this }
+		}
 		if = {  # an opening: an Exchange it may name that it would beat as things stand
-			limit = { any_country = { is_country_alive = yes has_variable = spec_exch_stand has_variable = spec_centre_score has_variable = spec_centre_trust NOT = { this = scope:spec_rv_ai_me } NOT = { scope:spec_rv_ai_me = { is_target_in_variable_list = { name = spec_rv_chosen target = prev } } } var:spec_exch_stand >= local_var:spec_rv_lo var:spec_exch_stand <= local_var:spec_rv_hi spec_rv_edge >= 0.2 NOT = { is_target_in_variable_list = { name = spec_rv_chosen target = scope:spec_rv_ai_me } } exists = capital scope:spec_rv_ai_me = { has_strategic_region_interest_tier = { strategic_region = prev.capital.region value >= 2 } } NOT = { any_country = { count = 3 is_target_in_variable_list = { name = spec_rv_chosen target = prev } } } } }
+			limit = { any_in_global_list = { variable = spec_rv_ai_c var:spec_rv_ai_e >= 0.2 } }
 			set_local_variable = { name = spec_rv_go value = 1 }
 		}
 		if = {
@@ -3450,16 +3511,25 @@ spec_rv_ai_pick = {
 			if = {
 				limit = {
 					var:spec_rv_n_chosen < spec_rv_slots
-					any_country = { is_country_alive = yes has_variable = spec_exch_stand has_variable = spec_centre_score has_variable = spec_centre_trust NOT = { this = scope:spec_rv_ai_me } NOT = { scope:spec_rv_ai_me = { is_target_in_variable_list = { name = spec_rv_chosen target = prev } } } var:spec_exch_stand >= local_var:spec_rv_lo var:spec_exch_stand <= local_var:spec_rv_hi spec_rv_edge >= -0.3 NOT = { is_target_in_variable_list = { name = spec_rv_chosen target = scope:spec_rv_ai_me } } exists = capital scope:spec_rv_ai_me = { has_strategic_region_interest_tier = { strategic_region = prev.capital.region value >= 2 } } NOT = { any_country = { count = 3 is_target_in_variable_list = { name = spec_rv_chosen target = prev } } } }
+					any_in_global_list = { variable = spec_rv_ai_c var:spec_rv_ai_e >= spec_cfg_rivals_ai_reach }
 				}
-				ordered_country = {
-					limit = { is_country_alive = yes has_variable = spec_exch_stand has_variable = spec_centre_score has_variable = spec_centre_trust NOT = { this = scope:spec_rv_ai_me } NOT = { scope:spec_rv_ai_me = { is_target_in_variable_list = { name = spec_rv_chosen target = prev } } } var:spec_exch_stand >= local_var:spec_rv_lo var:spec_exch_stand <= local_var:spec_rv_hi spec_rv_edge >= -0.3 NOT = { is_target_in_variable_list = { name = spec_rv_chosen target = scope:spec_rv_ai_me } } exists = capital scope:spec_rv_ai_me = { has_strategic_region_interest_tier = { strategic_region = prev.capital.region value >= 2 } } NOT = { any_country = { count = 3 is_target_in_variable_list = { name = spec_rv_chosen target = prev } } } }
+				ordered_in_global_list = {
+					variable = spec_rv_ai_c
+					limit = { var:spec_rv_ai_e >= spec_cfg_rivals_ai_reach }
 					order_by = spec_rv_ai_pick_v
 					position = 0
 					save_scope_as = target
 				}
 				spec_rv_choose = yes
 			}
+		}
+		if = {
+			limit = { has_global_variable_list = spec_rv_ai_c }
+			every_in_global_list = {
+				variable = spec_rv_ai_c
+				remove_variable = spec_rv_ai_e
+			}
+			clear_global_variable_list = spec_rv_ai_c
 		}
 	}
 }

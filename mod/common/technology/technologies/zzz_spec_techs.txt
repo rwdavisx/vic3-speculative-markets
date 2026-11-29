@@ -1,6 +1,6 @@
 ﻿INJECT:stock_exchange = {
 	modifier = {
-		country_spec_boom_size_mult = 0.24
+		country_spec_boom_size_mult = 0.09
 		country_spec_bank_lending_mult = 1
 		country_spec_excess_bool = yes
 	}
@@ -8,9 +8,9 @@
 
 INJECT:investment_banks = {
 	modifier = {
-		country_spec_boom_size_mult = 0.28
+		country_spec_boom_size_mult = 0.11
 		country_spec_bank_lending_mult = 1
-		country_spec_credit_limit_add = 2
+		country_spec_credit_limit_add = 3
 	}
 }
 
@@ -45,7 +45,7 @@ INJECT:international_exchange_standards = {
 	modifier = {
 		country_spec_capital_flight_mult = 2
 		country_spec_foreign_ties_mult = 0.25
-		country_spec_credit_limit_add = 2
+		country_spec_credit_limit_add = 3
 	}
 }
 
@@ -57,7 +57,7 @@ INJECT:currency_standards = {
 
 INJECT:central_banking = {
 	modifier = {
-		country_spec_credit_limit_add = 5
+		country_spec_credit_limit_add = 3
 		country_spec_credit_policy_bool = yes
 		country_spec_llr_bool = yes
 		country_spec_rescue_cost_mult = -0.3

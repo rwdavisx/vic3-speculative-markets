@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 # static checks on a built mod (braces, loc keys, concepts): reads SPEC_MOD_OUT, else mod/ (read only)
-import os; MOD = Path(os.environ.get("SPEC_MOD_OUT") or Path(__file__).resolve().parent.parent / "mod").resolve(); GAME = Path("G:/SteamLibrary/steamapps/common/Victoria 3/game")
+import os; MOD = Path(os.environ.get("SPEC_MOD_OUT") or Path(__file__).resolve().parent.parent / "mod").resolve(); from game_path import GAME
 def braces(s):
     d = 0; i = 0
     while i < len(s):
@@ -106,6 +106,13 @@ problems["notifications never posted"] = [n for n in re.findall(r"^(\w+) = \{", 
                                           # Legacy IDs remain readable in saves; 1.0.3 posts explicit detail variants.
                                           if n not in {f"spec_boom_end_{s}" for s in (1, 2, 3)}
                                           and not re.search(rf"\b(post_notification|TYPE) = {n}\b", posting)]
+# the game misreads a number with 6+ decimals ("Badly read script value") and a comparison with 5+ (its right side
+# reads as none, so the limit fails): both found in the 1.4.0 test games
+_script = [(p, p.read_text(encoding="utf-8-sig")) for p in [*(MOD / "common").rglob("*.txt"), *(MOD / "events").rglob("*.txt")]]
+problems["numbers with 6+ decimals"] = [f"{p.relative_to(MOD)}: {m}" for p, t in _script
+                                        for m in re.findall(r"[=<>] -?\d+\.\d{6,}\b", t)][:10]
+problems["comparisons with 5+ decimals"] = [f"{p.relative_to(MOD)}: {m}" for p, t in _script
+                                            for m in re.findall(r"[<>]=? -?\d+\.\d{5,}\b", t)][:10]
 versions = {"generate.py": re.search(r'^VERSION = "([^"]+)"', (ROOT / "tools/generate.py").read_text(encoding="utf-8"), re.M).group(1)}
 # ponytail: the 1.2 description dropped its "[b]x.y.z[/b]" line; compare it only when one is there
 _desc = re.search(r"^\[b\](\d+\.\d+\.\d+)\[/b\]", (ROOT / "workshop/description.bbcode").read_text(encoding="utf-8"), re.M)

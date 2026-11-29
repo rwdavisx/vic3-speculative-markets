@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from morgenroete_build import ROOT, delta, hashes, verify_parent  # noqa: E402
 import mod_sources  # noqa: E402
+from game_path import GAME, WORKSHOP  # noqa: E402
 
 LANGUAGES = ('english', 'braz_por', 'french', 'german', 'japanese', 'korean', 'polish', 'russian', 'simp_chinese',
              'spanish', 'turkish')
@@ -53,7 +54,7 @@ def build(parent, tr, out, version='0.1.0-test', tuning=None):
     for p in patch.rglob('*.txt'):
         used |= set(re.findall(r'\bbuilding_(\w+?)_throughput_add\b', p.read_text(encoding='utf-8-sig')))
     defs = set()
-    for root in (Path('G:/SteamLibrary/steamapps/common/Victoria 3/game'), tr, out / 'extended'):
+    for root in (GAME, tr, out / 'extended'):
         for p in (root / 'common/modifier_type_definitions').glob('*.txt'):
             defs |= set(re.findall(r'^(\w+)\s*=\s*\{', p.read_text(encoding='utf-8-sig'), re.M))
     missing = sorted(b for b in used if f'building_{b}_throughput_add' not in defs)
@@ -111,7 +112,7 @@ def build(parent, tr, out, version='0.1.0-test', tuning=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--parent', type=Path, default=ROOT / 'mod')
-    parser.add_argument('--techres', type=Path, default=Path('G:/SteamLibrary/steamapps/workshop/content/529340/3472248460'))
+    parser.add_argument('--techres', type=Path, default=WORKSHOP / '3472248460')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--version', default='0.1.0-test')
     parser.add_argument('--tuning', type=Path, help='Explicit tuning file used to generate the chosen parent')

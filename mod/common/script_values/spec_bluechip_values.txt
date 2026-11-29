@@ -1,12 +1,12 @@
 ﻿# blue chips (bluechips.py): the share of collapse and foreign panic losses kept, by the blue chips counted
 spec_bc_shelter = {
 	value = 1
-	subtract = { value = spec_bc_counted multiply = 0.04 }
+	subtract = { value = spec_bc_counted multiply = spec_cfg_bc_shelter }
 }
 
 # Monthly updates at the owner's current rate, from the company's saved progress.
 spec_bc_updates_left = {
-	value = 12
+	value = spec_cfg_blue_months
 	if = { limit = { has_variable = spec_bc_months } subtract = var:spec_bc_months }
 	divide = owner.spec_nx_blue
 	min = 0
@@ -18,14 +18,14 @@ spec_bc_counted = {
 	value = 0
 	if = {
 		limit = { has_variable = spec_bc_n }
-		add = { value = var:spec_bc_n max = 8 }
+		add = { value = var:spec_bc_n max = spec_cfg_bc_cap }
 	}
 }
 
 # Prop It Up's cost
 spec_bc_prop_cost = {
 	value = gdp
-	multiply = 0.003
+	multiply = spec_cfg_bc_prop_gdp
 }
 
 spec_bc_prop_cost_neg = {
@@ -35,5 +35,5 @@ spec_bc_prop_cost_neg = {
 
 spec_bc_shares = {
 	value = spec_pool_month
-	multiply = 2
+	multiply = spec_cfg_bc_shares
 }

@@ -18,51 +18,61 @@ from market_tab import W, fx, ind, heads, section, SLIDE, GLIDE, CLEAR, long_dat
 STAKE = tuning.get("RIVAL_STAKE", 3)          # contest trust at an equal standing (out of CALM)
 BITTER = tuning.get("EXCH_RIVAL_BITTER", 1.5)  # the loser's loss times this on poor relations or worse
 RAID_GDP = tuning.get("RIVAL_RAID_GDP", 0.04)  # Bear Raid and Shore Up: share of our GDP from the treasury
-RAID_HIT, RAID_MONTHS = tuning.get("RIVAL_RAID_HIT", 3), 6  # confidence lost over the months (beta.12: 3, the AI plays as often as a player)
-RAID_FAIL, RAID_FAIL_MORE = 20, 60            # % failure, plus up to this much more as their score exceeds ours
-LURE_DEBT, LURE_SHARE, LURE_MONTHS = 6, tuning.get("RIVAL_LURE_SHARE", 0.05), 12  # months of our pool income owed
-PRESS_INFL, PRESS_TRUST, PRESS_EXPOSE, PRESS_REL, PRESS_MONTHS = 75, 2, 30, 20, 12  # beta.12: trust 6 to 2, trust sets mood swings and recovery and the AI presses often
+RAID_HIT, RAID_MONTHS = tuning.get("RIVAL_RAID_HIT", 3), tuning.get("RIVALS_RAID_MONTHS", 6)  # confidence lost over the months (beta.12: 3, the AI plays as often as a player)
+RAID_FAIL, RAID_FAIL_MORE = tuning.get("RIVALS_RAID_FAIL", 20), tuning.get("RIVALS_RAID_FAIL_MORE", 60)            # % failure, plus up to this much more as their score exceeds ours
+LURE_DEBT, LURE_SHARE, LURE_MONTHS = tuning.get("RIVALS_LURE_DEBT", 6), tuning.get("RIVAL_LURE_SHARE", 0.05), tuning.get("RIVALS_LURE_MONTHS", 12)  # months of our pool income owed
+PRESS_INFL, PRESS_TRUST, PRESS_EXPOSE, PRESS_REL, PRESS_MONTHS = tuning.get("RIVALS_PRESS_INFL", 75), tuning.get("RIVALS_PRESS_TRUST", 2), tuning.get("RIVALS_PRESS_EXPOSE", 30), tuning.get("RIVALS_PRESS_REL", 20), tuning.get("RIVALS_PRESS_MONTHS", 12)  # beta.12: trust 6 to 2, trust sets mood swings and recovery and the AI presses often
 # Press Campaign's exposure % by the target's speech law: a free press answers back, a censored one cannot
 PRESS_EXPOSE_BY = (('law_outlawed_dissent', 10), ('law_censorship', 20), ('law_right_of_assembly', 35), ('law_protected_speech', 50))
-VS_LO, VS_HI = 0.75, 1.33                         # their Exchange's score over ours, as costs and effects scale by it
-SHORE_MONTHS, SHORE_CD = 12, 2                 # months one rival's moves are halved; years before shoring up against it again
-CD_DAYS = 365                                 # each action's cooldown, per target
-CALM_GAIN = 1.2                                 # the event's Keep Calm, x(1 + CALM_STAND x their Standing)
-CALM_STAND = 1  # keep calm: 1%, 2%, 3%, 4% by their Standing
-EV_GAP = 180                                  # days between two competitor events for one player
-COUNTER_GDP = 0.01                           # the event's fitted counter: share of our GDP from the treasury
+VS_LO, VS_HI = tuning.get("RIVALS_VS_LO", 0.75), tuning.get("RIVALS_VS_HI", 1.33)                         # their Exchange's score over ours, as costs and effects scale by it
+SHORE_MONTHS, SHORE_CD = tuning.get("RIVALS_SHORE_MONTHS", 12), tuning.get("RIVALS_SHORE_CD", 2)                 # months one rival's moves are halved; years before shoring up against it again
+CD_DAYS = tuning.get("RIVALS_CD_DAYS", 365)                                 # each action's cooldown, per target
+# 1.4.1: the paid answer to a Press Campaign wins back the campaign's whole nominal hit (PRESS_COUNTER x PRESS_TRUST; was
+# 0.6 of a hit of 6, left at 1.2 when beta.12 cut the hit to 2), and Keep Calm, free, always gives less than it (was 1.2
+# to 4.8, more than the paid answer and, against a World Centre, more than the campaign took)
+CALM_GAIN = tuning.get("RIVALS_CALM_GAIN", 0.3)                                 # the event's Keep Calm, x(1 + CALM_STAND x their Standing)
+CALM_STAND = tuning.get("RIVALS_CALM_STAND", 1)  # keep calm: 0.25%, 0.5%, 0.75%, 1% by their Standing
+PRESS_COUNTER = tuning.get("RIVALS_PRESS_COUNTER", 1)
+assert CALM_GAIN * (1 + 3 * CALM_STAND) <= PRESS_TRUST * PRESS_COUNTER, "Keep Calm, free, must not beat the paid answer"
+EV_GAP = tuning.get("RIVALS_EV_GAP", 180)                                  # days between two competitor events for one player
+COUNTER_GDP = tuning.get("RIVALS_COUNTER_GDP", 0.01)                           # the event's fitted counter: share of our GDP from the treasury
 MANIA = tuning.get("MANIA", 80)
 CALM = tuning.get("CENTRE_CALM", 120)
 ACTIONS = ("raid", "lure", "press")           # spec_rv_hit codes 1, 2, 3
 SLOTS = 3                                     # Press Campaigns running at once, one modifier each
-CONTESTS = (1, 2, 4, 6)  # contests an Exchange may run by Standing, Provincial to World Centre (2026-11-19: 1, 2, 3, 4)
+CONTESTS = tuning.get("RIVALS_CONTESTS", (1, 2, 4, 6))  # contests an Exchange may run by Standing, Provincial to World Centre (2026-11-19: 1, 2, 3, 4)
 NAMED, NAMED_HIGH, NAMED_FROM = CONTESTS[0], CONTESTS[-1], 2  # (beta.12: the user won every one of many)
-THIN = 0.25                                   # spread thin: a side's score counts 1 / (1 + THIN x its contests past the first)
-REACH = 1                                     # a named rival's Standing within this many of ours
-KEEP_DAYS = 365                               # a newly named rival cannot be dropped for this long
-REL_HIT, REL_DRIFT = 10, 1                    # relations lost on rivalling, and each month after down to Poor (vanilla rivalry: to -20)
-AI_CAP = 3                                    # the AI rivals no Exchange that this many already rival
-AI_LATE, AI_NEAR, AI_RESERVE = 2, 0.15, 3  # endgame years, nearness to a result's edge, money kept in reserve
-AI_LEV = 2                                    # the AI lures only below this leverage: a lure's debt is its own (190 lures a year took AIs to 4)
-AI_PICK_CHANCE = 16                           # % chance a look (AI_EVERY days) an AI with a free slot names one new competitor without an opening: about half a year (2026-11-19: 50 a year, on one day)
-AI_EVERY = 90                                 # days between the AI's looks at its contests (beta.12: was a yearly dice roll)
+THIN = tuning.get("RIVALS_THIN", 0.25)                                   # spread thin: a side's score counts 1 / (1 + THIN x its contests past the first)
+REACH = tuning.get("RIVALS_REACH", 1)                                     # a named rival's Standing within this many of ours
+KEEP_DAYS = tuning.get("RIVALS_KEEP_DAYS", 365)                               # a newly named rival cannot be dropped for this long
+# relations lost on rivalling, and each month after down to Poor (vanilla rivalry: to -20). The monthly loss is off
+# from 1.4.1 (player feedback 2026-11-28: exchanges run on their own, and -1 a month outweighed improving relations)
+REL_HIT, REL_DRIFT = tuning.get("RIVALS_REL_HIT", 10), tuning.get("RIVALS_REL_DRIFT", 0)
+# spec_rv_sour's monthly relations loss, written only while REL_DRIFT is on
+DRIFT = (f'\t\t\tif = {{\n\t\t\t\tlimit = {{ "relations(scope:spec_rv_x)" > relations_threshold:poor }}\n'
+         f"\t\t\t\tchange_relations = {{ country = scope:spec_rv_x value = -{REL_DRIFT} }}\n\t\t\t}}\n") if REL_DRIFT else ""
+AI_CAP = tuning.get("RIVALS_AI_CAP", 3)                                    # the AI rivals no Exchange that this many already rival
+AI_LATE, AI_NEAR, AI_RESERVE = tuning.get("RIVALS_AI_LATE", 2), tuning.get("RIVALS_AI_NEAR", 0.15), tuning.get("RIVALS_AI_RESERVE", 3)  # endgame years, nearness to a result's edge, money kept in reserve
+AI_LEV = tuning.get("RIVALS_AI_LEV", 2)                                    # the AI lures only below this leverage: a lure's debt is its own (190 lures a year took AIs to 4)
+AI_PICK_CHANCE = tuning.get("RIVALS_AI_PICK_CHANCE", 16)                           # % chance a look (AI_EVERY days) an AI with a free slot names one new competitor without an opening: about half a year (2026-11-19: 50 a year, on one day)
+AI_EVERY = tuning.get("RIVALS_AI_EVERY", 90)                                 # days between the AI's looks at its contests (beta.12: was a yearly dice roll)
 RAID_CAP = tuning.get("RIVAL_RAID_CAP", 4)   # most confidence a country loses to Bear Raids in a year, all raiders together
-AI_REACH = -0.3                               # the AI names only rivals it starts no further behind than this
-AI_CUT = -0.65                                # it drops a rival it is this far behind, short of a Decisive Loss (-DECISIVE)
+AI_REACH = tuning.get("RIVALS_AI_REACH", -0.3)                               # the AI names only rivals it starts no further behind than this
+AI_CUT = tuning.get("RIVALS_AI_CUT", -0.65)                                # it drops a rival it is this far behind, short of a Decisive Loss (-DECISIVE)
 # the contest is a tug of war settled every ROUND years: the bar starts from the two scores (the lead as a share of the
 # higher), each successful action pushes it PUSH toward its side (at most PUSHES each way, spec_rv_push_1..N lists on
 # the pusher), and where it ends picks one of five results: a draw inside DRAW, past DECISIVE a decisive win or loss
-ROUND = 5
+ROUND = tuning.get("RIVALS_ROUND", 5)
 MONTHS = ROUND * 12  # a contest's clock counts months (spec_rv_age_<0..MONTHS-1>): it settles ROUND years after it
 # starts, not at the shared yearly round (2026-11-19: one begun mid-year settled in 4.2 years)
-PUSH, PUSHES = 0.1, 5
-DRAW, DECISIVE = 0.2, 0.75                    # beta.12: widened from 0.1/0.4, then decisive 0.6 to 0.75 (the user: wins too easy)
-INTEREST_TIER = 2                             # contests need our Interest at least Engaged (vanilla rank 2) in the rival capital's strategic region (2026-11-16)
-INVOLVE_START, INVOLVE_MONTH = 1000, 90       # involvement in a contested capital's region: on naming it (vanilla's rivalry pact gives 1000), then monthly against the decay (20 a week)
-WIN_X, BIG_X = 2, 4                           # trust at stake: STAKE times these for a win and a decisive win
-UPKEEP = (25, 50, 100, 150)                   # influence maintenance of a rival, by its Standing (vanilla pacts: 25 to 150)
+PUSH, PUSHES = tuning.get("RIVALS_PUSH", 0.1), tuning.get("RIVALS_PUSHES", 5)
+DRAW, DECISIVE = tuning.get("RIVALS_DRAW", 0.2), tuning.get("RIVALS_DECISIVE", 0.75)                    # beta.12: widened from 0.1/0.4, then decisive 0.6 to 0.75 (the user: wins too easy)
+INTEREST_TIER = tuning.get("RIVALS_INTEREST_TIER", 2)                             # contests need our Interest at least Engaged (vanilla rank 2) in the rival capital's strategic region (2026-11-16)
+INVOLVE_START, INVOLVE_MONTH = tuning.get("RIVALS_INVOLVE_START", 1000), tuning.get("RIVALS_INVOLVE_MONTH", 90)       # involvement in a contested capital's region: on naming it (vanilla's rivalry pact gives 1000), then monthly against the decay (20 a week)
+WIN_X, BIG_X = tuning.get("RIVALS_WIN_X", 2), tuning.get("RIVALS_BIG_X", 4)                           # trust at stake: STAKE times these for a win and a decisive win
+UPKEEP = tuning.get("RIVALS_UPKEEP", (25, 50, 100, 150))                   # influence maintenance of a rival, by its Standing (vanilla pacts: 25 to 150)
 OLD_VARS = ["spec_rival", "spec_rival_lock", "spec_rival_last", "spec_rv_shored", "spec_rv_shore_cd"]  # the last two: Shore Up before it was per rival
-EVEN = 50                                     # a contest is a number from 0 (theirs) to 100 (ours), like a subject's Liberty Desire
+EVEN = tuning.get("RIVALS_EVEN", 50)                                     # a contest is a number from 0 (theirs) to 100 (ours), like a subject's Liberty Desire
 STATE_VARS = OLD_VARS + ["spec_c_rival", "spec_rv_ai_wait", "spec_rv_ai_seen", "spec_rv_raid_year", "spec_rv_raid", "spec_rv_raid_pm", "spec_rv_raider", "spec_rv_lure", "spec_rv_lurer", "spec_rv_lure_share",
                          "spec_rv_hit", "spec_rv_hit_by", "spec_rv_hit_ok", "spec_rv_hit_recent",
                          "spec_rv_did", "spec_rv_did_on", "spec_rv_did_ok", "spec_rv_did_recent", "spec_rv_did_amt", "spec_rv_did_cost",
@@ -277,6 +287,10 @@ spec_can_rv_shore = {{
               "\t\tscope:target = { is_target_in_variable_list = { name = spec_rv_push_1 target = prev } }\n\t}\n")
     out += f"\nspec_can_rv_hold = {{\n{pair}{cd('hold')}{pushed}{gold}}}\n"
     return out
+
+
+AGES_DOWN = range(MONTHS - 1, 0, -1)  # a contest's clocks, the highest first (spec_rv_age_t, spec_rv_age_m)
+_first = lambda k: "if" if k == MONTHS - 1 else "else_if"
 
 
 def values():
@@ -619,19 +633,21 @@ spec_rv_it_eff = {{
 	}}
 }}
 
-# years into a contest (its clock in months, spec_rv_age_<k> on the side that named the other): from this to scope:target
+# years into a contest (its clock in months, spec_rv_age_<k> on the side that named the other): from this to scope:target.
+# The highest clock that matches (a pair that named each other has two), tried from the top so it stops at the first:
+# ifs in rising order, each overwriting the last, came to the same but always tried all {MONTHS - 1} (2026-11-26)
 spec_rv_age_t = {{
 	value = 0
 	if = {{
 		limit = {{ exists = scope:target }}
-{"".join(f"		if = {{ limit = {{ OR = {{ is_target_in_variable_list = {{ name = spec_rv_age_{k} target = scope:target }} scope:target = {{ is_target_in_variable_list = {{ name = spec_rv_age_{k} target = prev }} }} }} }} value = {k} }}" + chr(10) for k in range(1, MONTHS))}	}}
+{"".join(f"		{_first(k)} = {{ limit = {{ OR = {{ is_target_in_variable_list = {{ name = spec_rv_age_{k} target = scope:target }} scope:target = {{ is_target_in_variable_list = {{ name = spec_rv_age_{k} target = prev }} }} }} }} value = {k} }}" + chr(10) for k in AGES_DOWN)}	}}
 	divide = 12
 }}
 
 # the same from scope:spec_rival_me to this (a player's rows)
 spec_rv_age_m = {{
 	value = 0
-{"".join(f"	if = {{ limit = {{ OR = {{ is_target_in_variable_list = {{ name = spec_rv_age_{k} target = scope:spec_rival_me }} scope:spec_rival_me = {{ is_target_in_variable_list = {{ name = spec_rv_age_{k} target = prev }} }} }} }} value = {k} }}" + chr(10) for k in range(1, MONTHS))}	divide = 12
+{"".join(f"	{_first(k)} = {{ limit = {{ OR = {{ is_target_in_variable_list = {{ name = spec_rv_age_{k} target = scope:spec_rival_me }} scope:spec_rival_me = {{ is_target_in_variable_list = {{ name = spec_rv_age_{k} target = prev }} }} }} }} value = {k} }}" + chr(10) for k in AGES_DOWN)}	divide = 12
 }}
 
 spec_rv_reach_lo = {{
@@ -662,10 +678,11 @@ spec_rv_upkeep_total = {{
 	}}
 }}
 
-# the AI's pick, in a candidate against scope:spec_rival_me (the AI): its side of the bar, plus the bigger prize of
-# beating a higher Standing (rivals' spec_rv_stake)
+# the AI's pick, in a candidate against scope:spec_rival_me (the AI): its side of the bar (spec_rv_edge, which
+# spec_rv_ai_pick works out once a look for each it may name, spec_rv_ai_e), plus the bigger prize of beating a higher
+# Standing (rivals' spec_rv_stake)
 spec_rv_ai_pick_v = {{
-	value = spec_rv_edge
+	value = var:spec_rv_ai_e
 	add = {{
 		value = var:spec_exch_stand
 		subtract = scope:spec_rival_me.var:spec_exch_stand
@@ -1025,10 +1042,12 @@ spec_rival_contest = {{
 	# a year on every clock; a settled contest is over and frees its slot (2026-11-19: it used to start again)
 	every_country = {{
 		limit = {{ has_variable_list = spec_rv_chosen }}
+		save_temporary_scope_as = spec_rv_namer
 		every_in_list = {{
 			variable = spec_rv_age_{MONTHS - 1}
 			save_temporary_scope_as = spec_rv_x
 			prev = {{ remove_list_variable = {{ name = spec_rv_chosen target = scope:spec_rv_x }} }}
+			spec_rv_by_sub = {{ WHO = scope:spec_rv_namer }}
 		}}
 		clear_variable_list = spec_rv_age_{MONTHS - 1}
 {"".join(f"""		every_in_list = {{
@@ -1184,6 +1203,7 @@ spec_rv_count = {{
 		limit = {{ is_country_alive = no }}
 		save_temporary_scope_as = spec_rv_x
 		scope:spec_rv_cnt = {{ remove_list_variable = {{ name = spec_rv_chosen target = scope:spec_rv_x }} }}
+		spec_rv_by_sub = {{ WHO = scope:spec_rv_cnt }}
 	}}
 	set_variable = {{ name = spec_rv_n_chosen value = 0 }}
 	set_variable = {{ name = spec_rv_upkeep_sum value = 0 }}
@@ -1230,9 +1250,29 @@ spec_rv_tick = {{
 	change_variable = {{ name = spec_rv_n_all add = 1 }}
 }}
 
+# who named this one (spec_rv_choosers, spec_rv_chosen the other way round), so the AI counts an Exchange's rivals from
+# its own list instead of every country's (2026-11-26). spec_rv_ai rebuilds it at the start of each pass, in
+# every_country's order; each change to a spec_rv_chosen (spec_rv_choose, spec_rv_drop_pair, spec_rv_count, a settled
+# contest, an old save's rival) keeps it between. $WHO$ is the country whose spec_rv_chosen changed
+spec_rv_by_add = {{
+	if = {{
+		limit = {{ NOT = {{ is_target_in_variable_list = {{ name = spec_rv_choosers target = $WHO$ }} }} }}
+		add_to_variable_list = {{ name = spec_rv_choosers target = $WHO$ }}
+	}}
+}}
+
+spec_rv_by_sub = {{
+	if = {{
+		limit = {{ $WHO$ = {{ NOT = {{ is_target_in_variable_list = {{ name = spec_rv_chosen target = prev }} }} }} }}
+		remove_list_variable = {{ name = spec_rv_choosers target = $WHO$ }}
+	}}
+}}
+
 # name scope:target a rival, or drop it; a player's rows follow at once
 spec_rv_choose = {{
 	add_to_variable_list = {{ name = spec_rv_chosen target = scope:target }}
+	save_temporary_scope_as = spec_rv_namer
+	scope:target = {{ spec_rv_by_add = {{ WHO = scope:spec_rv_namer }} }}
 	if = {{
 		limit = {{ scope:target = {{ exists = capital }} }}
 		add_involvement = {{ strategic_region = scope:target.capital.region value = {INVOLVE_START} }}
@@ -1258,11 +1298,7 @@ spec_rv_sour = {{
 				limit = {{ scope:spec_rv_x = {{ exists = capital }} }}
 				add_involvement = {{ strategic_region = scope:spec_rv_x.capital.region value = {INVOLVE_MONTH} }}
 			}}
-			if = {{
-				limit = {{ "relations(scope:spec_rv_x)" > relations_threshold:poor }}
-				change_relations = {{ country = scope:spec_rv_x value = -{REL_DRIFT} }}
-			}}
-		}}
+{DRIFT}		}}
 	}}
 }}
 
@@ -1296,6 +1332,7 @@ spec_rv_forfeit = {{
 spec_rv_drop_pair = {{
     save_temporary_scope_as = spec_rv_departing
     remove_list_variable = {{ name = spec_rv_chosen target = scope:target }}
+    scope:target = {{ spec_rv_by_sub = {{ WHO = scope:spec_rv_departing }} }}
     remove_list_variable = {{ name = spec_rv_keep target = scope:target }}
 {"".join(f"    remove_list_variable = {{ name = spec_rv_age_{k} target = scope:target }}{chr(10)}" for k in range(MONTHS))}
     if = {{
@@ -1601,16 +1638,19 @@ spec_rv_shore = {{
 # Lure most (it cannot fail), Press next, a Bear Raid mostly when our score is the higher (it fails less)
 spec_rv_ai_act = {{
 	save_scope_as = spec_rival_me
-{LG_N}	scope:target = {{ set_local_variable = {{ name = spec_rv_ai_p value = spec_rv_proj }} }}
+{LG_N}	if = {{  # spec_rv_ai_p is read only by this look's one move: once made, the rest need not work it out
+		limit = {{ NOT = {{ has_local_variable = spec_rv_ai_moved }} }}
+		scope:target = {{ set_local_variable = {{ name = spec_rv_ai_p value = spec_rv_proj }} }}
+	}}
 	if = {{
 		limit = {{
 			NOT = {{ has_local_variable = spec_rv_ai_moved }}
-			OR = {{
+			OR = {{  # the contest's clock (spec_rv_age_t, up to {MONTHS - 1} tests) last, behind the plain ones (2026-11-26)
 				has_global_variable = spec_rv_ai_force
 				AND = {{ has_variable = spec_rv_hit_recent exists = var:spec_rv_hit_by var:spec_rv_hit_by = scope:target }}
 				local_var:spec_rv_ai_p < -{DRAW:g}
-				AND = {{ spec_rv_age_t >= {ROUND - AI_LATE} local_var:spec_rv_ai_p < {DRAW:g} }}
-{"".join(f"				AND = {{ local_var:spec_rv_ai_p >= {round(e - AI_NEAR, 3):g} local_var:spec_rv_ai_p <= {round(e + AI_NEAR, 3):g} }}{chr(10)}" for e in (-DECISIVE, -DRAW, DRAW, DECISIVE))}			}}
+{"".join(f"				AND = {{ local_var:spec_rv_ai_p >= {round(e - AI_NEAR, 3):g} local_var:spec_rv_ai_p <= {round(e + AI_NEAR, 3):g} }}{chr(10)}" for e in (-DECISIVE, -DRAW, DRAW, DECISIVE))}				AND = {{ local_var:spec_rv_ai_p < {DRAW:g} spec_rv_age_t >= {ROUND - AI_LATE} }}
+			}}
 		}}
 {LG_E}		spec_rv_ai_move = yes
 	}}
@@ -1697,8 +1737,34 @@ spec_rv_ai_move = {{
 	}}
 }}
 
+# the pass (2026-11-26: the same looks from lists, not every country each time): the Exchanges (spec_rv_exch, in
+# every_country's order, so each loop below meets them as every_country did; nothing in the pass gives or takes an
+# Exchange), and who named each country (spec_rv_choosers, which the pass's changes keep)
 spec_rv_ai = {{
+	if = {{
+		limit = {{ has_global_variable_list = spec_rv_exch }}
+		clear_global_variable_list = spec_rv_exch
+	}}
 	every_country = {{
+		limit = {{ has_variable_list = spec_rv_choosers }}
+		clear_variable_list = spec_rv_choosers
+	}}
+	every_country = {{
+		if = {{
+			limit = {{ {exch} }}
+			add_to_global_variable_list = {{ name = spec_rv_exch target = this }}
+		}}
+		if = {{
+			limit = {{ has_variable_list = spec_rv_chosen }}
+			save_temporary_scope_as = spec_rv_namer
+			every_in_list = {{
+				variable = spec_rv_chosen
+				spec_rv_by_add = {{ WHO = scope:spec_rv_namer }}
+			}}
+		}}
+	}}
+	every_in_global_list = {{
+		variable = spec_rv_exch
 		limit = {{
 			is_player = no
 			{exch}
@@ -1712,7 +1778,8 @@ spec_rv_ai = {{
 			}}
 		}}
 	}}
-	every_country = {{
+	every_in_global_list = {{
+		variable = spec_rv_exch
 		limit = {{
 			is_player = no
 			{exch}
@@ -1727,7 +1794,8 @@ spec_rv_ai = {{
 			save_scope_as = target
 			scope:spec_rv_ai_me = {{ spec_rv_ai_act = yes }}
 		}}
-		every_country = {{
+		every_in_global_list = {{  # those that named it (an Exchange each), in every_country's order
+			variable = spec_rv_exch
 			limit = {{
 				is_country_alive = yes {exch}
 				is_target_in_variable_list = {{ name = spec_rv_chosen target = scope:spec_rv_ai_me }}
@@ -1738,6 +1806,7 @@ spec_rv_ai = {{
 		}}
 {LG_OUT}		spec_rv_ai_pick = yes
 	}}
+	clear_global_variable_list = spec_rv_exch
 }}
 
 # an AI's look (spec_rv_ai, every AI_EVERY days on its own clock; 2026-11-19: once a year, all on one day): it drops
@@ -1764,7 +1833,7 @@ spec_rv_ai_pick = {{
 					NOT = {{ has_variable = spec_centre_score }}
 					NOT = {{ has_variable = spec_centre_trust }}
 					# (Standing drifting out of reach no longer drops one: quitting is a loss now, spec_rv_forfeit)
-					any_country = {{ count = {AI_CAP + 1} is_target_in_variable_list = {{ name = spec_rv_chosen target = prev }} }}
+					any_in_list = {{ variable = spec_rv_choosers count >= {AI_CAP + 1} }}
 					# no longer Engaged in their capital's region (INTEREST_TIER, which came after many contests began)
 					NOT = {{ exists = capital }}
 					scope:spec_rv_ai_me = {{ NOT = {{ has_strategic_region_interest_tier = {{ strategic_region = prev.capital.region value >= {INTEREST_TIER} }} }} }}
@@ -1772,9 +1841,9 @@ spec_rv_ai_pick = {{
 					# Decisive Loss quitting costs the same as staying, so it stays and hopes to recover
 					AND = {{
 						{exch}
+						scope:spec_rv_ai_me = {{ NOT = {{ is_target_in_variable_list = {{ name = spec_rv_keep target = prev }} }} }}
 						spec_rv_proj <= {AI_CUT}
 						spec_rv_proj > -{DECISIVE}
-						scope:spec_rv_ai_me = {{ NOT = {{ is_target_in_variable_list = {{ name = spec_rv_keep target = prev }} }} }}
 					}}
 				}}
 			}}
@@ -1795,8 +1864,17 @@ spec_rv_ai_pick = {{
 			chance = {AI_PICK_CHANCE}
 			set_local_variable = {{ name = spec_rv_go value = 1 }}
 		}}
+		# the Exchanges it may name by every test but how the contest would start, which each then works out once
+		# (spec_rv_ai_e, spec_rv_edge) for the tests and the order below, in every_country's order (spec_rv_ai_c).
+		# 2026-11-26: each test went through every country, and every country again for each one's rivals
+		every_in_global_list = {{
+			variable = spec_rv_exch
+			limit = {{ is_country_alive = yes {exch} NOT = {{ this = scope:spec_rv_ai_me }} NOT = {{ scope:spec_rv_ai_me = {{ is_target_in_variable_list = {{ name = spec_rv_chosen target = prev }} }} }} var:spec_exch_stand >= local_var:spec_rv_lo var:spec_exch_stand <= local_var:spec_rv_hi NOT = {{ is_target_in_variable_list = {{ name = spec_rv_chosen target = scope:spec_rv_ai_me }} }} exists = capital scope:spec_rv_ai_me = {{ has_strategic_region_interest_tier = {{ strategic_region = prev.capital.region value >= {INTEREST_TIER} }} }} NOT = {{ any_in_list = {{ variable = spec_rv_choosers count >= {AI_CAP} }} }} }}
+			set_variable = {{ name = spec_rv_ai_e value = spec_rv_edge }}
+			add_to_global_variable_list = {{ name = spec_rv_ai_c target = this }}
+		}}
 		if = {{  # an opening: an Exchange it may name that it would beat as things stand
-			limit = {{ any_country = {{ is_country_alive = yes {exch} NOT = {{ this = scope:spec_rv_ai_me }} NOT = {{ scope:spec_rv_ai_me = {{ is_target_in_variable_list = {{ name = spec_rv_chosen target = prev }} }} }} var:spec_exch_stand >= local_var:spec_rv_lo var:spec_exch_stand <= local_var:spec_rv_hi spec_rv_edge >= {DRAW} NOT = {{ is_target_in_variable_list = {{ name = spec_rv_chosen target = scope:spec_rv_ai_me }} }} exists = capital scope:spec_rv_ai_me = {{ has_strategic_region_interest_tier = {{ strategic_region = prev.capital.region value >= {INTEREST_TIER} }} }} NOT = {{ any_country = {{ count = {AI_CAP} is_target_in_variable_list = {{ name = spec_rv_chosen target = prev }} }} }} }} }}
+			limit = {{ any_in_global_list = {{ variable = spec_rv_ai_c var:spec_rv_ai_e >= {DRAW} }} }}
 			set_local_variable = {{ name = spec_rv_go value = 1 }}
 		}}
 		if = {{
@@ -1804,16 +1882,25 @@ spec_rv_ai_pick = {{
 			if = {{
 				limit = {{
 					var:spec_rv_n_chosen < spec_rv_slots
-					any_country = {{ is_country_alive = yes {exch} NOT = {{ this = scope:spec_rv_ai_me }} NOT = {{ scope:spec_rv_ai_me = {{ is_target_in_variable_list = {{ name = spec_rv_chosen target = prev }} }} }} var:spec_exch_stand >= local_var:spec_rv_lo var:spec_exch_stand <= local_var:spec_rv_hi spec_rv_edge >= {AI_REACH} NOT = {{ is_target_in_variable_list = {{ name = spec_rv_chosen target = scope:spec_rv_ai_me }} }} exists = capital scope:spec_rv_ai_me = {{ has_strategic_region_interest_tier = {{ strategic_region = prev.capital.region value >= {INTEREST_TIER} }} }} NOT = {{ any_country = {{ count = {AI_CAP} is_target_in_variable_list = {{ name = spec_rv_chosen target = prev }} }} }} }}
+					any_in_global_list = {{ variable = spec_rv_ai_c var:spec_rv_ai_e >= {AI_REACH} }}
 				}}
-				ordered_country = {{
-					limit = {{ is_country_alive = yes {exch} NOT = {{ this = scope:spec_rv_ai_me }} NOT = {{ scope:spec_rv_ai_me = {{ is_target_in_variable_list = {{ name = spec_rv_chosen target = prev }} }} }} var:spec_exch_stand >= local_var:spec_rv_lo var:spec_exch_stand <= local_var:spec_rv_hi spec_rv_edge >= {AI_REACH} NOT = {{ is_target_in_variable_list = {{ name = spec_rv_chosen target = scope:spec_rv_ai_me }} }} exists = capital scope:spec_rv_ai_me = {{ has_strategic_region_interest_tier = {{ strategic_region = prev.capital.region value >= {INTEREST_TIER} }} }} NOT = {{ any_country = {{ count = {AI_CAP} is_target_in_variable_list = {{ name = spec_rv_chosen target = prev }} }} }} }}
+				ordered_in_global_list = {{
+					variable = spec_rv_ai_c
+					limit = {{ var:spec_rv_ai_e >= {AI_REACH} }}
 					order_by = spec_rv_ai_pick_v
 					position = 0
 					save_scope_as = target
 				}}
 				spec_rv_choose = yes
 {_log('pick', chr(9) * 4)}			}}
+		}}
+		if = {{
+			limit = {{ has_global_variable_list = spec_rv_ai_c }}
+			every_in_global_list = {{
+				variable = spec_rv_ai_c
+				remove_variable = spec_rv_ai_e
+			}}
+			clear_global_variable_list = spec_rv_ai_c
 		}}
 	}}
 }}
@@ -1838,6 +1925,8 @@ def pass_(t="\t"):
 {t}		if = {{
 {t}			limit = {{ NOT = {{ is_target_in_variable_list = {{ name = spec_rv_chosen target = scope:target }} }} }}
 {t}			add_to_variable_list = {{ name = spec_rv_chosen target = scope:target }}
+{t}			save_temporary_scope_as = spec_rv_namer
+{t}			scope:target = {{ spec_rv_by_add = {{ WHO = scope:spec_rv_namer }} }}
 {t}		}}
 {t}	}}
 {old}{t}}}
@@ -2176,7 +2265,7 @@ spec_rival.1 = {{
 		hidden_effect = {{
 			if = {{
 				limit = {{ has_variable = spec_centre_trust }}
-{_gain(round(PRESS_TRUST * 0.6, 2), chr(9) * 4, "press_counter")}			}}
+{_gain(round(PRESS_TRUST * PRESS_COUNTER, 2), chr(9) * 4, "press_counter")}			}}
 		}}
 		ai_chance = {{
 			base = 1
@@ -3367,7 +3456,7 @@ def loc():
         ("SPEC_RV_RATE", f"[{monthly('rate')}|+=2]"),
         ("SPEC_RV_STANDS", f"The contest stands at $SPEC_RV_BAR_AT$, a [{bands}], and moves $SPEC_RV_RATE$ each month."),
         ("SPEC_RV_PACE", f"At this rate it settles at #v [{points(proj)}|1]#!, a [{heading}], in $SPEC_RV_LEFT$."),
-        ("SPEC_RV_WHY", "It is predicted to change by $SPEC_RV_RATE$ on a monthly basis due to:\\n"
+        ("SPEC_RV_WHY", "It is predicted to change by $SPEC_RV_RATE$ on a monthly basis due to\\n"
                         f"[{monthly('lead')}|+=2] from #tooltippable #tooltip:[Country.GetTooltipTag],SPEC_RV_SCORES_TT Exchange Scores#!#! (#v {counted(US)}#! to #v {counted(THEM)}#!)"
                         + "".join(f"[AddLocalizationIf(GreaterThan_CFixedPoint({x}, {fx(0)}), 'SPEC_RV_M_{k}')]" for k, x in (
                             ("BCU", f"{US}.ScriptValue('spec_bc_counted')"), ("BCT", f"{THEM}.ScriptValue('spec_bc_counted')"),
@@ -3414,7 +3503,7 @@ def loc():
         ("SPEC_RV_LAST_PRESS", "Our [concept_spec_exchange] lost trust"),
         ("SPEC_RV_LAST_EXPOSED", "#P It was exposed#!, costing them trust and goodwill"),
         ("SPEC_RV_US_LAST_WHEN", "#weak In the last year#!"),
-        ("SPEC_RV_DID", "#b Our Last Move:#! $SPEC_RV_DID_WHAT$"),
+        ("SPEC_RV_DID", "#b Our Last Move#! $SPEC_RV_DID_WHAT$"),
         ("SPEC_RV_DID_WHAT", f"[SelectLocalization({_did(1)}, 'SPEC_RV_RAID', SelectLocalization({_did(2)}, 'SPEC_RV_LURE', "
                         f"SelectLocalization({_did(3)}, 'SPEC_RV_PRESS', SelectLocalization({_did(5)}, 'SPEC_RV_SHORE', 'SPEC_RV_HOLD'))))] "
                         f"[SelectLocalization({did_ok(1)}, 'SPEC_RV_DID_OK', SelectLocalization({did_ok(0)}, 'SPEC_RV_DID_FAIL', 'SPEC_RV_DID_EXPOSED'))]"),
@@ -3441,7 +3530,7 @@ def loc():
         *((f"SPEC_RV_DID_COST1{k}", f"Cost #N @money![{num(US, 'spec_rv_did_cost')}|D]#! over {m} months") for k, m in (("R", RAID_MONTHS), ("S", SHORE_MONTHS))),
         ("SPEC_RV_DID_COST2", f"Debt #N +@money![{num(US, 'spec_rv_did_cost')}|D]#! over {LURE_MONTHS} months"),
         ("SPEC_RV_DID_COST3", f"#N -{PRESS_INFL}#! @inf! for {PRESS_MONTHS} months"),
-        ("SPEC_RV_DID_TT", "#header Our Last Move: $SPEC_RV_DID_WHAT$#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_RV_DID_FX$\\n$SPEC_RV_DID_COST$\\n$TOOLTIP_DELIMITER$\\n"
+        ("SPEC_RV_DID_TT", "#header Our Last Move $SPEC_RV_DID_WHAT$#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_RV_DID_FX$\\n$SPEC_RV_DID_COST$\\n$TOOLTIP_DELIMITER$\\n"
                            "#weak Shown for a year, or until our next move#!"),
         ("SPEC_RV_US_LAST_TT", "#header Last Move Against Us#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_RV_US_LAST$\\n$SPEC_RV_US_LAST_FX$\\n$TOOLTIP_DELIMITER$\\n"
                                "#instruction Shore Up against them in their row to halve their next moves.#!"),
@@ -3467,12 +3556,13 @@ def loc():
         ("SPEC_RV_TOGGLE_TT", f"[SelectLocalization({shown('rv_is_out')}, 'SPEC_RV_TOGGLE_TT_ON', 'SPEC_RV_TOGGLE_TT_OFF')]{why('rv_toggle')}"),
         ("SPEC_RV_TOGGLE_TT_OFF", head("Compete With [Country.GetNameNoFormatting]") + "We contest their [concept_spec_exchange] for trust.\\n\\n"
                                   f"Costs {tier_cost} @inf! influence in upkeep.{world_free}\\n"
-                                  f"[concept_relations] fall by #N {REL_HIT}#! at once, then by #N {REL_DRIFT}#! a month until they reach Poor.\\n\\n"
-                                  "It takes one of our contest slots, and cannot be ended in its first year."),  # KEEP_DAYS
+                                  + (f"[concept_relations] fall by #N {REL_HIT}#! at once, then by #N {REL_DRIFT}#! a month until they reach Poor.\\n\\n"
+                                     if REL_DRIFT else f"[concept_relations] fall by #N {REL_HIT}#!.\\n\\n")
+                                  + "It takes one of our contest slots, and cannot be ended in its first year."),  # KEEP_DAYS
         ("SPEC_RV_TOGGLE_TT_ON", head("Competing With [Country.GetNameNoFormatting]") + "We are contesting their [concept_spec_exchange] for trust.\\n\\n"
                                  f"Costs {tier_cost} @inf! influence in upkeep.{world_free}\\n"
-                                 f"[concept_relations] fall by #N {REL_DRIFT}#! a month until they reach Poor.\\n\\n"
-                                 "Ending it before it settles counts as losing it, a $SPEC_RV_BAND_BIGLOSS$ if it is heading for one."),
+                                 + (f"[concept_relations] fall by #N {REL_DRIFT}#! a month until they reach Poor.\\n\\n" if REL_DRIFT else "\\n")
+                                 + "Ending it before it settles counts as losing it, a $SPEC_RV_BAND_BIGLOSS$ if it is heading for one."),
         ("SPEC_RV_WHY_RV_TOGGLE", f"\\n\\n[{CALL.format('rv_toggle', 'BuildTooltip')}]"),
         *((f"SPEC_RV_COST_{t}", f"#N {c}#!") for t, c in enumerate(UPKEEP)),
         ("SPEC_RV_COST_WORLD", " As a World Centre, we pay nothing for our most expensive competitor."),
@@ -3522,7 +3612,7 @@ def loc():
         ("SPEC_RV_PICK_EMPTY", "#weak No other Exchanges yet#!"),
         ("SPEC_RV_PICK_ROW_TT", f"$SPEC_RV_TOGGLE_TT$[AddLocalizationIf({CALL.format('rv_toggle', 'IsValid')}, 'SPEC_RV_PICK_CLICK')]"),
         ("SPEC_RV_PICK_CLICK", "\\n\\n#instruction Click to start the contest#!"),
-        ("SPEC_RV_SLOT_SHUT_TT", f"#header Locked Contest Slot#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] can run more contests at a higher Standing: {opens}."),
+        ("SPEC_RV_SLOT_SHUT_TT", f"#header Locked Contest Slot#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] can run more contests at a higher Standing {opens}."),
         ("SPEC_RV_AGAINST", f"Contesting Us #v [GetDataModelSize({INCOMING})]#!"),
         ("SPEC_RV_AGAINST_TT", "#header Contesting Us#!\\n$TOOLTIP_DELIMITER$\\nThe Exchanges that picked ours as a competitor. "
                                "Their contests take none of our slots."),
@@ -3564,7 +3654,7 @@ def loc():
         ("SPEC_RV_LAST_NONE", "No actions between us yet"),
         ("SPEC_RV_OK", "#P it worked#!"), ("SPEC_RV_FAILED", "#N it failed#!"), ("SPEC_RV_EXPOSED", "#N it was exposed#!"),
         ("SPEC_RV_RAID", "Bear Raid"), ("SPEC_RV_LURE", "Lure Capital"), ("SPEC_RV_PRESS", "Press Campaign"), ("SPEC_RV_SHORE", "Shore Up"),
-        ("SPEC_RV_ROW_TT", f"#header [Country.GetNameNoFormatting]#!\\n$TOOLTIP_DELIMITER$\\n[AddLocalizationIf({PAIR}, 'SPEC_RV_ROW_NOW')]$SPEC_RV_LAST$"),
+        ("SPEC_RV_ROW_TT", f"#header [Country.GetNameNoFormatting]#!\\n$TOOLTIP_DELIMITER$\\n[AddLocalizationIf({PAIR}, 'SPEC_RV_ROW_NOW')]$SPEC_RV_LAST$" + ("$SPEC_FIN_APPETITE_LINE$" if __import__("credit_ai").AI_PERSONAS else "")),
         ("SPEC_RV_ROW_NOW", "$SPEC_RV_STANDS$\\n$SPEC_RV_PACE$\\n\\n"),  # the row said only the last action
         ("SPEC_RV_MARK_TT", "#header They Compete With Us#!\\n$TOOLTIP_DELIMITER$\\nTheir [concept_spec_exchange] has made ours its competitor."),
         ("spec_rv_pair_tt", "Both countries have an [concept_spec_exchange]"),
@@ -3626,12 +3716,12 @@ def loc():
         ("spec_rival.1.e_tt", f"We pay our investors to stay. They take #P half#! as much of our [concept_investment_pool]. "
                               f"Costs #N @money![ROOT.GetCountry.MakeScope.ScriptValue('spec_rv_counter_cost')|D]#! (#v {COUNTER_GDP:.0%}#! of our GDP)."),
         ("spec_rival.1.g", "Answer in our own papers."),
-        ("spec_rival.1.g_tt", f"Our papers print the figures. Our [concept_spec_exchange] wins back #P {num1(round(PRESS_TRUST * 0.6, 2) / CALM)}#! trust. "
+        ("spec_rival.1.g_tt", f"Our papers print the figures. Our [concept_spec_exchange] wins back #P {num1(round(PRESS_TRUST * PRESS_COUNTER, 2) / CALM)}#! trust. "
                               f"Costs #N @money![ROOT.GetCountry.MakeScope.ScriptValue('spec_rv_counter_cost')|D]#! (#v {COUNTER_GDP:.0%}#! of our GDP)."),
     ]
     lines += [
         ("SPEC_DRIVER_RIVAL", "Competitor Actions"),
-        ("SPEC_DRIVER_RIVAL_TT", "#header Competitor Actions: [Country.MakeScope.Var('spec_c_rival').GetValueWithDefault('(CFixedPoint)0')|+=2]#!\\n$TOOLTIP_DELIMITER$\\n"
+        ("SPEC_DRIVER_RIVAL_TT", "#header Competitor Actions [Country.MakeScope.Var('spec_c_rival').GetValueWithDefault('(CFixedPoint)0')|+=2]#!\\n$TOOLTIP_DELIMITER$\\n"
                                  f"A competitor's Bear Raid on our market takes [concept_spec_market_confidence] each month for #v {RAID_MONTHS}#! months. "
                                  f"Raids take at most #N {RAID_CAP:g}#! of it a year, however many come.\\n\\n"
                                  "#instruction Shore Up against a competitor in the Competition section to halve its next moves.#!"),
@@ -3719,5 +3809,14 @@ if __name__ == "__main__":
     assert f"random = {{  # at most one new competitor a look" in effects() and f"chance = {AI_PICK_CHANCE}" in effects()
     assert "\t\tspec_rv_ai_pick = yes\n" in effects() and "spec_rv_ai_pick = yes" not in pass_()  # on each AI's own clock
     assert f"name = spec_rv_age_{MONTHS - 1} target" in effects() and f"spec_rv_age_{MONTHS}" not in effects() + pass_()
-    assert effects().count("count = %d is_target" % AI_CAP) == 3 and "count = %d is_target" % (AI_CAP + 1) in effects()
+    assert effects().count("any_in_list = { variable = spec_rv_choosers count >= %d }" % AI_CAP) == 1
+    assert effects().count("any_in_list = { variable = spec_rv_choosers count >= %d }" % (AI_CAP + 1)) == 1
+    # 2026-11-26: the AI's pass reads lists, not every country (but where it builds them), and keeps spec_rv_choosers
+    ai = fx_.split("\nspec_rv_ai = {")[1].split("\n}\n")[0] + fx_.split("\nspec_rv_ai_pick = {")[1].split("\n}\n")[0]
+    assert ai.count("every_country = {") == 2 and "any_country" not in ai and "ordered_country" not in ai and ai.count("value = spec_rv_edge") == 1
+    for name in ("choose", "drop_pair", "count"):
+        body = fx_.split(f"\nspec_rv_{name} = {{")[1].split("\n}\n")[0]
+        assert ("spec_rv_by_add" if name == "choose" else "spec_rv_by_sub") in body, name
+    assert fx_.count("spec_rv_by_add = { WHO") == 2 and pass_().count("spec_rv_by_add = { WHO") == 1 and fx_.count("spec_rv_by_sub = { WHO") == 3
+    assert values().count("else_if = { limit = { OR = { is_target_in_variable_list = { name = spec_rv_age_") == 2 * (MONTHS - 2)
     print("ok")

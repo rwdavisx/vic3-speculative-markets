@@ -61,7 +61,14 @@ def values(band_invest, band_rate, band_trade, panic_invest, panic_tp, panic_bui
         if leverage.RECORD:
             out.append("spec_so_build_record = {\n\tvalue = spec_lev_record_pct\n\tdivide = 100\n}")
             build.insert(0, "spec_so_build_record")
-        tp = ["spec_so_tp_lev", "spec_so_tp_debts"] + tp
+        # 1.4.0: the Credit Network and the Carrying Cost (its booming industries' part, NET_BOOM, is per industry)
+        if leverage.NETWORK:
+            out.append("spec_so_build_net = {\n\tvalue = spec_credit_net_pct\n\tdivide = 100\n}")
+            build.insert(0, "spec_so_build_net")
+        if leverage.CARRY_ON:
+            out.append("spec_so_build_carry = {\n\tvalue = spec_lev_carry_pct\n\tdivide = -100\n}")
+            build.insert(1 if leverage.NETWORK else 0, "spec_so_build_carry")
+        tp = (["spec_so_tp_lev"] if leverage.BOOM else []) + ["spec_so_tp_debts"] + tp
         if leverage.SMOOTH and leverage.INV_FULL:  # the smooth bonus's investment, beside what Bad Debts take
             out.append("spec_so_invest_lev = {\n\tvalue = spec_lev_boom_inv_pct\n\tdivide = 100\n}")
             invest.insert(0, "spec_so_invest_lev")
@@ -190,8 +197,13 @@ def loc():
         rows["invest"] = [r for r in rows["invest"] if "debts" not in r[0]]
         rows["tp"] = [r for r in rows["tp"] if r[0] == "spec_so_tp_panic"]
         rows["build"] = [r for r in rows["build"] if r[0] in ("spec_so_build_panic", "spec_so_build_ld")]
-    elif not leverage.RECORD:
-        rows["build"] = rows["build"][1:]
+    else:  # 1.4.0: the retired rewards out, the Credit Network and the Carrying Cost in
+        if not leverage.RECORD:
+            rows["build"] = rows["build"][1:]
+        if not leverage.BOOM:
+            rows["tp"] = rows["tp"][1:]
+        rows["build"] = ([("spec_so_build_net", "+=%1", "our [concept_spec_credit_network]")] if leverage.NETWORK else []) + (
+            [("spec_so_build_carry", "+=%1", "[concept_spec_debt_service]" if leverage.NETWORK else "debt service, our Carrying Cost")] if leverage.CARRY_ON else []) + rows["build"]
     lines, out = {}, []
     for k, rs in rows.items():
         lines[k] = ""
@@ -238,7 +250,9 @@ def loc():
         ' SPEC_SO_INVEST_FLOOR: "\\n#weak It cannot fall below -100%.#!"',
         f' SPEC_SO_TP_TT: "{head("Throughput")}The market changes the [concept_throughput] of every building by #v {f("spec_so_tp", "+=%1")}#!.\\n'
         f'{lines["tp"]}{none.format(sv("spec_so_tp"), fx("0.0005"))}"',
-        f' SPEC_SO_BUILD_TT: "{head("Construction")}The market changes how efficiently every state builds by #v {f("spec_so_build", "+=%1")}#!.\\n{lines["build"]}{none.format(sv("spec_so_build"), fx("0.0005"))}[AddLocalizationIf(LessThan_CFixedPoint({sv("spec_so_build")}, {fx(BUILD_FLOOR - 1)}), \'SPEC_SO_BUILD_FLOOR\')]\\n\\n'
+        # a calculator, as the Panic Threshold's: a line for each term the row's figure adds up (values()' build list),
+        # shown while it is not zero, then the total; booming industries build faster apart from it, industry by industry
+        f' SPEC_SO_BUILD_TT: "#header Construction#!\\nWhat the market does to the construction efficiency of every state\\n$TOOLTIP_DELIMITER${lines["build"]}{none.format(sv("spec_so_build"), fx("0.0005"))}\\n$TOOLTIP_DELIMITER$\\nTotal {f("spec_so_build", "+=%1")}[AddLocalizationIf(LessThan_CFixedPoint({sv("spec_so_build")}, {fx(BUILD_FLOOR - 1)}), \'SPEC_SO_BUILD_FLOOR\')]\\n\\n'
         f'[AddLocalizationIf(GreaterThanOrEqualTo_CFixedPoint({sv("spec_so_build_n")}, {fx(1)}), \'SPEC_SO_BUILD_BOOM\')]'
         f'[AddLocalizationIf(LessThan_CFixedPoint({sv("spec_so_private")}, {fx(0)}), \'SPEC_SO_BUILD_PANIC\')]{build_none}"',
         f' SPEC_SO_BUILD_BOOM: "Booming industries build faster on top of that.\\n{booms}[AddLocalizationIf({panicking}, \'SPEC_SO_GAP\')]"',

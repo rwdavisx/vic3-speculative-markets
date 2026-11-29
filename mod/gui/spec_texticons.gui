@@ -287,6 +287,24 @@ texticon = {
 	}
 }
 texticon = {
+	icon = spec_credit_network
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/credit_network.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_debt_service
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/credit_debt_service.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
 	icon = spec_credit_policy
 	iconsize = {
 		texture = "gfx/interface/icons/spec_markets/concept_credit_policy.dds"

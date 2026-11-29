@@ -696,13 +696,13 @@ spec_lever_output_aeroplanes = {
 
 spec_lever_subsidy_aeroplanes = {
 	value = spec_lever_output_aeroplanes
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_aeroplanes = {
 	value = spec_lever_output_aeroplanes
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -718,13 +718,13 @@ spec_lever_output_ammunition = {
 
 spec_lever_subsidy_ammunition = {
 	value = spec_lever_output_ammunition
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_ammunition = {
 	value = spec_lever_output_ammunition
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -740,13 +740,13 @@ spec_lever_output_artillery = {
 
 spec_lever_subsidy_artillery = {
 	value = spec_lever_output_artillery
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_artillery = {
 	value = spec_lever_output_artillery
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -762,13 +762,13 @@ spec_lever_output_automobiles = {
 
 spec_lever_subsidy_automobiles = {
 	value = spec_lever_output_automobiles
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_automobiles = {
 	value = spec_lever_output_automobiles
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -784,13 +784,13 @@ spec_lever_output_clippers = {
 
 spec_lever_subsidy_clippers = {
 	value = spec_lever_output_clippers
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_clippers = {
 	value = spec_lever_output_clippers
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -806,13 +806,13 @@ spec_lever_output_clothes = {
 
 spec_lever_subsidy_clothes = {
 	value = spec_lever_output_clothes
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_clothes = {
 	value = spec_lever_output_clothes
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -828,13 +828,13 @@ spec_lever_output_coal = {
 
 spec_lever_subsidy_coal = {
 	value = spec_lever_output_coal
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_coal = {
 	value = spec_lever_output_coal
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -850,13 +850,13 @@ spec_lever_output_coffee = {
 
 spec_lever_subsidy_coffee = {
 	value = spec_lever_output_coffee
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_coffee = {
 	value = spec_lever_output_coffee
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -872,13 +872,13 @@ spec_lever_output_copper = {
 
 spec_lever_subsidy_copper = {
 	value = spec_lever_output_copper
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_copper = {
 	value = spec_lever_output_copper
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -894,13 +894,13 @@ spec_lever_output_dye = {
 
 spec_lever_subsidy_dye = {
 	value = spec_lever_output_dye
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_dye = {
 	value = spec_lever_output_dye
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -916,13 +916,13 @@ spec_lever_output_electricity = {
 
 spec_lever_subsidy_electricity = {
 	value = spec_lever_output_electricity
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_electricity = {
 	value = spec_lever_output_electricity
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -938,13 +938,13 @@ spec_lever_output_engines = {
 
 spec_lever_subsidy_engines = {
 	value = spec_lever_output_engines
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_engines = {
 	value = spec_lever_output_engines
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -960,13 +960,13 @@ spec_lever_output_explosives = {
 
 spec_lever_subsidy_explosives = {
 	value = spec_lever_output_explosives
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_explosives = {
 	value = spec_lever_output_explosives
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -982,13 +982,13 @@ spec_lever_output_fabric = {
 
 spec_lever_subsidy_fabric = {
 	value = spec_lever_output_fabric
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_fabric = {
 	value = spec_lever_output_fabric
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1004,13 +1004,13 @@ spec_lever_output_fertilizer = {
 
 spec_lever_subsidy_fertilizer = {
 	value = spec_lever_output_fertilizer
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_fertilizer = {
 	value = spec_lever_output_fertilizer
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1026,13 +1026,13 @@ spec_lever_output_fine_art = {
 
 spec_lever_subsidy_fine_art = {
 	value = spec_lever_output_fine_art
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_fine_art = {
 	value = spec_lever_output_fine_art
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1048,13 +1048,13 @@ spec_lever_output_fish = {
 
 spec_lever_subsidy_fish = {
 	value = spec_lever_output_fish
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_fish = {
 	value = spec_lever_output_fish
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1070,13 +1070,13 @@ spec_lever_output_fruit = {
 
 spec_lever_subsidy_fruit = {
 	value = spec_lever_output_fruit
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_fruit = {
 	value = spec_lever_output_fruit
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1092,13 +1092,13 @@ spec_lever_output_furniture = {
 
 spec_lever_subsidy_furniture = {
 	value = spec_lever_output_furniture
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_furniture = {
 	value = spec_lever_output_furniture
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1114,13 +1114,13 @@ spec_lever_output_glass = {
 
 spec_lever_subsidy_glass = {
 	value = spec_lever_output_glass
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_glass = {
 	value = spec_lever_output_glass
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1136,13 +1136,13 @@ spec_lever_output_grain = {
 
 spec_lever_subsidy_grain = {
 	value = spec_lever_output_grain
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_grain = {
 	value = spec_lever_output_grain
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1158,13 +1158,13 @@ spec_lever_output_groceries = {
 
 spec_lever_subsidy_groceries = {
 	value = spec_lever_output_groceries
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_groceries = {
 	value = spec_lever_output_groceries
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1180,13 +1180,13 @@ spec_lever_output_hardwood = {
 
 spec_lever_subsidy_hardwood = {
 	value = spec_lever_output_hardwood
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_hardwood = {
 	value = spec_lever_output_hardwood
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1202,13 +1202,13 @@ spec_lever_output_iron = {
 
 spec_lever_subsidy_iron = {
 	value = spec_lever_output_iron
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_iron = {
 	value = spec_lever_output_iron
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1224,13 +1224,13 @@ spec_lever_output_lead = {
 
 spec_lever_subsidy_lead = {
 	value = spec_lever_output_lead
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_lead = {
 	value = spec_lever_output_lead
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1246,13 +1246,13 @@ spec_lever_output_liquor = {
 
 spec_lever_subsidy_liquor = {
 	value = spec_lever_output_liquor
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_liquor = {
 	value = spec_lever_output_liquor
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1268,13 +1268,13 @@ spec_lever_output_luxury_clothes = {
 
 spec_lever_subsidy_luxury_clothes = {
 	value = spec_lever_output_luxury_clothes
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_luxury_clothes = {
 	value = spec_lever_output_luxury_clothes
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1290,13 +1290,13 @@ spec_lever_output_luxury_furniture = {
 
 spec_lever_subsidy_luxury_furniture = {
 	value = spec_lever_output_luxury_furniture
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_luxury_furniture = {
 	value = spec_lever_output_luxury_furniture
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1312,13 +1312,13 @@ spec_lever_output_meat = {
 
 spec_lever_subsidy_meat = {
 	value = spec_lever_output_meat
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_meat = {
 	value = spec_lever_output_meat
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1334,13 +1334,13 @@ spec_lever_output_merchant_marine = {
 
 spec_lever_subsidy_merchant_marine = {
 	value = spec_lever_output_merchant_marine
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_merchant_marine = {
 	value = spec_lever_output_merchant_marine
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1356,13 +1356,13 @@ spec_lever_output_oil = {
 
 spec_lever_subsidy_oil = {
 	value = spec_lever_output_oil
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_oil = {
 	value = spec_lever_output_oil
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1378,13 +1378,13 @@ spec_lever_output_opium = {
 
 spec_lever_subsidy_opium = {
 	value = spec_lever_output_opium
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_opium = {
 	value = spec_lever_output_opium
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1400,13 +1400,13 @@ spec_lever_output_paper = {
 
 spec_lever_subsidy_paper = {
 	value = spec_lever_output_paper
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_paper = {
 	value = spec_lever_output_paper
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1422,13 +1422,13 @@ spec_lever_output_porcelain = {
 
 spec_lever_subsidy_porcelain = {
 	value = spec_lever_output_porcelain
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_porcelain = {
 	value = spec_lever_output_porcelain
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1444,13 +1444,13 @@ spec_lever_output_radios = {
 
 spec_lever_subsidy_radios = {
 	value = spec_lever_output_radios
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_radios = {
 	value = spec_lever_output_radios
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1466,13 +1466,13 @@ spec_lever_output_rubber = {
 
 spec_lever_subsidy_rubber = {
 	value = spec_lever_output_rubber
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_rubber = {
 	value = spec_lever_output_rubber
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1488,13 +1488,13 @@ spec_lever_output_silk = {
 
 spec_lever_subsidy_silk = {
 	value = spec_lever_output_silk
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_silk = {
 	value = spec_lever_output_silk
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1510,13 +1510,13 @@ spec_lever_output_small_arms = {
 
 spec_lever_subsidy_small_arms = {
 	value = spec_lever_output_small_arms
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_small_arms = {
 	value = spec_lever_output_small_arms
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1532,13 +1532,13 @@ spec_lever_output_steamers = {
 
 spec_lever_subsidy_steamers = {
 	value = spec_lever_output_steamers
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_steamers = {
 	value = spec_lever_output_steamers
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1554,13 +1554,13 @@ spec_lever_output_steel = {
 
 spec_lever_subsidy_steel = {
 	value = spec_lever_output_steel
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_steel = {
 	value = spec_lever_output_steel
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1576,13 +1576,13 @@ spec_lever_output_sugar = {
 
 spec_lever_subsidy_sugar = {
 	value = spec_lever_output_sugar
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_sugar = {
 	value = spec_lever_output_sugar
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1598,13 +1598,13 @@ spec_lever_output_sulfur = {
 
 spec_lever_subsidy_sulfur = {
 	value = spec_lever_output_sulfur
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_sulfur = {
 	value = spec_lever_output_sulfur
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1620,13 +1620,13 @@ spec_lever_output_tanks = {
 
 spec_lever_subsidy_tanks = {
 	value = spec_lever_output_tanks
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_tanks = {
 	value = spec_lever_output_tanks
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1642,13 +1642,13 @@ spec_lever_output_tea = {
 
 spec_lever_subsidy_tea = {
 	value = spec_lever_output_tea
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_tea = {
 	value = spec_lever_output_tea
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1664,13 +1664,13 @@ spec_lever_output_telephones = {
 
 spec_lever_subsidy_telephones = {
 	value = spec_lever_output_telephones
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_telephones = {
 	value = spec_lever_output_telephones
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1686,13 +1686,13 @@ spec_lever_output_tobacco = {
 
 spec_lever_subsidy_tobacco = {
 	value = spec_lever_output_tobacco
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_tobacco = {
 	value = spec_lever_output_tobacco
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1708,13 +1708,13 @@ spec_lever_output_tools = {
 
 spec_lever_subsidy_tools = {
 	value = spec_lever_output_tools
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_tools = {
 	value = spec_lever_output_tools
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1730,13 +1730,13 @@ spec_lever_output_wine = {
 
 spec_lever_subsidy_wine = {
 	value = spec_lever_output_wine
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_wine = {
 	value = spec_lever_output_wine
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 
@@ -1752,13 +1752,13 @@ spec_lever_output_wood = {
 
 spec_lever_subsidy_wood = {
 	value = spec_lever_output_wood
-	multiply = 0.2
+	multiply = spec_cfg_subsidy_share
 	round = yes
 }
 
 spec_lever_levy_wood = {
 	value = spec_lever_output_wood
-	multiply = 0.1
+	multiply = spec_cfg_levy_share
 	round = yes
 }
 

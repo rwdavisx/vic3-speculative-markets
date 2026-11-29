@@ -1,0 +1,29 @@
+{
+  "id": "speculative_markets_bpm_compat",
+  "version": "1.1.1",
+  "source": "C:\\Users\\rwdav\\Development\\vic3-speculative-markets\\runs\\patches131\\bpm\\mod",
+  "built_against": "1.15.2",
+  "packaged_utc": "2026-11-26T16:11:53.675762+00:00",
+  "archive": "Speculative_Markets_BPM_Compatibility_1.1.1.zip",
+  "archive_sha256": "23f46cfbb5a38dd8b4e727fedfdb0ada30aa222d4679e56c533c74d492b7b874",
+  "file_count": 17,
+  "files_sha256": {
+    ".metadata/metadata.json": "f7602b34c9f961d9b454c114687a42294e26d53538a48c1717709cfda24523cc",
+    "common/on_actions/spec_igs_on_actions.txt": "62dbf37496b270d5e02ac64687c94d596165b0b8b916656dab0b36f3afe55f8c",
+    "common/script_values/spec_igs_values.txt": "029467650b1f622f8e2be7b7abf9ea917070f9fb7a97cfd42ac7b8412069f2b5",
+    "common/scripted_effects/spec_igs_effects.txt": "72bd4c003f9358b4ed02f4f6be8e0fdc8568c535422e1ebbca721f41e7b33c75",
+    "gui/BPM_interest_group_panel.gui": "e2073531d9085a1835987d2cd14984c03bbbffd8fcc51ca9b5ac8e2d0272c49a",
+    "gui/spec_market_tab.gui": "16429a60f464efb33ac6227d3d7bd803e6ff8207eb3270a0d011814939ce8682",
+    "localization/braz_por/spec_markets_l_braz_por.yml": "bf8d66c6e6a7f1d32b1f0e94ce2bc0a5a5aa76255637efe64251eaa9e6892042",
+    "localization/english/spec_markets_l_english.yml": "44902fcac64398849c0ad0aee1783be3d76d9dfa907e28fd75eee7d2dc786e72",
+    "localization/french/spec_markets_l_french.yml": "a70b3f965bc091b6cb090c4bb780e556ac0620434ca85926c3e4b02c104d0de4",
+    "localization/german/spec_markets_l_german.yml": "0eddbbb48d614def985a7116f3c19e16a759ec5ba34cbd6540c0616bfd2d3b61",
+    "localization/japanese/spec_markets_l_japanese.yml": "a3c491f1250511b6aa94dc61e0fe45a28a724e18607cefe487422c069b043475",
+    "localization/korean/spec_markets_l_korean.yml": "fbe92f7d63d53c8324451cfa685daddb2497acd08455c89a325d3d9a73de0e9d",
+    "localization/polish/spec_markets_l_polish.yml": "aff5c9dbb428a1a5cdf23cb621c3660612bac98cd27507cb5b4ede0bf116e966",
+    "localization/russian/spec_markets_l_russian.yml": "f2c716f6372fc29986cffdd653a53ad49744c2269bf439b5680eeb5de7493c14",
+    "localization/simp_chinese/spec_markets_l_simp_chinese.yml": "ae412bffedc1924a59fb69082fcec2795da00bde2ee6b6c66d9e9e60102ea475",
+    "localization/spanish/spec_markets_l_spanish.yml": "0411ad42f01a691a5c61f2775a8cb103f9ba039aabaf34089a0ea6a5c618dc0f",
+    "localization/turkish/spec_markets_l_turkish.yml": "4fa587f7dd03f17e7a0dd566d8e5faaf467486f6071b7702bcfa4bdcaefd9c8a"
+  }
+}

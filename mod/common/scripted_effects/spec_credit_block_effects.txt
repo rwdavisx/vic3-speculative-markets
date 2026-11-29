@@ -1,0 +1,36 @@
+﻿# where the Credit Network comes to rest at this month's leverage (credit_block.script), for its bar's mark
+spec_net_rest_update = {
+	set_local_variable = { name = spec_nr_a value = { value = spec_credit_net_rate multiply = 0.99501 } }
+	set_local_variable = { name = spec_nr_b value = { value = 1 subtract = 0.0035 add = spec_credit_net_rate multiply = -0.9975 add = 1 multiply = 650 } }
+	set_local_variable = { name = spec_nr_k value = { value = spec_credit_net_to multiply = 2.275 } }
+	set_local_variable = { name = spec_nr_d value = { value = local_var:spec_nr_a multiply = local_var:spec_nr_k multiply = 4 add = { value = local_var:spec_nr_b multiply = local_var:spec_nr_b } min = 0 } }
+	set_local_variable = { name = spec_nr_s value = 0 }
+	if = {
+		limit = { local_var:spec_nr_d > 0 }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = 40 add = 2 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+		set_local_variable = { name = spec_nr_s value = { value = local_var:spec_nr_d divide = local_var:spec_nr_s add = local_var:spec_nr_s multiply = 0.5 } }
+	}
+	if = {
+		limit = { local_var:spec_nr_b < 0 local_var:spec_nr_a > 0 }
+		set_local_variable = { name = spec_nr value = { value = local_var:spec_nr_s subtract = local_var:spec_nr_b divide = { value = local_var:spec_nr_a multiply = 2 } } }
+	}
+	else_if = {
+		limit = { local_var:spec_nr_k > 0 }
+		set_local_variable = { name = spec_nr value = { value = local_var:spec_nr_k multiply = 2 divide = { value = local_var:spec_nr_b add = local_var:spec_nr_s min = 0.001 } } }
+	}
+	else = {
+		set_local_variable = { name = spec_nr value = 0 }
+	}
+	set_variable = { name = spec_credit_net_rest value = { value = local_var:spec_nr min = 0 max = 650 } }
+}

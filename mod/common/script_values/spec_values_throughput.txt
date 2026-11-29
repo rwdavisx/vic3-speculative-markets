@@ -1,6 +1,10 @@
 ﻿spec_bpr_aeroplanes = {
-	value = spec_term_tp_aeroplanes
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_aeroplanes }
+		value = spec_term_tp_aeroplanes
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_aeroplanes }
 		add = 10
@@ -27,8 +31,12 @@ spec_bp_aeroplanes = {
 }
 
 spec_bpr_ammunition = {
-	value = spec_term_tp_ammunition
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_ammunition }
+		value = spec_term_tp_ammunition
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_ammunition }
 		add = 10
@@ -55,8 +63,12 @@ spec_bp_ammunition = {
 }
 
 spec_bpr_artillery = {
-	value = spec_term_tp_artillery
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_artillery }
+		value = spec_term_tp_artillery
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_artillery }
 		add = 10
@@ -83,8 +95,12 @@ spec_bp_artillery = {
 }
 
 spec_bpr_automobiles = {
-	value = spec_term_tp_automobiles
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_automobiles }
+		value = spec_term_tp_automobiles
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_automobiles }
 		add = 10
@@ -111,8 +127,12 @@ spec_bp_automobiles = {
 }
 
 spec_bpr_clippers = {
-	value = spec_term_tp_clippers
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_clippers }
+		value = spec_term_tp_clippers
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_clippers }
 		add = 10
@@ -139,8 +159,12 @@ spec_bp_clippers = {
 }
 
 spec_bpr_clothes = {
-	value = spec_term_tp_clothes
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_clothes }
+		value = spec_term_tp_clothes
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_clothes }
 		add = 10
@@ -167,8 +191,12 @@ spec_bp_clothes = {
 }
 
 spec_bpr_coal = {
-	value = spec_term_tp_coal
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_coal }
+		value = spec_term_tp_coal
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_coal }
 		add = 10
@@ -195,8 +223,12 @@ spec_bp_coal = {
 }
 
 spec_bpr_coffee = {
-	value = spec_term_tp_coffee
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_coffee }
+		value = spec_term_tp_coffee
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_coffee }
 		add = 10
@@ -223,8 +255,12 @@ spec_bp_coffee = {
 }
 
 spec_bpr_copper = {
-	value = spec_term_tp_copper
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_copper }
+		value = spec_term_tp_copper
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_copper }
 		add = 10
@@ -251,8 +287,12 @@ spec_bp_copper = {
 }
 
 spec_bpr_dye = {
-	value = spec_term_tp_dye
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_dye }
+		value = spec_term_tp_dye
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_dye }
 		add = 10
@@ -279,8 +319,12 @@ spec_bp_dye = {
 }
 
 spec_bpr_electricity = {
-	value = spec_term_tp_electricity
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_electricity }
+		value = spec_term_tp_electricity
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_electricity }
 		add = 10
@@ -307,8 +351,12 @@ spec_bp_electricity = {
 }
 
 spec_bpr_engines = {
-	value = spec_term_tp_engines
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_engines }
+		value = spec_term_tp_engines
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_engines }
 		add = 10
@@ -335,8 +383,12 @@ spec_bp_engines = {
 }
 
 spec_bpr_explosives = {
-	value = spec_term_tp_explosives
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_explosives }
+		value = spec_term_tp_explosives
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_explosives }
 		add = 10
@@ -363,8 +415,12 @@ spec_bp_explosives = {
 }
 
 spec_bpr_fabric = {
-	value = spec_term_tp_fabric
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_fabric }
+		value = spec_term_tp_fabric
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_fabric }
 		add = 10
@@ -391,8 +447,12 @@ spec_bp_fabric = {
 }
 
 spec_bpr_fertilizer = {
-	value = spec_term_tp_fertilizer
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_fertilizer }
+		value = spec_term_tp_fertilizer
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_fertilizer }
 		add = 10
@@ -419,8 +479,12 @@ spec_bp_fertilizer = {
 }
 
 spec_bpr_fine_art = {
-	value = spec_term_tp_fine_art
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_fine_art }
+		value = spec_term_tp_fine_art
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_fine_art }
 		add = 10
@@ -447,8 +511,12 @@ spec_bp_fine_art = {
 }
 
 spec_bpr_fish = {
-	value = spec_term_tp_fish
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_fish }
+		value = spec_term_tp_fish
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_fish }
 		add = 10
@@ -475,8 +543,12 @@ spec_bp_fish = {
 }
 
 spec_bpr_furniture = {
-	value = spec_term_tp_furniture
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_furniture }
+		value = spec_term_tp_furniture
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_furniture }
 		add = 10
@@ -503,8 +575,12 @@ spec_bp_furniture = {
 }
 
 spec_bpr_glass = {
-	value = spec_term_tp_glass
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_glass }
+		value = spec_term_tp_glass
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_glass }
 		add = 10
@@ -531,8 +607,12 @@ spec_bp_glass = {
 }
 
 spec_bpr_grain = {
-	value = spec_term_tp_grain
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_grain }
+		value = spec_term_tp_grain
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_grain }
 		add = 10
@@ -559,8 +639,12 @@ spec_bp_grain = {
 }
 
 spec_bpr_groceries = {
-	value = spec_term_tp_groceries
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_groceries }
+		value = spec_term_tp_groceries
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_groceries }
 		add = 10
@@ -587,8 +671,12 @@ spec_bp_groceries = {
 }
 
 spec_bpr_hardwood = {
-	value = spec_term_tp_hardwood
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_hardwood }
+		value = spec_term_tp_hardwood
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_hardwood }
 		add = 10
@@ -608,8 +696,12 @@ spec_bp_hardwood = {
 }
 
 spec_bpr_iron = {
-	value = spec_term_tp_iron
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_iron }
+		value = spec_term_tp_iron
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_iron }
 		add = 10
@@ -636,8 +728,12 @@ spec_bp_iron = {
 }
 
 spec_bpr_lead = {
-	value = spec_term_tp_lead
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_lead }
+		value = spec_term_tp_lead
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_lead }
 		add = 10
@@ -664,8 +760,12 @@ spec_bp_lead = {
 }
 
 spec_bpr_liquor = {
-	value = spec_term_tp_liquor
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_liquor }
+		value = spec_term_tp_liquor
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_liquor }
 		add = 10
@@ -692,8 +792,12 @@ spec_bp_liquor = {
 }
 
 spec_bpr_luxury_clothes = {
-	value = spec_term_tp_luxury_clothes
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_luxury_clothes }
+		value = spec_term_tp_luxury_clothes
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_luxury_clothes }
 		add = 10
@@ -720,8 +824,12 @@ spec_bp_luxury_clothes = {
 }
 
 spec_bpr_luxury_furniture = {
-	value = spec_term_tp_luxury_furniture
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_luxury_furniture }
+		value = spec_term_tp_luxury_furniture
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_luxury_furniture }
 		add = 10
@@ -748,8 +856,12 @@ spec_bp_luxury_furniture = {
 }
 
 spec_bpr_meat = {
-	value = spec_term_tp_meat
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_meat }
+		value = spec_term_tp_meat
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_meat }
 		add = 10
@@ -776,8 +888,12 @@ spec_bp_meat = {
 }
 
 spec_bpr_merchant_marine = {
-	value = spec_term_tp_merchant_marine
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_merchant_marine }
+		value = spec_term_tp_merchant_marine
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_merchant_marine }
 		add = 10
@@ -804,8 +920,12 @@ spec_bp_merchant_marine = {
 }
 
 spec_bpr_oil = {
-	value = spec_term_tp_oil
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_oil }
+		value = spec_term_tp_oil
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_oil }
 		add = 10
@@ -832,8 +952,12 @@ spec_bp_oil = {
 }
 
 spec_bpr_opium = {
-	value = spec_term_tp_opium
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_opium }
+		value = spec_term_tp_opium
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_opium }
 		add = 10
@@ -860,8 +984,12 @@ spec_bp_opium = {
 }
 
 spec_bpr_paper = {
-	value = spec_term_tp_paper
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_paper }
+		value = spec_term_tp_paper
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_paper }
 		add = 10
@@ -888,8 +1016,12 @@ spec_bp_paper = {
 }
 
 spec_bpr_porcelain = {
-	value = spec_term_tp_porcelain
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_porcelain }
+		value = spec_term_tp_porcelain
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_porcelain }
 		add = 10
@@ -916,8 +1048,12 @@ spec_bp_porcelain = {
 }
 
 spec_bpr_radios = {
-	value = spec_term_tp_radios
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_radios }
+		value = spec_term_tp_radios
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_radios }
 		add = 10
@@ -944,8 +1080,12 @@ spec_bp_radios = {
 }
 
 spec_bpr_rubber = {
-	value = spec_term_tp_rubber
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_rubber }
+		value = spec_term_tp_rubber
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_rubber }
 		add = 10
@@ -972,8 +1112,12 @@ spec_bp_rubber = {
 }
 
 spec_bpr_silk = {
-	value = spec_term_tp_silk
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_silk }
+		value = spec_term_tp_silk
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_silk }
 		add = 10
@@ -1000,8 +1144,12 @@ spec_bp_silk = {
 }
 
 spec_bpr_small_arms = {
-	value = spec_term_tp_small_arms
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_small_arms }
+		value = spec_term_tp_small_arms
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_small_arms }
 		add = 10
@@ -1028,8 +1176,12 @@ spec_bp_small_arms = {
 }
 
 spec_bpr_steamers = {
-	value = spec_term_tp_steamers
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_steamers }
+		value = spec_term_tp_steamers
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_steamers }
 		add = 10
@@ -1056,8 +1208,12 @@ spec_bp_steamers = {
 }
 
 spec_bpr_steel = {
-	value = spec_term_tp_steel
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_steel }
+		value = spec_term_tp_steel
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_steel }
 		add = 10
@@ -1084,8 +1240,12 @@ spec_bp_steel = {
 }
 
 spec_bpr_sugar = {
-	value = spec_term_tp_sugar
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_sugar }
+		value = spec_term_tp_sugar
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_sugar }
 		add = 10
@@ -1112,8 +1272,12 @@ spec_bp_sugar = {
 }
 
 spec_bpr_sulfur = {
-	value = spec_term_tp_sulfur
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_sulfur }
+		value = spec_term_tp_sulfur
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_sulfur }
 		add = 10
@@ -1140,8 +1304,12 @@ spec_bp_sulfur = {
 }
 
 spec_bpr_tanks = {
-	value = spec_term_tp_tanks
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_tanks }
+		value = spec_term_tp_tanks
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_tanks }
 		add = 10
@@ -1168,8 +1336,12 @@ spec_bp_tanks = {
 }
 
 spec_bpr_tea = {
-	value = spec_term_tp_tea
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_tea }
+		value = spec_term_tp_tea
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_tea }
 		add = 10
@@ -1196,8 +1368,12 @@ spec_bp_tea = {
 }
 
 spec_bpr_telephones = {
-	value = spec_term_tp_telephones
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_telephones }
+		value = spec_term_tp_telephones
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_telephones }
 		add = 10
@@ -1224,8 +1400,12 @@ spec_bp_telephones = {
 }
 
 spec_bpr_tobacco = {
-	value = spec_term_tp_tobacco
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_tobacco }
+		value = spec_term_tp_tobacco
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_tobacco }
 		add = 10
@@ -1252,8 +1432,12 @@ spec_bp_tobacco = {
 }
 
 spec_bpr_tools = {
-	value = spec_term_tp_tools
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_tools }
+		value = spec_term_tp_tools
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_tools }
 		add = 10
@@ -1280,8 +1464,12 @@ spec_bp_tools = {
 }
 
 spec_bpr_wine = {
-	value = spec_term_tp_wine
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_wine }
+		value = spec_term_tp_wine
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_wine }
 		add = 10
@@ -1308,8 +1496,12 @@ spec_bp_wine = {
 }
 
 spec_bpr_wood = {
-	value = spec_term_tp_wood
-	multiply = 100
+	value = 0
+	if = {
+		limit = { has_variable = spec_term_wood }
+		value = spec_term_tp_wood
+		multiply = 100
+	}
 	if = {
 		limit = { has_variable = spec_encourage_wood }
 		add = 10

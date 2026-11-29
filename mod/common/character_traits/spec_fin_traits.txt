@@ -1,0 +1,95 @@
+﻿spec_financier_1 = {
+	type = condition
+	texture = "gfx/interface/icons/spec_markets/credit_trait_1.dds"
+
+	possible = {
+		always = no # only from spec_fin_roll and spec_fin_sync
+	}
+
+	weight = 0
+	value = 0
+
+	replace = {
+		spec_financier_2
+		spec_financier_3
+		spec_financier_4
+		spec_financier_5
+	}
+}
+
+spec_financier_2 = {
+	type = condition
+	texture = "gfx/interface/icons/spec_markets/credit_trait_2.dds"
+
+	possible = {
+		always = no # only from spec_fin_roll and spec_fin_sync
+	}
+
+	weight = 0
+	value = 0
+
+	replace = {
+		spec_financier_1
+		spec_financier_3
+		spec_financier_4
+		spec_financier_5
+	}
+}
+
+spec_financier_3 = {
+	type = condition
+	texture = "gfx/interface/icons/spec_markets/credit_trait_3.dds"
+
+	possible = {
+		always = no # only from spec_fin_roll and spec_fin_sync
+	}
+
+	weight = 0
+	value = 0
+
+	replace = {
+		spec_financier_1
+		spec_financier_2
+		spec_financier_4
+		spec_financier_5
+	}
+}
+
+spec_financier_4 = {
+	type = condition
+	texture = "gfx/interface/icons/spec_markets/credit_trait_4.dds"
+
+	possible = {
+		always = no # only from spec_fin_roll and spec_fin_sync
+	}
+
+	weight = 0
+	value = 0
+
+	replace = {
+		spec_financier_1
+		spec_financier_2
+		spec_financier_3
+		spec_financier_5
+	}
+}
+
+spec_financier_5 = {
+	type = condition
+	texture = "gfx/interface/icons/spec_markets/credit_trait_5.dds"
+
+	possible = {
+		always = no # only from spec_fin_roll and spec_fin_sync
+	}
+
+	weight = 0
+	value = 0
+
+	replace = {
+		spec_financier_1
+		spec_financier_2
+		spec_financier_3
+		spec_financier_4
+	}
+}
+

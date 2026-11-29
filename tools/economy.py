@@ -2,22 +2,23 @@
 Industrialists' mood, easy money under Loose credit) and two risks the tab shows (diplomatic plays that could become
 wars, debt near default). generate.py adds MONTHLY to spec_monthly and the drivers to spec_conf_pre; market_tab.py
 groups the drivers into its pressure chips and shows the risks."""
+import tuning
 from diplomacy import PLAY_TURMOIL, WAR_ALL_MIN, WAR_BASE, WAR_RISK_ARMY, WAR_RISK_NAVY
 
-GROWTH_KEEP = 0.92          # the GDP average keeps this share a month: about a year's memory
-GROWTH_K = 10               # confidence a month per 100% of GDP above its average (5% a year reads about +0.5)
-GROWTH_MAX = 0.6
+GROWTH_KEEP = tuning.get("ECONOMY_GROWTH_KEEP", 0.92)          # the GDP average keeps this share a month: about a year's memory
+GROWTH_K = tuning.get("ECONOMY_GROWTH_K", 10)               # confidence a month per 100% of GDP above its average (5% a year reads about +0.5)
+GROWTH_MAX = tuning.get("ECONOMY_GROWTH_MAX", 0.6)
 # growth reads against this normal rate: vanilla's typical country grows about 2% a year (20 to 31% a decade), and
 # reading against 0 gave every country +0.18 a month, about 4 points of confidence above where it drifts back to
-GROWTH_NORMAL = 0.02
+GROWTH_NORMAL = tuning.get("ECONOMY_GROWTH_NORMAL", 0.02)
 # Industrialists' approval; even both ways: -0.6 and -0.3 below gave -0.1 to -0.16 a month as approval fell late game
 BUSINESS = [(">=", 10, 0.4), (">=", 5, 0.2), ("<=", -10, -0.4), ("<=", -5, -0.2)]
-DEFAULT_FROM = 0.8          # Default Risk shows from this share of the credit limit borrowed
-DEFAULT_COST = 5            # what default costs a month (generate.monthly's turmoil)
-REVOLUTION_COST = 2         # and a revolution
+DEFAULT_FROM = tuning.get("ECONOMY_DEFAULT_FROM", 0.8)          # Default Risk shows from this share of the credit limit borrowed
+DEFAULT_COST = tuning.get("ECONOMY_DEFAULT_COST", 5)            # what default costs a month (generate.monthly's turmoil)
+REVOLUTION_COST = tuning.get("ECONOMY_REVOLUTION_COST", 2)         # and a revolution
 PLAYS = 3                   # plays named in the War Risk tooltip
-BROKE_WEEKS = 20            # the warning starts this many weeks from bankruptcy at the current deficit, as vanilla's war support
-BROKE_COST = 3              # confidence a month at the last moment, rising from 0 at BROKE_WEEKS; default itself costs DEFAULT_COST
+BROKE_WEEKS = tuning.get("ECONOMY_BROKE_WEEKS", 20)            # the warning starts this many weeks from bankruptcy at the current deficit, as vanilla's war support
+BROKE_COST = tuning.get("ECONOMY_BROKE_COST", 3)              # confidence a month at the last moment, rising from 0 at BROKE_WEEKS; default itself costs DEFAULT_COST
 
 STATE_VARS = (["spec_gdp_avg", "spec_growth", "spec_c_growth", "spec_c_business", "spec_wr_n",
                "spec_war_risk", "spec_wr_play", "spec_default_risk", "spec_broke_warned"]

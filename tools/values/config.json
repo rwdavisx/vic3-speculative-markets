@@ -1,0 +1,978 @@
+{
+ "AI_BAILOUT_CHANCE": {
+  "section": "Computer-controlled countries",
+  "words": "Percent chance a month that an AI buys up bad loans once it can"
+ },
+ "AI_CONF": {
+  "section": "Computer-controlled countries",
+  "words": "Market Confidence at which an AI starts restraining its riskiest boom"
+ },
+ "AI_CONVERT_CHANCE": {
+  "section": "Computer-controlled countries",
+  "words": "Percent chance a month that an AI converts its debt once it can"
+ },
+ "AI_FEVER": {
+  "section": "Computer-controlled countries",
+  "words": "Percent chance, once a Mania, that it carries an AI away: it won't tighten until the Mania passes or a panic comes. By temperament (0 Balanced, 1 Bold)"
+ },
+ "AI_FUNDS": {
+  "section": "Computer-controlled countries",
+  "words": "Weekly surplus an AI needs before it encourages a good, in times the subsidy"
+ },
+ "AI_INQUIRY_CHANCE": {
+  "section": "Computer-controlled countries",
+  "words": "Percent chance a month that an AI opens a Commission of Inquiry once it can"
+ },
+ "AI_LEV_LIMIT": {
+  "section": "Computer-controlled countries",
+  "words": "Months of leverage at which an AI goes Tight. By temperament (-1 Cautious, 0 Balanced, 1 Bold)"
+ },
+ "AI_LOOSE": {
+  "section": "Computer-controlled countries",
+  "words": "Market Confidence below which an AI may encourage calm goods, before its temperament"
+ },
+ "AI_LOOSE_ROOM": {
+  "section": "Computer-controlled countries",
+  "words": "Months of leverage below its limit at which an AI may go Loose"
+ },
+ "AI_MARGIN": {
+  "section": "Computer-controlled countries",
+  "words": "Confidence above the Panic Threshold at which an AI goes Tight"
+ },
+ "AI_MARGIN_BACK": {
+  "section": "Computer-controlled countries",
+  "words": "Confidence above the Panic Threshold at which an AI leaves Tight. Keep it above spec_cfg_ai_margin"
+ },
+ "AI_MARGIN_FROM": {
+  "section": "Computer-controlled countries",
+  "words": "Months of leverage from which an AI watches that margin"
+ },
+ "AI_MARGIN_LEAN": {
+  "section": "Computer-controlled countries",
+  "words": "How much an AI's temperament and interest groups move the margin it sees"
+ },
+ "AI_MARGIN_LOOSE": {
+  "section": "Computer-controlled countries",
+  "words": "Confidence above the Panic Threshold at which an AI may go Loose"
+ },
+ "AI_PLEDGE_DEBT": {
+  "section": "Computer-controlled countries",
+  "words": "Share of its credit limit owed, below which an AI makes a rescue pledge"
+ },
+ "AI_PLEDGE_LEAVE": {
+  "section": "Computer-controlled countries",
+  "words": "Share of its credit limit owed, above which an AI gives notice on the pledge"
+ },
+ "AI_RELIEF_CHANCE": {
+  "section": "Computer-controlled countries",
+  "words": "Percent chance a month that an AI pays for Relief Works once it can"
+ },
+ "AI_RISK": {
+  "section": "Computer-controlled countries",
+  "words": "Confidence a boom's end must cost before an AI restrains it"
+ },
+ "BAND_GAIN": {
+  "section": "Market Confidence and booms",
+  "words": "Multiplier on interest in rising prices, by confidence tier"
+ },
+ "BC_BELL_TRUST": {
+  "section": "Companies and Blue Chips",
+  "words": "Trust from ringing the bell for a new Blue Chip"
+ },
+ "BC_CAP": {
+  "section": "Companies and Blue Chips",
+  "words": "Blue Chips that count toward their effects"
+ },
+ "BC_COTY_TRUST": {
+  "section": "Companies and Blue Chips",
+  "words": "Trust from Company of the Year"
+ },
+ "BC_DIVIDEND": {
+  "section": "Companies and Blue Chips",
+  "words": "Exchange trust a year from each Blue Chip"
+ },
+ "BC_FALL_TRUST": {
+  "section": "Companies and Blue Chips",
+  "words": "Trust lost when a company loses Blue Chip status"
+ },
+ "BC_PROP_GDP": {
+  "section": "Companies and Blue Chips",
+  "words": "Cost of propping up a Blue Chip, share of GDP"
+ },
+ "BC_PULL": {
+  "section": "Companies and Blue Chips",
+  "words": "How far each Blue Chip moves every Exchange contest our way"
+ },
+ "BC_RATTLE_DAYS": {
+  "section": "Companies and Blue Chips",
+  "words": "Days a Blue Chip stays fragile after a Bear Raid lands"
+ },
+ "BC_SHARES": {
+  "section": "Companies and Blue Chips",
+  "words": "Months of pool income raised by issuing new shares"
+ },
+ "BC_SHELTER": {
+  "section": "Companies and Blue Chips",
+  "words": "Share of confidence losses to collapses and foreign panics that each Blue Chip absorbs"
+ },
+ "BLUECHIPS_CALM": {
+  "section": "Companies and Blue Chips",
+  "words": "Full Exchange trust as Blue Chips count it. Keep it equal to spec_cfg_centre_calm"
+ },
+ "BLUE_BONUS": {
+  "section": "Companies and Blue Chips",
+  "words": "Company Strength each Blue Chip adds"
+ },
+ "BLUE_LOSE": {
+  "section": "Companies and Blue Chips",
+  "words": "Months below the line that lose Blue Chip status"
+ },
+ "BLUE_MONTHS": {
+  "section": "Companies and Blue Chips",
+  "words": "Months above the line that earn Blue Chip status"
+ },
+ "BLUE_PROSPER": {
+  "section": "Companies and Blue Chips",
+  "words": "Prosperity a company needs to become a Blue Chip"
+ },
+ "BURST_BELOW": {
+  "section": "Market Confidence and booms",
+  "words": "Market Confidence below which a bubble bursts"
+ },
+ "BURST_PER_HEAT": {
+  "section": "Market Confidence and booms",
+  "words": "Confidence lost for each point of a bubble that bursts (Historical volatility)"
+ },
+ "BUST_PER_HYPE": {
+  "section": "Market Confidence and booms",
+  "words": "Confidence a Bust costs for each point of interest above normal at its peak"
+ },
+ "CAUGHT_DAYS": {
+  "section": "Market Confidence and booms",
+  "words": "Days after a foreign panic's hit in which a panic of our own counts as caught and spreads no further"
+ },
+ "CAUGHT_FROM": {
+  "section": "Market Confidence and booms",
+  "words": "Confidence lost to a foreign panic that makes a panic soon after count as caught from abroad"
+ },
+ "CENTRES_AI_CROWD": {
+  "section": "The Exchange",
+  "words": "How much an AI avoids specialities other Exchanges pursue"
+ },
+ "CENTRES_AI_SWITCH": {
+  "section": "The Exchange",
+  "words": "An AI swaps its weakest speciality for one that measures this many times better"
+ },
+ "CENTRES_CAUGHT_CUT": {
+  "section": "The Exchange",
+  "words": "Share of a panic's trust loss when the panic was caught from abroad"
+ },
+ "CENTRES_CHARTER_ROOM": {
+  "section": "The Exchange",
+  "words": "Exchanges on a charter path before AIs look for another"
+ },
+ "CENTRES_PANIC_OVER_CUT": {
+  "section": "The Exchange",
+  "words": "Share of the trust left that a panic takes when it ends unrescued"
+ },
+ "CENTRES_PLEDGE_BROKEN_MONTHS": {
+  "section": "The Exchange",
+  "words": "Months the Broken Pledge penalty lasts"
+ },
+ "CENTRES_PURSUE_BASE": {
+  "section": "The Exchange",
+  "words": "Specialities a Provincial Exchange may pursue (one more for each Standing above)"
+ },
+ "CENTRES_TIE_EDGE": {
+  "section": "The Exchange",
+  "words": "Edge that breaks ties between equal specialities. Leave it tiny"
+ },
+ "CENTRE_MONTHS": {
+  "section": "The Exchange",
+  "words": "Months of investment pool income that count as an Exchange's own capital"
+ },
+ "CLAW_FLOOR": {
+  "section": "Market Confidence and booms",
+  "words": "Share of the investment pool a panic may take at low leverage"
+ },
+ "COMPANIES_BUST_DAYS": {
+  "section": "Companies and Blue Chips",
+  "words": "Days a company feels the end of its good's boom"
+ },
+ "COMPANIES_SWEEP": {
+  "section": "Companies and Blue Chips",
+  "words": "Months between checks for buildings built since the last change of interest"
+ },
+ "CONF_BOOM_MAX": {
+  "section": "Market Confidence and booms",
+  "words": "Most confidence that booms add in a month"
+ },
+ "CONF_PER_CRASH_HYPE": {
+  "section": "Market Confidence and booms",
+  "words": "Confidence a Collapse costs for each point of interest above normal at its peak"
+ },
+ "CONF_PER_HOT": {
+  "section": "Market Confidence and booms",
+  "words": "Confidence a month from each booming good at full weight, before technology"
+ },
+ "CONTAGION": {
+  "section": "Market Confidence and booms",
+  "words": "Confidence a tied country loses when another panics, before the tie scales it"
+ },
+ "CORRECTION_PER_HYPE": {
+  "section": "Market Confidence and booms",
+  "words": "Confidence a Correction costs for each point of interest above normal at its peak"
+ },
+ "CREDIT_CEILING": {
+  "section": "Market Confidence and booms",
+  "words": "Most that banks lend in a month, in months of pool income"
+ },
+ "CREDIT_FLOW_MAX": {
+  "section": "Market Confidence and booms",
+  "words": "Most that confidence lends in a month, in months of pool income, before laws, technology and policy"
+ },
+ "CREDIT_RUNOFF": {
+  "section": "Market Confidence and booms",
+  "words": "Share of Outstanding Credit repaid each month"
+ },
+ "CREDIT_RUNOFF_TIGHT": {
+  "section": "Market Confidence and booms",
+  "words": "Share of Outstanding Credit repaid each month under a Tight credit policy, as far as the pool can pay"
+ },
+ "CREDIT_SHARE": {
+  "section": "Market Confidence and booms",
+  "words": "New lending a month at full confidence, in months of pool income, before its caps"
+ },
+ "CYCLE_BB_FULL": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "Share of our trade below which an industry gains less construction from its booms"
+ },
+ "CYCLE_BURN_LEVEL": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "Levels a building needs for its state to be hit when its good's boom ends"
+ },
+ "DEPRESSION_CRASH_MONTHS": {
+  "section": "Long Depression",
+  "words": "Months the crash lasts"
+ },
+ "DEPRESSION_EVENT_GAP": {
+  "section": "Long Depression",
+  "words": "Days between depression events"
+ },
+ "DEPRESSION_MAX": {
+  "section": "Long Depression",
+  "words": "Most months the Long Depression's middle phase lasts"
+ },
+ "DEPRESSION_MAX_PER_GAME": {
+  "section": "Long Depression",
+  "words": "Long Depressions in one game at most"
+ },
+ "DEPRESSION_OWN_DRIFT": {
+  "section": "Long Depression",
+  "words": "How fast a country recovers from the Long Depression by itself, a month"
+ },
+ "DEPRESSION_RECOVERY_MONTHS": {
+  "section": "Long Depression",
+  "words": "Months the recovery lasts"
+ },
+ "DEPRESSION_TARIFF_HIT": {
+  "section": "Long Depression",
+  "words": "Confidence a tied partner loses to our tariffs"
+ },
+ "DEPRESSION_WINDOW_DAYS": {
+  "section": "Long Depression",
+  "words": "Days since its panic in which a country joins a Long Depression as it starts"
+ },
+ "DEPTH_MAX": {
+  "section": "Laws, technology, districts and blocs",
+  "words": "Most that Financial Districts multiply booms and losses"
+ },
+ "DIPLOMACY_FLIGHT_FROM": {
+  "section": "War and diplomacy",
+  "words": "Market Confidence a Great Power needs to receive capital flight"
+ },
+ "DIPLOMACY_FLIGHT_GAIN": {
+  "section": "War and diplomacy",
+  "words": "Confidence a safe Great Power gains when another panics, before technology"
+ },
+ "DIPLOMACY_WAR_ALL_MAX": {
+  "section": "War and diplomacy",
+  "words": "Most all of a country's wars add to confidence a month"
+ },
+ "DIPLOMACY_WAR_END": {
+  "section": "War and diplomacy",
+  "words": "Confidence when a war ends: with a war goal enforced, then without"
+ },
+ "DIPLOMACY_WAR_GDP_FREE": {
+  "section": "War and diplomacy",
+  "words": "Drop in GDP during a war that costs nothing"
+ },
+ "DIPLOMACY_WAR_GRACE_MONTHS": {
+  "section": "War and diplomacy",
+  "words": "Months a war lasts before its length costs anything"
+ },
+ "DIPLOMACY_WAR_RISK_ARMY": {
+  "section": "War and diplomacy",
+  "words": "Weight of the enemy's army in War Risk"
+ },
+ "DIPLOMACY_WAR_RISK_NAVY": {
+  "section": "War and diplomacy",
+  "words": "Weight of the enemy's navy in War Risk"
+ },
+ "DIPLOMACY_WAR_STAKES_FULL": {
+  "section": "War and diplomacy",
+  "words": "Share of our forces lost at which a war's end counts in full"
+ },
+ "DIPLOMACY_WAR_STAKES_MIN": {
+  "section": "War and diplomacy",
+  "words": "Share of a war end's effect when almost nobody died"
+ },
+ "ECONOMY_BROKE_WEEKS": {
+  "section": "Market Confidence and booms",
+  "words": "Weeks before bankruptcy from which confidence suffers"
+ },
+ "ECONOMY_DEFAULT_FROM": {
+  "section": "Market Confidence and booms",
+  "words": "Share of the credit limit owed at which confidence starts to suffer"
+ },
+ "ECONOMY_GROWTH_K": {
+  "section": "Market Confidence and booms",
+  "words": "Confidence a month from GDP 100% above its yearly average (scaled down to the actual growth)"
+ },
+ "ECONOMY_GROWTH_NORMAL": {
+  "section": "Market Confidence and booms",
+  "words": "GDP growth that moves confidence neither way"
+ },
+ "EXCH_CAP_PER": {
+  "section": "The Exchange",
+  "words": "Pounds of six months' pool income in one unit of capital"
+ },
+ "EXCH_CO_CAP": {
+  "section": "The Exchange",
+  "words": "Companies headquartered here that count toward the score"
+ },
+ "EXCH_CO_STEP": {
+  "section": "The Exchange",
+  "words": "Score for each company headquartered here, as a share"
+ },
+ "EXCH_CO_STRENGTH": {
+  "section": "The Exchange",
+  "words": "Company prosperity worth one point of Company Strength"
+ },
+ "EXCH_EARN_CO": {
+  "section": "The Exchange",
+  "words": "Share Market: prosperous companies needed"
+ },
+ "EXCH_EARN_PROSPER": {
+  "section": "The Exchange",
+  "words": "Share Market: prosperity a company needs to count"
+ },
+ "EXCH_EARN_SOUND": {
+  "section": "The Exchange",
+  "words": "Deposit Banks: quiet months under sound Lending Standards needed"
+ },
+ "EXCH_EARN_TC": {
+  "section": "The Exchange",
+  "words": "Commodity Exchange: Trade Center levels needed"
+ },
+ "EXCH_ECON": {
+  "section": "The Exchange",
+  "words": "Score multiplier by Economic System"
+ },
+ "EXCH_FD_CAP": {
+  "section": "The Exchange",
+  "words": "Financial District levels that count toward the score"
+ },
+ "EXCH_FD_STEP": {
+  "section": "The Exchange",
+  "words": "Score for each Financial District level, as a share"
+ },
+ "EXCH_FLIGHT": {
+  "section": "The Exchange",
+  "words": "Capital flight received, by Standing (1 National to 3 World Centre)"
+ },
+ "EXCH_HYPE": {
+  "section": "The Exchange",
+  "words": "Investor reaction to prices, by Standing (1 National to 3 World Centre)"
+ },
+ "EXCH_ISSUE_EXPO": {
+  "section": "Market interventions",
+  "words": "Weight of the banks' loans when the boom of a Great Issue's good ends"
+ },
+ "EXCH_KNOWN_CREDIT": {
+  "section": "The Exchange",
+  "words": "Stock Exchange charter: multiplier on bank lending"
+ },
+ "EXCH_KNOWN_HYPE": {
+  "section": "The Exchange",
+  "words": "Commodity Exchange charter: multiplier on booms"
+ },
+ "EXCH_KNOWN_LOSS": {
+  "section": "The Exchange",
+  "words": "Deposit Banks charter: share of each loss of trust taken"
+ },
+ "EXCH_LIMIT_STEP": {
+  "section": "The Exchange",
+  "words": "Months of Lending Limit for each place from the bottom of the top five (first place gets five times this)"
+ },
+ "EXCH_LINK_PROSPER": {
+  "section": "The Exchange",
+  "words": "Market Mood a month for each Share Market point past its mark"
+ },
+ "EXCH_PANIC_CUT": {
+  "section": "The Exchange",
+  "words": "Share of trust a panic takes at its start: with no leverage, then what the ruin line adds"
+ },
+ "EXCH_PLEDGE_COST": {
+  "section": "The Exchange",
+  "words": "Share of a rescue's usual cost paid while pledged"
+ },
+ "EXCH_PLEDGE_DEBT": {
+  "section": "The Exchange",
+  "words": "Most debt, as a share of the credit limit, that allows a rescue pledge"
+ },
+ "EXCH_PLEDGE_FLIGHT": {
+  "section": "The Exchange",
+  "words": "Multiplier on capital flight received while pledged"
+ },
+ "EXCH_PLEDGE_NOTICE": {
+  "section": "The Exchange",
+  "words": "Months of notice to withdraw a rescue pledge"
+ },
+ "EXCH_PLEDGE_PANIC": {
+  "section": "The Exchange",
+  "words": "Share of a panic's usual trust loss while pledged"
+ },
+ "EXCH_RANK": {
+  "section": "The Exchange",
+  "words": "Score multiplier by country rank"
+ },
+ "EXCH_REACH": {
+  "section": "The Exchange",
+  "words": "Share of smaller tied countries' capital our Exchange draws on"
+ },
+ "EXCH_RIVAL_FLIGHT": {
+  "section": "The Exchange",
+  "words": "Multiplier on capital flight from a rival Exchange's country"
+ },
+ "EXCH_SEAT_MARGIN": {
+  "section": "The Exchange",
+  "words": "Extra Financial District levels another state needs to take the Exchange's seat"
+ },
+ "EXCH_SIZE_X": {
+  "section": "The Exchange",
+  "words": "Score for each unit of the root of capital"
+ },
+ "EXCH_SMOOTH": {
+  "section": "The Exchange",
+  "words": "Share of the gap to this month's pool income that its average closes each month"
+ },
+ "EXCH_TECHS": {
+  "section": "The Exchange",
+  "words": "Score for each finance technology, as a share"
+ },
+ "EXCH_WEALTH": {
+  "section": "The Exchange",
+  "words": "Least and most the wealth-per-head multiplier can be"
+ },
+ "EXCH_WORLD_PLACES": {
+  "section": "The Exchange",
+  "words": "Places at the top that make a World Centre"
+ },
+ "EXCH_WORLD_SHELTER": {
+  "section": "The Exchange",
+  "words": "Share of a foreign panic's loss that a World Centre takes"
+ },
+ "EXPOSURE_RESTRAINED": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "Share of its usual bank lending that a restrained good draws"
+ },
+ "EXP_MULT_MAX": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "Most that bank lending into a boom makes its end harder, as a multiplier"
+ },
+ "EXP_PER_MONTH": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "How much harder a boom ends for each month of income lent into it"
+ },
+ "EXP_PULL": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "Share of new lending that booming goods draw, for each share of trade they make up"
+ },
+ "EXP_SHARE_MAX": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "Most of a month's lending that goes into booms"
+ },
+ "GENERATE_RESCUE_SCALE": {
+  "section": "Market Confidence and booms",
+  "words": "Least and most that the months left in a panic scale a rescue's cost"
+ },
+ "GLUT_HYPE": {
+  "section": "Market Confidence and booms",
+  "words": "Investor interest in a good during the glut after its boom"
+ },
+ "HEAT_FROM": {
+  "section": "Market Confidence and booms",
+  "words": "Market Confidence above which each month adds to the bubble (Historical volatility)"
+ },
+ "HYPE_GAIN": {
+  "section": "Market Confidence and booms",
+  "words": "How strongly a price trend moves investor interest"
+ },
+ "IG_STANCES_DEAL": {
+  "section": "Interest groups and movements",
+  "words": "Share of trade, of a good's full weight, that counts as dealing in it"
+ },
+ "IG_STANCES_DISLIKE_CHANCE": {
+  "section": "Interest groups and movements",
+  "words": "Percent chance a group opposes one good"
+ },
+ "IG_STANCES_EAGER": {
+  "section": "Interest groups and movements",
+  "words": "Interest level that counts as a boom to groups (5 Eager)"
+ },
+ "IG_STANCES_REROLL_CHANCE": {
+  "section": "Interest groups and movements",
+  "words": "Percent chance a new leader changes one stance"
+ },
+ "INVESTOR_SENTIMENT_BONUS": {
+  "section": "Market Confidence and booms",
+  "words": "Investor interest effect of a Favored or Shunned good before its factors"
+ },
+ "INVESTOR_SENTIMENT_CONF_MID": {
+  "section": "Market Confidence and booms",
+  "words": "Market Confidence at which Favored and Shunned are even"
+ },
+ "INVESTOR_SENTIMENT_EFFECT_TILT": {
+  "section": "Market Confidence and booms",
+  "words": "How far Market Confidence tilts the effect: at 100 Favored is stronger by this share and Shunned weaker"
+ },
+ "INVESTOR_SENTIMENT_FADE_FROM": {
+  "section": "Market Confidence and booms",
+  "words": "Months left at which a Favored or Shunned effect starts to fade"
+ },
+ "INVESTOR_SENTIMENT_GAP_FULL": {
+  "section": "Market Confidence and booms",
+  "words": "Price past base price that gives the base effect (half of it gives half)"
+ },
+ "INVESTOR_SENTIMENT_PASS_PER_TERM": {
+  "section": "Market Confidence and booms",
+  "words": "Chances of picking nothing that each running Favored or Shunned good adds"
+ },
+ "INVESTOR_SENTIMENT_PASS_WEIGHT": {
+  "section": "Market Confidence and booms",
+  "words": "Chances of picking nothing in each month's draw"
+ },
+ "INVESTOR_SENTIMENT_SHARE": {
+  "section": "Market Confidence and booms",
+  "words": "Least share of market supply, by value, for a good to be Favored or Shunned"
+ },
+ "INVESTOR_SENTIMENT_SHARE_REF": {
+  "section": "Market Confidence and booms",
+  "words": "Share of market supply at which a good's effect is x1"
+ },
+ "INVESTOR_SENTIMENT_SHARE_WEIGHT": {
+  "section": "Market Confidence and booms",
+  "words": "Effect added for each further such share of supply"
+ },
+ "INVESTOR_SENTIMENT_TP_SHARE": {
+  "section": "Market Confidence and booms",
+  "words": "Share of the effect the good's producers get as throughput"
+ },
+ "JOURNAL_CONVERT_COOLDOWN_YEARS": {
+  "section": "Journal, reforms and events",
+  "words": "Years before the debt can be converted again"
+ },
+ "JOURNAL_CONVERT_DEBT": {
+  "section": "Journal, reforms and events",
+  "words": "Share of the credit limit owed, needed to convert the debt"
+ },
+ "JOURNAL_CONVERT_FROM": {
+  "section": "Journal, reforms and events",
+  "words": "Market Confidence needed to convert the debt"
+ },
+ "JOURNAL_HAZARD_YEARS": {
+  "section": "Journal, reforms and events",
+  "words": "Years investors count on the next rescue after the Bank Act is suspended"
+ },
+ "JOURNAL_INQUIRY_CALM": {
+  "section": "Journal, reforms and events",
+  "words": "Months without a panic before an inquiry can open in calm times"
+ },
+ "JOURNAL_SUSPEND_CONF": {
+  "section": "Journal, reforms and events",
+  "words": "Confidence gained by suspending the Bank Act"
+ },
+ "JOURNAL_SUSPEND_MONTHS": {
+  "section": "Journal, reforms and events",
+  "words": "Months a panic has left after the Bank Act is suspended"
+ },
+ "LAND_DEEP": {
+  "section": "Market Confidence and booms",
+  "words": "How far a price must fall below where its boom began for a Collapse"
+ },
+ "LAX_BADSTOP": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "How far Lending Standards move the Bad Debts that stop lending: 0.5 is half at Strict, half more at Reckless"
+ },
+ "LAX_COST": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "How far Lending Standards move the cost of a rescue"
+ },
+ "LAX_CREDIT": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "How far Lending Standards move the credit banks lend"
+ },
+ "LAX_PULL": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "How far Lending Standards move the share of credit lent into booms"
+ },
+ "LAX_RECALL": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "How far Lending Standards move the credit a panic recalls"
+ },
+ "LAX_START": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "Lending Standards at the start of a game, 0 Strict to 1 Reckless"
+ },
+ "LD_PRESSURE": {
+  "section": "Long Depression",
+  "words": "Confidence a month in the Long Depression, by phase (1 crash, 2 depression, 3 recovery)"
+ },
+ "LEVERS_GRACE_DAYS": {
+  "section": "Market interventions",
+  "words": "Days a player may undo an intervention"
+ },
+ "LEVERS_ISSUE_AI_CONF": {
+  "section": "Market interventions",
+  "words": "Market Confidence an AI needs to launch a Great Issue"
+ },
+ "LEVERS_ISSUE_WORD": {
+  "section": "Market interventions",
+  "words": "Interest level a good needs for a Great Issue (5 Eager, 6 Feverish)"
+ },
+ "LEVERS_RESTRAIN_TO": {
+  "section": "Market interventions",
+  "words": "Lowest interest a restrained good falls to"
+ },
+ "LEVERS_WAIT_MONTHS": {
+  "section": "Market interventions",
+  "words": "Months before an intervention can be switched again"
+ },
+ "LEVER_EASE": {
+  "section": "Market interventions",
+  "words": "Share of the way to its full push that an intervention moves each month"
+ },
+ "LEVY_SHARE": {
+  "section": "Market interventions",
+  "words": "Restrain's income, share of the good's weekly output at base price"
+ },
+ "LEV_BAD_STOP": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Bad Debts that stop all bank lending, before Lending Standards"
+ },
+ "LEV_BONUS_FADE": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Months of the leverage bonus lost each month once leverage falls"
+ },
+ "LEV_CRUNCH_FADE": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Bad Debts cleared each month"
+ },
+ "LEV_CRUNCH_FADE_TIGHT": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Bad Debts cleared each month under a Tight credit policy"
+ },
+ "LEV_CRUNCH_MAX": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Bad Debts left by a panic at the ruin line"
+ },
+ "LEV_CRUNCH_RAMP": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Points of Bad Debts felt more each month, until all are"
+ },
+ "LEV_INCOME_FLOOR": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Least pool income counted for leverage, share of GDP a month"
+ },
+ "LEV_INCOME_SMOOTH": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Share of a new month in the income average that leverage is measured by"
+ },
+ "LEV_PANIC_SPAN": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Points the Panic Threshold rises by the time leverage reaches the ruin line"
+ },
+ "LEV_RECORD_FROM": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Sound Credit: months of leverage past which each month counts for more"
+ },
+ "LEV_RECORD_GAIN": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Sound Credit: share of the way to its full size closed each calm month"
+ },
+ "LEV_RECORD_PAST": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Sound Credit: how much more each month of leverage past spec_cfg_lev_record_from counts"
+ },
+ "LEV_RELIEF_MONTHS": {
+  "section": "Leverage, Bad Debts and Lending Limits",
+  "words": "Months over which the relief after losing land fades"
+ },
+ "LOOSE_CREDIT": {
+  "section": "Market Confidence and booms",
+  "words": "Multiplier on new bank lending under a Loose credit policy"
+ },
+ "MANIA": {
+  "section": "Market Confidence and booms",
+  "words": "Market Confidence at which a Mania starts. Keep it on a tier's edge"
+ },
+ "MANIA_RESET": {
+  "section": "Market Confidence and booms",
+  "words": "Market Confidence below which a Mania has ended"
+ },
+ "MOOD_KEEP": {
+  "section": "Market Confidence and booms",
+  "words": "Share of last month's Market Mood that carries over"
+ },
+ "MOVEMENTS_HEAT": {
+  "section": "Interest groups and movements",
+  "words": "Mania heat at which movements react"
+ },
+ "MOVEMENTS_HEAT_BASE": {
+  "section": "Interest groups and movements",
+  "words": "Confidence above which a Mania month heats up movements"
+ },
+ "OVER_PER": {
+  "section": "Lending Standards and the credit cycle",
+  "words": "How much harder a boom ends for each doubling of supply since it began"
+ },
+ "OWNED_FROM": {
+  "section": "Market Confidence and booms",
+  "words": "Share of our GDP owned by another country from which its panics reach us"
+ },
+ "PANIC_ENDS_AT": {
+  "section": "Market Confidence and booms",
+  "words": "Market Confidence at which a panic ends early"
+ },
+ "PANIC_LEV_LEN": {
+  "section": "Market Confidence and booms",
+  "words": "How much longer a panic lasts for each month of leverage past the safe line, as a share"
+ },
+ "PANIC_MIN_MONTHS": {
+  "section": "Market Confidence and booms",
+  "words": "Shortest a panic can be, months"
+ },
+ "PANIC_RADICALS": {
+  "section": "Market Confidence and booms",
+  "words": "Share of a class radicalized when a panic starts"
+ },
+ "PANIC_SHALLOW": {
+  "section": "Market Confidence and booms",
+  "words": "How much lower the panic line is for a country with no Financial Districts"
+ },
+ "POWER_BLOC_SHARE": {
+  "section": "Laws, technology, districts and blocs",
+  "words": "Share of the bloc leader's Lending Limit lead that a member gains"
+ },
+ "REACH": {
+  "section": "Market Confidence and booms",
+  "words": "How far a panic spreads, by the country's rank (7 Great Power, 6 Major Power, 5 unrecognized Major Power)"
+ },
+ "REACH_MINOR": {
+  "section": "Market Confidence and booms",
+  "words": "How far a minor country's panic spreads"
+ },
+ "RESCUE_CONF": {
+  "section": "Market Confidence and booms",
+  "words": "Confidence a rescue gives back"
+ },
+ "RESCUE_CUT": {
+  "section": "Market Confidence and booms",
+  "words": "A rescued panic's penalties, as a share of an unrescued one's"
+ },
+ "RESCUE_FLOOR": {
+  "section": "Market Confidence and booms",
+  "words": "Least a rescue costs after every discount, share of a year's GDP"
+ },
+ "RESCUE_REF_MONTHS": {
+  "section": "Market Confidence and booms",
+  "words": "Months left in a panic at which a rescue costs its plain price"
+ },
+ "RIVALS_AI_CUT": {
+  "section": "Exchange rivalries",
+  "words": "Contest lead below which an AI drops a rival (negative: behind)"
+ },
+ "RIVALS_AI_LEV": {
+  "section": "Exchange rivalries",
+  "words": "Months of leverage above which an AI won't Lure"
+ },
+ "RIVALS_AI_PICK_CHANCE": {
+  "section": "Exchange rivalries",
+  "words": "Percent chance, each look, that an AI with room names a competitor"
+ },
+ "RIVALS_AI_REACH": {
+  "section": "Exchange rivalries",
+  "words": "Least starting lead at which an AI names a rival (negative: behind)"
+ },
+ "RIVALS_AI_RESERVE": {
+  "section": "Exchange rivalries",
+  "words": "Times a move's cost that an AI keeps in its treasury"
+ },
+ "RIVALS_CALM_GAIN": {
+  "section": "Exchange rivalries",
+  "words": "Trust from Keep Calm in a competitor event"
+ },
+ "RIVALS_CALM_STAND": {
+  "section": "Exchange rivalries",
+  "words": "How much their Standing adds to Keep Calm"
+ },
+ "RIVALS_CONTESTS": {
+  "section": "Exchange rivalries",
+  "words": "Contests an Exchange may run, by Standing (Provincial to World Centre)"
+ },
+ "RIVALS_COUNTER_GDP": {
+  "section": "Exchange rivalries",
+  "words": "Cost of an event's counter, share of our GDP"
+ },
+ "RIVALS_EV_GAP": {
+  "section": "Exchange rivalries",
+  "words": "Days between competitor events for one player"
+ },
+ "RIVALS_INVOLVE_MONTH": {
+  "section": "Exchange rivalries",
+  "words": "Involvement gained each month in a contested capital's region"
+ },
+ "RIVALS_INVOLVE_START": {
+  "section": "Exchange rivalries",
+  "words": "Involvement gained on naming a rival"
+ },
+ "RIVALS_LURE_DEBT": {
+  "section": "Exchange rivalries",
+  "words": "Most months of our pool income owed when we Lure"
+ },
+ "RIVALS_PRESS_EXPOSE": {
+  "section": "Exchange rivalries",
+  "words": "Percent chance a Press Campaign is exposed"
+ },
+ "RIVALS_REACH": {
+  "section": "Exchange rivalries",
+  "words": "Standings apart two rivals may be"
+ },
+ "RIVALS_THIN": {
+  "section": "Exchange rivalries",
+  "words": "How much each extra contest thins an Exchange's score"
+ },
+ "RIVALS_UPKEEP": {
+  "section": "Exchange rivalries",
+  "words": "Influence a rival costs, by its Standing (Provincial to World Centre)"
+ },
+ "RIVALS_VS_HI": {
+  "section": "Exchange rivalries",
+  "words": "Most their score over ours scales costs and effects"
+ },
+ "RIVALS_VS_LO": {
+  "section": "Exchange rivalries",
+  "words": "Least their score over ours scales costs and effects"
+ },
+ "RIVAL_LURE_SHARE": {
+  "section": "Exchange rivalries",
+  "words": "Share of their credit a Lure draws"
+ },
+ "RIVAL_RAID_CAP": {
+  "section": "Exchange rivalries",
+  "words": "Most confidence a country loses to Bear Raids in a year"
+ },
+ "RIVAL_RAID_GDP": {
+  "section": "Exchange rivalries",
+  "words": "Cost of a Bear Raid or Shore Up, share of our GDP"
+ },
+ "RIVAL_STAKE": {
+  "section": "Exchange rivalries",
+  "words": "Trust at stake in a contest between equals"
+ },
+ "SECOND_CHANCE": {
+  "section": "Long Depression",
+  "words": "Percent of games in which a second Long Depression can follow"
+ },
+ "SPREAD_MIN": {
+  "section": "Long Depression",
+  "words": "Strength of tie that draws a country into the Long Depression"
+ },
+ "STANCE_COOLDOWN": {
+  "section": "Market Confidence and booms",
+  "words": "Months before the credit policy can change again"
+ },
+ "STANCE_HYPE": {
+  "section": "Market Confidence and booms",
+  "words": "Multiplier on investor reaction to prices, by credit policy (Loose: rising prices only)"
+ },
+ "STEADY_MAX": {
+  "section": "Laws, technology, districts and blocs",
+  "words": "Most that a financial economy's unsteadiness multiplies market moves"
+ },
+ "STEADY_MIN": {
+  "section": "Laws, technology, districts and blocs",
+  "words": "Least that a landed economy's steadiness multiplies market moves"
+ },
+ "STORIES_CRASH_SEEN": {
+  "section": "Journal, reforms and events",
+  "words": "Confidence lost in a month to booms' ends that makes a story (negative)"
+ },
+ "STORIES_FOREIGN_SEEN": {
+  "section": "Journal, reforms and events",
+  "words": "Confidence lost to a foreign panic that makes a story (negative)"
+ },
+ "STORIES_HUSH": {
+  "section": "Journal, reforms and events",
+  "words": "Days without story events after a Mania or panic starts"
+ },
+ "STORIES_REMEMBER": {
+  "section": "Journal, reforms and events",
+  "words": "Days a collapse or foreign panic stays in the stories"
+ },
+ "STORIES_STORY_GAP": {
+  "section": "Journal, reforms and events",
+  "words": "Days between story events"
+ },
+ "STORIES_WARN_EXPOSURE": {
+  "section": "Journal, reforms and events",
+  "words": "Confidence at risk from which the press warns"
+ },
+ "SUBSIDY_SHARE": {
+  "section": "Market interventions",
+  "words": "Encourage's cost, share of the good's weekly output at base price"
+ },
+ "TEMPER_SHIFT": {
+  "section": "Computer-controlled countries",
+  "words": "Confidence points a Bold or Cautious AI moves its thresholds"
+ },
+ "TIGHT_FROM": {
+  "section": "Market Confidence and booms",
+  "words": "Market Confidence above which a Tight credit policy pulls it down"
+ },
+ "TIGHT_PULL": {
+  "section": "Market Confidence and booms",
+  "words": "Share of confidence above spec_cfg_tight_from that a Tight credit policy takes each month"
+ },
+ "TRADE_RELIANCE": {
+  "section": "Market Confidence and booms",
+  "words": "Reliance on trade with a market that counts as a tie to it"
+ },
+ "VANILLA_TIES_FD_SHARE_FULL": {
+  "section": "Laws, technology, districts and blocs",
+  "words": "Share of buildings that are Financial Districts at which they multiply by 1"
+ },
+ "VANILLA_TIES_MANOR_STEADY": {
+  "section": "Laws, technology, districts and blocs",
+  "words": "How much Manor Houses beyond the typical share steady the market"
+ },
+ "VANILLA_TIES_MANOR_TYPICAL": {
+  "section": "Laws, technology, districts and blocs",
+  "words": "Share of Manor Houses, of these and Financial Districts together, that counts as typical"
+ },
+ "WEEKS_PER_MONTH": {
+  "section": "Market Confidence and booms",
+  "words": "Weeks counted in a month of investment pool income. Changing it rescales every figure in months of income"
+ }
+}

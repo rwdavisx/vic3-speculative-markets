@@ -44,7 +44,7 @@ EXCH = "has_variable = spec_centre_trust"
 
 
 # as centres._gain and _lose (not imported: companies builds BLUE_UPDATE from this file while centres imports companies)
-CALM = 120  # centres.CALM, trust's ceiling; checked in __main__
+CALM = tuning.get("BLUECHIPS_CALM", 120)  # centres.CALM, trust's ceiling; checked in __main__
 
 
 LOG = "--log" in __import__("sys").argv  # generate.py --log: a SPECTR line for every trust change, any country
@@ -322,7 +322,7 @@ def loc():
         ' spec_bluechip.1.a: "Ring the bell for them"\n'
         f' spec_bluechip.1.a.tt: "We gain #P +{BELL_TRUST / 1.2:.1f}#! {trust}"\n'
         ' spec_bluechip.1.b: "Let them issue new shares"\n'
-        f' spec_bluechip.1.b.tt: "Our [concept_investment_pool]: #P +[ROOT.GetCountry.MakeScope.ScriptValue(\'spec_bc_shares\')|D]#! @money!\\n'
+        f' spec_bluechip.1.b.tt: "Our [concept_investment_pool] #P +[ROOT.GetCountry.MakeScope.ScriptValue(\'spec_bc_shares\')|D]#! @money!\\n'
         f'{CO} turns fragile for #v {FRAGILE_YEARS}#! years, so one month below #v {__import__("companies").BLUE_PROSPER:g}#! '
         '[concept_prosperity] means it is no longer a blue chip"\n'
         ' spec_bluechip.2.t: "A Blue Chip Slips"\n'
@@ -333,7 +333,7 @@ def loc():
         f' spec_bluechip.2.a.tt: "Costs #N [ROOT.GetCountry.MakeScope.ScriptValue(\'spec_bc_prop_cost\')|D]#! @money!\\n'
         f'{CO} keeps its status for #v {PROP_MONTHS}#! months, whatever its profits"\n'
         ' spec_bluechip.2.b: "Let the market decide"\n'
-        f' spec_bluechip.2.b.tt: "If it stays below the mark for #v {__import__("companies").BLUE_LOSE}#! months:\\n'
+        f' spec_bluechip.2.b.tt: "If it stays below the mark for #v {__import__("companies").BLUE_LOSE}#! months\\n'
         f'We lose #N {FALL_TRUST / 1.2:.1f}#! {trust} and #N {FALL_CONF}#! [concept_spec_market_confidence]"\n'
         ' spec_bluechip.3.t: "Company of the Year"\n'
         f' spec_bluechip.3.d: "The financial press of every capital agrees that {CO} is the most prosperous company in the '
@@ -365,7 +365,7 @@ def risk_text():
             f"[concept_spec_market_confidence].\\n"
             f"A Bear Raid that hits us makes one #N Fragile#! for a year, so a single month below "
             f"#v {companies.BLUE_PROSPER:g}#! [concept_prosperity] is enough to lose it.\\n\\n"
-            f"If ours is the world's most prosperous company, it becomes Company of the Year: we gain #P +{COTY_TRUST * 100 / 120:.1f}#! "
+            f"If ours is the world's most prosperous company, it becomes Company of the Year, we gain #P +{COTY_TRUST * 100 / 120:.1f}#! "
             f"[concept_spec_exchange] trust, and #P +{COTY_PRESTIGE:.0%}#! [concept_prestige] for a year.")
 
 

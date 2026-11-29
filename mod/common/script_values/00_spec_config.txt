@@ -1,0 +1,823 @@
+﻿# Speculative Markets settings
+#
+# Change a number here and the mod's rules follow it. Nothing else in the mod needs editing.
+# Each setting says what it does. "Shipped" is the number the mod ships with.
+# Start a new game or reload the save after a change. Test in a new game first.
+#
+# - Use a number only: no formulas, no percent signs. 0.25 is 25%.
+# - Keep the names. Other files read them.
+# - Texts and tooltips in the game keep showing the shipped numbers.
+# - The Finance tab and topbar drawings are laid out for the shipped numbers too.
+# - A mod that holds a copy of this file and loads after Speculative Markets replaces these settings.
+# - Settings that can't be changed this way are in VALUES.md in the mod's source.
+
+
+### MARKET CONFIDENCE AND BOOMS
+# How prices become investor interest, and interest becomes Market Confidence.
+
+# Multiplier on interest in rising prices, by confidence tier
+spec_cfg_band_gain_wary = 0.8  # shipped 0.8, wary
+spec_cfg_band_gain_mania = 1.3  # shipped 1.3, mania
+spec_cfg_band_gain_buoyant = 1.15  # shipped 1.15, buoyant
+
+# Market Confidence below which a bubble bursts
+spec_cfg_burst_below = 60  # shipped 60
+
+# Confidence lost for each point of a bubble that bursts (Historical volatility)
+spec_cfg_burst_per_heat = 0.2  # shipped 0.2
+
+# Confidence a Bust costs for each point of interest above normal at its peak
+spec_cfg_bust_per_hype = 2.2  # shipped 2.2
+
+# Days after a foreign panic's hit in which a panic of our own counts as caught and spreads no further
+spec_cfg_caught_days = 90  # shipped 90
+
+# Confidence lost to a foreign panic that makes a panic soon after count as caught from abroad
+spec_cfg_caught_from = 3  # shipped 3
+
+# Share of the investment pool a panic may take at low leverage
+spec_cfg_claw_floor = 0.25  # shipped 0.25
+
+# Most confidence that booms add in a month
+spec_cfg_conf_boom_max = 4.4  # shipped 4.4
+
+# Confidence a Collapse costs for each point of interest above normal at its peak
+spec_cfg_conf_per_crash_hype = 7  # shipped 7
+
+# Confidence a month from each booming good at full weight, before technology
+spec_cfg_conf_per_hot = 6.8  # shipped 6.8
+
+# Confidence a tied country loses when another panics, before the tie scales it
+spec_cfg_contagion = 20  # shipped 20
+
+# Confidence a Correction costs for each point of interest above normal at its peak
+spec_cfg_correction_per_hype = 1.5  # shipped 1.5
+
+# Most that banks lend in a month, in months of pool income
+spec_cfg_credit_ceiling = 0.6  # shipped 0.6
+
+# Most that confidence lends in a month, in months of pool income, before laws, technology and policy
+spec_cfg_credit_flow_max = 0.15  # shipped 0.15
+
+# Share of Outstanding Credit repaid each month
+spec_cfg_credit_runoff = 0.0095  # shipped 0.0095
+
+# Share of Outstanding Credit repaid each month under a Tight credit policy, as far as the pool can pay
+spec_cfg_credit_runoff_tight = 0.1  # shipped 0.1
+
+# New lending a month at full confidence, in months of pool income, before its caps
+spec_cfg_credit_share = 1.5  # shipped 1.5
+
+# Weeks before bankruptcy from which confidence suffers
+spec_cfg_economy_broke_weeks = 20  # shipped 20
+
+# Share of the credit limit owed at which confidence starts to suffer
+spec_cfg_economy_default_from = 0.8  # shipped 0.8
+
+# Confidence a month from GDP 100% above its yearly average (scaled down to the actual growth)
+spec_cfg_economy_growth_k = 10  # shipped 10
+
+# GDP growth that moves confidence neither way
+spec_cfg_economy_growth_normal = 0.02  # shipped 0.02
+
+# Least and most that the months left in a panic scale a rescue's cost
+spec_cfg_generate_rescue_scale_1 = 1  # shipped 1, 1
+spec_cfg_generate_rescue_scale_2 = 2  # shipped 2, 2
+
+# Investor interest in a good during the glut after its boom
+spec_cfg_glut_hype = 0.4  # shipped 0.4
+
+# Market Confidence above which each month adds to the bubble (Historical volatility)
+spec_cfg_heat_from = 80  # shipped 80
+
+# How strongly a price trend moves investor interest
+spec_cfg_hype_gain = 60  # shipped 60
+
+# Investor interest effect of a Favored or Shunned good before its factors
+spec_cfg_investor_sentiment_bonus = 0.1  # shipped 0.1
+
+# Market Confidence at which Favored and Shunned are even
+spec_cfg_investor_sentiment_conf_mid = 50  # shipped 50
+
+# How far Market Confidence tilts the effect: at 100 Favored is stronger by this share and Shunned weaker
+spec_cfg_investor_sentiment_effect_tilt = 0.25  # shipped 0.25
+
+# Months left at which a Favored or Shunned effect starts to fade
+spec_cfg_investor_sentiment_fade_from = 6  # shipped 6
+
+# Price past base price that gives the base effect (half of it gives half)
+spec_cfg_investor_sentiment_gap_full = 0.2  # shipped 0.2
+
+# Chances of picking nothing that each running Favored or Shunned good adds
+spec_cfg_investor_sentiment_pass_per_term = 4  # shipped 4
+
+# Chances of picking nothing in each month's draw
+spec_cfg_investor_sentiment_pass_weight = 4  # shipped 4
+
+# Least share of market supply, by value, for a good to be Favored or Shunned
+spec_cfg_investor_sentiment_share = 0.01  # shipped 0.01
+
+# Share of market supply at which a good's effect is x1
+spec_cfg_investor_sentiment_share_ref = 0.02  # shipped 0.02
+
+# Effect added for each further such share of supply
+spec_cfg_investor_sentiment_share_weight = 0.25  # shipped 0.25
+
+# Share of the effect the good's producers get as throughput
+spec_cfg_investor_sentiment_tp_share = 0.5  # shipped 0.5
+
+# How far a price must fall below where its boom began for a Collapse
+spec_cfg_land_deep = 0.1  # shipped 0.1
+
+# Multiplier on new bank lending under a Loose credit policy
+spec_cfg_loose_credit = 2.5  # shipped 2.5
+
+# Market Confidence at which a Mania starts. Keep it on a tier's edge
+spec_cfg_mania = 80  # shipped 80
+
+# Market Confidence below which a Mania has ended
+spec_cfg_mania_reset = 65  # shipped 65
+
+# Share of last month's Market Mood that carries over
+spec_cfg_mood_keep = 0.95  # shipped 0.95
+
+# Share of our GDP owned by another country from which its panics reach us
+spec_cfg_owned_from = 0.1  # shipped 0.1
+
+# Market Confidence at which a panic ends early
+spec_cfg_panic_ends_at = 40  # shipped 40
+
+# How much longer a panic lasts for each month of leverage past the safe line, as a share
+spec_cfg_panic_lev_len = 0.1  # shipped 0.1
+
+# Shortest a panic can be, months
+spec_cfg_panic_min_months = 2  # shipped 2
+
+# Share of a class radicalized when a panic starts
+spec_cfg_panic_radicals_capitalists = 0.1  # shipped 0.1, capitalists
+spec_cfg_panic_radicals_aristocrats = 0.05  # shipped 0.05, aristocrats
+spec_cfg_panic_radicals_shopkeepers = 0.05  # shipped 0.05, shopkeepers
+
+# How much lower the panic line is for a country with no Financial Districts
+spec_cfg_panic_shallow = 14  # shipped 14
+
+# How far a panic spreads, by the country's rank (7 Great Power, 6 Major Power, 5 unrecognized Major Power)
+spec_cfg_reach_7 = 1  # shipped 1, 7
+spec_cfg_reach_6 = 0.5  # shipped 0.5, 6
+spec_cfg_reach_5 = 0.5  # shipped 0.5, 5
+
+# How far a minor country's panic spreads
+spec_cfg_reach_minor = 0.15  # shipped 0.15
+
+# Confidence a rescue gives back
+spec_cfg_rescue_conf = 20  # shipped 20
+
+# A rescued panic's penalties, as a share of an unrescued one's
+spec_cfg_rescue_cut = 0.5  # shipped 0.5
+
+# Least a rescue costs after every discount, share of a year's GDP
+spec_cfg_rescue_floor = 0.015  # shipped 0.015
+
+# Months left in a panic at which a rescue costs its plain price
+spec_cfg_rescue_ref_months = 6  # shipped 6
+
+# Months before the credit policy can change again
+spec_cfg_stance_cooldown = 6  # shipped 6
+
+# Multiplier on investor reaction to prices, by credit policy (Loose: rising prices only)
+spec_cfg_stance_hype_tight = 0.5  # shipped 0.5, tight
+spec_cfg_stance_hype_loose = 1.3  # shipped 1.3, loose
+
+# Market Confidence above which a Tight credit policy pulls it down
+spec_cfg_tight_from = 60  # shipped 60
+
+# Share of confidence above spec_cfg_tight_from that a Tight credit policy takes each month
+spec_cfg_tight_pull = 0.1  # shipped 0.1
+
+# Reliance on trade with a market that counts as a tie to it
+spec_cfg_trade_reliance = 0.2  # shipped 0.2
+
+# Weeks counted in a month of investment pool income. Changing it rescales every figure in months of income
+spec_cfg_weeks_per_month = 4.3  # shipped 4.3
+
+
+### LEVERAGE, BAD DEBTS AND LENDING LIMITS
+# Outstanding Credit in months of investment pool income: what it earns and what it risks.
+
+# Bad Debts that stop all bank lending, before Lending Standards
+spec_cfg_lev_bad_stop = 11  # shipped 11
+
+# Months of the leverage bonus lost each month once leverage falls
+spec_cfg_lev_bonus_fade = 1  # shipped 1
+
+# Bad Debts cleared each month
+spec_cfg_lev_crunch_fade = 0.33  # shipped 0.33
+
+# Bad Debts cleared each month under a Tight credit policy
+spec_cfg_lev_crunch_fade_tight = 1  # shipped 1
+
+# Bad Debts left by a panic at the ruin line
+spec_cfg_lev_crunch_max = 15  # shipped 15
+
+# Points of Bad Debts felt more each month, until all are
+spec_cfg_lev_crunch_ramp = 2  # shipped 2
+
+# Least pool income counted for leverage, share of GDP a month
+spec_cfg_lev_income_floor = 0.006  # shipped 0.006
+
+# Share of a new month in the income average that leverage is measured by
+spec_cfg_lev_income_smooth = 0.15  # shipped 0.15
+
+# Months over which the relief after losing land fades
+spec_cfg_lev_relief_months = 60  # shipped 60
+
+
+### LENDING STANDARDS AND THE CREDIT CYCLE
+# How strict banks are, and the boom and bust in building.
+
+# Share of our trade below which an industry gains less construction from its booms
+spec_cfg_cycle_bb_full = 0.03  # shipped 0.03
+
+# Levels a building needs for its state to be hit when its good's boom ends
+spec_cfg_cycle_burn_level = 3  # shipped 3
+
+# Share of its usual bank lending that a restrained good draws
+spec_cfg_exposure_restrained = 0.5  # shipped 0.5
+
+# Most that bank lending into a boom makes its end harder, as a multiplier
+spec_cfg_exp_mult_max = 1.5  # shipped 1.5
+
+# How much harder a boom ends for each month of income lent into it
+spec_cfg_exp_per_month = 0.1  # shipped 0.1
+
+# Share of new lending that booming goods draw, for each share of trade they make up
+spec_cfg_exp_pull = 2  # shipped 2
+
+# Most of a month's lending that goes into booms
+spec_cfg_exp_share_max = 0.6  # shipped 0.6
+
+# How far Lending Standards move the Bad Debts that stop lending: 0.5 is half at Strict, half more at Reckless
+spec_cfg_lax_badstop = 0  # shipped 0
+
+# How far Lending Standards move the cost of a rescue
+spec_cfg_lax_cost = 0.5  # shipped 0.5
+
+# How far Lending Standards move the credit banks lend
+spec_cfg_lax_credit = 0.35  # shipped 0.35
+
+# How far Lending Standards move the share of credit lent into booms
+spec_cfg_lax_pull = 0.5  # shipped 0.5
+
+# How far Lending Standards move the credit a panic recalls
+spec_cfg_lax_recall = 0.3  # shipped 0.3
+
+# Lending Standards at the start of a game, 0 Strict to 1 Reckless
+spec_cfg_lax_start = 0.5  # shipped 0.5
+
+# How much harder a boom ends for each doubling of supply since it began
+spec_cfg_over_per = 0.5  # shipped 0.5
+
+
+### THE EXCHANGE
+# Score, places, Standing, trust, charters and the rescue pledge.
+
+# How much an AI avoids specialities other Exchanges pursue
+spec_cfg_centres_ai_crowd = 0.25  # shipped 0.25
+
+# An AI swaps its weakest speciality for one that measures this many times better
+spec_cfg_centres_ai_switch = 2  # shipped 2
+
+# Share of a panic's trust loss when the panic was caught from abroad
+spec_cfg_centres_caught_cut = 0.5  # shipped 0.5
+
+# Exchanges on a charter path before AIs look for another
+spec_cfg_centres_charter_room = 3  # shipped 3
+
+# Share of the trust left that a panic takes when it ends unrescued
+spec_cfg_centres_panic_over_cut = 0.5  # shipped 0.5
+
+# Months the Broken Pledge penalty lasts
+spec_cfg_centres_pledge_broken_months = 60  # shipped 60
+
+# Specialities a Provincial Exchange may pursue (one more for each Standing above)
+spec_cfg_centres_pursue_base = 1  # shipped 1
+
+# Edge that breaks ties between equal specialities. Leave it tiny
+spec_cfg_centres_tie_edge = 0.001  # shipped 0.001
+
+# Months of investment pool income that count as an Exchange's own capital
+spec_cfg_centre_months = 6  # shipped 6
+
+# Pounds of six months' pool income in one unit of capital
+spec_cfg_exch_cap_per = 1000  # shipped 1000
+
+# Companies headquartered here that count toward the score
+spec_cfg_exch_co_cap = 10  # shipped 10
+
+# Score for each company headquartered here, as a share
+spec_cfg_exch_co_step = 0.03  # shipped 0.03
+
+# Company prosperity worth one point of Company Strength
+spec_cfg_exch_co_strength = 20  # shipped 20
+
+# Share Market: prosperous companies needed
+spec_cfg_exch_earn_co = 4  # shipped 4
+
+# Share Market: prosperity a company needs to count
+spec_cfg_exch_earn_prosper = 50  # shipped 50
+
+# Deposit Banks: quiet months under sound Lending Standards needed
+spec_cfg_exch_earn_sound = 120  # shipped 120
+
+# Commodity Exchange: Trade Center levels needed
+spec_cfg_exch_earn_tc = 20  # shipped 20
+
+# Score multiplier by Economic System
+spec_cfg_exch_econ_laissez_faire = 1.15  # shipped 1.15, laissez faire
+spec_cfg_exch_econ_interventionism = 1.05  # shipped 1.05, interventionism
+spec_cfg_exch_econ_agrarianism = 0.95  # shipped 0.95, agrarianism
+spec_cfg_exch_econ_traditionalism = 0.9  # shipped 0.9, traditionalism
+spec_cfg_exch_econ_extraction_economy = 0.9  # shipped 0.9, extraction economy
+spec_cfg_exch_econ_command_economy = 0.75  # shipped 0.75, command economy
+spec_cfg_exch_econ_cooperative_ownership = 0.6  # shipped 0.6, cooperative ownership
+
+# Financial District levels that count toward the score
+spec_cfg_exch_fd_cap = 50  # shipped 50
+
+# Score for each Financial District level, as a share
+spec_cfg_exch_fd_step = 0.01  # shipped 0.01
+
+# Capital flight received, by Standing (1 National to 3 World Centre)
+spec_cfg_exch_flight_1 = 1  # shipped 1, 1
+spec_cfg_exch_flight_2 = 2  # shipped 2, 2
+spec_cfg_exch_flight_3 = 2  # shipped 2, 3
+
+# Investor reaction to prices, by Standing (1 National to 3 World Centre)
+spec_cfg_exch_hype_1 = 1.05  # shipped 1.05, 1
+spec_cfg_exch_hype_2 = 1.1  # shipped 1.1, 2
+spec_cfg_exch_hype_3 = 1.15  # shipped 1.15, 3
+
+# Stock Exchange charter: multiplier on bank lending
+spec_cfg_exch_known_credit = 1.1  # shipped 1.1
+
+# Commodity Exchange charter: multiplier on booms
+spec_cfg_exch_known_hype = 1.1  # shipped 1.1
+
+# Deposit Banks charter: share of each loss of trust taken
+spec_cfg_exch_known_loss = 0.75  # shipped 0.75
+
+# Months of Lending Limit for each place from the bottom of the top five (first place gets five times this)
+spec_cfg_exch_limit_step = 1  # shipped 1
+
+# Market Mood a month for each Share Market point past its mark
+spec_cfg_exch_link_prosper = 0.2  # shipped 0.2
+
+# Share of trust a panic takes at its start: with no leverage, then what the ruin line adds
+spec_cfg_exch_panic_cut_1 = 0.2  # shipped 0.2, 1
+spec_cfg_exch_panic_cut_2 = 0.3  # shipped 0.3, 2
+
+# Share of a rescue's usual cost paid while pledged
+spec_cfg_exch_pledge_cost = 0.75  # shipped 0.75
+
+# Most debt, as a share of the credit limit, that allows a rescue pledge
+spec_cfg_exch_pledge_debt = 0.5  # shipped 0.5
+
+# Multiplier on capital flight received while pledged
+spec_cfg_exch_pledge_flight = 1.5  # shipped 1.5
+
+# Months of notice to withdraw a rescue pledge
+spec_cfg_exch_pledge_notice = 24  # shipped 24
+
+# Share of a panic's usual trust loss while pledged
+spec_cfg_exch_pledge_panic = 0.5  # shipped 0.5
+
+# Score multiplier by country rank
+spec_cfg_exch_rank_great_power = 1.15  # shipped 1.15, great power
+spec_cfg_exch_rank_major_power = 1.05  # shipped 1.05, major power
+
+# Share of smaller tied countries' capital our Exchange draws on
+spec_cfg_exch_reach = 0.25  # shipped 0.25
+
+# Multiplier on capital flight from a rival Exchange's country
+spec_cfg_exch_rival_flight = 1.5  # shipped 1.5
+
+# Extra Financial District levels another state needs to take the Exchange's seat
+spec_cfg_exch_seat_margin = 2  # shipped 2
+
+# Score for each unit of the root of capital
+spec_cfg_exch_size_x = 10  # shipped 10
+
+# Share of the gap to this month's pool income that its average closes each month
+spec_cfg_exch_smooth = 0.1  # shipped 0.1
+
+# Score for each finance technology, as a share
+spec_cfg_exch_techs_banking = 0.05  # shipped 0.05, banking
+spec_cfg_exch_techs_stock_exchange = 0.05  # shipped 0.05, stock exchange
+spec_cfg_exch_techs_central_banking = 0.05  # shipped 0.05, central banking
+spec_cfg_exch_techs_joint_stock_companies = 0.05  # shipped 0.05, joint stock companies
+spec_cfg_exch_techs_mutual_funds = 0.05  # shipped 0.05, mutual funds
+spec_cfg_exch_techs_investment_banks = 0.1  # shipped 0.1, investment banks
+spec_cfg_exch_techs_international_exchange_standards = 0.1  # shipped 0.1, international exchange standards
+spec_cfg_exch_techs_modern_financial_instruments = 0.1  # shipped 0.1, modern financial instruments
+
+# Least and most the wealth-per-head multiplier can be
+spec_cfg_exch_wealth_1 = 0.75  # shipped 0.75, 1
+spec_cfg_exch_wealth_2 = 1.5  # shipped 1.5, 2
+
+# Places at the top that make a World Centre
+spec_cfg_exch_world_places = 3  # shipped 3
+
+# Share of a foreign panic's loss that a World Centre takes
+spec_cfg_exch_world_shelter = 0.7  # shipped 0.7
+
+
+### EXCHANGE RIVALRIES
+# Contests, Bear Raids, Lures and Press Campaigns.
+
+# Contest lead below which an AI drops a rival (negative: behind)
+spec_cfg_rivals_ai_cut = -0.65  # shipped -0.65
+
+# Months of leverage above which an AI won't Lure
+spec_cfg_rivals_ai_lev = 2  # shipped 2
+
+# Percent chance, each look, that an AI with room names a competitor
+spec_cfg_rivals_ai_pick_chance = 16  # shipped 16
+
+# Least starting lead at which an AI names a rival (negative: behind)
+spec_cfg_rivals_ai_reach = -0.3  # shipped -0.3
+
+# Times a move's cost that an AI keeps in its treasury
+spec_cfg_rivals_ai_reserve = 3  # shipped 3
+
+# Trust from Keep Calm in a competitor event
+spec_cfg_rivals_calm_gain = 0.3  # shipped 0.3
+
+# How much their Standing adds to Keep Calm
+spec_cfg_rivals_calm_stand = 1  # shipped 1
+
+# Contests an Exchange may run, by Standing (Provincial to World Centre)
+spec_cfg_rivals_contests_1 = 1  # shipped 1, 1
+spec_cfg_rivals_contests_2 = 2  # shipped 2, 2
+spec_cfg_rivals_contests_3 = 4  # shipped 4, 3
+spec_cfg_rivals_contests_4 = 6  # shipped 6, 4
+
+# Cost of an event's counter, share of our GDP
+spec_cfg_rivals_counter_gdp = 0.01  # shipped 0.01
+
+# Days between competitor events for one player
+spec_cfg_rivals_ev_gap = 180  # shipped 180
+
+# Involvement gained each month in a contested capital's region
+spec_cfg_rivals_involve_month = 90  # shipped 90
+
+# Involvement gained on naming a rival
+spec_cfg_rivals_involve_start = 1000  # shipped 1000
+
+# Most months of our pool income owed when we Lure
+spec_cfg_rivals_lure_debt = 6  # shipped 6
+
+# Percent chance a Press Campaign is exposed
+spec_cfg_rivals_press_expose = 30  # shipped 30
+
+# Standings apart two rivals may be
+spec_cfg_rivals_reach = 1  # shipped 1
+
+# How much each extra contest thins an Exchange's score
+spec_cfg_rivals_thin = 0.25  # shipped 0.25
+
+# Influence a rival costs, by its Standing (Provincial to World Centre)
+spec_cfg_rivals_upkeep_1 = 25  # shipped 25, 1
+spec_cfg_rivals_upkeep_2 = 50  # shipped 50, 2
+spec_cfg_rivals_upkeep_3 = 100  # shipped 100, 3
+spec_cfg_rivals_upkeep_4 = 150  # shipped 150, 4
+
+# Most their score over ours scales costs and effects
+spec_cfg_rivals_vs_hi = 1.33  # shipped 1.33
+
+# Least their score over ours scales costs and effects
+spec_cfg_rivals_vs_lo = 0.75  # shipped 0.75
+
+# Share of their credit a Lure draws
+spec_cfg_rival_lure_share = 0.05  # shipped 0.05
+
+# Most confidence a country loses to Bear Raids in a year
+spec_cfg_rival_raid_cap = 4  # shipped 4
+
+# Cost of a Bear Raid or Shore Up, share of our GDP
+spec_cfg_rival_raid_gdp = 0.04  # shipped 0.04
+
+# Trust at stake in a contest between equals
+spec_cfg_rival_stake = 3  # shipped 3
+
+
+### COMPANIES AND BLUE CHIPS
+# Prosperous companies and what they give.
+
+# Trust from ringing the bell for a new Blue Chip
+spec_cfg_bc_bell_trust = 2  # shipped 2
+
+# Blue Chips that count toward their effects
+spec_cfg_bc_cap = 8  # shipped 8
+
+# Trust from Company of the Year
+spec_cfg_bc_coty_trust = 3  # shipped 3
+
+# Exchange trust a year from each Blue Chip
+spec_cfg_bc_dividend = 0.5  # shipped 0.5
+
+# Trust lost when a company loses Blue Chip status
+spec_cfg_bc_fall_trust = 2  # shipped 2
+
+# Cost of propping up a Blue Chip, share of GDP
+spec_cfg_bc_prop_gdp = 0.003  # shipped 0.003
+
+# How far each Blue Chip moves every Exchange contest our way
+spec_cfg_bc_pull = 0.03  # shipped 0.03
+
+# Days a Blue Chip stays fragile after a Bear Raid lands
+spec_cfg_bc_rattle_days = 365  # shipped 365
+
+# Months of pool income raised by issuing new shares
+spec_cfg_bc_shares = 2  # shipped 2
+
+# Share of confidence losses to collapses and foreign panics that each Blue Chip absorbs
+spec_cfg_bc_shelter = 0.04  # shipped 0.04
+
+# Full Exchange trust as Blue Chips count it. Keep it equal to spec_cfg_centre_calm
+spec_cfg_bluechips_calm = 120  # shipped 120
+
+# Company Strength each Blue Chip adds
+spec_cfg_blue_bonus = 2  # shipped 2
+
+# Months below the line that lose Blue Chip status
+spec_cfg_blue_lose = 3  # shipped 3
+
+# Months above the line that earn Blue Chip status
+spec_cfg_blue_months = 12  # shipped 12
+
+# Prosperity a company needs to become a Blue Chip
+spec_cfg_blue_prosper = 70  # shipped 70
+
+# Days a company feels the end of its good's boom
+spec_cfg_companies_bust_days = 365  # shipped 365
+
+# Months between checks for buildings built since the last change of interest
+spec_cfg_companies_sweep = 3  # shipped 3
+
+
+### MARKET INTERVENTIONS
+# Restrain Speculation, Encourage Investment and Great Issues.
+
+# Weight of the banks' loans when the boom of a Great Issue's good ends
+spec_cfg_exch_issue_expo = 1.5  # shipped 1.5
+
+# Days a player may undo an intervention
+spec_cfg_levers_grace_days = 7  # shipped 7
+
+# Market Confidence an AI needs to launch a Great Issue
+spec_cfg_levers_issue_ai_conf = 40  # shipped 40
+
+# Interest level a good needs for a Great Issue (5 Eager, 6 Feverish)
+spec_cfg_levers_issue_word = 5  # shipped 5
+
+# Lowest interest a restrained good falls to
+spec_cfg_levers_restrain_to = 1  # shipped 1
+
+# Months before an intervention can be switched again
+spec_cfg_levers_wait_months = 3  # shipped 3
+
+# Share of the way to its full push that an intervention moves each month
+spec_cfg_lever_ease = 0.35  # shipped 0.35
+
+# Restrain's income, share of the good's weekly output at base price
+spec_cfg_levy_share = 0.1  # shipped 0.1
+
+# Encourage's cost, share of the good's weekly output at base price
+spec_cfg_subsidy_share = 0.2  # shipped 0.2
+
+
+### LAWS, TECHNOLOGY, DISTRICTS AND BLOCS
+# Monetary Standards, trade policy, Financial Districts, Manor Houses and power blocs.
+
+# Most that Financial Districts multiply booms and losses
+spec_cfg_depth_max = 1.2  # shipped 1.2
+
+# Share of the bloc leader's Lending Limit lead that a member gains
+spec_cfg_power_bloc_share = 0.5  # shipped 0.5
+
+# Most that a financial economy's unsteadiness multiplies market moves
+spec_cfg_steady_max = 1.1  # shipped 1.1
+
+# Least that a landed economy's steadiness multiplies market moves
+spec_cfg_steady_min = 0.85  # shipped 0.85
+
+# Share of buildings that are Financial Districts at which they multiply by 1
+spec_cfg_vanilla_ties_fd_share_full = 0.03  # shipped 0.03
+
+# How much Manor Houses beyond the typical share steady the market
+spec_cfg_vanilla_ties_manor_steady = 0.5  # shipped 0.5
+
+# Share of Manor Houses, of these and Financial Districts together, that counts as typical
+spec_cfg_vanilla_ties_manor_typical = 0.9  # shipped 0.9
+
+
+### WAR AND DIPLOMACY
+# What wars and plays do to Market Confidence.
+
+# Market Confidence a Great Power needs to receive capital flight
+spec_cfg_diplomacy_flight_from = 40  # shipped 40
+
+# Confidence a safe Great Power gains when another panics, before technology
+spec_cfg_diplomacy_flight_gain = 2  # shipped 2
+
+# Most all of a country's wars add to confidence a month
+spec_cfg_diplomacy_war_all_max = 0.5  # shipped 0.5
+
+# Confidence when a war ends: with a war goal enforced, then without
+spec_cfg_diplomacy_war_end_won_1 = 4  # shipped 4, won 1
+spec_cfg_diplomacy_war_end_won_2 = 1  # shipped 1, won 2
+spec_cfg_diplomacy_war_end_lost_1 = -8  # shipped -8, lost 1
+spec_cfg_diplomacy_war_end_lost_2 = -2  # shipped -2, lost 2
+spec_cfg_diplomacy_war_end_drawn_1 = -1  # shipped -1, drawn 1
+
+# Drop in GDP during a war that costs nothing
+spec_cfg_diplomacy_war_gdp_free = 0.1  # shipped 0.1
+
+# Months a war lasts before its length costs anything
+spec_cfg_diplomacy_war_grace_months = 12  # shipped 12
+
+# Weight of the enemy's army in War Risk
+spec_cfg_diplomacy_war_risk_army = 0.75  # shipped 0.75
+
+# Weight of the enemy's navy in War Risk
+spec_cfg_diplomacy_war_risk_navy = 0.25  # shipped 0.25
+
+# Share of our forces lost at which a war's end counts in full
+spec_cfg_diplomacy_war_stakes_full = 0.25  # shipped 0.25
+
+# Share of a war end's effect when almost nobody died
+spec_cfg_diplomacy_war_stakes_min = 0.25  # shipped 0.25
+
+
+### LONG DEPRESSION
+# The worldwide slump.
+
+# Months the crash lasts
+spec_cfg_depression_crash_months = 4  # shipped 4
+
+# Days between depression events
+spec_cfg_depression_event_gap = 300  # shipped 300
+
+# Most months the Long Depression's middle phase lasts
+spec_cfg_depression_max = 60  # shipped 60
+
+# Long Depressions in one game at most
+spec_cfg_depression_max_per_game = 2  # shipped 2
+
+# How fast a country recovers from the Long Depression by itself, a month
+spec_cfg_depression_own_drift = 1  # shipped 1
+
+# Months the recovery lasts
+spec_cfg_depression_recovery_months = 12  # shipped 12
+
+# Confidence a tied partner loses to our tariffs
+spec_cfg_depression_tariff_hit = 4  # shipped 4
+
+# Days since its panic in which a country joins a Long Depression as it starts
+spec_cfg_depression_window_days = 365  # shipped 365
+
+# Confidence a month in the Long Depression, by phase (1 crash, 2 depression, 3 recovery)
+spec_cfg_ld_pressure_1 = -4  # shipped -4, 1
+spec_cfg_ld_pressure_2 = -0.6  # shipped -0.6, 2
+spec_cfg_ld_pressure_3 = 1  # shipped 1, 3
+
+# Percent of games in which a second Long Depression can follow
+spec_cfg_second_chance = 50  # shipped 50
+
+# Strength of tie that draws a country into the Long Depression
+spec_cfg_spread_min = 0.5  # shipped 0.5
+
+
+### JOURNAL, REFORMS AND EVENTS
+# The Commission of Inquiry, debt conversion, relief, the Bank Act and story events.
+
+# Years before the debt can be converted again
+spec_cfg_journal_convert_cooldown_years = 10  # shipped 10
+
+# Share of the credit limit owed, needed to convert the debt
+spec_cfg_journal_convert_debt = 0.2  # shipped 0.2
+
+# Market Confidence needed to convert the debt
+spec_cfg_journal_convert_from = 60  # shipped 60
+
+# Years investors count on the next rescue after the Bank Act is suspended
+spec_cfg_journal_hazard_years = 10  # shipped 10
+
+# Months without a panic before an inquiry can open in calm times
+spec_cfg_journal_inquiry_calm = 120  # shipped 120
+
+# Confidence gained by suspending the Bank Act
+spec_cfg_journal_suspend_conf = 15  # shipped 15
+
+# Months a panic has left after the Bank Act is suspended
+spec_cfg_journal_suspend_months = 2  # shipped 2
+
+# Confidence lost in a month to booms' ends that makes a story (negative)
+spec_cfg_stories_crash_seen = -3  # shipped -3
+
+# Confidence lost to a foreign panic that makes a story (negative)
+spec_cfg_stories_foreign_seen = -2  # shipped -2
+
+# Days without story events after a Mania or panic starts
+spec_cfg_stories_hush = 120  # shipped 120
+
+# Days a collapse or foreign panic stays in the stories
+spec_cfg_stories_remember = 90  # shipped 90
+
+# Days between story events
+spec_cfg_stories_story_gap = 730  # shipped 730
+
+# Confidence at risk from which the press warns
+spec_cfg_stories_warn_exposure = 10  # shipped 10
+
+
+### INTEREST GROUPS AND MOVEMENTS
+# What groups favor and how movements react.
+
+# Share of trade, of a good's full weight, that counts as dealing in it
+spec_cfg_ig_stances_deal = 0.1  # shipped 0.1
+
+# Percent chance a group opposes one good
+spec_cfg_ig_stances_dislike_chance = 50  # shipped 50
+
+# Interest level that counts as a boom to groups (5 Eager)
+spec_cfg_ig_stances_eager = 5  # shipped 5
+
+# Percent chance a new leader changes one stance
+spec_cfg_ig_stances_reroll_chance = 33  # shipped 33
+
+# Mania heat at which movements react
+spec_cfg_movements_heat = 120  # shipped 120
+
+# Confidence above which a Mania month heats up movements
+spec_cfg_movements_heat_base = 70  # shipped 70
+
+
+### COMPUTER-CONTROLLED COUNTRIES
+# How the AI uses credit, rescues and its levers.
+
+# Percent chance a month that an AI buys up bad loans once it can
+spec_cfg_ai_bailout_chance = 15  # shipped 15
+
+# Market Confidence at which an AI starts restraining its riskiest boom
+spec_cfg_ai_conf = 60  # shipped 60
+
+# Percent chance a month that an AI converts its debt once it can
+spec_cfg_ai_convert_chance = 10  # shipped 10
+
+# Percent chance, once a Mania, that it carries an AI away: it won't tighten until the Mania passes or a panic
+# comes. By temperament (0 Balanced, 1 Bold)
+spec_cfg_ai_fever_0 = 10  # shipped 10, 0
+spec_cfg_ai_fever_1 = 50  # shipped 50, 1
+
+# Weekly surplus an AI needs before it encourages a good, in times the subsidy
+spec_cfg_ai_funds = 2  # shipped 2
+
+# Percent chance a month that an AI opens a Commission of Inquiry once it can
+spec_cfg_ai_inquiry_chance = 10  # shipped 10
+
+# Market Confidence below which an AI may encourage calm goods, before its temperament
+spec_cfg_ai_loose = 35  # shipped 35
+
+# Months of leverage below its limit at which an AI may go Loose
+spec_cfg_ai_loose_room = 0.9  # shipped 0.9
+
+# Confidence above the Panic Threshold at which an AI goes Tight
+spec_cfg_ai_margin = 13  # shipped 13
+
+# Confidence above the Panic Threshold at which an AI leaves Tight. Keep it above spec_cfg_ai_margin
+spec_cfg_ai_margin_back = 19  # shipped 19
+
+# Months of leverage from which an AI watches that margin
+spec_cfg_ai_margin_from = 4  # shipped 4
+
+# How much an AI's temperament and interest groups move the margin it sees
+spec_cfg_ai_margin_lean = 0.6  # shipped 0.6
+
+# Confidence above the Panic Threshold at which an AI may go Loose
+spec_cfg_ai_margin_loose = 17.7078  # shipped 17.7078
+
+# Share of its credit limit owed, below which an AI makes a rescue pledge
+spec_cfg_ai_pledge_debt = 0.3  # shipped 0.3
+
+# Share of its credit limit owed, above which an AI gives notice on the pledge
+spec_cfg_ai_pledge_leave = 0.4  # shipped 0.4
+
+# Percent chance a month that an AI pays for Relief Works once it can
+spec_cfg_ai_relief_chance = 20  # shipped 20
+
+# Confidence a boom's end must cost before an AI restrains it
+spec_cfg_ai_risk = 5  # shipped 5
+
+# Confidence points a Bold or Cautious AI moves its thresholds
+spec_cfg_temper_shift = 8  # shipped 8

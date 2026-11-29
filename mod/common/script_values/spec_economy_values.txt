@@ -9,9 +9,9 @@ spec_broke_weeks = {
 	value = weeks_until_bankruptcy
 }
 spec_broke_cost = {
-	value = 20
+	value = spec_cfg_economy_broke_weeks
 	subtract = weeks_until_bankruptcy
-	divide = 20
+	divide = spec_cfg_economy_broke_weeks
 	min = 0
 	max = 1
 	multiply = -3

@@ -32,15 +32,15 @@ import tuning
 EARLIEST_YEAR = tuning.get("EARLIEST_YEAR", 1868)  # 1845 started it in 1845 once Great Powers could panic; the real one began in 1873
 EARLIEST_SPREAD = tuning.get("EARLIEST_SPREAD", 10)  # a fixed 1870 started 3 of 11 in 1870 itself, which reads as scripted
 SECOND_CHANCE = tuning.get("SECOND_CHANCE", 50)    # percent of games where a second one can follow, from another Great Power
-WINDOW_DAYS = 365       # countries whose panic began this recently join when it starts
-MAX_PER_GAME = 2
-COOLDOWN_YEARS = 25     # after the Recovery ends before another can start
-CRASH_MONTHS = 4
+WINDOW_DAYS = tuning.get("DEPRESSION_WINDOW_DAYS", 365)       # countries whose panic began this recently join when it starts
+MAX_PER_GAME = tuning.get("DEPRESSION_MAX_PER_GAME", 2)
+COOLDOWN_YEARS = tuning.get("DEPRESSION_COOLDOWN_YEARS", 25)     # after the Recovery ends before another can start
+CRASH_MONTHS = tuning.get("DEPRESSION_CRASH_MONTHS", 4)
 # a tie at least this strong passes the crash on (generate.LINKS, scaled by vanilla_ties): market 1 and subject 0.8
 # always, investment 0.6 always, trade 0.4 only under free trade (0.6); protectionism 0.28 and isolationism 0.04 never
 SPREAD_MIN = tuning.get("SPREAD_MIN", 0.5)
 DEPRESSION_MAX = tuning.get("DEPRESSION_MAX", 60)     # a backstop: WORLD_DRIFT alone takes 50 months
-RECOVERY_MONTHS = 12
+RECOVERY_MONTHS = tuning.get("DEPRESSION_RECOVERY_MONTHS", 12)
 PHASES = {1: "World Crash", 2: "Depression", 3: "Recovery"}
 # confidence a month by phase, against the drift back to 55.
 # At -5 and -1 a 20 year run had half its panics come from the Long Depression; at -3 and -0.5 (0.9) confidence only
@@ -56,11 +56,11 @@ PRESSURE = tuning.get("LD_PRESSURE", {1: -4, 2: -0.6, 3: 1})
 # for a fifth of what they did and the Great Powers decide it. At drift 1.5 (sweep cmp1) the choices added about 0.6 a
 # month and it lasted 45 to 50 months, so 2
 WORLD_DRIFT = tuning.get("WORLD_DRIFT", 2)
-OWN_DRIFT = 1           # a country's own recovery a month in the Depression
+OWN_DRIFT = tuning.get("DEPRESSION_OWN_DRIFT", 1)           # a country's own recovery a month in the Depression
 WORLD = tuning.get("LD_WORLD", {"up": (3, 0.1), "big": (6, 0.2), "down": (-3, -0.1)})   # world recovery from a choice: Great Power, other
-TARIFF_HIT = 4          # confidence a tied partner loses to our tariffs, before the tie weight and the two GDPs
-EVENT_CHANCE = 10       # percent a month that an affected country in the Depression gets one of events 2 to 7
-EVENT_GAP = 300         # days after one before the next
+TARIFF_HIT = tuning.get("DEPRESSION_TARIFF_HIT", 4)          # confidence a tied partner loses to our tariffs, before the tie weight and the two GDPs
+EVENT_CHANCE = tuning.get("DEPRESSION_EVENT_CHANCE", 10)       # percent a month that an affected country in the Depression gets one of events 2 to 7
+EVENT_GAP = tuning.get("DEPRESSION_EVENT_GAP", 300)         # days after one before the next
 # ponytail: numbers untested in a run; calibrate how often it fires and how long the Depression lasts from a --log run
 
 E = "gfx/interface/icons/event_icons"
@@ -649,9 +649,21 @@ def temper(t, n):
     return f"\t\t\tmodifier = {{\n\t\t\t\ttrigger = {{ var:spec_temper ?= {t} }}\n\t\t\t\tadd = {n}\n\t\t\t}}\n"
 
 
-def option(n, letter, body, ai, tempers=(), default=False):
+def law(laws, n):
+    """An ai_chance modifier for the economic systems in laws (credit_ai.RESCUE_BASE's reading of who steps in)."""
+    return (f"\t\t\tmodifier = {{\n\t\t\t\ttrigger = {{ OR = {{ " + " ".join(f"has_law_or_variant = law_type:law_{l}" for l in laws)
+            + f" }} }}\n\t\t\t\tadd = {n}\n\t\t\t}}\n")
+
+
+# the AI's money rule for a rescue (generate.py's AI block): never in default, deep in debt or nearly broke
+CANNOT_PAY = ("\t\t\tmodifier = {\n\t\t\t\ttrigger = { OR = { in_default = yes scaled_debt >= 0.6 spec_nearly_broke = yes } }\n"
+              "\t\t\t\tfactor = 0\n\t\t\t}\n")
+STATE_LED, FREE_MARKET = ("interventionism", "command_economy"), ("laissez_faire",)
+
+
+def option(n, letter, body, ai, tempers=(), default=False, extra=""):
     return (f"\toption = {{\n\t\tname = spec_depression.{n}.{letter}\n" + ("\t\tdefault_option = yes\n" if default else "")
-            + body + f"\t\tai_chance = {{\n\t\t\tbase = {ai}\n" + "".join(temper(t, w) for t, w in tempers) + "\t\t}\n\t}\n")
+            + body + f"\t\tai_chance = {{\n\t\t\tbase = {ai}\n" + "".join(temper(t, w) for t, w in tempers) + extra + "\t\t}\n\t}\n")
 
 
 def event(n, pics, icon, trigger, options, mid=True):
@@ -708,9 +720,11 @@ def events(log=False):
         event(4, {"west": "unspecific_vandalized_storefront", "mideast": "middleeast_police_breaking_door",
                   "africa": "africa_public_protest"}, f"{E}/event_protest.dds", mid, [
             option(4, "a", conf(4) + own(5) + ig("petty_bourgeoisie", "spec_ld_deposits_frozen"), 40, default=True),
-            option(4, "b", stories.RESCUE_PAY + conf(10) + own(10) + world("up") + stories.BAILOUT_IGS, 30, [(1, 30)]),
+            option(4, "b", stories.RESCUE_PAY + conf(10) + own(10) + world("up") + stories.BAILOUT_IGS, 30,
+                   extra=law(STATE_LED, 30) + CANNOT_PAY),
             option(4, "c", conf(-6) + own(4) + pops("radicals", "small", "strata = middle")
-                   + ig("petty_bourgeoisie", "spec_ld_savings_lost") + ig("intelligentsia", "spec_story_sound_finance"), 30, [(-1, 30)]),
+                   + ig("petty_bourgeoisie", "spec_ld_savings_lost") + ig("intelligentsia", "spec_story_sound_finance"), 30,
+                   extra=law(FREE_MARKET, 30)),
         ]),
         # sound money or easy credit
         event(5, {"west": "europenorthamerica_capitalists_meeting", "latam": "southamerica_aristocrats",
@@ -892,7 +906,7 @@ def loc():
         ' spec_ld_tariff_tt: "Countries tied to us lose [concept_spec_market_confidence]. The bigger our economy is next to theirs, the more they lose."',
         ' SPEC_DRIVER_WORLD: "$SPEC_LD_NAME$"',
         f' SPEC_WORLD_TARIFF: "\\n[{tariff}|+=2] from tariffs raised by countries tied to us"',
-        f' SPEC_DRIVER_WORLD_TT: "#header $SPEC_LD_NAME$: [{world}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n'
+        f' SPEC_DRIVER_WORLD_TT: "#header $SPEC_LD_NAME$ [{world}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n'
         f'[{market_tab.v("spec_ld_conf")}|+=1] from the current stage of the slump'
         f'[AddLocalizationIf({market_tab.nonzero(tariff, 0.01)}, \'SPEC_WORLD_TARIFF\')]\\n$TOOLTIP_DELIMITER$\\n#weak Each month the slump moves [concept_spec_market_confidence] by '
         + ", ".join(stages[:-1]) + f" and {stages[-1]}.#!" + '"',

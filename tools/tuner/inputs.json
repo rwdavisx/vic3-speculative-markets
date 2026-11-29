@@ -223,6 +223,57 @@
     "PRICE_COMMON": 0.065
    },
    "why": "the recentred falls-only roughness pushed confidence up to +2 a month, so simulated Mania was 3x the game's"
+  },
+  "pool_20261126": {
+   "logs": [
+    "runs/sweep_parity131/game_01",
+    "runs/sweep_parity2/game_01"
+   ],
+   "command": "py -3 -B tools/tuner/fit.py --pool runs/sweep_parity131/game_01 runs/sweep_parity2/game_01",
+   "into": "world.npz h_pool (engine input logged_pool, 1): each followed country's pool income a month over its GDP, the two games' mean, over the engine's mean pool_inv 1.0538",
+   "why": "the drawn pool_share (uniform 0.19-1.04% of GDP a month) had no tail and no tie to the country: the games' largest lenders have 13-42% of GDP a year; sim lending 0.42 -> 0.57% of GDP a year against the games' 0.65",
+   "made": "2026-11-26"
+  },
+  "bands_20261126": {
+   "logs": [
+    "runs/sweep_parity4/game_01",
+    "runs/sweep_parity131/game_01",
+    "runs/sweep_parity2/game_01"
+   ],
+   "was": {
+    "price_months": [
+     7.55606,
+     7.55606
+    ]
+   },
+   "measured": "prices.log spec_dev of the gated countries' own markets (21 in parity4), per good demeaned: autocorrelation 0.75 at 3 months, 0.59 at 12, the fast-slow gap's 0.50 at 12 (parity131 0.74/0.56/0.45, parity2 0.76/0.61/0.53); the engine gave 0.57/0.13/0.16 at 7.56 and 0.79/0.55/0.49 at 40, the closest of 20-60 (the 24-month lag, 0.48 in the logs, left out: it carries decade-long drift the model has no part for)",
+   "script": "build_scratch/bands/price_persistence.py",
+   "why": "the engine's prices forgot a move in months, so its booms came in short bursts with long boom-free spells (no booming good 51% of months against the game's 23%): confidence sat in Steady 55% of months against the game's 43%, Buoyant 42% against 54%",
+   "made": "2026-11-26"
+  },
+  "conf_gap_20261127": {
+   "logs": [
+    "runs/sweep_parity140c/game_01",
+    "runs/sweep_parity140c/game_02"
+   ],
+   "was": {
+    "price_sd": [
+     0.032,
+     0.032
+    ],
+    "price_jump": null,
+    "price_jump_x": null,
+    "price_reversal": null,
+    "price_reversal_months": null,
+    "overbuild": null,
+    "overbuild_months": null,
+    "overbuild_fade": null,
+    "rival_trust": null,
+    "legitimacy": null
+   },
+   "scripts": "build_scratch/conf_gap (gap_tail.py, jump_response.py, boom_episodes.py, fit_run.py; gates: build_scratch/parity_140/charts/gates.py sweep_parity140c)",
+   "why": "the engine's price walk had 2x the games' boom-making gaps on heavy goods and 4x their correlation, inflated so booms ended as often as in the games; 1.4.0's HOT_HYPE 3.65 moved booming into that tail, so the engine sat in Buoyant 40% of months to the games' 27%. Prices now jump and give part of a move back (price_jump, price_reversal), a boom's price falls back with the supply it built (overbuild), legitimacy fits the games' panic length, and the rivals' press and contests drain the Exchange's trust (rival_trust)",
+   "made": "2026-11-27"
   }
  },
  "inputs": {
@@ -319,18 +370,42 @@
    2.45375
   ],
   "price_sd": [
-   0.032,
-   0.032
+   0.042,
+   0.042
   ],
   "price_months": [
-   7.55606,
-   7.55606
+   40,
+   40
   ],
   "goods_growth": [
    17,
    17
   ],
-  "rough_skew": 0
+  "rough_skew": 0,
+  "price_jump": 0.04,
+  "price_jump_x": 4.5,
+  "price_reversal": 0.4,
+  "price_reversal_months": 3,
+  "overbuild": [
+   0.17,
+   0.17
+  ],
+  "overbuild_months": [
+   36,
+   36
+  ],
+  "overbuild_fade": [
+   120,
+   120
+  ],
+  "rival_trust": [
+   0,
+   2
+  ],
+  "legitimacy": [
+   95,
+   100
+  ]
  },
  "was": {
   "pool_share": [

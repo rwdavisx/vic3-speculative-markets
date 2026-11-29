@@ -15,18 +15,19 @@ may make the group drop it (DROP).
 generate.py: MONTHLY in the monthly pulse, boom() after each good's word, boom_end() in each boom ending, build(), loc().
 interest_list.row() places slot() in its Interest Groups column; levers.loc() places lever_lines() in the Encourage, Restrain and Great Issue tooltips."""
 
+import tuning
 import sys
 from functools import reduce
 import market_news
 import mod_sources
 
 P = "Country.MakeScope"  # as market_tab.P; not imported, market_tab imports levers, which imports this
-DEAL = 0.1              # spec_weight: a share of the market's trade of 0.1 x generate.EXPOSURE_FULL (0.3%) counts as dealing in it
-FAVORED = 2             # favored goods a group holds
-DISLIKE_CHANCE = 50     # % a group opposes one good (2026-11-19: four groups had no opposed pool, so never did)
-REROLL_CHANCE = 33      # % a new leader re-rolls one stance
-DROP = {2: 25, 3: 50}   # % a group drops a favored good when it ends in a Bust (2) or Collapse (3)
-EAGER = 5               # generate's interest word for Eager: rising to it is a boom
+DEAL = tuning.get("IG_STANCES_DEAL", 0.1)              # spec_weight: a share of the market's trade of 0.1 x generate.EXPOSURE_FULL (0.3%) counts as dealing in it
+FAVORED = tuning.get("IG_STANCES_FAVORED", 2)             # favored goods a group holds
+DISLIKE_CHANCE = tuning.get("IG_STANCES_DISLIKE_CHANCE", 50)     # % a group opposes one good (2026-11-19: four groups had no opposed pool, so never did)
+REROLL_CHANCE = tuning.get("IG_STANCES_REROLL_CHANCE", 33)      # % a new leader re-rolls one stance
+DROP = tuning.get("IG_STANCES_DROP", {2: 25, 3: 50})   # % a group drops a favored good when it ends in a Bust (2) or Collapse (3)
+EAGER = tuning.get("IG_STANCES_EAGER", 5)               # generate's interest word for Eager: rising to it is a boom
 # modifier: approval for an Influential group (Powerful: twice it), days, vanilla icon
 MODS = {"spec_igs_boom": (1, 180, "modifier_coins_positive"), "spec_igs_bust": (-1, 180, "modifier_coins_negative"),
         "spec_igs_backed": (1, 365, "modifier_flag_positive"), "spec_igs_crossed": (-1, 365, "modifier_flag_negative"),
@@ -509,6 +510,8 @@ def panel_patch(gui):
 """
     section = f"""flowcontainer = {{
 	name = "spec_goods_stances"
+	# a light Provincial AI country rolls none (2026-11-28 review): no empty header
+	visible = "[InterestGroup.GetCountry.MakeScope.Var('spec_igs_rolled').IsSet]"
 	direction = vertical
 	parentanchor = hcenter
 	using = ig_panel_section_margins
@@ -576,8 +579,8 @@ def loc():
     for ig in POOLS:
         who = f"[{_ig(ig)}.GetName] ([{_ig(ig)}.GetClout|v%1] [concept_clout])"
         for k, up, down in (("", "spec_igs_backed", "spec_igs_crossed"), ("ISSUE_", "spec_igs_issue", "spec_igs_issue_against")):
-            out += (f' SPEC_IGS_{k}UP_{ig}: "\\n@approves! {who}: [{_amount(up, _ig(ig))}|+=0] for {_years(up)}"\n'
-                    f' SPEC_IGS_{k}DOWN_{ig}: "\\n@disapproves! {who}: [{_amount(down, _ig(ig))}|+=0] for {_years(down)}"\n')
+            out += (f' SPEC_IGS_{k}UP_{ig}: "\\n@approves! {who} [{_amount(up, _ig(ig))}|+=0] for {_years(up)}"\n'
+                    f' SPEC_IGS_{k}DOWN_{ig}: "\\n@disapproves! {who} [{_amount(down, _ig(ig))}|+=0] for {_years(down)}"\n')
     names = {"spec_igs_boom": ("Supported Trade Booming", "Investors are pouring money into a trade this group holds dear."),
              "spec_igs_bust": ("Supported Trade Bust", "A trade this group holds dear has gone bust, and they blame the government that let it happen."),
              "spec_igs_backed": ("Government Backs Their Trade", "The government has stepped into a market this group cares about, as they wished."),

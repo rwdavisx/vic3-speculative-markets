@@ -18,6 +18,7 @@ import icons
 import levers
 import leverage
 import market_visual
+import tuning
 from sectors import GROUPS
 CATEGORIES = tuple(GROUPS)
 import vanilla_ties
@@ -29,8 +30,8 @@ BAR_W = W - 40  # every full-width bar and scale in the window, 20 in from each 
 # confidence tiers: key, from, to
 TIERS = [("panic", 0, 20), ("wary", 20, 40), ("steady", 40, 60), ("buoyant", 60, 80), ("mania", 80, 100)]
 BARS = "gfx/interface/progressbar"
-BAR_H, RISK_TAG_W, RISK_TAG_H = 22, 60, 16  # the confidence bar, and the Risk tag's row under it
-SCALE_H = 22 + BAR_H + RISK_TAG_H  # tier names, the bar, the Risk tag's row (was 44, before the tag moved under the bar)
+BAR_H, RISK_TAG_W, RISK_TAG_H, RISK_TAG_GAP = 22, 60, 16, 4  # the confidence bar, the Risk tag's row under it, a gap above the tag
+SCALE_H = 22 + BAR_H + RISK_TAG_GAP + RISK_TAG_H  # tier names, the bar, the Risk tag's row (was 44, before the tag moved under the bar)
 BAR_TONE = 0.6 / 171  # a map colour (0-255) to a tint of progressbar_white (mean grey 171) as deep as vanilla's coloured fills
 WHITE = "gfx/interface/progressbar/progressbar_white.dds"
 FLAT = "gfx/interface/graph/white.dds"
@@ -579,7 +580,7 @@ def tier_scale(width):
 						texture = "{BARS}/progressbar_white_glow_line.dds"
 					}}
 					textbox = {{  # no tooltip: panic_hover lies over the bar, its tooltip says where risks would leave it
-						position = {{ -{RISK_TAG_W // 2} {BAR_H} }}
+						position = {{ -{RISK_TAG_W // 2} {BAR_H + RISK_TAG_GAP} }}
 						size = {{ {RISK_TAG_W} {RISK_TAG_H} }}
 						align = center|nobaseline
 						using = fontsize_small
@@ -781,6 +782,9 @@ def needs_loc(k):
     bad_line = when(bad, "BAD")
     close_why = (f"If every risk struck at once, {mc} would fall to #N [{sv('spec_after_risks')}|1]#!. A {fp} starts below #v [{sv('spec_panic_at')}|1]#!.\\n"
                  + "".join(f"[AddLocalizationIf({shows}, 'SPEC_RISKS_{name}')]" for name, shows, _ in RISK_PARTS) + f"[AddLocalizationIf({gt(sv('spec_pl_lev'), 0.05)}, 'SPEC_NEEDS_PL')]")
+    # what carrying leverage gives now: the Credit Boom's throughput (before 1.4.0), or what the Credit Network grows toward
+    carry_it = (f"\\n$TOOLTIP_DELIMITER$\\nWe may also choose to carry it. It adds #P +[{sv('spec_lev_boom_pct')}|1]%#! [concept_throughput] now." if leverage.BOOM else
+                f"\\n$TOOLTIP_DELIMITER$\\nWe may also choose to carry it, in calm months it grows our [concept_spec_credit_network] toward #P +[Multiply_CFixedPoint(Multiply_CFixedPoint({P}.Var('spec_credit_net_rest').GetValueWithDefault({sv('spec_credit_net_to')}), {fx(leverage.NET_STEP * 100 * (1 - leverage.NET_BOOM_SHARE if leverage.NET_BOOM else 1))}), {sv('spec_impact')})|1]%#! construction efficiency, which a panic breaks." if leverage.NETWORK else "")
     tips = {"RESCUE": tip("Financial Panic", f"$SPEC_PANIC_LEFT$. $SPEC_NEEDS_HURTS${bad_line}", "DO_RESCUE", "DO_BAILOUT", after=banking),
             "PANIC": tip("Financial Panic", f"$SPEC_PANIC_LEFT$. $SPEC_NEEDS_HURTS${bad_line}\\n\\n"
                          f"[SelectLocalization({P}.Var('spec_rescued').IsSet, 'SPEC_NEEDS_RESCUED', 'SPEC_NEEDS_NO_BANKS')]", after=when(can("bailout"), "PANIC_DO")),
@@ -793,11 +797,11 @@ def needs_loc(k):
             "LEVERAGE": tip("Leverage Past the Safe Line", f"Our banks have lent us #v [{sv('spec_lev')}|1]#! months of [concept_investment_pool] income.\\n"
                             f"[SelectLocalization({gt(sv('spec_lev'), leverage.DANGER)}, 'SPEC_LEV_ADVICE_DANGER', 'SPEC_LEV_ADVICE_RISKY')]\\n"
                             f"[AddLocalizationIf({calc.shows(sv('spec_pl_lev'))}, 'SPEC_LEV_PL')][AddLocalizationIf({calc.shows(sv('spec_crunch_tp_if_pct'))}, 'SPEC_LEV_IF_PANIC_LINE')]",
-                            "DO_TIGHT", "DO_POOL", after=f"\\n$TOOLTIP_DELIMITER$\\nWe may also choose to carry it. It adds #P +[{sv('spec_lev_boom_pct')}|1]%#! [concept_throughput] now."),
+                            "DO_TIGHT", "DO_POOL", after=carry_it),
             "NOTHING": tip("Nothing Needs Us", f"If every risk struck at once, {mc} would fall to #v [{sv('spec_after_risks')}|1]#!. A {fp} starts below #v [{sv('spec_panic_at')}|1]#!.\\n"
                            f"Our [concept_spec_leverage] is #v [{sv('spec_lev')}|1]#! months, and past #v {leverage.SAFE}#! is #N Risky#!.{bad_line}")}
     extra = {"PL": f"\\n\\nOur [concept_spec_leverage] of #v [{sv('spec_lev')}|1]#! months raised the Panic Threshold by #N [{sv('spec_pl_lev')}|1]#!.", "HURTS": f"Until then, [concept_private_construction] is #N [{sv('spec_panic_cut_shown')}|%0]#! lower.",
-             "BAD": "$SPEC_LEV_BAD_NOW$", "RESCUED": "We have already lent to the banks, so it has to run its course.",
+             "BAD": "$SPEC_LEV_BAD_NOW$", "RESCUED": "We have already stepped in, so it has to run its course.",
              "NO_BANKS": "Once we have [GetTechnology('banking').GetName], we can lend to the banks to end a panic sooner.",
              "PANIC_DO": "\\n\\n#v What We Can Do#!$SPEC_NEEDS_DO_BAILOUT$",
              "DO_BAD_TIGHT": f"\\n$EFFECT_LIST_BULLET$Under {tight_c}, banks clear them by themselves faster."}
@@ -1407,13 +1411,12 @@ def leverage_scale():
     return f"""widget = {{
 	size = {{ {width} 42 }}
 	parentanchor = hcenter
-{ind(framed_bar(width, 22, danger + dark + fills + dividers + active + hover), 1)}{ind(ticks, 1)}}}
+{ind(framed_bar(width, 22, danger + dark + fills + dividers + active + hover + __import__('credit_block').normal_marker(width, edges[-1])), 1)}{ind(ticks, 1)}}}
 """
 
 
 BAD_W = 310  # the Bad Debts bar; the button takes the rest of the BAR_W the Leverage bar spans
 BTN_W, BTN_H = 180, 30  # both bars' buttons, in one column
-BAD_TICKS = [leverage.CRUNCH_MAX * i / 4 for i in (1, 2, 3, 4)]  # points; labelled as the throughput they cost
 
 
 def bad_debts():
@@ -1421,26 +1424,18 @@ def bad_debts():
     scale to the largest possible, its value written on it (or what a panic would leave), and the bailout beside it."""
     if not leverage.ON:
         return ""
-    x = lambda v: round(v / leverage.CRUNCH_MAX * BAD_W)
-    ticks = "".join(f"""textbox = {{
-	position = {{ {min(x(m) - 20, BAD_W - 40)} 28 }}
-	size = {{ 40 16 }}
-	align = {'right' if m == BAD_TICKS[-1] else 'center'}|nobaseline
+    # one continuous penalty, so no tiers: one label at the scale's end, the throughput the largest a panic leaves costs
+    ticks = f"""textbox = {{
+	position = {{ {BAD_W - 120} 28 }}
+	size = {{ 120 16 }}
+	align = right|nobaseline
 	using = fontsize_small
-	raw_text = "-{m * leverage.CRUNCH_THROUGHPUT * 100:g}%"
+	text = "SPEC_BAD_SCALE_END"
 }}
-""" for m in BAD_TICKS)
-    dividers = "".join(f"""icon = {{
-	position = {{ {x(m) - 1} 1 }}
-	size = {{ 3 20 }}
-	texture = "{BARS}/progressbar_center_divider.dds"
-	texture_density = 2
-	alpha = 0.5
-}}
-""" for m in BAD_TICKS[:-1])
+"""
     # behind the fill, faint: what a panic now would leave
     ghost = fill("progressbar_bad", leverage.CRUNCH_MAX, sv("spec_crunch_if"), gt(sv("spec_crunch_if")))[:-2] + "\tcolor = { 1 1 1 0.3 }\n}\n"
-    bar = framed_bar(BAD_W, 22, ghost + fill("progressbar_bad", leverage.CRUNCH_MAX, sv("spec_crunch_bite_sv"), gt(sv("spec_crunch_bite_sv"))) + dividers)
+    bar = framed_bar(BAD_W, 22, ghost + fill("progressbar_bad", leverage.CRUNCH_MAX, sv("spec_crunch_bite_sv"), gt(sv("spec_crunch_bite_sv"))))
     return f"""flowcontainer = {{
 	direction = vertical
 	parentanchor = hcenter
@@ -1612,7 +1607,7 @@ def goods_board(k):
 def level_effects():
     """Each interest level's effects, one line each as vanilla modifier tooltips list them, by level name."""
     pct = {WORDS[w]: p for w, p in companies.INTEREST_THROUGHPUT.items()}
-    tp = lambda w: f"Producers' [concept_throughput]: {'#P +' if pct[w] > 0 else '#N '}{pct[w]}%#!"
+    tp = lambda w: f"Producers' [concept_throughput] {'#P +' if pct[w] > 0 else '#N '}{pct[w]}%#!"
     lift = ("\\nRaises [concept_spec_market_confidence] every month, more if it is a big part of our trade, but not during a "
             "[concept_spec_financial_panic]")
     end = lambda name: f"\\nIts boom ends in a [concept_spec_{name.lower()}]"
@@ -1675,9 +1670,11 @@ def band_loc(k):
 
 # -- what moved confidence ---------------------------------------------------------------------------------
 
+# 1.4.0 Banking Strain (generate.END_MONTH): confidence a running panic and Bad Debts take at the month's end
+STRAIN = bool(tuning.get("CONF_PANIC_CUT", 0) or (leverage.ON and tuning.get("CONF_BAD_CUT", 0)))
 DRIVERS = [("boom", "spec_c_boom"), ("crash", "spec_c_crash"), ("restrain", "spec_c_restrain"), ("foreign", "spec_c_foreign"), ("world", "spec_c_world"),
            ("turmoil", "spec_c_turmoil"), ("debt", "spec_c_debt"), ("mood", "spec_c_mood"), ("drift", "spec_c_recover"), ("tight", "spec_c_tight"), ("rescue", "spec_c_rescue"), ("warend", "spec_c_warend"), ("burst", "spec_c_burst"),
-           ("caution", "spec_c_caution"), ("limit", "spec_c_limit"), ("growth", "spec_c_growth"), ("business", "spec_c_business"), ("rival", "spec_c_rival")] + ([("drop", "spec_c_drop")] if leverage.ON else [])
+           ("caution", "spec_c_caution"), ("limit", "spec_c_limit"), ("growth", "spec_c_growth"), ("business", "spec_c_business"), ("rival", "spec_c_rival")] + ([("drop", "spec_c_drop")] if leverage.ON else []) + ([("strain", "spec_c_strain")] if STRAIN else [])
 # the card's pressure chips: the mod's driver icons, vanilla ones for the rest
 _VANILLA = "gfx/interface/icons"
 DRIVER_ICONS = {k: icons.path(f"driver_{k}") for k in ("boom", "crash", "foreign", "turmoil", "tight")} | {
@@ -1695,7 +1692,7 @@ CHIP_ICONS = DRIVER_ICONS | {"panic_risk": f"{_VANILLA}/lens_toolbar_icons/unuse
 # up to the month's change and never trade places
 PRESSURES = [("goods", "boom", ("boom", "crash", "restrain", "burst", "growth")), ("abroad", "foreign", ("foreign", "world", "rival")),
              ("state", "turmoil", ("turmoil", "debt", "caution", "rescue", "warend")), ("mood", "mood", ("mood", "business", "drift")),
-             ("credit", "tight", ("tight", "limit") + (("drop",) if leverage.ON else ()))]
+             ("credit", "tight", ("tight", "limit") + (("drop",) if leverage.ON else ()) + (("strain",) if STRAIN else ()))]
 assert sorted(k for *_, ks in PRESSURES for k in ks) == sorted(k for k, _ in DRIVERS)
 
 
@@ -1753,7 +1750,7 @@ def why_lines(var, val, k):
 
 def risk_why(g, k):
     """A Booms at Risk good's nested tooltip, which has only the country in context, so one per good."""
-    return (f' SPEC_RISK_WHY_{g.upper()}: "#header [GetGoods(\'{g}\').GetName] Boom at Risk: #N -[{rounded_tenth(v(f"spec_risk_{g}"))}|1]#!#!\\n$TOOLTIP_DELIMITER$\\n'
+    return (f' SPEC_RISK_WHY_{g.upper()}: "#header [GetGoods(\'{g}\').GetName] Boom at Risk #N -[{rounded_tenth(v(f"spec_risk_{g}"))}|1]#!#!\\n$TOOLTIP_DELIMITER$\\n'
             + why_lines(lambda n: v(f"{n}_{g}"), lambda n: sv(f"{n}_{g}"), k) + '"\n')
 
 
@@ -1763,7 +1760,7 @@ def why_cond(k):
     conf =f"Divide_CFixedPoint({CONF}, {fx(k['CONF_START'])})"
     rows = [("DEPTH", "spec_depth", "Financial Districts"), ("STEADY", "spec_steady", "Manor Houses"),
             ("FIN", "spec_fin_risk", "finance technologies")]
-    out = (f' SPEC_WHY_COND: "#header [concept_spec_market_conditions]: x[{sv("spec_crash_scale")}|2]#!\\n$TOOLTIP_DELIMITER$\\n'
+    out = (f' SPEC_WHY_COND: "#header [concept_spec_market_conditions] x[{sv("spec_crash_scale")}|2]#!\\n$TOOLTIP_DELIMITER$\\n'
            f"The hotter the market, the more a [concept_spec_boom_end] costs.\\n\\n"
            f"#v x[{conf}|2]#! from our [concept_spec_market_confidence] of #v [{CONF}|0]#!"
            + "".join(f"[AddLocalizationIf(Not(EqualTo_CFixedPoint({sv(n)}, {fx(1)})), 'SPEC_WHY_COND_{key}')]" for key, n, _ in rows)
@@ -1821,7 +1818,7 @@ def business_lines():
 def war_why(n, k):
     """A war's calculator, in vanilla's breakdown form: what each of diplomacy.WAR_ROWS adds this month, and the reading
     behind it. Rows that add nothing are left out."""
-    out = (f' SPEC_WAR_WHY_{n}: "#header [concept_war] with [{P}.Var(\'spec_war{n}\').GetCountry.GetName]: [{v(f"spec_war{n}_c")}|+=2]#!\\n'
+    out = (f' SPEC_WAR_WHY_{n}: "#header [concept_war] with [{P}.Var(\'spec_war{n}\').GetCountry.GetName] [{v(f"spec_war{n}_c")}|+=2]#!\\n'
            f"$TOOLTIP_DELIMITER$\\n#N -{k['WAR_BASE']:.2f}#! from being at war"
            + "".join(f"[AddLocalizationIf({nonzero(v(f'spec_war{n}_{key}'), 0.01)}, 'SPEC_WAR_ROW_{n}_{key.upper()}')]" for key in diplomacy.WAR_ROWS)
            + f"\\n$TOOLTIP_DELIMITER$\\n#weak A single war moves [concept_spec_market_confidence] by #N {k['WAR_WORST']:g}#! to #P +{k['WAR_BEST']:g}#! a month. The first #v {diplomacy.WAR_GRACE_MONTHS}#! months, and a [concept_gdp] fall of up to #v {diplomacy.WAR_GDP_FREE:.0%}#!, cost nothing extra.#!\"\n")
@@ -1839,11 +1836,11 @@ def item_loc(goods, k):
     crash = lambda g: f"Multiply_CFixedPoint({fx(-1)}, Multiply_CFixedPoint({v(f'spec_cc_{g}')}, Divide_CFixedPoint({v('spec_c_crash')}, Min_CFixedPoint({v('spec_crash_raw')}, {fx(-0.001)}))))"
     hot = lambda g: f"And(GreaterThanOrEqualTo_CFixedPoint({v(f'spec_hype_{g}')}, {fx(k['HOT_HYPE'])}), GreaterThanOrEqualTo_CFixedPoint({boom(g)}, {fx(0.01)}))"
     lists = {
-        "BOOM": [(hot(g), f"[{gv(g)}]: #tooltippable #tooltip:[Country.GetTooltipTag],SPEC_BOOM_WHY_{g.upper()} [{boom(g)}|+=2]#!#!") for g in goods],
-        "CRASH": [(f"{P}.Var('spec_cc_{g}').IsSet", f"[{gv(g)}]: #tooltippable #tooltip:[Country.GetTooltipTag],SPEC_CRASH_WHY_{g.upper()} [{crash(g)}|+=2]#!#!") for g in goods],
+        "BOOM": [(hot(g), f"[{gv(g)}] #tooltippable #tooltip:[Country.GetTooltipTag],SPEC_BOOM_WHY_{g.upper()} [{boom(g)}|+=2]#!#!") for g in goods],
+        "CRASH": [(f"{P}.Var('spec_cc_{g}').IsSet", f"[{gv(g)}] #tooltippable #tooltip:[Country.GetTooltipTag],SPEC_CRASH_WHY_{g.upper()} [{crash(g)}|+=2]#!#!") for g in goods],
         # a restrained boom cannot end, so it is left out (SPEC_RISK_HELD_LINE counts it); each name explains its number
         "RISK": [(f"And(Not({P}.Var('spec_restrain_{g}').IsSet), GreaterThanOrEqualTo_CFixedPoint({v(f'spec_risk_{g}')}, {fx(0.5)}))",
-                  f"[{gv(g)}]: #tooltippable #tooltip:[Country.GetTooltipTag],SPEC_RISK_WHY_{g.upper()} #N -[{v(f'spec_risk_{g}')}|1]#!#!#!")
+                  f"[{gv(g)}] #tooltippable #tooltip:[Country.GetTooltipTag],SPEC_RISK_WHY_{g.upper()} #N -[{v(f'spec_risk_{g}')}|1]#!#!#!")
                  for g in goods],
     }
     out = ""
@@ -1854,10 +1851,10 @@ def item_loc(goods, k):
     out += "".join(risk_why(g, k) for g in goods) + why_cond(k)
     # the same goods' parts of this month's booms and collapses, each by its own calculator
     mult = f"Divide_CFixedPoint({v('spec_c_boom')}, Max_CFixedPoint({v('spec_boom_raw')}, {fx(0.001)}))"
-    out += "".join(f' SPEC_BOOM_WHY_{g.upper()}: "#header [{gv(g)}] Boom: [{boom(g)}|+=2]#!\\n$TOOLTIP_DELIMITER$\\n#P +{k["CONF_PER_HOT"]:g}#! for a boom\\n'
+    out += "".join(f' SPEC_BOOM_WHY_{g.upper()}: "#header [{gv(g)}] Boom [{boom(g)}|+=2]#!\\n$TOOLTIP_DELIMITER$\\n#P +{k["CONF_PER_HOT"]:g}#! for a boom\\n'
                    f'#v x[{sv(f"spec_weight_{g}")}|%0]#! from its share of our trade\\n'
                    f'#tooltippable #tooltip:[Country.GetTooltipTag],SPEC_DRIVER_BOOM_TT #v x[{mult}|2]#!#!#! from the limit and multipliers on all booms this month"\n'
-                   f' SPEC_CRASH_WHY_{g.upper()}: "#header [{gv(g)}] Boom Ending: [{crash(g)}|+=2]#!\\n$TOOLTIP_DELIMITER$\\n'
+                   f' SPEC_CRASH_WHY_{g.upper()}: "#header [{gv(g)}] Boom Ending [{crash(g)}|+=2]#!\\n$TOOLTIP_DELIMITER$\\n'
                    f'[Multiply_CFixedPoint({fx(-1)}, {v(f"spec_cc_{g}")})|+=2] from how big the boom was\\n'
                    f'{cond_row(ratio("spec_c_crash", "spec_crash_raw"))}"\n' for g in goods)
     for key in ("BOOM", "CRASH"):
@@ -1882,7 +1879,7 @@ def item_loc(goods, k):
     out += (f' SPEC_ITEM_WAR_MORE: "\\n#tooltippable #tooltip:[Country.GetTooltipTag],SPEC_WAR_MORE_TT [{v("spec_war_more")}|+=1]#!#! from our other wars"\n'
             ' SPEC_WAR_MORE_TT: "#header Other Wars#!\\n$TOOLTIP_DELIMITER$\\nEvery war beyond the first three, added together"\n')
     out += "".join(f' SPEC_ITEM_TM_{t.upper()}: "\\n#tooltippable #tooltip:[Country.GetTooltipTag],SPEC_TM_{t.upper()}_TT [{v(f"spec_tm_{t}")}|+=1]#!#! from {phrase}"\n' for t, _, phrase in kinds)
-    head = lambda t, name: f' SPEC_TM_{t.upper()}_TT: "#header {name}: [{v(f"spec_tm_{t}")}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n'
+    head = lambda t, name: f' SPEC_TM_{t.upper()}_TT: "#header {name} [{v(f"spec_tm_{t}")}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n'
     names = {t: name for t, name, _ in kinds}
     out += (head("warcap", names["warcap"]) + f'[{v("spec_war_sum")}|+=1] from all our wars\\n\\nTogether, our wars can move [concept_spec_market_confidence] by #N {k["WAR_ALL_MIN"]:g}#! to #P +{k["WAR_ALL_MAX"]:g}#! a month at most."\n'
             + head("play", names["play"]) + f'#N -{k["PLAY_TURMOIL"]:g}#! from being in a [concept_diplomatic_play]\\n$TOOLTIP_DELIMITER$\\n#weak This counts once, however many plays we are in, and stops when a [concept_war] begins.#!"\n'
@@ -2020,7 +2017,9 @@ def tabs(k):
     return out + [
         ("booms", block(header("SPEC_H_MOOD"), card) + __import__("hero").section() + block(header("SPEC_H_GOODS", "SPEC_LEVERS_RIGHT", "SPEC_LEVERS_TT"), goods_board(k))),
         # every tab the same way: large headers for its sections, folding ones only inside a section
-        ("banking", section("CHARTS", "spec_show_charts_bank", charts.lent() + charts.credit_history(), open_by_default=False)
+        # the Credit Network first: what all the credit under it comes to (credit_block.py)
+        ("banking", section("CHARTS", "spec_show_charts_bank", charts.lent() + charts.credit_history() + charts.credit_effect_history(), open_by_default=False)
+         + __import__("credit_block").section()
          + block(header("SPEC_H_POLICY", "SPEC_H_POLICY_RIGHT", "SPEC_EFFECT_GIVEN_TT", gt(v("spec_credit_given"))), policy())
          + block(header("SPEC_H_RESCUE"), panic_block() + (exch.pledge_row() if exch.ON else ""), gap=GAP)),
         ("world", exch.section() + (block(header("SPEC_H_RIVAL", "SPEC_H_RIVAL_RIGHT"), exch.rival_block())
@@ -2105,7 +2104,7 @@ def loc(k):
     panic, mania, credit_from, tight_pull, tight_from = k["PANIC"], k["MANIA"], k["CREDIT_FROM"], k["TIGHT_PULL"], k["TIGHT_FROM"]
     # the Panic Threshold as vanilla's Liberty Desire: the base, then a line a part (leverage.values' spec_pl_*)
     pl_rows = [("spec_pl_lev", "SPEC_PL_LEV"), ("spec_pl_shallow", "SPEC_PL_SHALLOW")] if leverage.ON else []
-    panic_tt = (f' SPEC_PANIC_LINE_TT: "#header Panic Threshold: [{sv("spec_panic_at")}|1]#!\\n$TOOLTIP_DELIMITER$\\n'
+    panic_tt = (f' SPEC_PANIC_LINE_TT: "#header Panic Threshold [{sv("spec_panic_at")}|1]#!\\n$TOOLTIP_DELIMITER$\\n'
                 f'A [concept_spec_financial_panic] will begin if [concept_spec_market_confidence] falls below this.\\n\\n'
                 f'#v {panic:.1f}#! base{calc.lines(pl_rows, sv)}"\n'
                 + (f' SPEC_PL_LEV: "{calc.line(sv("spec_pl_lev"), "-=1", f"[concept_spec_leverage] (#v [{sv("spec_lev")}|1]#! months)")}"\n'
@@ -2117,6 +2116,9 @@ def loc(k):
                   if exch.ON else "Each [concept_great_power]")
     # no multiplier here: the gain shown before it already counts our own Standing
     flight_more = " The higher an [concept_spec_exchange] stands, the more it receives." if exch.ON else ""
+    # 1.4.1: the contest rule was not in the concept (diplomacy.RIVALS: either side of a contest, at any Standing)
+    flight_more += (f" Two countries in an [concept_spec_exchange] contest receive each other's too, #P x{tuning.get('EXCH_RIVAL_FLIGHT', 1.5):g}#!."
+                    if exch.ON and getattr(exch, "RIVAL_ON", 0) else "")
 
     def by_tier(prefix, names=None, value=CONF):
         names = names or [t[0] for t in TIERS]
@@ -2158,7 +2160,8 @@ def loc(k):
     no_credit, no_credit_end, no_credit_tt, lev_loc, no_rescue, panic_bad, owed_lev, owed_lim = "", "", "", "", "", "", "", ""
     if leverage.ON:
         crunch = f"{P}.Var('spec_crunch').IsSet"
-        no_rescue = "\\nIt does not clear [concept_spec_bad_debts]. #v Buy Up Bad Loans#! can halve them once while they last."
+        # 1.4.1: the tuned share (was "can halve them", LEV_BAILOUT_CUT's old 0.5)
+        no_rescue = f"\\nIt does not clear [concept_spec_bad_debts]. #v Buy Up Bad Loans#! clears #v {leverage.BAILOUT_CUT:.0%}#! of them, once while they last."
         panic_bad = f"[AddLocalizationIf({crunch}, 'SPEC_PANIC_BAD_DEBTS')]"
         # Bad Debts cut lending gradually (spec_crunch_lend, a row of the rate); only past their stop do banks lend nothing
         no_credit, no_credit_end, no_credit_tt = f"SelectLocalization(Not({gt(sv('spec_crunch_lend'))}), 'SPEC_CREDIT_NO_CRUNCH', ", ")", ""
@@ -2189,13 +2192,36 @@ def loc(k):
         # with an investment bonus, each month's added risk names the investment Bad Debts take too
         step_bad_inv = (f" and #N -[Multiply_CFixedPoint({fx(round(leverage.CRUNCH_MAX / (leverage.RUIN - leverage.SAFE) * leverage.CRUNCH_INVEST * 100, 3))}, {sv('spec_nx_bad')})|1]%#! investment"
                         if leverage.SMOOTH and leverage.INV_FULL else "")
-        lev_loc = f""" SPEC_CREDIT_NO_CRUNCH: "Not lending while [concept_spec_bad_debts] are past what our [concept_spec_lending_standards] allow"
+        # 1.4.0: no Credit Boom; borrowing grows the Credit Network and costs the Carrying Cost
+        net_pct, carry_pct, normal = sv("spec_credit_net_pct"), sv("spec_lev_carry_pct"), sv("spec_normal_limit")
+        if not leverage.BOOM:
+            boom_now = " and ".join(([f"#P +[{net_pct}|1]%#! construction efficiency from our [concept_spec_credit_network]"] if leverage.NETWORK else [])
+                                    + ([f"#N -[{carry_pct}|1]%#! from the Carrying Cost"] if leverage.CARRY_ON else [])) or "Nothing"
+        bad_pts = lambda m: round(leverage.CRUNCH_MAX * leverage.crunch_stress(m) * leverage.CRUNCH_THROUGHPUT * 100, 1)
+        lev_step = (f"Each month of [concept_spec_leverage], part months included, adds {step_bonus}. Past #v {leverage.SAFE}#! months, each also brings a [concept_spec_financial_panic] #N [Divide_CFixedPoint(Subtract_CFixedPoint({sv(f'spec_panic_at_{leverage.RUIN}')}, {sv(f'spec_panic_at_{leverage.SAFE}')}), {fx(leverage.RUIN - leverage.SAFE)})|1]#! [concept_spec_market_confidence] sooner and adds #N -[Multiply_CFixedPoint({fx(round(leverage.CRUNCH_MAX / (leverage.RUIN - leverage.SAFE) * leverage.CRUNCH_THROUGHPUT * 100, 3))}, {sv('spec_nx_bad')})|1]%#! [concept_throughput]{step_bad_inv} to its [concept_spec_bad_debts]."
+                    if leverage.BOOM else
+                    ("In calm months, more [concept_spec_leverage] grows a larger [concept_spec_credit_network]. " if leverage.NETWORK else "")
+                    + f"Past #v {leverage.SAFE}#! months a [concept_spec_financial_panic] starts sooner, below #N [{sv(f'spec_panic_at_{leverage.DANGER}')}|0]#! [concept_spec_market_confidence] at #v {leverage.DANGER}#! months "
+                    f"and #N [{sv(f'spec_panic_at_{leverage.RUIN}')}|0]#! at #v {leverage.RUIN}#!, instead of #v [{sv(f'spec_panic_at_{leverage.SAFE}')}|0]#!. "
+                    f"The [concept_spec_bad_debts] it leaves grow{' steeply' if leverage.STRESS_POW > 1 else ''} with [concept_spec_leverage], to #N -{bad_pts(6):g}%#! [concept_throughput] at #v 6#! months, "
+                    f"#N -{bad_pts(9):g}%#! at #v 9#! and #N -{bad_pts(leverage.RUIN):g}%#! at #v {leverage.RUIN}#!.")
+        normal_line = (f"\\n\\nUnder Normal and Tight credit banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of it, #v [{normal}|1]#! months; "
+                       "only [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit lends all the way." if leverage.NORMAL_SHARE < 1 else "")
+        net_loc = __import__("credit_block").loc()  # the Credit block (credit_block.py)
+        net_loc += credit_ai.trait_loc()  # the financial temperament traits and the Risk Appetite lines
+        net_loc += "" if not leverage.NORMAL_SHARE < 1 else f""" SPEC_EFFECT_NORMAL_TT: "#header Normal Credit Lends Up To #v [{normal}|1]#! Months#!\\n$TOOLTIP_DELIMITER$\\nUnder Normal and Tight credit our banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of our Lending Limit of #v [{limit}|0]#! months, so a country left alone stops at moderate [concept_spec_leverage]. Only [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit lends all the way to the limit{', and the Carrying Cost rises with each month of leverage past this ceiling' if leverage.CARRY_HI and leverage.CARRY_HI_FROM < 0 else ''}."
+"""
+        strain_loc = "" if not STRAIN else f""" SPEC_DRIVER_STRAIN: "Banking Strain"
+ SPEC_DRIVER_STRAIN_TT: "#header Banking Strain [{v('spec_c_strain')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nAt the end of each month, {'a running [concept_spec_financial_panic] takes #N ' + format(tuning.get('CONF_PANIC_CUT', 0), '.1f') + '#! [concept_spec_market_confidence]' if tuning.get('CONF_PANIC_CUT', 0) else ''}{' and ' if tuning.get('CONF_PANIC_CUT', 0) and tuning.get('CONF_BAD_CUT', 0) else ''}{'[concept_spec_bad_debts] take up to #N ' + format(tuning.get('CONF_BAD_CUT', 0), '.1f') + '#!, in proportion to how much of them is felt' if tuning.get('CONF_BAD_CUT', 0) else ''}."
+"""
+        bad_reward = ("The [concept_throughput] borrowed money added fades while they last." if leverage.BOOM else "Our [concept_spec_credit_network] cannot grow while they last." if leverage.NETWORK else "")
+        lev_loc = net_loc + strain_loc + f""" SPEC_CREDIT_NO_CRUNCH: "Not lending while [concept_spec_bad_debts] are past what our [concept_spec_lending_standards] allow"
  SPEC_LEV_BAD_NOW: "\\n[concept_spec_bad_debts] cost #N -[{sv('spec_crunch_tp_pct')}|1]%#! [concept_throughput] now and clear in #v [{sv('spec_crunch_months')}|0]#! months."
  SPEC_LEV_RELIEF: "\\nWe lost land, so [concept_spec_bad_debts] count only #v [{sv('spec_lev_bad')}|1]#! months of [concept_spec_leverage]. They go back to full over #v [{sv('spec_lev_fade_sv')}|0]#! more months."
  SPEC_LEV_NOTES: "[AddLocalizationIf({crunch}, 'SPEC_LEV_BAD_NOW')][AddLocalizationIf({relief}, 'SPEC_LEV_RELIEF')]"
  SPEC_PANIC_BAD_DEBTS: "[concept_spec_bad_debts] cost #N -[{sv('spec_crunch_tp_pct')}|1]%#! [concept_throughput] now and clear in #v [{sv('spec_crunch_months')}|0]#! months. They may outlast the panic.\\n\\n"
  SPEC_DRIVER_DROP: "Panic Begins"
- SPEC_DRIVER_DROP_TT: "#header Panic Begins: [{v('spec_c_drop')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nA [concept_spec_financial_panic] that begins while [concept_spec_leverage] is high drops [concept_spec_market_confidence] straight to below #v {k['PANIC']}#!."
+ SPEC_DRIVER_DROP_TT: "#header Panic Begins [{v('spec_c_drop')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nA [concept_spec_financial_panic] that begins while [concept_spec_leverage] is high drops [concept_spec_market_confidence] straight to {'#v ' + format(leverage.panic_to(k['PANIC']), '.1f') + '#! at most' if leverage.PANIC_SET >= 0 else 'below #v ' + str(k['PANIC']) + '#!'}."
  SPEC_EFFECT_LEV: "[concept_spec_leverage]"
  SPEC_EFFECT_LEV_VALUE: "[SelectLocalization({gt(lev, leverage.SAFE)}, 'SPEC_LEV_HOT', 'SPEC_LEV_SAFE')]"
  SPEC_EFFECT_BAD: "[concept_spec_bad_debts]"
@@ -2204,16 +2230,16 @@ def loc(k):
  SPEC_EFFECT_BAD_ON: "#N -[{sv('spec_crunch_tp_pct')}|1]%#! for #v [{sv('spec_crunch_months')}|0]#! months"
  SPEC_LEV_SAFE: "#v [{lev}|1]#! months"
  SPEC_LEV_HOT: "#N [{lev}|1]#! months"
- SPEC_LEV_ADVICE_SAFE: "Up to #v {leverage.SAFE}#! months this is #P Safe#!, and a [concept_spec_financial_panic] leaves no [concept_spec_bad_debts]."
+ SPEC_LEV_ADVICE_SAFE: "Up to #v {leverage.SAFE}#! months this is #P Safe#!{', and a [concept_spec_financial_panic] leaves no [concept_spec_bad_debts]' if leverage.STRESS_FROM >= leverage.SAFE else ', as a [concept_spec_financial_panic] starts no sooner and leaves only small [concept_spec_bad_debts] past #v ' + format(leverage.STRESS_FROM, 'g') + '#! months'}."
  SPEC_LEV_ADVICE_RISKY: "Past #v {leverage.SAFE}#! months this is #N Risky#!, as a [concept_spec_financial_panic] starts sooner and leaves [concept_spec_bad_debts]."
  SPEC_LEV_ADVICE_DANGER: "Past #v {leverage.DANGER}#! months this is #N Dangerous#!, as a [concept_spec_financial_panic] starts much sooner and leaves heavy [concept_spec_bad_debts]."
- SPEC_LEV_MONTHS_TT: "#header [concept_spec_leverage]: #v [{lev}|1]#! months#!\\n$TOOLTIP_DELIMITER$\\nOur banks have lent us #v @money![{v('spec_debt')}|D]#!. Our [concept_investment_pool] takes in #v @money![{sv('spec_lev_income')}|D]#! a month.\\n$TOOLTIP_DELIMITER$\\n#weak Pool income is the highest of this month's, its yearly average and #v {leverage.INCOME_FLOOR * 100:g}%#! of [concept_gdp].#!"
- SPEC_LEV_LIMIT: "#header Lending Limit: #v [{limit}|0]#! months#!\\n$TOOLTIP_DELIMITER$\\nBanks stop lending once [concept_spec_outstanding_credit] reaches this many months of [concept_investment_pool] income.\\n\\n#v {leverage.SAFE}#! base{calc.lines(tech_rows, sv)}{exch.LIMIT_LINE}{calc.lines([('spec_pb_limit', 'SPEC_LEV_LIM_BLOC')], sv)}[AddLocalizationIf({calc.shows(lim_cap)}, 'SPEC_LEV_LIM_CAP')]"
+ SPEC_LEV_MONTHS_TT: "#header [concept_spec_leverage] #v [{lev}|1]#! months#!\\n$TOOLTIP_DELIMITER$\\nOur banks have lent us #v @money![{v('spec_debt')}|D]#!. Our [concept_investment_pool] takes in #v @money![{sv('spec_lev_income')}|D]#! a month.\\n$TOOLTIP_DELIMITER$\\n#weak Pool income is the highest of this month's, its yearly average and #v {leverage.INCOME_FLOOR * 100:g}%#! of [concept_gdp].#!"
+ SPEC_LEV_LIMIT: "#header Lending Limit#!\\n#v [{limit}|0]#! months\\n$TOOLTIP_DELIMITER$\\nBanks stop lending once [concept_spec_outstanding_credit] reaches this many months of [concept_investment_pool] income.\\n\\n#v {leverage.SAFE}#! base{calc.lines(tech_rows, sv)}{exch.LIMIT_LINE}{calc.lines([('spec_pb_limit', 'SPEC_LEV_LIM_BLOC')], sv)}[AddLocalizationIf({calc.shows(lim_cap)}, 'SPEC_LEV_LIM_CAP')]{normal_line}"
 {lim_loc} SPEC_LEV_LIM_BLOC: "{calc.line(sv('spec_pb_limit'), '+=0', 'our [concept_power_bloc]')}"
  SPEC_LEV_LIM_CAP: "{calc.line(lim_cap, '+=0', f'the ceiling of #v {leverage.RUIN}#! months')}"
- SPEC_LEV_LIMIT_KEY: "Lending Limit: #v [{limit}|0] months#!"
- SPEC_LEV_MAIN_TT: "#header [concept_spec_leverage]: $SPEC_EFFECT_LEV_VALUE$#!\\n$TOOLTIP_DELIMITER$\\nOur banks have lent us {months_tt} of [concept_investment_pool] income. [SelectLocalization({gt(lev, leverage.DANGER)}, 'SPEC_LEV_ADVICE_DANGER', SelectLocalization({gt(lev, leverage.SAFE)}, 'SPEC_LEV_ADVICE_RISKY', 'SPEC_LEV_ADVICE_SAFE'))]\\n\\n{boom_now} from borrowed money[AddLocalizationIf({calc.shows(sv('spec_pl_lev'))}, 'SPEC_LEV_PL')][AddLocalizationIf({calc.shows(sv('spec_crunch_tp_if_pct'))}, 'SPEC_LEV_IF_PANIC_LINE')][AddLocalizationIf(Or({crunch}, {relief}), 'SPEC_LEV_NOTES')]\\n\\n$SPEC_LEV_STEP$\\n$TOOLTIP_DELIMITER$\\nBanks lend up to our Lending Limit of #v #tooltippable #tooltip:[Country.GetTooltipTag],SPEC_LEV_LIMIT [{limit}|0] months#!#!#!."
- SPEC_LEV_STEP: "Each month of [concept_spec_leverage], part months included, adds {step_bonus}. Past #v {leverage.SAFE}#! months, each also brings a [concept_spec_financial_panic] #N [Divide_CFixedPoint(Subtract_CFixedPoint({sv(f'spec_panic_at_{leverage.RUIN}')}, {sv(f'spec_panic_at_{leverage.SAFE}')}), {fx(leverage.RUIN - leverage.SAFE)})|1]#! [concept_spec_market_confidence] sooner and adds #N -[Multiply_CFixedPoint({fx(round(leverage.CRUNCH_MAX / (leverage.RUIN - leverage.SAFE) * leverage.CRUNCH_THROUGHPUT * 100, 3))}, {sv('spec_nx_bad')})|1]%#! [concept_throughput]{step_bad_inv} to its [concept_spec_bad_debts]."
+ SPEC_LEV_LIMIT_KEY: "Lending Limit #v [{limit}|0] months#!"
+ SPEC_LEV_MAIN_TT: "#header [concept_spec_leverage]#!\\n$SPEC_EFFECT_LEV_VALUE$\\n$TOOLTIP_DELIMITER$\\nOur banks have lent us {months_tt} of [concept_investment_pool] income. [SelectLocalization({gt(lev, leverage.DANGER)}, 'SPEC_LEV_ADVICE_DANGER', SelectLocalization({gt(lev, leverage.SAFE)}, 'SPEC_LEV_ADVICE_RISKY', 'SPEC_LEV_ADVICE_SAFE'))]\\n\\n{boom_now} from borrowed money[AddLocalizationIf({calc.shows(sv('spec_pl_lev'))}, 'SPEC_LEV_PL')][AddLocalizationIf({calc.shows(sv('spec_crunch_tp_if_pct'))}, 'SPEC_LEV_IF_PANIC_LINE')][AddLocalizationIf(Or({crunch}, {relief}), 'SPEC_LEV_NOTES')]\\n\\n$SPEC_LEV_STEP$\\n$TOOLTIP_DELIMITER$\\nBanks lend up to our Lending Limit of #v #tooltippable #tooltip:[Country.GetTooltipTag],SPEC_LEV_LIMIT [{limit}|0] months#!#!#!.{"$SPEC_FIN_OURS_LINE$" if credit_ai.AI_PERSONAS else ""}"
+ SPEC_LEV_STEP: "{lev_step}"
  SPEC_LEV_PL: "\\n#N +[{sv('spec_pl_lev')}|1]#! Panic Threshold, so a panic starts sooner"
  SPEC_LEV_IF_PANIC_LINE: "\\n#N -[{sv('spec_crunch_tp_if_pct')}|1]%#! [concept_throughput] and #N -[{inv_if}|1]%#! investment from [concept_spec_bad_debts], if a panic began now"
  SPEC_LEV_IF_PANIC: "A [concept_spec_financial_panic] now would leave [concept_spec_bad_debts] of #N -[{sv('spec_crunch_tp_if_pct')}|1]%#! [concept_throughput] and #N -[{inv_if}|1]%#! investment."
@@ -2222,7 +2248,7 @@ def loc(k):
         # each rung of the credit ladder: what it allows at its top, what unlocks it, and whether the country is on it
         edges = (0, *leverage.LADDER)
         rungs = list(zip(edges, edges[1:]))
-        stress = lambda m: min(max((m - leverage.SAFE) / (leverage.RUIN - leverage.SAFE), 0), 1)
+        stress = leverage.crunch_stress  # Bad Debts' stress at m months (1.4.0: from LEV_STRESS_FROM, to LEV_STRESS_POW)
         # throughput %, or investment's, times the Exchange's specialities as leverage.spec_crunch_if multiplies them
         # (a bubble's burst adds its own, shown on the Bubble Risk chip)
         bad_at = lambda m, per=leverage.CRUNCH_THROUGHPUT: f"[Multiply_CFixedPoint({fx(round(leverage.CRUNCH_MAX * stress(m) * per * 100, 3))}, {sv('spec_nx_bad')})|1]"
@@ -2238,17 +2264,23 @@ def loc(k):
             # (tenths of a percent, and under SMOOTH the investment beside the throughput)
             rng = lambda full: (f"#P +{round(leverage.boom_pct(lo, full), 1):g}%#! to " if lo else "up to ") + f"#P +{round(leverage.boom_pct(hi, full), 1):g}%#!"
             boom = " and ".join(f"{rng(full)} {w}" for full, w in ((None, "[concept_throughput]"), (leverage.INV_FULL if leverage.SMOOTH else 0, "investment")) if full is None or full)
-            risk = (" A [concept_spec_financial_panic] leaves no [concept_spec_bad_debts]." if hi <= leverage.SAFE else
+            if not leverage.BOOM:  # 1.4.0: what the Credit Network grows toward across the section (in calm months)
+                net_to = lambda m: leverage.piecewise_at(m) * 100
+                boom = ((f"a [concept_spec_credit_network] growing toward #P +{net_to(lo):.1f}%#! to #P +{net_to(hi):.1f}%#! construction efficiency" if net_to(lo) >= 0.05 else
+                         f"a [concept_spec_credit_network] growing toward at most #P +{net_to(hi):.1f}%#! construction efficiency") if leverage.NETWORK else "nothing")
+            risk = (" A [concept_spec_financial_panic] leaves no [concept_spec_bad_debts]." if hi <= leverage.SAFE and not stress(hi) else
+                    f" A [concept_spec_financial_panic] starts no sooner, and leaves small [concept_spec_bad_debts], up to #N -{bad_at(hi)}%#! [concept_throughput]." if hi <= leverage.SAFE else
                     f" By #v {hi}#! months, a [concept_spec_financial_panic] starts below #N [{sv(f'spec_panic_at_{hi}')}|0]#! [concept_spec_market_confidence] instead of #v {safe_at}#!, "
                     f"and leaves [concept_spec_bad_debts] costing up to #N -{bad_at(hi)}%#! [concept_throughput], #N -{bad_at(hi, leverage.CRUNCH_INVEST)}%#! investment and #N -{bad_at(hi, leverage.CRUNCH_BUILD)}%#! construction efficiency.")
             lev_loc += f""" SPEC_LEV_TIER_{i}_TT: "#header {lo} to {hi} Months, {zone(hi)}#!\\n$TOOLTIP_DELIMITER$\\n{unlock[i]}\\n\\nAcross these months, borrowed money adds {boom}.{risk}"
 """
         lev_loc += f""" SPEC_BAILOUT: "Buy Up Bad Loans"
  SPEC_BAILOUT_TT: "#header Buy Up Bad Loans#!\\n$TOOLTIP_DELIMITER$\\nThe state buys up the banks' bad loans and takes the loss itself.\\n\\n[GetScriptedGui('spec_sgui_bailout').BuildTooltip(GuiScope.SetRoot({P}).End)]"
- SPEC_BAD_SCALE: "[concept_spec_bad_debts] come from a [concept_spec_financial_panic] that starts with more than #v {leverage.SAFE}#! months of [concept_spec_leverage], worse the more months, or from a bubble of [concept_spec_speculative_excess] that bursts for more than our [concept_spec_market_confidence]. Banks lend less the more there are, and nothing past #v [{sv('spec_crunch_stop')}|0]#! at our [concept_spec_lending_standards]."
+ SPEC_BAD_SCALE: "[concept_spec_bad_debts] come from a [concept_spec_financial_panic] that starts with more than #v {leverage.STRESS_FROM:g}#! months of [concept_spec_leverage], worse the more months, or from a bubble of [concept_spec_speculative_excess] that bursts for more than our [concept_spec_market_confidence]. Banks lend less the more there are, and nothing past #v [{sv('spec_crunch_stop')}|0]#! at our [concept_spec_lending_standards]."
+ SPEC_BAD_SCALE_END: "#low most #N -[Multiply_CFixedPoint({fx(round(leverage.CRUNCH_MAX * leverage.CRUNCH_THROUGHPUT * 100, 2))}, {sv('spec_impact')})|1]%#!#!"
  SPEC_BAD_BUILDING: "\\nStill growing by #N {leverage.CRUNCH_RAMP * leverage.CRUNCH_THROUGHPUT * 100:g}%#! a month, to #N -[{sv('spec_crunch_tp_full_pct')}|1]%#!"
- SPEC_EFFECT_BAD_TT: "#header [concept_spec_bad_debts]: #N -[{sv('spec_crunch_tp_pct')}|1]%#!#!\\n$TOOLTIP_DELIMITER$\\nOur banks' bad loans clear in #v [{sv('spec_crunch_months')}|0]#! months. Until then, banks lend #N [{sv('spec_crunch_lend_cut')}|0]%#! less, and nothing past #v [{sv('spec_crunch_stop')}|0]#!.\\n\\n#N -[{sv('spec_crunch_tp_pct')}|1]%#! [concept_throughput]\\n#N -[{sv('spec_crunch_invest_pct')}|0]%#! investment\\n#N -[{sv('spec_crunch_build_pct')}|0]%#! construction efficiency[AddLocalizationIf({gt(sv('spec_crunch_left'))}, 'SPEC_BAD_BUILDING')]\\n$TOOLTIP_DELIMITER$\\nOnce felt in full, they shrink by #v {leverage.CRUNCH_FADE * leverage.CRUNCH_THROUGHPUT * 100:g}%#! [concept_throughput] a month, or #v {leverage.CRUNCH_FADE_TIGHT * leverage.CRUNCH_THROUGHPUT * 100:g}%#! under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')]. The [concept_throughput] borrowed money added fades while they last. #v Buy Up Bad Loans#! clears {leverage.BAILOUT_CUT:.0%} of them, once."
- SPEC_EFFECT_BAD_NONE_TT: "#header [concept_spec_bad_debts]: #P None#!#!\\n$TOOLTIP_DELIMITER$\\n[SelectLocalization({calc.shows(sv('spec_crunch_tp_if_pct'))}, 'SPEC_BAD_IF', 'SPEC_BAD_IF_NONE')]\\n$TOOLTIP_DELIMITER$\\n$SPEC_BAD_SCALE$"
+ SPEC_EFFECT_BAD_TT: "#header [concept_spec_bad_debts]#!\\nClearing in #v [{sv('spec_crunch_months')}|0]#! months\\n$TOOLTIP_DELIMITER$\\nUntil our banks' bad loans clear, they lend #N [{sv('spec_crunch_lend_cut')}|0]%#! less, and nothing past #v [{sv('spec_crunch_stop')}|0]#!.\\n\\n#N -[{sv('spec_crunch_tp_pct')}|1]%#! [concept_throughput]\\n#N -[{sv('spec_crunch_invest_pct')}|0]%#! investment\\n#N -[{sv('spec_crunch_build_pct')}|0]%#! construction efficiency[AddLocalizationIf({gt(sv('spec_crunch_left'))}, 'SPEC_BAD_BUILDING')]\\n$TOOLTIP_DELIMITER$\\nOnce felt in full, they shrink by #v {leverage.CRUNCH_FADE * leverage.CRUNCH_THROUGHPUT * 100:g}%#! [concept_throughput] a month, or #v {leverage.CRUNCH_FADE_TIGHT * leverage.CRUNCH_THROUGHPUT * 100:g}%#! under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')]. {bad_reward} #v Buy Up Bad Loans#! clears {leverage.BAILOUT_CUT:.0%} of them, once."
+ SPEC_EFFECT_BAD_NONE_TT: "#header [concept_spec_bad_debts] #P None#!#!\\n$TOOLTIP_DELIMITER$\\n[SelectLocalization({calc.shows(sv('spec_crunch_tp_if_pct'))}, 'SPEC_BAD_IF', 'SPEC_BAD_IF_NONE')]\\n$TOOLTIP_DELIMITER$\\n$SPEC_BAD_SCALE$"
  SPEC_BAD_IF: "$SPEC_LEV_IF_PANIC$\\n\\n#N -[{bad_lev}|1]%#! from [concept_spec_leverage] (#v [{sv('spec_lev_bad')}|1]#! months)#indent_newline:3 [AddLocalizationIf({not1('spec_nx_bad')}, 'SPEC_BAD_IF_NX')]#!"
  SPEC_BAD_IF_NX: "\\n#v x[{sv('spec_nx_bad')}|2]#! from our [concept_spec_exchange]'s specialities"
  SPEC_EFFECT_LEV_TT: "$SPEC_LEV_MAIN_TT$"
@@ -2288,6 +2320,13 @@ def loc(k):
     claw_share = sv("spec_claw_share") if leverage.ON else fx(1)
     # confidence's recovery (generate's spec_conf_recover): our Exchange's trust scales it (centres.RECOVER_REF)
     drift_trust = f"[AddLocalizationIf({not1('spec_exch_recover')}, 'SPEC_DRIFT_TRUST')]" if exch.RECOVER_REF else ""
+    # the refit's shares of the drift: a slump, euphoria, a panic's aftermath (generate.CONF_RECOVER_LOW, EUPHORIA_*, AFTER_*)
+    drift_shares = "".join(f"[AddLocalizationIf({not1(n)}, 'SPEC_DRIFT_{n[13:].upper()}')]" for n in ('spec_recover_low', 'spec_recover_euphoria', 'spec_recover_after'))
+    # euphoria (generate.EUPHORIA_*): the gauge's line while it is on
+    euph = k["EUPHORIA_BOOM"] != 1 or k["EUPHORIA_DRIFT"] != 1
+    euphoria_on = f"[AddLocalizationIf({gt(sv('spec_euphoria'))}, 'SPEC_EUPHORIA_LINE')]" if euph else ""
+    euphoria_loc = (f' SPEC_EUPHORIA_LINE: "\\nIn the euphoria above #v {k["EUPHORIA_FROM"]:g}#!, booms lift it '
+                    f'#P x{k["EUPHORIA_BOOM"]:g}#! as much and it drifts back down more slowly."\n') if euph else ""
     claw_note = (f"The most a panic can take is #v {k['CLAW_FLOOR']:.0%}#! of the pool at low [concept_spec_leverage], "
                  f"rising to all of it at #v {leverage.DANGER}#! months. " if leverage.ON else "")
     tight = f"EqualTo_CFixedPoint({STANCE}, {fx(-1)})"
@@ -2298,9 +2337,9 @@ def loc(k):
 """ for (t, *_), n in zip(TIERS, BAND_NAMES))
     # each band's effect (BAND_INVEST, BAND_RATE), for the tier tooltips and the gauge tooltip
     def invest(m, r, tr):
-        out = f"\\nInvestment by {pops}: #{'P +' if m > 0 else 'N -'}{abs(m):.0%}#!" if m else ""
-        out += f"\\n[concept_loans] interest rate: #{'N +' if r > 0 else 'P -'}{abs(r):.0%}#!" if r else ""
-        return out + (f"\\nTraded Quantity: #{'P +' if tr > 0 else 'N -'}{abs(tr):.0%}#!" if tr else "")
+        out = f"\\nInvestment by {pops} #{'P +' if m > 0 else 'N -'}{abs(m):.0%}#!" if m else ""
+        out += f"\\n[concept_loans] interest rate #{'N +' if r > 0 else 'P -'}{abs(r):.0%}#!" if r else ""
+        return out + (f"\\nTraded Quantity #{'P +' if tr > 0 else 'N -'}{abs(tr):.0%}#!" if tr else "")
 
     # the gauge tooltip, laid out as vanilla's value tooltips: INFAMY_TOOLTIP's header (name: level (value)),
     # CULTURE_POPULATION_CHANGE's "Monthly Change", CULTURAL_FERVOR_FROM_*'s "+1 from X" rows and
@@ -2328,7 +2367,7 @@ def loc(k):
     mood_company_delta = f"Subtract_CFixedPoint({v('spec_mood_shift')}, {v('spec_mood_random')})"
     mood_company = f"[AddLocalizationIf({gt(mood_company_delta)}, 'SPEC_MOOD_COMPANY')]"
     cooldown = v("spec_panic_cooldown")
-    rescued = gt(sv("spec_rescued_value"))
+    rescued = gt(sv("spec_eased_value"))  # the penalties are halved: a rescue, not a suspended Bank Act
     member = "[AddLocalizationIf(Not(ObjectsEqual(Country.Self, Country.GetCapital.GetMarket.GetOwner)), 'SPEC_CARD_MEMBER')]"
     # the stance tooltips: on the current level nothing, on the others the 6-month lock
     # an option that cannot be chosen says why (the button's BuildTooltip: a missing technology or the cooldown); only
@@ -2345,7 +2384,7 @@ def loc(k):
     chips = "".join(
         f' SPEC_CHIP_{n}: "[SelectLocalization({nonzero(v(f"spec_p{n}"), 0.05)}, \'SPEC_CHIP_{n}_V\', \'SPEC_CHIP_ZERO\')]"\n'
         f' SPEC_CHIP_{n}_V: "[{rounded_tenth(v(f"spec_p{n}"))}|+=1]"\n'
-        f' SPEC_CHIP_{n}_TT: "#header $SPEC_PRESSURE_{name.upper()}$: [{v(f"spec_p{n}")}|+=2]#!\\n$TOOLTIP_DELIMITER$'
+        f' SPEC_CHIP_{n}_TT: "#header $SPEC_PRESSURE_{name.upper()}$ [{v(f"spec_p{n}")}|+=2]#!\\n$TOOLTIP_DELIMITER$'
         + "".join(f"[AddLocalizationIf({nonzero(v(var[k]), PRESSURE_STEP)}, 'SPEC_CHIP_ROW_{k.upper()}')]"
                   + (f"[AddLocalizationIf({nonzero(v(var[k]))}, 'SPEC_ITEMS_{k.upper()}')]" if k in ITEMS else "") for k in keys)
         + f"[AddLocalizationIf(Not({any_of([nonzero(v(var[k]), PRESSURE_STEP) for k in keys])}), 'SPEC_CHIP_NONE')]" + '"\n'
@@ -2353,11 +2392,11 @@ def loc(k):
     chips += ' SPEC_CHIP_NONE: "\\nNo change this month."\n'
     # Speculative Excess as vanilla's Liberty Desire: next month's change, a cause a line (journal.excess_calc, calc.py)
     xs_rows = __import__("journal").excess_calc(k)[1]
-    xs = (f' SPEC_XS_TT: "#header [concept_spec_speculative_excess]: [{XS}|0]#!\\n$TOOLTIP_DELIMITER$\\n'
+    xs = (f' SPEC_XS_TT: "#header [concept_spec_speculative_excess] [{XS}|0]#!\\n$TOOLTIP_DELIMITER$\\n'
           f"[SelectLocalization({gt(sv('spec_has_stock_exchange'))}, SelectLocalization({calc.shows(sv('spec_xs_next'))}, "
           f"'SPEC_XS_TT_NEXT', 'SPEC_XS_TT_IDLE'), 'SPEC_XS_BAR_OFF')]"
           f"[AddLocalizationIf({P}.Var('spec_heat').IsSet, 'SPEC_XS_TT_RISK')]\"\n"
-          f' SPEC_XS_TT_NEXT: "Expected next month: [{sv("spec_xs_next")}|-=1]#indent_newline:3 {calc.lines([(n, key + "_LINE") for n, key, _ in xs_rows], sv)}#!"\n'
+          f' SPEC_XS_TT_NEXT: "Expected next month [{sv("spec_xs_next")}|-=1]#indent_newline:3 {calc.lines([(n, key + "_LINE") for n, key, _ in xs_rows], sv)}#!"\n'
           # the whole life of a bubble, since none is building to show it (2026-11-20: the top end was only told once one was)
           f' SPEC_XS_TT_IDLE: "It grows each month [concept_spec_market_confidence] is #v [{sv("spec_heat_from")}|0]#! or more, faster the higher it is. '
           f'Below that it shrinks by #v {1 - k["HEAT_COOL"]:.0%}#! a month, or #v {1 - k["HEAT_COOL_TIGHT"]:.0%}#! under a '
@@ -2392,11 +2431,11 @@ def loc(k):
     conf_next = f"Max_CFixedPoint(Min_CFixedPoint(Add_CFixedPoint({pre}, Select_CFixedPoint({tight}, {pull}, {fx(0)})), {fx(100)}), {fx(0)})"
     conf_move = f"Subtract_CFixedPoint({conf_next}, {CONF})"
     return f""" SPEC_OFF: "Investors do not speculate under the current $ECONOMIC_SYSTEM_GC_LINK$."
- SPEC_CONF_LINE: "[concept_spec_market_confidence]: #v [{SHOWN}|0]#![SelectLocalization({nonzero(v('spec_c_total'))}, 'SPEC_CONF_CHANGE', 'SPEC_CONF_NO_CHANGE')]"
+ SPEC_CONF_LINE: "[concept_spec_market_confidence] #v [{SHOWN}|0]#![SelectLocalization({nonzero(v('spec_c_total'))}, 'SPEC_CONF_CHANGE', 'SPEC_CONF_NO_CHANGE')]"
  SPEC_CONF_CHANGE: " ([{v('spec_c_total')}|+=1])"
  SPEC_CONF_NO_CHANGE: ""
  SPEC_CARD_CHANGE_TT: "$SPEC_GAUGE_HEAD$\\n$SPEC_GAUGE_CHANGE$\\n$SPEC_CONF_FORECAST${member}"
- SPEC_CONF_FORECAST: "Expected next month: [{conf_move}|+=1]\\n#weak One-off events and swings in mood are left out#!"
+ SPEC_CONF_FORECAST: "Expected next month [{conf_move}|+=1]\\n#weak One-off events and swings in mood are left out#!"
  SPEC_CARD_MEMBER: "\\n\\nThis is the [concept_spec_market_confidence] of #v [Country.GetName]#!. Each [concept_country] in the [concept_market] has its own."
  SPEC_CARD_RING_TT: "[SelectLocalization({IN_PANIC}, 'SPEC_PANIC_TT', 'SPEC_GAUGE_TT')]"
  SPEC_CARD_BAR_TT: "$SPEC_CARD_RING_TT$[AddLocalizationIf({RISKS_SHOWN}, 'SPEC_RISK_FALL_ADD')]"
@@ -2413,9 +2452,9 @@ def loc(k):
  SPEC_TOP_LEV_HIST: "$concept_spec_leverage$"
  SPEC_CARD_MONTH: "month"
  SPEC_CARD_MONTHS: "months"
-{driver_rows()} SPEC_GAUGE_TT: "$SPEC_GAUGE_HEAD$\\n$SPEC_GAUGE_CHANGE$\\n$SPEC_CONF_FORECAST$\\n$TOOLTIP_DELIMITER$\\n#title Effects:#!#indent_newline:3 \\n[{by_tier('SPEC_GAUGE_FX', state_names)}]\\n$SPEC_GAUGE_LEND$$SPEC_DEPTH_LINE$#!\\n\\n[{by_tier('SPEC_GAUGE_NEXT', state_names)}]{member}"
- SPEC_GAUGE_HEAD: "#header [concept_spec_market_confidence]: #bold $SPEC_STATE_TITLE$#! (#v [{CONF}|0]#!)#!"
- SPEC_GAUGE_CHANGE: "Monthly Change: [{v('spec_c_total')}|+=1]#indent_newline:3 $SPEC_GAUGE_ROWS$#!"
+{euphoria_loc}{driver_rows()} SPEC_GAUGE_TT: "$SPEC_GAUGE_HEAD$\\n$SPEC_GAUGE_CHANGE$\\n$SPEC_CONF_FORECAST$\\n$TOOLTIP_DELIMITER$\\n#title Effects#!#indent_newline:3 \\n[{by_tier('SPEC_GAUGE_FX', state_names)}]{euphoria_on}\\n$SPEC_GAUGE_LEND$$SPEC_DEPTH_LINE$#!\\n\\n[{by_tier('SPEC_GAUGE_NEXT', state_names)}]{member}"
+ SPEC_GAUGE_HEAD: "#header [concept_spec_market_confidence] #bold $SPEC_STATE_TITLE$#! (#v [{CONF}|0]#!)#!"
+ SPEC_GAUGE_CHANGE: "Monthly Change [{v('spec_c_total')}|+=1]#indent_newline:3 $SPEC_GAUGE_ROWS$#!"
  SPEC_GAUGE_LEND: "[SelectLocalization({IN_PANIC}, 'SPEC_GAUGE_LEND_PANIC', {no_credit.replace('SPEC_CREDIT_NO_CRUNCH', 'SPEC_GAUGE_LEND_BAD')}SelectLocalization({ld_crash}, 'SPEC_GAUGE_LEND_CRASH', SelectLocalization({tight}, 'SPEC_GAUGE_LEND_TIGHT', SelectLocalization(Not({gt(CONF, credit_from)}), 'SPEC_GAUGE_LEND_ABOVE', SelectLocalization(LessThan_CFixedPoint({CONF}, {sv('spec_panic_at')}), 'SPEC_GAUGE_LEND_LINE', SelectLocalization(Not({gt(sv('spec_credit_room'))}), 'SPEC_GAUGE_LEND_LIMIT', 'SPEC_GAUGE_LENDING'))))){no_credit_end})]"
  SPEC_GAUGE_LEND_LINE: "Banks do not lend below the Panic Threshold."
  SPEC_GAUGE_LEND_LIMIT: "Banks do not lend past our Lending Limit."
@@ -2428,7 +2467,7 @@ def loc(k):
  SPEC_DATE_ZERO: "0"
  SPEC_DATE_MAY: "May"
  SPEC_PRESSURES: "Pressures"
- SPEC_PRESSURES_TT: "#header Pressures: [SelectLocalization({nonzero(v('spec_c_total'))}, 'SPEC_PRESSURES_SUM', 'SPEC_CHIP_ZERO')]#!\\n$TOOLTIP_DELIMITER$\\nThe groups below show what moved our [concept_spec_market_confidence] this month.\\n\\n#instruction Hover over a group to see its causes#!"
+ SPEC_PRESSURES_TT: "#header Pressures [SelectLocalization({nonzero(v('spec_c_total'))}, 'SPEC_PRESSURES_SUM', 'SPEC_CHIP_ZERO')]#!\\n$TOOLTIP_DELIMITER$\\nThe groups below show what moved our [concept_spec_market_confidence] this month.\\n\\n#instruction Hover over a group to see its causes#!"
  SPEC_PRESSURES_SUM: "[{v('spec_c_total')}|+=1]"
  SPEC_CHIP_ZERO: "#v 0.0#!"
  SPEC_PRESSURE_GOODS: "Economy"
@@ -2436,17 +2475,17 @@ def loc(k):
  SPEC_PRESSURE_STATE: "War and Government"
  SPEC_PRESSURE_MOOD: "Investor Mood"
  SPEC_PRESSURE_CREDIT: "Credit"
-{chips} SPEC_DOWNSIDE_TT: "#header Booms at Risk: #N -[{BAR_GAP}|1]#!#!\\n$TOOLTIP_DELIMITER$\\nIf our boom in #v [{P}.Var('spec_risk_top_good').GetGoods.GetName]#! ended now, [concept_spec_market_confidence] would fall by #N [{BAR_GAP}|1]#!.\\n\\n#v [{v('spec_n_risk')}|0]#! of our booms could end. If all of them ended at once, [concept_spec_market_confidence] would fall to #v [{BAR_FLOOR}|1]#! (#v [{by_tier('SPEC_TIER', value=BAR_FLOOR)}]#!).[AddLocalizationIf({gt(v('spec_n_held'))}, 'SPEC_RISK_HELD_LINE')]\\n$TOOLTIP_DELIMITER$\\n#title By Good:#!#indent_newline:3 $SPEC_ITEMS_RISK$#![AddLocalizationIf({market_visual.mt.gt(v('spec_heat_collapse'), market_visual.SHOWN)}, 'SPEC_RISK_SHARE')]"
+{chips} SPEC_DOWNSIDE_TT: "#header Booms at Risk #N -[{BAR_GAP}|1]#!#!\\n$TOOLTIP_DELIMITER$\\nIf our boom in #v [{P}.Var('spec_risk_top_good').GetGoods.GetName]#! ended now, [concept_spec_market_confidence] would fall by #N [{BAR_GAP}|1]#!.\\n\\n#v [{v('spec_n_risk')}|0]#! of our booms could end. If all of them ended at once, [concept_spec_market_confidence] would fall to #v [{BAR_FLOOR}|1]#! (#v [{by_tier('SPEC_TIER', value=BAR_FLOOR)}]#!).[AddLocalizationIf({gt(v('spec_n_held'))}, 'SPEC_RISK_HELD_LINE')]\\n$TOOLTIP_DELIMITER$\\n#title By Good#!#indent_newline:3 $SPEC_ITEMS_RISK$#![AddLocalizationIf({market_visual.mt.gt(v('spec_heat_collapse'), market_visual.SHOWN)}, 'SPEC_RISK_SHARE')]"
  SPEC_RISKS: "Risks"
 {needs_loc(k)} SPEC_XS: "Excess"
  SPEC_XS_BAR_OFF: "Needs [GetTechnology('stock_exchange').GetName]"
 {xs} SPEC_HISTORY: "History"
  SPEC_HISTORY_TT: "#header Market Confidence History#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_market_confidence] over the last #v {HISTORY}#! months, with the newest on the right.\\n\\nBars are #v gold#! above #v {HIST_MID}#! and #v blue#! below it. They turn #N red#! when the market is #v {BAND_NAMES[0]}#!, below #v {TIERS[0][2]}#!, or in #v {BAND_NAMES[-1]}#!, above #v {TIERS[-1][1]}#!."
 {"".join(f""" SPEC_HIST_{n}_TT: "[SelectLocalization({P}.Var('spec_hist{n}').IsSet, 'SPEC_HIST_{n}_ON', 'SPEC_HIST_NONE')]"
- SPEC_HIST_{n}_ON: "#header {'This Month' if n == 1 else 'Last Month' if n == 2 else f'{n - 1} Months Ago'}#!\\n[concept_spec_market_confidence]: #v [{v(f'spec_hist{n}')}|0]#! ([{by_tier('SPEC_TIER', value=v(f'spec_hist{n}'))}])"
+ SPEC_HIST_{n}_ON: "#header {'This Month' if n == 1 else 'Last Month' if n == 2 else f'{n - 1} Months Ago'}#!\\n[concept_spec_market_confidence] #v [{v(f'spec_hist{n}')}|0]#! ([{by_tier('SPEC_TIER', value=v(f'spec_hist{n}'))}])"
 """ for n in range(1, HISTORY + 1))} SPEC_HIST_NONE: "No record for this month yet."
  SPEC_RISKS_TT: "[SelectLocalization({RISKS_SHOWN}, 'SPEC_RISKS_ON', 'SPEC_RISKS_NONE')]"
- SPEC_RISKS_ON: "#header Risks: #N -[{RISK_SUM}|1]#!#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_RISK_FALL$:#indent_newline:3 {''.join(f"[AddLocalizationIf({shows}, 'SPEC_RISKS_{name}')]" for name, shows, _ in RISK_PARTS)}#!\\n$TOOLTIP_DELIMITER$\\n#weak War and Default Risk count one month#!\\n#instruction Hover over each one to see what is behind it#!"
+ SPEC_RISKS_ON: "#header Risks #N -[{RISK_SUM}|1]#!#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_RISK_FALL$#indent_newline:3 {''.join(f"[AddLocalizationIf({shows}, 'SPEC_RISKS_{name}')]" for name, shows, _ in RISK_PARTS)}#!\\n$TOOLTIP_DELIMITER$\\n#weak War and Default Risk count one month#!\\n#instruction Hover over each one to see what is behind it#!"
 {''.join(f''' SPEC_RISKS_{name}: "\\n#N -[{cost}|1]#! from {label}"
 ''' for (name, _, cost), label in zip(RISK_PARTS, ("Booms at Risk", "Panic Risk", "War Risk", "Default Risk", "Bubble Risk")))} SPEC_RISKS_NONE: "#header Risks#!\\n$TOOLTIP_DELIMITER$\\nNothing threatens our [concept_spec_market_confidence] right now. Each risk shows here as it appears."
  SPEC_RISK_1: "[SelectLocalization({BAR_RISK}, 'SPEC_RISK_1_V', 'SPEC_CHIP_ZERO')]"
@@ -2464,7 +2503,7 @@ def loc(k):
  SPEC_RISK_3: "[SelectLocalization({WAR_RISK}, 'SPEC_RISK_3_V', 'SPEC_CHIP_ZERO')]"
  SPEC_RISK_3_V: "#N -[{rounded_tenth(v('spec_war_risk'))}|1]#!"
  SPEC_RISK_3_TT: "[SelectLocalization({WAR_RISK}, 'SPEC_RISK_3_ON', 'SPEC_RISK_3_NONE')]"
- SPEC_RISK_3_ON: "#header War Risk: #N -[{v('spec_war_risk')}|1]#!#!\\n$TOOLTIP_DELIMITER$\\nIf our [concept_diplomatic_play] became a war, [concept_spec_war_news] would take about this much more [concept_spec_market_confidence] each month than the play does now:{''.join(f"[AddLocalizationIf({P}.Var('spec_wr{n}').IsSet, 'SPEC_ITEM_WR_{n}')]" for n in range(1, 4))}[AddLocalizationIf({P}.Var('spec_wr_play').IsSet, 'SPEC_WR_PLAY')]\\n$TOOLTIP_DELIMITER$\\n#weak How the war goes decides its real cost, from #N {k['WAR_WORST']:g}#! to #P +{k['WAR_BEST']:g}#! a month#!"
+ SPEC_RISK_3_ON: "#header War Risk #N -[{v('spec_war_risk')}|1]#!#!\\n$TOOLTIP_DELIMITER$\\nIf our [concept_diplomatic_play] became a war, [concept_spec_war_news] would take about this much more [concept_spec_market_confidence] each month than the play does now{''.join(f"[AddLocalizationIf({P}.Var('spec_wr{n}').IsSet, 'SPEC_ITEM_WR_{n}')]" for n in range(1, 4))}[AddLocalizationIf({P}.Var('spec_wr_play').IsSet, 'SPEC_WR_PLAY')]\\n$TOOLTIP_DELIMITER$\\n#weak How the war goes decides its real cost, from #N {k['WAR_WORST']:g}#! to #P +{k['WAR_BEST']:g}#! a month#!"
  SPEC_WR_PLAY: "\\n\\n#P +{k['PLAY_TURMOIL']:.2f}#! from the play's own cost, which stops once war begins"
 {''.join(f""" SPEC_ITEM_WR_{n}: "\\n\\n#N -[{v(f'spec_wrc{n}')}|2]#! from a war against #v [{P}.Var('spec_wr{n}').GetCountry.GetName]#!#indent_newline:3 \\n#N -{k['WAR_BASE']:.2f}#! from any war\\n#N -[{share_sq(f'spec_wra{n}', k['WAR_RISK_ARMY'])}|2]#! from their side's #v [{v(f'spec_wra{n}')}|%0]#! of the armies\\n#N -[{share_sq(f'spec_wrs{n}', k['WAR_RISK_NAVY'])}|2]#! from their side's #v [{v(f'spec_wrs{n}')}|%0]#! of the navies#!"
 """ for n in range(1, 4))} SPEC_RISK_3_NONE: "[SelectLocalization({gt(v('spec_wr_n'))}, 'SPEC_RISK_3_CHEAP', 'SPEC_RISK_3_CALM')]"
@@ -2473,7 +2512,7 @@ def loc(k):
  SPEC_RISK_5: "[SelectLocalization({XS_RISK}, 'SPEC_RISK_5_V', 'SPEC_CHIP_ZERO')]"
  SPEC_RISK_5_V: "#N -[{rounded_tenth(sv('spec_burst_now'))}|1]#!"
  SPEC_RISK_5_TT: "[SelectLocalization({XS_RISK}, 'SPEC_RISK_5_ON', 'SPEC_RISK_5_NONE')]"
- SPEC_RISK_5_ON: "#header Bubble Risk: #N -[{sv('spec_burst_now')}|1]#!#!\\n$TOOLTIP_DELIMITER$\\nA bubble of #v [{XS}|0]#! [concept_spec_speculative_excess] has formed. It grows while [concept_spec_market_confidence] stays at #v [{sv('spec_heat_from')}|0]#! or more, slowly shrinks below that, and bursts if [concept_spec_market_confidence] falls below #v {k['BURST_BELOW']}#!.\\n\\n[SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({sv('spec_burst_now')}, {fx(k['BURST_BELOW'])}), 'SPEC_RISK_5_ALL', 'SPEC_RISK_5_COST')]"
+ SPEC_RISK_5_ON: "#header Bubble Risk #N -[{sv('spec_burst_now')}|1]#!#!\\n$TOOLTIP_DELIMITER$\\nA bubble of #v [{XS}|0]#! [concept_spec_speculative_excess] has formed. It grows while [concept_spec_market_confidence] stays at #v [{sv('spec_heat_from')}|0]#! or more, slowly shrinks below that, and bursts if [concept_spec_market_confidence] falls below #v {k['BURST_BELOW']}#!.\\n\\n[SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({sv('spec_burst_now')}, {fx(k['BURST_BELOW'])}), 'SPEC_RISK_5_ALL', 'SPEC_RISK_5_COST')]"
  SPEC_RISK_5_COST: "If it burst now, [concept_spec_market_confidence] would fall by #N [{sv('spec_burst_now')}|1]#!."
  SPEC_RISK_5_ALL: "If it burst now, it would take all our [concept_spec_market_confidence]{f"[AddLocalizationIf({calc.shows(sv('spec_xs_bad_now'))}, 'SPEC_RISK_5_BAD')]" if leverage.ON else ""}."
  SPEC_RISK_5_BAD: " and leave at least #N [{sv('spec_xs_bad_now')}|0]#! [concept_spec_bad_debts]"
@@ -2481,10 +2520,10 @@ def loc(k):
  SPEC_RISK_4: "[SelectLocalization({DEFAULT_RISK}, 'SPEC_RISK_4_V', 'SPEC_CHIP_ZERO')]"
  SPEC_RISK_4_V: "#N -{k['DEFAULT_COST']:.1f}#!"
  SPEC_RISK_4_TT: "[SelectLocalization({DEFAULT_RISK}, 'SPEC_RISK_4_ON', 'SPEC_RISK_4_NONE')]"
- SPEC_RISK_4_ON: "#header Default Risk: #N -{k['DEFAULT_COST']:.1f}#!#!\\n$TOOLTIP_DELIMITER$\\nWe have used #v [{v('spec_default_risk')}|%0]#! of our [concept_credit]. If we go past #v 100%#!, we fall into [concept_default], and [concept_spec_market_confidence] falls by #N {k['DEFAULT_COST']:g}#! every month until it ends.[AddLocalizationIf({P}.Var('spec_tm_broke').IsSet, 'SPEC_RISK_4_BROKE')]\\n$TOOLTIP_DELIMITER$\\n#weak This risk shows once we have used #v {k['DEFAULT_FROM']:.0%}#! of our $concept_credit$#!"
+ SPEC_RISK_4_ON: "#header Default Risk #N -{k['DEFAULT_COST']:.1f}#!#!\\n$TOOLTIP_DELIMITER$\\nWe have used #v [{v('spec_default_risk')}|%0]#! of our [concept_credit]. If we go past #v 100%#!, we fall into [concept_default], and [concept_spec_market_confidence] falls by #N {k['DEFAULT_COST']:g}#! every month until it ends.[AddLocalizationIf({P}.Var('spec_tm_broke').IsSet, 'SPEC_RISK_4_BROKE')]\\n$TOOLTIP_DELIMITER$\\n#weak This risk shows once we have used #v {k['DEFAULT_FROM']:.0%}#! of our $concept_credit$#!"
  SPEC_RISK_4_BROKE: "\\n\\nAt our current losses, we face [concept_bankruptcy] in #v [{sv('spec_broke_weeks')}|0]#! weeks. This already costs [{v('spec_tm_broke')}|+=1] [concept_spec_market_confidence] a month."
  SPEC_RISK_4_NONE: "#header Default Risk#!\\nNothing to worry about. Our debt is well within our [concept_credit] limit."
- SPEC_BAR_SRC_TT: "#header Panic Risk: #N -[{SRC_HIT}|1]#!#!\\n$TOOLTIP_DELIMITER$\\nIf #v [{SRC}.GetName]#! falls into a [concept_spec_financial_panic], it could spread to us and cost #N [{SRC_HIT}|1]#! [concept_spec_market_confidence]. Its market is #v [{by_tier('SPEC_TIER', value=SRC_CONF)}]#! right now.\\n\\n[SelectLocalization(EqualTo_CFixedPoint({v('spec_risk_src_tie')}, {fx(1)}), 'SPEC_BAR_TIE_1', SelectLocalization(EqualTo_CFixedPoint({v('spec_risk_src_tie')}, {fx(2)}), 'SPEC_BAR_TIE_2', SelectLocalization(EqualTo_CFixedPoint({v('spec_risk_src_tie')}, {fx(3)}), 'SPEC_BAR_TIE_3', SelectLocalization(EqualTo_CFixedPoint({v('spec_risk_src_tie')}, {fx(4)}), 'SPEC_BAR_TIE_4', 'SPEC_BAR_TIE_5'))))]\\n$TOOLTIP_DELIMITER$\\n#N -{k['CONTAGION']}#! from a [concept_spec_foreign_panic]#indent_newline:3 \\n#v x[{v('spec_risk_src_size')}|2]#! from the size of their economy next to ours\\n#v x[{v('spec_risk_src_w')}|2]#! from our [concept_spec_market_tie]\\n#v x[{v('spec_risk_src_reach')}|2]#! from their [concept_rank][AddLocalizationIf({not1('spec_foreign_loss_mult')}, 'SPEC_FOREIGN_UNSTD')]{shelter_rows('SPEC_SRC', sv('spec_world_shelter'), sv('spec_bc_shelter'), v('spec_risk_src_pb', 1))}#!\\n$TOOLTIP_DELIMITER$\\n#weak Only a market that is #v {BAND_NAMES[0]}#!, #v {BAND_NAMES[1]}#! or in #v {BAND_NAMES[-1]}#! can spread a panic#!"
+ SPEC_BAR_SRC_TT: "#header Panic Risk #N -[{SRC_HIT}|1]#!#!\\n$TOOLTIP_DELIMITER$\\nIf #v [{SRC}.GetName]#! falls into a [concept_spec_financial_panic], it could spread to us and cost #N [{SRC_HIT}|1]#! [concept_spec_market_confidence]. Its market is #v [{by_tier('SPEC_TIER', value=SRC_CONF)}]#! right now.\\n\\n[SelectLocalization(EqualTo_CFixedPoint({v('spec_risk_src_tie')}, {fx(1)}), 'SPEC_BAR_TIE_1', SelectLocalization(EqualTo_CFixedPoint({v('spec_risk_src_tie')}, {fx(2)}), 'SPEC_BAR_TIE_2', SelectLocalization(EqualTo_CFixedPoint({v('spec_risk_src_tie')}, {fx(3)}), 'SPEC_BAR_TIE_3', SelectLocalization(EqualTo_CFixedPoint({v('spec_risk_src_tie')}, {fx(4)}), 'SPEC_BAR_TIE_4', 'SPEC_BAR_TIE_5'))))]\\n$TOOLTIP_DELIMITER$\\n#N -{k['CONTAGION']}#! from a [concept_spec_foreign_panic]#indent_newline:3 \\n#v x[{v('spec_risk_src_size')}|2]#! from the size of their economy next to ours\\n#v x[{v('spec_risk_src_w')}|2]#! from our [concept_spec_market_tie]\\n#v x[{v('spec_risk_src_reach')}|2]#! from their [concept_rank][AddLocalizationIf({not1('spec_foreign_loss_mult')}, 'SPEC_FOREIGN_UNSTD')]{shelter_rows('SPEC_SRC', sv('spec_world_shelter'), sv('spec_bc_shelter'), v('spec_risk_src_pb', 1))}#!\\n$TOOLTIP_DELIMITER$\\n#weak Only a market that is #v {BAND_NAMES[0]}#!, #v {BAND_NAMES[1]}#! or in #v {BAND_NAMES[-1]}#! can spread a panic#!"
  SPEC_BAR_TIE_1: "#v [{SRC}.GetName]#! shares our [concept_market]."
  SPEC_BAR_TIE_2: "#v [{SRC}.GetName]#! is our overlord or [concept_subject]."
  SPEC_BAR_TIE_3: "#v [{SRC}.GetName]#! has investment rights with us by treaty."
@@ -2519,7 +2558,7 @@ def loc(k):
  SPEC_PANIC_BAR: "[SelectLocalization({IN_PANIC}, 'SPEC_PANIC_BAR_ON', 'SPEC_PANIC_BAR_OFF')]"
  SPEC_PANIC_BAR_ON: "#N [{v('spec_panic', 0)}|0]#! of #v [{v('spec_panic_len', 1)}|0]#! months left"
  SPEC_PANIC_BAR_OFF: "Begins below #v [{sv('spec_panic_at')}|0]#! [concept_spec_market_confidence]"
- SPEC_PANIC_NONE_TT: "#header [concept_spec_financial_panic]: #P None#!#!\\n$TOOLTIP_DELIMITER$\\nNothing to worry about. There is no panic right now.\\n$TOOLTIP_DELIMITER$\\nA [concept_spec_financial_panic] will begin if [concept_spec_market_confidence] falls below #v [{sv('spec_panic_at')}|0]#!. It would last up to #v [{sv('spec_panic_months_trust')}|0]#! months.\\n\\n#v {k['PANIC_DAYS'] / 30:g}#! months base{len_lines}\\n$TOOLTIP_DELIMITER$\\n#weak Rounded up to whole months#!"
+ SPEC_PANIC_NONE_TT: "#header [concept_spec_financial_panic] #P None#!#!\\n$TOOLTIP_DELIMITER$\\nNothing to worry about. There is no panic right now.\\n$TOOLTIP_DELIMITER$\\nA [concept_spec_financial_panic] will begin if [concept_spec_market_confidence] falls below #v [{sv('spec_panic_at')}|0]#!. It would last up to #v [{sv('spec_panic_months_trust')}|0]#! months.\\n\\n#v {k['PANIC_DAYS'] / 30:g}#! months base{len_lines}\\n$TOOLTIP_DELIMITER$\\n#weak Rounded up to whole months#!"
 {len_loc} SPEC_PANIC_SUB: "[SelectLocalization({gt(v('spec_clawed'))}, 'SPEC_PANIC_LOANS', 'SPEC_PANIC_NO_LOANS')]"
  SPEC_RECALL_DETAIL: "#indent_newline:3 \\n#v @money![{v('spec_recall_balance')}|D]#! from [concept_spec_outstanding_credit] before the panic\\n#v x{k['CLAWBACK']:g}#! from the share banks call back{recall_lax}[AddLocalizationIf(LessThan_CFixedPoint({v('spec_clawed')}, {v('spec_recall_requested')}), 'SPEC_RECALL_LIMIT')]#!"
  SPEC_RECALL_LAX: "\\n#v x[{v('spec_recall_lax', 1)}|2]#! from [concept_spec_lending_standards]"
@@ -2527,14 +2566,14 @@ def loc(k):
  SPEC_RECALL_LIMIT: "\\n#N -@money![Subtract_CFixedPoint({v('spec_recall_requested')}, {v('spec_clawed')})|D]#! from the most a panic can take, #v [{v('spec_recall_pool_share', 1)}|%1]#! of our [concept_investment_pool]"
  SPEC_PANIC_LOANS: "Banks called in #v @money![{v('spec_clawed')}|D]#! of loans"
  SPEC_PANIC_NO_LOANS: "No loans were called in"
- SPEC_PANIC_TT: "$SPEC_GAUGE_HEAD$\\n$SPEC_PANIC_LEFT$\\n$SPEC_GAUGE_CHANGE$\\n$TOOLTIP_DELIMITER$\\n#title Effects:#!#indent_newline:3 \\n[SelectLocalization({rescued}, 'SPEC_PANIC_ALL_EFFECTS_RESCUED', 'SPEC_PANIC_ALL_EFFECTS')]\\n$SPEC_PANIC_SUB$.[AddLocalizationIf(And({P}.Var('spec_recall_balance').IsSet, {gt(v('spec_clawed'))}), 'SPEC_RECALL_DETAIL')]\\n$SPEC_GAUGE_LEND$#!\\n\\n[AddLocalizationIf({rescued}, 'SPEC_PANIC_RESCUED_NOTE')]{panic_bad}$SPEC_PANIC_TT_END$"
-{"".join(f""" SPEC_PANIC_EFFECTS{key}: "[concept_private_construction] is #N [{sv('spec_panic_cut_shown')}|%0]#! lower.\\n{pops} invest #N {-k['PANIC_INVEST'] * 100 * h:g}%#! less.\\n[Concept('concept_company','$concept_companies$')] lose #N {-companies.PANIC_COMPANY * 100 * h:g}%#! [concept_throughput].\\n${companies.FD_SOL}$: #N {companies.FD_PANIC * h:g}#!\\n{igs}: #N {k['PANIC_APPROVAL'] * h:g}#! [concept_approval]\\nAs it began, {radicals} became [Concept('concept_radical','$concept_radicals$')]"
+ SPEC_PANIC_TT: "$SPEC_GAUGE_HEAD$\\n$SPEC_PANIC_LEFT$\\n$SPEC_GAUGE_CHANGE$\\n$TOOLTIP_DELIMITER$\\n#title Effects#!#indent_newline:3 \\n[SelectLocalization({rescued}, 'SPEC_PANIC_ALL_EFFECTS_RESCUED', 'SPEC_PANIC_ALL_EFFECTS')]\\n$SPEC_PANIC_SUB$.[AddLocalizationIf(And({P}.Var('spec_recall_balance').IsSet, {gt(v('spec_clawed'))}), 'SPEC_RECALL_DETAIL')]\\n$SPEC_GAUGE_LEND$#!\\n\\n[AddLocalizationIf({rescued}, 'SPEC_PANIC_RESCUED_NOTE')]{panic_bad}$SPEC_PANIC_TT_END$"
+{"".join(f""" SPEC_PANIC_EFFECTS{key}: "[concept_private_construction] is #N [{sv('spec_panic_cut_shown')}|%0]#! lower.\\n{pops} invest #N {-k['PANIC_INVEST'] * 100 * h:g}%#! less.\\n[Concept('concept_company','$concept_companies$')] lose #N {-companies.PANIC_COMPANY * 100 * h:g}%#! [concept_throughput].\\n${companies.FD_SOL}$ #N {companies.FD_PANIC * h:g}#!\\n{igs} #N {k['PANIC_APPROVAL'] * h:g}#! [concept_approval]\\nAs it began, {radicals} became [Concept('concept_radical','$concept_radicals$')]"
 """ for key, h in (("", 1), ("_RESCUED", k['RESCUE_CUT'])))} SPEC_PANIC_RESCUED_NOTE: "The Bank Rescue halves these effects. "
  SPEC_PANIC_TT_END: "$SPEC_PANIC_RELIEF_NOTE$\\n\\n$SPEC_PANIC_RECOVERY$"
  SPEC_PANIC_ALL_EFFECTS: "$SPEC_PANIC_ECONOMY$\\n$SPEC_PANIC_EFFECTS$"
  SPEC_PANIC_ALL_EFFECTS_RESCUED: "$SPEC_PANIC_ECONOMY_RESCUED$\\n$SPEC_PANIC_EFFECTS_RESCUED$"
- SPEC_PANIC_ECONOMY: "$ALL_BUILDINGS$: [concept_throughput] #N {k['PANIC_THROUGHPUT']:+.0%}#!\\n$state_construction_mult$: #N {k['PANIC_BUILD']:+.0%}#!\\n$state_tax_collection_mult$: #N {k['PANIC_TAX']:+.0%}#!"
- SPEC_PANIC_ECONOMY_RESCUED: "$ALL_BUILDINGS$: [concept_throughput] #N {k['PANIC_THROUGHPUT'] * k['RESCUE_CUT']:+.0%}#!\\n$state_construction_mult$: #N {k['PANIC_BUILD'] * k['RESCUE_CUT']:+.0%}#!\\n$state_tax_collection_mult$: #N {k['PANIC_TAX'] * k['RESCUE_CUT']:+.1%}#!"
+ SPEC_PANIC_ECONOMY: "$BUILDING_KIND_NON_GOVERNMENT$ [concept_throughput] #N {k['PANIC_THROUGHPUT']:+.0%}#!\\n$state_construction_mult$ #N {k['PANIC_BUILD']:+.0%}#!\\n$state_tax_collection_mult$ #N {k['PANIC_TAX']:+.0%}#!"
+ SPEC_PANIC_ECONOMY_RESCUED: "$BUILDING_KIND_NON_GOVERNMENT$ [concept_throughput] #N {k['PANIC_THROUGHPUT'] * k['RESCUE_CUT']:+.0%}#!\\n$state_construction_mult$ #N {k['PANIC_BUILD'] * k['RESCUE_CUT']:+.0%}#!\\n$state_tax_collection_mult$ #N {k['PANIC_TAX'] * k['RESCUE_CUT']:+.1%}#!"
  spec_panic_relief: "Panic Relief"
  spec_panic_relief_desc: "The Treasury makes weekly payments to the unemployed until the [concept_spec_financial_panic] ends."
  SPEC_RESCUE_EXCEPTIONS: "#weak Does not cut $spec_panic_relief$ or win back the people radicalized when the panic began#!"
@@ -2578,24 +2617,24 @@ def loc(k):
  SPEC_POLICY_COOLDOWN: "[SelectLocalization(EqualTo_CFixedPoint({cd}, {fx(1)}), 'SPEC_POLICY_COOLDOWN_ONE', 'SPEC_POLICY_COOLDOWN_MANY')]"
  SPEC_POLICY_COOLDOWN_ONE: "Can be changed in #v 1#! month"
  SPEC_POLICY_COOLDOWN_MANY: "Can be changed in #v [{cd}|0]#! months"
- SPEC_STANCE_TIGHT_TT: "#header Tight Credit#!\\n$TOOLTIP_DELIMITER$\\nBanks stop lending. Each month, up to #P {k['CREDIT_RUNOFF_TIGHT']:.0%}#! of our [concept_spec_outstanding_credit] is paid back instead of #v {k['CREDIT_RUNOFF'] * 100:.2g}%#!, and #N {tight_pull:.0%}#! of our [concept_spec_market_confidence] above #v {tight_from}#! drains away.\\n\\nInvestor Reaction: #N -{1 - k['STANCE_HYPE']['tight']:.0%}#!\\n{credit_ai.ig_lines('tight')}\\n\\n#weak Booms grow smaller, and their endings and panics are softer.#!{lock['tight']}"
+ SPEC_STANCE_TIGHT_TT: "#header Tight Credit#!\\n$TOOLTIP_DELIMITER$\\nBanks stop lending. Each month, up to #P {k['CREDIT_RUNOFF_TIGHT']:.0%}#! of our [concept_spec_outstanding_credit] is paid back instead of #v {k['CREDIT_RUNOFF'] * 100:.2g}%#!, and #N {tight_pull:.0%}#! of our [concept_spec_market_confidence] above #v {tight_from}#! drains away.\\n\\nInvestor Reaction #N -{1 - k['STANCE_HYPE']['tight']:.0%}#!\\n{credit_ai.ig_lines('tight')}\\n\\n#weak Booms grow smaller, and their endings and panics are softer.#!{lock['tight']}"
  SPEC_STANCE_NORMAL_TT: "#header Normal Credit#!\\n$TOOLTIP_DELIMITER$\\nBanks lend into the [concept_investment_pool] while [concept_spec_market_confidence] is above #v {credit_from}#!. This month they would lend #v @money![{sv('spec_credit_preview')}|D]#!.{lock['normal']}"
- SPEC_STANCE_LOOSE_TT: "#header Loose Credit#!\\n$TOOLTIP_DELIMITER$\\nBanks lend freely into the [concept_investment_pool]. This month they would lend #v @money![{sv('spec_credit_preview_loose')}|D]#!.\\n\\nLending Rate: #P +{k['STANCE_CREDIT']['loose'] - 1:.0%}#!\\nInvestor Reaction to rising prices: #P +{k['STANCE_HYPE']['loose'] - 1:.0%}#!\\n{credit_ai.ig_lines('loose')}\\n\\n#weak Booms grow bigger, and so do the losses when they end.#!{lock['loose']}"
+ SPEC_STANCE_LOOSE_TT: "#header Loose Credit#!\\n$TOOLTIP_DELIMITER$\\nBanks lend freely into the [concept_investment_pool]. This month they would lend #v @money![{sv('spec_credit_preview_loose')}|D]#!.\\n\\nLending Rate #P +{k['STANCE_CREDIT']['loose'] - 1:.0%}#!\\nInvestor Reaction to rising prices #P +{k['STANCE_HYPE']['loose'] - 1:.0%}#!\\n{credit_ai.ig_lines('loose')}\\n\\n#weak Booms grow bigger, and so do the losses when they end.#!{lock['loose']}"
  SPEC_CREDIT_CURRENT: ""
 {why_loc} SPEC_CREDIT_LOCK: "\\n\\nLocks [concept_spec_credit_policy] for #v {k['STANCE_COOLDOWN']}#! months"
- SPEC_EFFECT_GIVEN_TT: "#header Credit Lent This Month: #v @money![{v('spec_credit_given')}|D]#!#!\\n$TOOLTIP_DELIMITER$\\nMoney our banks add to our [concept_investment_pool]. They lend every month while [concept_spec_market_confidence] is above #v {credit_from}#!, more the higher it goes, until they reach our Lending Limit.\\n\\nLending Rate: #v x[{credit_rate}|2]#! (#v {word(credit_rate, 'SPEC_CREDITW', [0.01, 0.5, 1.15, 1.8])}#!)#indent_newline:3 {rate_lines}#!\\n$TOOLTIP_DELIMITER$\\n#weak The rate is how freely our banks lend, not interest we pay. The [concept_investment_pool] shows the lending week by week.#!"
+ SPEC_EFFECT_GIVEN_TT: "#header Credit Lent This Month #v @money![{v('spec_credit_given')}|D]#!#!\\n$TOOLTIP_DELIMITER$\\nMoney our banks add to our [concept_investment_pool]. They lend every month while [concept_spec_market_confidence] is above #v {credit_from}#!, more the higher it goes, until they reach our Lending Limit.\\n\\nLending Rate #v x[{credit_rate}|2]#! (#v {word(credit_rate, 'SPEC_CREDITW', [0.01, 0.5, 1.15, 1.8])}#!)#indent_newline:3 {rate_lines}#!\\n$TOOLTIP_DELIMITER$\\n#weak The rate is how freely our banks lend, not interest we pay. The [concept_investment_pool] shows the lending week by week.#!"
 {rate_loc} SPEC_EFFECT_DEBT: "Withdrawn in a Panic"
  SPEC_DEBT_BAR: "[SelectLocalization(GreaterThan_CFixedPoint({POOL}, {fx(0)}), 'SPEC_DEBT_BAR_ON', 'SPEC_DEBT_BAR_NONE')]"
  SPEC_DEBT_BAR_ON: "A panic would take #N @money![{sv('spec_clawback')}|D]#! of our @money![{POOL}|D] [concept_investment_pool]"
  SPEC_DEBT_BAR_NONE: "Our [concept_investment_pool] is empty, so a panic has nothing to take"
  SPEC_EFFECT_OWED: "[concept_spec_outstanding_credit]"
  SPEC_EFFECT_OWED_VALUE: "#v @money![{v('spec_debt')}|D]#!"
- SPEC_EFFECT_OWED_TT: "#header [concept_spec_outstanding_credit]: #v @money![{v('spec_debt')}|D]#!#!\\n$TOOLTIP_DELIMITER$\\nMoney our banks have lent into our [concept_investment_pool].{owed_lev}\\n[AddLocalizationIf({gt(v('spec_credit_given'))}, 'SPEC_OWED_LENT')]\\n#N -@money![{sv('spec_credit_runoff')}|D]#! repaid each month (#v [{sv('spec_credit_runoff_pct')}|1]%#!)\\n$TOOLTIP_DELIMITER$\\nBanks lend each month while [concept_spec_market_confidence] is above #v {credit_from}#!{owed_lim}. A [concept_spec_financial_panic] calls part of it back."
+ SPEC_EFFECT_OWED_TT: "#header [concept_spec_outstanding_credit] #v @money![{v('spec_debt')}|D]#!#!\\n$TOOLTIP_DELIMITER$\\nMoney our banks have lent into our [concept_investment_pool].{owed_lev}\\n[AddLocalizationIf({gt(v('spec_credit_given'))}, 'SPEC_OWED_LENT')]\\n#N -@money![{sv('spec_credit_runoff')}|D]#! repaid each month (#v [{sv('spec_credit_runoff_pct')}|1]%#!)\\n$TOOLTIP_DELIMITER$\\nBanks lend each month while [concept_spec_market_confidence] is above #v {credit_from}#!{owed_lim}. A [concept_spec_financial_panic] calls part of it back."
  SPEC_OWED_LENT: "\\n#P +@money![{v('spec_credit_given')}|D]#! lent this month"
 {panic_tt} SPEC_PANIC_TAG: "#b Panic#!"
  SPEC_RISK_TAG: "#b Risk#!"
  SPEC_EFFECT_DEBT_VALUE: "#v @money![{sv('spec_clawback')}|D]#!"
- SPEC_EFFECT_DEBT_TT: "#header Withdrawn in a Panic: #N @money![{sv('spec_clawback')}|D]#!#!\\n$TOOLTIP_DELIMITER$\\nThis money is still in our [concept_investment_pool]. If a [concept_spec_financial_panic] began today, banks would call back part of their loans and take it out.\\n\\n#v @money![{v('spec_debt')}|D]#! from [concept_spec_outstanding_credit]#indent_newline:3 \\n#v x{k['CLAWBACK']:g}#! from the share banks call back{claw_lax}[AddLocalizationIf({gt(claw_cut, 1)}, 'SPEC_DEBT_CAP')]#!\\n$TOOLTIP_DELIMITER$\\n#weak {claw_note}$concept_spec_outstanding_credit$ shrinks by #v {k['CREDIT_RUNOFF']:.0%}#! a month as loans are paid off.#!"
+ SPEC_EFFECT_DEBT_TT: "#header Withdrawn in a Panic #N @money![{sv('spec_clawback')}|D]#!#!\\n$TOOLTIP_DELIMITER$\\nThis money is still in our [concept_investment_pool]. If a [concept_spec_financial_panic] began today, banks would call back part of their loans and take it out.\\n\\n#v @money![{v('spec_debt')}|D]#! from [concept_spec_outstanding_credit]#indent_newline:3 \\n#v x{k['CLAWBACK']:g}#! from the share banks call back{claw_lax}[AddLocalizationIf({gt(claw_cut, 1)}, 'SPEC_DEBT_CAP')]#!\\n$TOOLTIP_DELIMITER$\\n#weak {claw_note}$concept_spec_outstanding_credit$ shrinks by #v {k['CREDIT_RUNOFF']:.0%}#! a month as loans are paid off.#!"
  SPEC_DEBT_CAP: "\\n#N -@money![{claw_cut}|D]#! from the most a panic can take, #v [{claw_share}|%0]#! of our [concept_investment_pool]"
 {lev_loc} SPEC_CREDITW_0: "None"
  SPEC_CREDITW_1: "Low"
@@ -2640,7 +2679,7 @@ def loc(k):
  SPEC_TILE_BOOM_PAST: "It is recovering from a [SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({good_var('spec_glut')}, {fx(3)}), 'SPEC_UNWIND_C_3', SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({good_var('spec_glut')}, {fx(2)}), 'SPEC_UNWIND_C_2', 'SPEC_UNWIND_C_1'))].[AddLocalizationIf({gt(good_var('spec_glut_until'))}, 'SPEC_IL_RECOVERY_LEFT')]"
  SPEC_TILE_BOOM_NONE: "It cannot boom until its interest reaches @spec_interest_keen! #v Keen#!."
  SPEC_PULL: "{word(WORD, 'SPEC_PULL', [1.5, 2.5, 3.5, 4.5, 5.5])}"
-{"".join(f' SPEC_PULL_{w - 1}: "{"#P +" if p > 0 else "#N " if p < 0 else "#v "}{p}%#!"' + chr(10) for w, p in companies.INTEREST_THROUGHPUT.items())} SPEC_TILE_LIFT: "[SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({HYPE}, {fx(k['HOT_HYPE'])}), 'SPEC_TILE_LIFTS', 'SPEC_GOODS_NONE')]"
+{"".join(f' SPEC_PULL_{w - 1}: "{"#P +" if p > 0 else "#N " if p < 0 else "#v "}{p}%#!"' + chr(10) for w, p in companies.INTEREST_THROUGHPUT.items())} SPEC_TILE_LIFT: "[SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({HYPE}, {fx(k.get('EAGER_HYPE', k['HOT_HYPE']))}), 'SPEC_TILE_LIFTS', 'SPEC_GOODS_NONE')]"
  SPEC_TILE_LIFTS: "\\nIt is booming, so it lifts [concept_spec_market_confidence] each month."
  SPEC_TILE_MOVE: "[SelectLocalization(EqualTo_CFixedPoint({MOVE}, {fx(1)}), 'SPEC_TILE_RISING', SelectLocalization(EqualTo_CFixedPoint({MOVE}, {fx(-1)}), 'SPEC_TILE_FALLING', 'SPEC_TILE_STEADY'))]"
  SPEC_TILE_RISING: "#P up#! from last month"
@@ -2651,52 +2690,55 @@ def loc(k):
  SPEC_CALC_BANK_EXPOSURE: "from bank loans tied to this good"
  SPEC_CALC_OVERBUILDING: "from supply growth since the boom began"
  SPEC_RISK_LEAD: "If the boom ended now, [concept_spec_market_confidence] would fall by this much."
- SPEC_RISK_TT: "#header Risk of a $SPEC_UNWIND$: #N -[{rounded_tenth(RISK)}|1]#!#!\\n$TOOLTIP_DELIMITER$\\n{why_lines(good_var, good_sv, k)}\\n$TOOLTIP_DELIMITER$\\n$SPEC_UNWIND_DESC$"
+ SPEC_RISK_TT: "#header Risk of a $SPEC_UNWIND$ #N -[{rounded_tenth(RISK)}|1]#!#!\\n$TOOLTIP_DELIMITER$\\n{why_lines(good_var, good_sv, k)}\\n$TOOLTIP_DELIMITER$\\n$SPEC_UNWIND_DESC$"
 {band_loc(k)}
- SPEC_DRIVER_RESTRAIN_TT: "#header Restrained Booms: [{v('spec_c_restrain')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[{v('spec_restrain_raw')}|+=1] from booms we are letting down gently#indent_newline:3 \\n{cond_row(ratio('spec_c_restrain', 'spec_restrain_raw'))}#!\\n$TOOLTIP_DELIMITER$\\n#weak A restrained boom winds down slowly as a [concept_spec_correction] instead of ending all at once.#!"
- SPEC_DRIVER_CAUTION_TT: "#header Government and Events: [{v('spec_c_caution')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nOur decisions and market events changed [concept_spec_market_confidence] once this month."
- SPEC_DRIVER_LIMIT_TT: "#header Floor and Ceiling: [{v('spec_c_limit')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[concept_spec_market_confidence] cannot fall below #v 0#! or rise above #v 100#!, so this much of the month's change was lost."
- SPEC_DRIVER_RESCUE_TT: "#header Bank Rescue: [{v('spec_c_rescue')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n#v $SPEC_RESCUE_LABEL$#! or #v Suspend the Bank Act#! raised our [concept_spec_market_confidence] once this month."
+ SPEC_DRIVER_RESTRAIN_TT: "#header Restrained Booms [{v('spec_c_restrain')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[{v('spec_restrain_raw')}|+=1] from booms we are letting down gently#indent_newline:3 \\n{cond_row(ratio('spec_c_restrain', 'spec_restrain_raw'))}#!\\n$TOOLTIP_DELIMITER$\\n#weak A restrained boom winds down slowly as a [concept_spec_correction] instead of ending all at once.#!"
+ SPEC_DRIVER_CAUTION_TT: "#header Government and Events [{v('spec_c_caution')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nOur decisions and market events changed [concept_spec_market_confidence] once this month."
+ SPEC_DRIVER_LIMIT_TT: "#header Floor and Ceiling [{v('spec_c_limit')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[concept_spec_market_confidence] cannot fall below #v 0#! or rise above #v 100#!, so this much of the month's change was lost."
+ SPEC_DRIVER_RESCUE_TT: "#header Bank Rescue [{v('spec_c_rescue')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n#v $SPEC_RESCUE_LABEL$#! or #v Suspend the Bank Act#! raised our [concept_spec_market_confidence] once this month."
  SPEC_DRIVER_RESCUE: "Bank Rescue"
  SPEC_DRIVER_WAREND: "End of War"
- SPEC_DRIVER_WAREND_TT: "#header End of War: [{v('spec_c_warend')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nWe felt #v [{v('spec_war_stakes_now')}|%0]#! of the full effect, because of our [concept_casualties].\\n\\nWinning a war and enforcing a [concept_war_goal] raises [concept_spec_market_confidence] by #P {k['WAR_END']['won'][0]:g}#!, and winning without one by #P {k['WAR_END']['won'][1]:g}#!. Losing and giving up a war goal lowers it by #N {-k['WAR_END']['lost'][0]:g}#!, and losing without giving one up by #N {-k['WAR_END']['lost'][1]:g}#!. A war nobody wins lowers it by #N {-k['WAR_END']['drawn'][0]:g}#!.\\n\\n#weak We always feel at least #v {diplomacy.WAR_STAKES_MIN:.0%}#! of this, and all of it once the war has cost #v {diplomacy.WAR_STAKES_FULL:.0%}#! of our forces.#!"
+ SPEC_DRIVER_WAREND_TT: "#header End of War [{v('spec_c_warend')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nWe felt #v [{v('spec_war_stakes_now')}|%0]#! of the full effect, because of our [concept_casualties].\\n\\nWinning a war and enforcing a [concept_war_goal] raises [concept_spec_market_confidence] by #P {k['WAR_END']['won'][0]:g}#!, and winning without one by #P {k['WAR_END']['won'][1]:g}#!. Losing and giving up a war goal lowers it by #N {-k['WAR_END']['lost'][0]:g}#!, and losing without giving one up by #N {-k['WAR_END']['lost'][1]:g}#!. A war nobody wins lowers it by #N {-k['WAR_END']['drawn'][0]:g}#!.\\n\\n#weak We always feel at least #v {diplomacy.WAR_STAKES_MIN:.0%}#! of this, and all of it once the war has cost #v {diplomacy.WAR_STAKES_FULL:.0%}#! of our forces.#!"
  SPEC_DRIVER_BURST: "Bubble Bursts"
- SPEC_DRIVER_BURST_TT: "#header Bubble Bursts: [{v('spec_c_burst')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nOur bubble of #v [Divide_CFixedPoint({v('spec_c_burst')}, Multiply_CFixedPoint({sv('spec_burst_per_heat')}, {fx(-1)}))|0]#! [concept_spec_speculative_excess] burst. Each point cost #N [{sv('spec_burst_per_heat')}|2]#! [concept_spec_market_confidence].\\n\\n#weak A bubble grows while [concept_spec_market_confidence] stays at #v [{sv('spec_heat_from')}|0]#! or more, and bursts if it falls below #v {k['BURST_BELOW']}#!. It needs [GetTechnology('stock_exchange').GetName].#!"
+ SPEC_DRIVER_BURST_TT: "#header Bubble Bursts [{v('spec_c_burst')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nOur bubble of #v [Divide_CFixedPoint({v('spec_c_burst')}, Multiply_CFixedPoint({sv('spec_burst_per_heat')}, {fx(-1)}))|0]#! [concept_spec_speculative_excess] burst. Each point cost #N [{sv('spec_burst_per_heat')}|2]#! [concept_spec_market_confidence].\\n\\n#weak A bubble grows while [concept_spec_market_confidence] stays at #v [{sv('spec_heat_from')}|0]#! or more, and bursts if it falls below #v {k['BURST_BELOW']}#!. It needs [GetTechnology('stock_exchange').GetName].#!"
  SPEC_DRIVER_CAUTION: "Government and Events"
  SPEC_DRIVER_RESTRAIN: "Restrained Booms"
  SPEC_DRIVER_LIMIT: "Floor and Ceiling"
  SPEC_DRIVER_BOOM: "Booming Goods"
- SPEC_DRIVER_BOOM_TT: "#header Booming Goods: [{v('spec_c_boom')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[{v('spec_boom_raw')}|+=1] from #v [{v('spec_n_boom')}|0]#! booming {goods}#indent_newline:3 [AddLocalizationIf({gt(v('spec_boom_raw'), k['CONF_BOOM_MAX'])}, 'SPEC_BOOM_CAP')][AddLocalizationIf({not1('spec_steady')}, 'SPEC_BOOM_STEADY')][AddLocalizationIf({not1('spec_fin_boom')}, 'SPEC_BOOM_FIN')][AddLocalizationIf({not1('spec_boom_rule')}, 'SPEC_BOOM_RULE')]#!\\n$TOOLTIP_DELIMITER$\\n#weak A good's boom adds more the bigger its share of our [concept_market]. [GetTechnology('stock_exchange').GetName], [GetTechnology('investment_banks').GetName] and [GetTechnology('modern_financial_instruments').GetName] make booms add more, and they add nothing during a [concept_spec_financial_panic].#!"
+ SPEC_DRIVER_BOOM_TT: "#header Booming Goods [{v('spec_c_boom')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[{v('spec_boom_raw')}|+=1] from #v [{v('spec_n_boom')}|0]#! booming {goods}#indent_newline:3 [AddLocalizationIf({gt(v('spec_boom_raw'), k['CONF_BOOM_MAX'])}, 'SPEC_BOOM_CAP')][AddLocalizationIf({not1('spec_steady')}, 'SPEC_BOOM_STEADY')][AddLocalizationIf({not1('spec_fin_boom')}, 'SPEC_BOOM_FIN')][AddLocalizationIf({not1('spec_boom_rule')}, 'SPEC_BOOM_RULE')]#!\\n$TOOLTIP_DELIMITER$\\n#weak A good's boom adds more the bigger its share of our [concept_market]. [GetTechnology('stock_exchange').GetName], [GetTechnology('investment_banks').GetName] and [GetTechnology('modern_financial_instruments').GetName] make booms add more, and they add nothing during a [concept_spec_financial_panic].#!"
  SPEC_BOOM_CAP: "\\nCapped at #v +{k['CONF_BOOM_MAX']}#! before the multipliers below"
  SPEC_BOOM_STEADY: "\\n#v x[{sv('spec_steady')}|2]#! from Manor Houses"
  SPEC_BOOM_FIN: "\\n#v x[{sv('spec_fin_boom')}|2]#! from finance technologies"
  SPEC_BOOM_RULE: "\\n#v x[{sv('spec_boom_rule')}|2]#! from Market Volatility"
  SPEC_DRIVER_CRASH: "Ended Booms"
- SPEC_DRIVER_CRASH_TT: "#header Ended Booms: [{v('spec_c_crash')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[{v('spec_crash_raw')}|+=1] from how big the ended booms were#indent_newline:3 \\n{cond_row(ratio('spec_c_crash', 'spec_crash_raw'))}#![AddLocalizationIf(Not(GreaterThan_CFixedPoint({v('spec_c_crash')}, {fx(-k['CONF_CRASH_MAX'])})), 'SPEC_CRASH_CAP')]\\n\\nThe biggest loss came from the end of our #v [{P}.Var('spec_crashed').GetGoods.GetName]#! boom.\\n$TOOLTIP_DELIMITER$\\n#weak Bigger booms, and goods with more of our [concept_market], cost more. [GetTechnology('mutual_funds').GetName] softens the loss and [GetTechnology('modern_financial_instruments').GetName] deepens it.#!"
+ SPEC_DRIVER_CRASH_TT: "#header Ended Booms [{v('spec_c_crash')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[{v('spec_crash_raw')}|+=1] from how big the ended booms were#indent_newline:3 \\n{cond_row(ratio('spec_c_crash', 'spec_crash_raw'))}#![AddLocalizationIf(Not(GreaterThan_CFixedPoint({v('spec_c_crash')}, {fx(-k['CONF_CRASH_MAX'])})), 'SPEC_CRASH_CAP')]\\n\\nThe biggest loss came from the end of our #v [{P}.Var('spec_crashed').GetGoods.GetName]#! boom.\\n$TOOLTIP_DELIMITER$\\n#weak Bigger booms, and goods with more of our [concept_market], cost more. [GetTechnology('mutual_funds').GetName] softens the loss and [GetTechnology('modern_financial_instruments').GetName] deepens it.#!"
  SPEC_CRASH_CAP: "\\nEnded booms cannot take more than #N {k['CONF_CRASH_MAX']:g}#! in a month."
  SPEC_DRIVER_FOREIGN: "Foreign Panics"
  SPEC_FOREIGN_HIT: "\\n#N -{k['CONTAGION']}#! from a [concept_spec_foreign_panic]#indent_newline:3 \\n#v x[{v('spec_fh_size')}|2]#! from the size of their economy next to ours\\n#v x[{v('spec_fh_tie')}|2]#! from our [concept_spec_market_tie]\\n#v x[{v('spec_fh_reach')}|2]#! from their [concept_rank][AddLocalizationIf({not1('spec_foreign_loss_mult')}, 'SPEC_FOREIGN_UNSTD')]{shelter_rows('SPEC_FH', v('spec_fh_world', 1), v('spec_fh_bc', 1), v('spec_fh_pb', 1))}#!"
  SPEC_FOREIGN_UNSTD: "\\n#v x[{sv('spec_foreign_loss_mult')}|2]#! from not having [GetTechnology('currency_standards').GetName]"
 {shelter_keys('SPEC_FH', v('spec_fh_world', 1), v('spec_fh_bc', 1), v('spec_fh_pb', 1))}{shelter_keys('SPEC_SRC', sv('spec_world_shelter'), sv('spec_bc_shelter'), v('spec_risk_src_pb', 1))}
  SPEC_FOREIGN_FLIGHT: "\\n[{v('spec_c_flight')}|+=2] from [concept_spec_capital_flight]"
- SPEC_DRIVER_FOREIGN_TT: "#header Foreign Panics: [{v('spec_c_foreign')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nThe latest panic to reach us came from #v [{P}.Var('spec_foreign_src').GetCountry.GetName]#!.\\n[AddLocalizationIf({nonzero(f"Subtract_CFixedPoint({v('spec_c_foreign')}, {v('spec_c_flight')})", 0.01)}, 'SPEC_FOREIGN_HIT')][AddLocalizationIf({nonzero(v('spec_c_flight'), 0.01)}, 'SPEC_FOREIGN_FLIGHT')]\\n$TOOLTIP_DELIMITER$\\nThrough a [concept_spec_market_tie], #v [{sv('spec_tie_market')}|%0]#! of a panic reaches us from a shared [concept_market], #v {k['LINKS']['subject']:.0%}#! from a subject or overlord, #v [{sv('spec_tie_investment')}|%0]#! through investment rights, #v [{sv('spec_tie_trade')}|%0]#! through heavy trade, and up to #v {k['LINKS']['owned']:.0%}#! through foreign ownership. Ties do not add up, and only the biggest panic in a month counts.\\n\\n#weak A [concept_great_power]'s panic reaches us at #v {k['REACH'][7]:.0%}#!, a major power's at #v {k['REACH'][6]:.0%}#! and a smaller country's at #v {k['REACH_MINOR']:.0%}#!. A panic we caught from abroad does not spread on.#!"
+ SPEC_DRIVER_FOREIGN_TT: "#header Foreign Panics [{v('spec_c_foreign')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nThe latest panic to reach us came from #v [{P}.Var('spec_foreign_src').GetCountry.GetName]#!.\\n[AddLocalizationIf({nonzero(f"Subtract_CFixedPoint({v('spec_c_foreign')}, {v('spec_c_flight')})", 0.01)}, 'SPEC_FOREIGN_HIT')][AddLocalizationIf({nonzero(v('spec_c_flight'), 0.01)}, 'SPEC_FOREIGN_FLIGHT')]\\n$TOOLTIP_DELIMITER$\\nThrough a [concept_spec_market_tie], #v [{sv('spec_tie_market')}|%0]#! of a panic reaches us from a shared [concept_market], #v {k['LINKS']['subject']:.0%}#! from a subject or overlord, #v [{sv('spec_tie_investment')}|%0]#! through investment rights, #v [{sv('spec_tie_trade')}|%0]#! through heavy trade, and up to #v {k['LINKS']['owned']:.0%}#! through foreign ownership. Ties do not add up, and only the biggest panic in a month counts.\\n\\n#weak A [concept_great_power]'s panic reaches us at #v {k['REACH'][7]:.0%}#!, a major power's at #v {k['REACH'][6]:.0%}#! and a smaller country's at #v {k['REACH_MINOR']:.0%}#!. A panic we caught from abroad does not spread on.#!"
  SPEC_DRIVER_TURMOIL: "War and Unrest"
- SPEC_DRIVER_TURMOIL_TT: "#header War and Unrest: [{v('spec_c_turmoil')}|+=1]#!$SPEC_ITEMS_TURMOIL$\\n$TOOLTIP_DELIMITER$\\nThrough [concept_spec_war_news], each [concept_war] moves [concept_spec_market_confidence] by #N {k['WAR_WORST']:g}#! to #P +{k['WAR_BEST']:g}#! a month, and all wars together by #N {k['WAR_ALL_MIN']:g}#! to #P +{k['WAR_ALL_MAX']:g}#!.\\n\\nIt also falls by #N {k['PLAY_TURMOIL']:g}#! a month in a [concept_diplomatic_play], by up to #N {k['BROKE_COST']:g}#! from #v {k['BROKE_WEEKS']}#! weeks before [concept_bankruptcy], by #N {k['DEFAULT_COST']:g}#! in [concept_default] and by #N {k['REVOLUTION_COST']:g}#! in a [concept_revolution].\\n\\n#instruction Hover over a figure to see its causes#!"
+ SPEC_DRIVER_TURMOIL_TT: "#header War and Unrest [{v('spec_c_turmoil')}|+=1]#!$SPEC_ITEMS_TURMOIL$\\n$TOOLTIP_DELIMITER$\\nThrough [concept_spec_war_news], each [concept_war] moves [concept_spec_market_confidence] by #N {k['WAR_WORST']:g}#! to #P +{k['WAR_BEST']:g}#! a month, and all wars together by #N {k['WAR_ALL_MIN']:g}#! to #P +{k['WAR_ALL_MAX']:g}#!.\\n\\nIt also falls by #N {k['PLAY_TURMOIL']:g}#! a month in a [concept_diplomatic_play], by up to #N {k['BROKE_COST']:g}#! from #v {k['BROKE_WEEKS']}#! weeks before [concept_bankruptcy], by #N {k['DEFAULT_COST']:g}#! in [concept_default] and by #N {k['REVOLUTION_COST']:g}#! in a [concept_revolution].\\n\\n#instruction Hover over a figure to see its causes#!"
  SPEC_DRIVER_MOOD: "Market Mood"
- SPEC_DRIVER_MOOD_TT: "#header $SPEC_DRIVER_MOOD$: [{v('spec_c_mood')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[Subtract_CFixedPoint({v('spec_c_mood')}, {v('spec_mood_shift')})|+=1] from last month's mood\\n[SelectLocalization({P}.Var('spec_mood_random').IsSet, 'SPEC_MOOD_SOURCES', 'SPEC_MOOD_COMBINED')]\\n$TOOLTIP_DELIMITER$\\n#weak Each month, [concept_spec_market_mood] keeps #v {k['MOOD_KEEP']:.0%}#! of the last month's and adds a new random swing.#!"
+ SPEC_DRIVER_MOOD_TT: "#header $SPEC_DRIVER_MOOD$ [{v('spec_c_mood')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[Subtract_CFixedPoint({v('spec_c_mood')}, {v('spec_mood_shift')})|+=1] from last month's mood\\n[SelectLocalization({P}.Var('spec_mood_random').IsSet, 'SPEC_MOOD_SOURCES', 'SPEC_MOOD_COMBINED')]\\n$TOOLTIP_DELIMITER$\\n#weak Each month, [concept_spec_market_mood] keeps #v {k['MOOD_KEEP']:.0%}#! of the last month's and adds a new random swing.#!"
  SPEC_MOOD_COMBINED: "[{v('spec_mood_shift')}|+=1] from this month's swing"
  SPEC_MOOD_SOURCES: "[{v('spec_mood_random')}|+=1] from this month's random swing{mood_company}"
  SPEC_MOOD_COMPANY: "\\n[Subtract_CFixedPoint({v('spec_mood_shift')}, {v('spec_mood_random')})|+=1] from how well our companies are doing"
  SPEC_DRIVER_DRIFT: "Return to Baseline"
- SPEC_DRIVER_DRIFT_TT: "#header Return to Baseline: [{v('spec_c_recover')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[Divide_CFixedPoint({v('spec_c_recover')}, Divide_CFixedPoint({sv('spec_recover_pct')}, {fx(100)}))|+=1] from the gap to our [concept_spec_baseline] of #v {k['CONF_START']}#!#indent_newline:3 \\n#v x{k['CONF_RECOVER']:g}#! from the share of it that closes each month[AddLocalizationIf({not1('spec_macro')}, 'SPEC_DRIFT_MACRO')]{drift_trust}#!\\n$TOOLTIP_DELIMITER$\\n#weak [GetTechnology('macroeconomics').GetName] makes the gap close faster.#!"
+ SPEC_DRIVER_DRIFT_TT: "#header Return to Baseline [{v('spec_c_recover')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\n[Divide_CFixedPoint({v('spec_c_recover')}, Divide_CFixedPoint({sv('spec_recover_pct')}, {fx(100)}))|+=1] from the gap to our [concept_spec_baseline] of #v {k['CONF_START']}#!#indent_newline:3 \\n#v x{k['CONF_RECOVER']:g}#! from the share of it that closes each month[AddLocalizationIf({not1('spec_macro')}, 'SPEC_DRIFT_MACRO')]{drift_trust}{drift_shares}#!\\n$TOOLTIP_DELIMITER$\\n#weak [GetTechnology('macroeconomics').GetName] makes the gap close faster.#!"
  SPEC_DRIFT_MACRO: "\\n#v x[{sv('spec_macro')}|2]#! from [GetTechnology('macroeconomics').GetName]"
+ SPEC_DRIFT_LOW: "\\n#v x[{sv('spec_recover_low')}|2]#! from the slump below #v {k['CONF_RECOVER_LOW_BELOW']:g}#!"
+ SPEC_DRIFT_EUPHORIA: "\\n#v x[{sv('spec_recover_euphoria')}|2]#! from the euphoria above #v {k['EUPHORIA_FROM']:g}#!"
+ SPEC_DRIFT_AFTER: "\\n#v x[{sv('spec_recover_after')}|2]#! in the months after a [concept_spec_financial_panic]"
  SPEC_DRIFT_TRUST: "\\n#v x[{sv('spec_exch_recover')}|2]#! from our [concept_spec_exchange]'s [concept_spec_trust]"
  SPEC_DRIVER_TIGHT: "Tight Credit"
  SPEC_DRIVER_GROWTH: "Growth"
- SPEC_DRIVER_GROWTH_TT: "#header Growth: [{v('spec_c_growth')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_gdp] growth against its average of recent months is #v [{v('spec_growth')}|=+%1]#!, and #v {k['GROWTH_NORMAL']:.0%}#! counts as normal.\\n\\n#weak [concept_spec_market_confidence] moves #v {k['GROWTH_K'] / 100:g}#! a month for each point of growth above or below normal, by up to #v {k['GROWTH_MAX']:g}#! either way.#!"
+ SPEC_DRIVER_GROWTH_TT: "#header Growth [{v('spec_c_growth')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_gdp] growth against its average of recent months is #v [{v('spec_growth')}|=+%1]#!, and #v {k['GROWTH_NORMAL']:.0%}#! counts as normal.\\n\\n#weak [concept_spec_market_confidence] moves #v {k['GROWTH_K'] / 100:g}#! a month for each point of growth above or below normal, by up to #v {k['GROWTH_MAX']:g}#! either way.#!"
  SPEC_DRIVER_BUSINESS: "Business Mood"
- SPEC_DRIVER_BUSINESS_TT: "#header Business Mood: [{v('spec_c_business')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nThe $ig_industrialists$ have #v [{sv('spec_ind_approval')}|0]#! [concept_approval].\\n\\n{business_lines()}"
- SPEC_DRIVER_TIGHT_TT: "#header Tight Credit: [{v('spec_c_tight')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_market_confidence] is #v [Divide_CFixedPoint({v('spec_c_tight')}, {fx(-tight_pull)})|1]#! above #v {tight_from}#!. Under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')], #N {tight_pull:.0%}#! of that drains away each month.\\n\\n#weak This cools a boom slowly instead of all at once.#!"
+ SPEC_DRIVER_BUSINESS_TT: "#header Business Mood [{v('spec_c_business')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nThe $ig_industrialists$ have #v [{sv('spec_ind_approval')}|0]#! [concept_approval].\\n\\n{business_lines()}"
+ SPEC_DRIVER_TIGHT_TT: "#header Tight Credit [{v('spec_c_tight')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_market_confidence] is #v [Divide_CFixedPoint({v('spec_c_tight')}, {fx(-tight_pull)})|1]#! above #v {tight_from}#!. Under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')], #N {tight_pull:.0%}#! of that drains away each month.\\n\\n#weak This cools a boom slowly instead of all at once.#!"
  concept_spec_market_conditions: "Market Conditions"
  concept_spec_market_conditions_desc: "$concept_spec_market_conditions$ are how hot the market is when a [concept_spec_boom_end] comes. They decide how much [concept_spec_market_confidence] the ending costs. The higher $concept_spec_market_confidence$ is at the time, the bigger the loss. At #v {k['CONF_START']:g}#! they do nothing. Financial Districts, Manor Houses and finance technologies also change them."
  concept_spec_baseline: "Baseline Confidence"

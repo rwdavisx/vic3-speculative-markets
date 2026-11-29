@@ -313,7 +313,7 @@ spec_issue_free = {
 	}
 	custom_tooltip = {
 		text = spec_issue_hot_tt
-		var:spec_word_$G$ >= 5
+		var:spec_word_$G$ >= spec_cfg_levers_issue_word
 	}
 	custom_tooltip = {
 		text = spec_issue_one_tt

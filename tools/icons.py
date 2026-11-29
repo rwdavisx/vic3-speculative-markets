@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 import law_metal
+from game_path import GAME
 
 ART = Path(__file__).resolve().parent.parent / "art" / "raw"
 DIR = "gfx/interface/icons/spec_markets"
@@ -179,7 +180,7 @@ SLOTS.update({f"so_{k}": (96, f"{V}/{fb}.dds", d + _OUTLINE) for k, fb, d in [
 PICTURES = {"picture_rival": "two rival stockbrokers in top hats and frock coats glaring at each other across a crowded "
                              "19th century trading floor, torn share certificates and ticker tape in the air between them"}
 PICTURE_SIZE = (1650, 1000)
-GAME_GFX = "G:/SteamLibrary/steamapps/common/Victoria 3/game/"
+GAME_GFX = GAME.as_posix() + "/"
 RIVALRY = f"{DIR}/rival_out.dds"  # the painted "we rival" icon (SLOTS rival_out)
 RIVALRY_OFF = f"{DIR}/rival_out_off.dds"
 # the mod's concepts without an icon of their own (concepts.CONCEPTS): one painted object each, shown on the concept's
@@ -205,11 +206,75 @@ SLOTS.update({f"concept_{c}": (128, f"{V}/{fb}.dds", d + _OUTLINE) for c, fb, d 
     ("trust", "generic_icons/legitimacy", "a gentleman's firm handshake over a closed leather ledger with a brass clasp"),
     ("exchange", "invention_icons/stock_exchanges", "the columned front of a small classical stock exchange with a pediment and a flag on its roof"),
 ]})
+# 1.4.0: the Credit Network, the Finance tab's Credit block and its concept (CONCEPT_ICON), as the mod_* slots
+SLOTS["credit_network"] = (120, f"{V}/timed_modifier_icons/modifier_coins_positive.dds",
+                           "an open brass-cornered bank ledger with taut red cords running from its pages to three red wax bank seals set "
+                           "around it, cords and seals forming a small web, bold simple shapes so it reads clearly at 48 pixels")
+# the Debt Service concept (concepts.DEBT_SERVICE_LOC): named credit_ so art/paint.ps1 paints it against the credit icons
+SLOTS["credit_debt_service"] = (120, f"{V}/timed_modifier_icons/modifier_coins_negative.dds",
+                                "a short stack of gold coins bound to a closed leather bank ledger by a heavy dark iron chain and a "
+                                "small brass padlock, bold simple shapes so it reads clearly at 24 pixels")
+# the financial temperament of rulers, heirs and interest group leaders (credit_ai.TRAIT, 1 Prudent to 5 Speculator): a painting set on a vanilla
+# trait card (trait_card), named credit_ so art/paint.ps1 paints it against the credit icons. Until one is painted its
+# trait shows the vanilla trait icon named here
+TRAIT_ART = [
+    ("meticulous", "a stout iron-bound oak strongbox, shut tight, with a heavy brass padlock hanging from its hasp"),
+    ("persistent", "a neat tall stack of gold coins standing under a clear glass bell jar on a dark wooden base"),
+    ("tactful", "a brass banker's balance scale with its two pans hanging perfectly level, a few gold coins in each pan"),
+    ("ambitious", "a black silk top hat turned upside down and brimming over with gold coins and rolled banknotes"),
+    ("reckless", "two ivory dice tumbling over a loose fan of banknotes and a few scattered gold coins"),
+]
+for _i, (_fb, _d) in enumerate(TRAIT_ART, 1):
+    SLOTS[f"credit_trait_{_i}"] = (240, f"{V}/character_trait_icons/{_fb}.dds", _d + ", bold simple shapes so it reads clearly at 32 pixels")
+TRAIT_CARD = "gfx/interface/icons/character_trait_icons/meticulous.dds"  # the card the paintings are set on
+TRAIT_FRAME = 30  # its frame's width: the silhouette lives inside it
+TRAIT_INK = (20, 78)  # the darkest and lightest grey of vanilla's trait silhouettes, which the paintings are mapped onto
+
+
+def trait_path(i):
+    """The texture of financial temperament i's trait."""
+    return path(f"credit_trait_{i}")
+
+
+def trait_card(obj):
+    """A painting on a vanilla trait card (240 x 320, drawn at 32 x 45): the card's own silhouette painted out, each
+    pixel much darker than its row's paper tone taking that tone, then the painting centred a little low, as vanilla's."""
+    from PIL import ImageFilter
+    im = Image.open(GAME / TRAIT_CARD).convert("RGBA")
+    w, h = im.size
+    rgb = im.convert("RGB")
+    px = rgb.load()
+    tone, mask = Image.new("RGB", (w, h)), Image.new("L", (w, h), 0)
+    tp, mp = tone.load(), mask.load()
+    for y in range(TRAIT_FRAME, h - TRAIT_FRAME + 6):
+        row = [px[x, y] for x in range(TRAIT_FRAME, w - TRAIT_FRAME)]
+        t = tuple(sorted(c[i] for c in row)[len(row) * 4 // 5] for i in range(3))
+        for x in range(TRAIT_FRAME, w - TRAIT_FRAME):
+            tp[x, y] = t
+            if sum(px[x, y]) < sum(t) - 60 and y >= TRAIT_FRAME + 4 and (y < h - TRAIT_FRAME - 8 or 50 <= x < w - 50):  # not the frame's corners
+                mp[x, y] = 255
+    mask = mask.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(2))
+    card = Image.composite(tone.filter(ImageFilter.GaussianBlur(3)), rgb, mask).convert("RGBA")
+    card.putalpha(im.getchannel("A"))
+    obj = obj.crop(obj.getbbox() or (0, 0, *obj.size))
+    obj.thumbnail((round(w * 0.74), round(h * 0.64)), Image.LANCZOS)
+    # in vanilla's ink: a dark charcoal silhouette with soft shading, not a full-colour painting (2026-11-28)
+    lum = obj.convert("L").filter(ImageFilter.GaussianBlur(1.2)).point(
+        lambda v: round(TRAIT_INK[0] + (v / 255) ** 1.5 * (TRAIT_INK[1] - TRAIT_INK[0])))
+    ink = Image.merge("RGB", (lum, lum, lum.point(lambda v: min(255, v + 4)))).convert("RGBA")
+    ink.putalpha(obj.getchannel("A"))
+    obj = ink
+    card.alpha_composite(obj, ((w - obj.width) // 2, round(h * 0.525) - obj.height // 2))
+    return card
+
+
 # every concept's icon, painted or reused (concepts.CONCEPTS takes its texture from here)
 CONCEPT_ICON = {"market_sector": "je_markets", "market_confidence": "je_markets", "speculative_mania": "state_mania", "financial_panic": "state_panic",
                 "foreign_panic": "driver_foreign", "boom_end": "driver_crash", "correction": "ending_1", "bust": "ending_2",
                 "collapse": "ending_3", "investor_interest": "driver_boom", "speculative_excess": "excess_alert",
-                "blue_chip": "blue_chip", "investor_sentiment": "so_invest", **{n[8:]: n for n in SLOTS if n.startswith("concept_")}}
+                "blue_chip": "blue_chip", "investor_sentiment": "so_invest", "credit_network": "credit_network",
+                "debt_service": "credit_debt_service",
+                **{n[8:]: n for n in SLOTS if n.startswith("concept_")}}
 
 TEXT_ICONS = [n for n in SLOTS if n.startswith(("interest_", "ending_", "blue_", "sector_"))]  # in loc as @spec_<name>!
 
@@ -263,7 +328,7 @@ def grade(im):
 # tiers tint theirs, and the numeral badge of its commander ranks
 TIER_TINT = {0: (64, 104, 84), 1: (150, 118, 52), 2: (156, 84, 38), 3: (132, 40, 32)}
 NUMERALS = {1: "I", 2: "II", 3: "III"}
-NUMERAL_FONT = "G:/SteamLibrary/steamapps/common/Victoria 3/game/fonts/EBGaramond/EBGaramond-Bold.ttf"
+NUMERAL_FONT = GAME_GFX + "fonts/EBGaramond/EBGaramond-Bold.ttf"
 BRONZE, DARK, CREAM = (176, 140, 78), (28, 24, 20), (246, 238, 220)
 
 
@@ -332,6 +397,12 @@ def build(mod):
             dest = mod / DIR / f"{name}.dds"
             dest.parent.mkdir(parents=True, exist_ok=True)
             law_metal.finish(im).resize((size, size), Image.LANCZOS).save(dest)
+            out.append(name)
+            continue
+        if name.startswith("credit_trait_"):
+            dest = mod / DIR / f"{name}.dds"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            trait_card(grade(im)).save(dest)
             out.append(name)
             continue
         im = grade(im)

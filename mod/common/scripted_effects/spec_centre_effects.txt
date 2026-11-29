@@ -326,7 +326,7 @@ spec_pledge_make = {
 }
 
 spec_pledge_withdraw = {
-	set_variable = { name = spec_pledge_leave value = 24 }
+	set_variable = { name = spec_pledge_leave value = spec_cfg_exch_pledge_notice }
 }
 
 spec_charter_to_1 = {
@@ -2421,7 +2421,7 @@ spec_rank_centres = {
 			set_variable = { name = spec_xs_inc value = spec_pool_month }
 		}
 		else = {
-			set_variable = { name = spec_xs_inc value = { value = spec_pool_month subtract = var:spec_xs_inc multiply = 0.1 add = var:spec_xs_inc } }
+			set_variable = { name = spec_xs_inc value = { value = spec_pool_month subtract = var:spec_xs_inc multiply = spec_cfg_exch_smooth add = var:spec_xs_inc } }
 		}
 		change_global_variable = { name = spec_xs_world_inc add = var:spec_xs_inc }
 		change_global_variable = { name = spec_xs_world_pop add = { value = total_population divide = 1000000 } }
@@ -2520,7 +2520,7 @@ spec_rank_centres = {
 				}
 				set_variable = { name = spec_centre_trust value = 0 }
 				spec_cool_conf = { AMOUNT = 15 }
-				add_modifier = { name = spec_pledge_broken months = 60 }
+				add_modifier = { name = spec_pledge_broken months = spec_cfg_centres_pledge_broken_months }
 				set_variable = { name = spec_pledge_broken value = { value = spec_log_pbroke add = 1 } }
 				remove_variable = spec_pledge
 				if = {
@@ -2539,6 +2539,10 @@ spec_rank_centres = {
 					limit = { var:spec_pledge_leave <= 0 }
 					remove_variable = spec_pledge_leave
 					remove_variable = spec_pledge
+					if = {
+						limit = { is_player = no }
+						set_variable = { name = spec_ai_pledge_wait days = 1825 }
+					}
 				}
 			}
 			if = {
@@ -2546,8 +2550,9 @@ spec_rank_centres = {
 				if = {
 					limit = {
 						spec_can_pledge = yes
+						NOT = { has_variable = spec_ai_pledge_wait }
 						in_default = no
-						scaled_debt < 0.3
+						scaled_debt < spec_cfg_ai_pledge_debt
 						gold_reserves >= spec_rescue_cost
 					}
 					spec_pledge_make = yes
@@ -2556,7 +2561,7 @@ spec_rank_centres = {
 					limit = {
 						spec_can_pledge_leave = yes
 						OR = {
-							scaled_debt > 0.4
+							scaled_debt > spec_cfg_ai_pledge_leave
 							gold_reserves < spec_rescue_cost
 						}
 					}
@@ -4413,7 +4418,7 @@ spec_rank_centres = {
 					set_variable = { name = spec_exch_seat_t days = 365 }
 					var:spec_exch_seat = {
 						save_temporary_scope_as = spec_seat_old
-						set_variable = { name = spec_seat_need value = { value = spec_seat_fd add = 2 } }
+						set_variable = { name = spec_seat_need value = { value = spec_seat_fd add = spec_cfg_exch_seat_margin } }
 					}
 					ordered_scope_state = {
 						limit = {
@@ -4448,6 +4453,28 @@ spec_rank_centres = {
 			save_temporary_scope_as = spec_xs_me
 			set_global_variable = { name = spec_xs_me_inc value = var:spec_xs_inc }
 			set_variable = { name = spec_xs_own_v value = spec_xs_own }
+			market ?= {
+				every_scope_country = {
+					if = {
+						limit = { NOT = { is_in_list = spec_xs_tied } }
+						add_to_temporary_list = spec_xs_tied
+					}
+				}
+			}
+			every_subject_or_below = {
+				if = {
+					limit = { NOT = { is_in_list = spec_xs_tied } }
+					add_to_temporary_list = spec_xs_tied
+				}
+			}
+			power_bloc ?= {
+				every_power_bloc_member = {
+					if = {
+						limit = { NOT = { is_in_list = spec_xs_tied } }
+						add_to_temporary_list = spec_xs_tied
+					}
+				}
+			}
 			every_scope_treaty = {
 				every_scope_article = {
 					limit = {
@@ -4455,15 +4482,26 @@ spec_rank_centres = {
 						target_country = scope:spec_xs_me
 					}
 					source_country ?= {
-						add_to_temporary_list = spec_xs_fir
+						if = {
+							limit = { NOT = { is_in_list = spec_xs_tied } }
+							add_to_temporary_list = spec_xs_tied
+						}
 					}
 				}
 			}
-			set_variable = { name = spec_xs_reach_v value = spec_xs_reach }
+			set_global_variable = { name = spec_xs_tie_inc value = 0 }
 			every_in_list = {
-				list = spec_xs_fir
-				remove_from_list = spec_xs_fir
+				list = spec_xs_tied
+				if = {
+					limit = {
+						has_variable = spec_xs_inc
+						var:spec_xs_inc < global_var:spec_xs_me_inc
+					}
+					change_global_variable = { name = spec_xs_tie_inc add = var:spec_xs_inc }
+				}
+				remove_from_list = spec_xs_tied
 			}
+			set_variable = { name = spec_xs_reach_v value = spec_xs_reach }
 			set_local_variable = { name = spec_sq_x value = { value = var:spec_xs_own_v add = var:spec_xs_reach_v min = 0 } }
 			if = {
 				limit = { local_var:spec_sq_x > 0 }
@@ -4498,7 +4536,7 @@ spec_rank_centres = {
 				set_variable = { name = spec_xs_size_v value = local_var:spec_sq }
 			}
 			else = { set_variable = { name = spec_xs_size_v value = 0 } }
-			set_variable = { name = spec_xs_size_v value = { value = var:spec_xs_size_v multiply = 10 } }
+			set_variable = { name = spec_xs_size_v value = { value = var:spec_xs_size_v multiply = spec_cfg_exch_size_x } }
 			set_variable = { name = spec_xs_ratio_v value = spec_xs_ratio }
 			set_local_variable = { name = spec_sq_x value = { value = var:spec_xs_ratio_v min = 0 } }
 			if = {
@@ -4517,7 +4555,7 @@ spec_rank_centres = {
 				set_variable = { name = spec_xs_wealth_v value = local_var:spec_sq }
 			}
 			else = { set_variable = { name = spec_xs_wealth_v value = 0 } }
-			set_variable = { name = spec_xs_wealth_v value = { value = var:spec_xs_wealth_v min = 0.75 max = 1.5 } }
+			set_variable = { name = spec_xs_wealth_v value = { value = var:spec_xs_wealth_v min = spec_cfg_exch_wealth_1 max = spec_cfg_exch_wealth_2 } }
 			if = {
 				limit = {
 					capital ?= {
@@ -5018,7 +5056,7 @@ spec_rank_centres = {
 			if = {
 				limit = {
 					has_variable = spec_centre_new
-					var:spec_centre_new <= 3
+					var:spec_centre_new <= spec_cfg_exch_world_places
 					has_technology_researched = central_banking
 				}
 				set_variable = { name = spec_exch_stand value = 3 }
@@ -5542,16 +5580,16 @@ spec_rank_centres = {
 			change_global_variable = { name = spec_chn_3 add = 1 }
 		}
 		every_country = {
-			limit = { is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 }
+			limit = { is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 NOT = { has_variable = spec_charter_lock } }
 				if = {
 					limit = {
 						OR = { spec_name_price > 0 spec_name_futures > 0 } OR = { NOT = { AND = { OR = { spec_name_harbour > 0 spec_name_lender > 0 } } } global_var:spec_chn_1 <= global_var:spec_chn_2 } OR = { NOT = { AND = { has_technology_researched = stock_exchange OR = { spec_name_companies > 0 spec_name_railway > 0 } } } global_var:spec_chn_1 <= global_var:spec_chn_3 }
 						OR = {
 							NOR = { var:spec_exch_known ?= 1 var:spec_exch_known ?= 2 var:spec_exch_known ?= 3 }
 							AND = { var:spec_exch_known ?= 2 NOT = { AND = { OR = { spec_name_harbour > 0 spec_name_lender > 0 } } } }
-							AND = { var:spec_exch_known ?= 2 OR = { spec_name_harbour > 0 spec_name_lender > 0 } global_var:spec_chn_2 > 3 global_var:spec_chn_1 < 3 }
+							AND = { var:spec_exch_known ?= 2 OR = { spec_name_harbour > 0 spec_name_lender > 0 } global_var:spec_chn_2 > spec_cfg_centres_charter_room global_var:spec_chn_1 < spec_cfg_centres_charter_room }
 							AND = { var:spec_exch_known ?= 3 NOT = { AND = { has_technology_researched = stock_exchange OR = { spec_name_companies > 0 spec_name_railway > 0 } } } }
-							AND = { var:spec_exch_known ?= 3 has_technology_researched = stock_exchange OR = { spec_name_companies > 0 spec_name_railway > 0 } global_var:spec_chn_3 > 3 global_var:spec_chn_1 < 3 }
+							AND = { var:spec_exch_known ?= 3 has_technology_researched = stock_exchange OR = { spec_name_companies > 0 spec_name_railway > 0 } global_var:spec_chn_3 > spec_cfg_centres_charter_room global_var:spec_chn_1 < spec_cfg_centres_charter_room }
 						}
 					}
 					if = {
@@ -5563,23 +5601,7 @@ spec_rank_centres = {
 						change_global_variable = { name = spec_chn_3 add = -1 }
 					}
 					change_global_variable = { name = spec_chn_1 add = 1 }
-					set_variable = { name = spec_exch_known value = 1 }
-					if = {
-						limit = { has_variable = spec_pu_harbour }
-						spec_pursue_stop_harbour = yes
-					}
-					if = {
-						limit = { has_variable = spec_pu_companies }
-						spec_pursue_stop_companies = yes
-					}
-					if = {
-						limit = { has_variable = spec_pu_lender }
-						spec_pursue_stop_lender = yes
-					}
-					if = {
-						limit = { has_variable = spec_pu_railway }
-						spec_pursue_stop_railway = yes
-					}
+					spec_charter_to_1 = yes
 				}
 				else_if = {
 					limit = {
@@ -5587,9 +5609,9 @@ spec_rank_centres = {
 						OR = {
 							NOR = { var:spec_exch_known ?= 1 var:spec_exch_known ?= 2 var:spec_exch_known ?= 3 }
 							AND = { var:spec_exch_known ?= 1 NOT = { AND = { OR = { spec_name_price > 0 spec_name_futures > 0 } } } }
-							AND = { var:spec_exch_known ?= 1 OR = { spec_name_price > 0 spec_name_futures > 0 } global_var:spec_chn_1 > 3 global_var:spec_chn_2 < 3 }
+							AND = { var:spec_exch_known ?= 1 OR = { spec_name_price > 0 spec_name_futures > 0 } global_var:spec_chn_1 > spec_cfg_centres_charter_room global_var:spec_chn_2 < spec_cfg_centres_charter_room }
 							AND = { var:spec_exch_known ?= 3 NOT = { AND = { has_technology_researched = stock_exchange OR = { spec_name_companies > 0 spec_name_railway > 0 } } } }
-							AND = { var:spec_exch_known ?= 3 has_technology_researched = stock_exchange OR = { spec_name_companies > 0 spec_name_railway > 0 } global_var:spec_chn_3 > 3 global_var:spec_chn_2 < 3 }
+							AND = { var:spec_exch_known ?= 3 has_technology_researched = stock_exchange OR = { spec_name_companies > 0 spec_name_railway > 0 } global_var:spec_chn_3 > spec_cfg_centres_charter_room global_var:spec_chn_2 < spec_cfg_centres_charter_room }
 						}
 					}
 					if = {
@@ -5601,23 +5623,7 @@ spec_rank_centres = {
 						change_global_variable = { name = spec_chn_3 add = -1 }
 					}
 					change_global_variable = { name = spec_chn_2 add = 1 }
-					set_variable = { name = spec_exch_known value = 2 }
-					if = {
-						limit = { has_variable = spec_pu_price }
-						spec_pursue_stop_price = yes
-					}
-					if = {
-						limit = { has_variable = spec_pu_companies }
-						spec_pursue_stop_companies = yes
-					}
-					if = {
-						limit = { has_variable = spec_pu_futures }
-						spec_pursue_stop_futures = yes
-					}
-					if = {
-						limit = { has_variable = spec_pu_railway }
-						spec_pursue_stop_railway = yes
-					}
+					spec_charter_to_2 = yes
 				}
 				else_if = {
 					limit = {
@@ -5625,9 +5631,9 @@ spec_rank_centres = {
 						OR = {
 							NOR = { var:spec_exch_known ?= 1 var:spec_exch_known ?= 2 var:spec_exch_known ?= 3 }
 							AND = { var:spec_exch_known ?= 1 NOT = { AND = { OR = { spec_name_price > 0 spec_name_futures > 0 } } } }
-							AND = { var:spec_exch_known ?= 1 OR = { spec_name_price > 0 spec_name_futures > 0 } global_var:spec_chn_1 > 3 global_var:spec_chn_3 < 3 }
+							AND = { var:spec_exch_known ?= 1 OR = { spec_name_price > 0 spec_name_futures > 0 } global_var:spec_chn_1 > spec_cfg_centres_charter_room global_var:spec_chn_3 < spec_cfg_centres_charter_room }
 							AND = { var:spec_exch_known ?= 2 NOT = { AND = { OR = { spec_name_harbour > 0 spec_name_lender > 0 } } } }
-							AND = { var:spec_exch_known ?= 2 OR = { spec_name_harbour > 0 spec_name_lender > 0 } global_var:spec_chn_2 > 3 global_var:spec_chn_3 < 3 }
+							AND = { var:spec_exch_known ?= 2 OR = { spec_name_harbour > 0 spec_name_lender > 0 } global_var:spec_chn_2 > spec_cfg_centres_charter_room global_var:spec_chn_3 < spec_cfg_centres_charter_room }
 						}
 					}
 					if = {
@@ -5639,23 +5645,7 @@ spec_rank_centres = {
 						change_global_variable = { name = spec_chn_2 add = -1 }
 					}
 					change_global_variable = { name = spec_chn_3 add = 1 }
-					set_variable = { name = spec_exch_known value = 3 }
-					if = {
-						limit = { has_variable = spec_pu_price }
-						spec_pursue_stop_price = yes
-					}
-					if = {
-						limit = { has_variable = spec_pu_harbour }
-						spec_pursue_stop_harbour = yes
-					}
-					if = {
-						limit = { has_variable = spec_pu_futures }
-						spec_pursue_stop_futures = yes
-					}
-					if = {
-						limit = { has_variable = spec_pu_lender }
-						spec_pursue_stop_lender = yes
-					}
+					spec_charter_to_3 = yes
 				}
 		}
 		set_global_variable = { name = spec_pun_price value = { value = 0 every_country = { limit = { has_variable = spec_exch_stand var:spec_exch_stand >= 1 has_variable = spec_pu_price } add = 1 } } }
@@ -5856,7 +5846,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_price }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_price divide = global_var:spec_bestv_price max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_price subtract = 1 multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_price subtract = 1 multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m < local_var:spec_ai_worst }
 							set_local_variable = { name = spec_ai_worst value = local_var:spec_ai_m }
@@ -5874,7 +5864,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_price }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_price divide = global_var:spec_bestv_price max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_price multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_price multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_m }
@@ -5891,7 +5881,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_harbour }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_harbour divide = global_var:spec_bestv_harbour max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_harbour subtract = 1 multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_harbour subtract = 1 multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m < local_var:spec_ai_worst }
 							set_local_variable = { name = spec_ai_worst value = local_var:spec_ai_m }
@@ -5909,7 +5899,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_harbour }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_harbour divide = global_var:spec_bestv_harbour max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_harbour multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_harbour multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_m }
@@ -5926,7 +5916,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_companies }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_companies divide = global_var:spec_bestv_companies max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_companies subtract = 1 multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_companies subtract = 1 multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m < local_var:spec_ai_worst }
 							set_local_variable = { name = spec_ai_worst value = local_var:spec_ai_m }
@@ -5944,7 +5934,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_companies }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_companies divide = global_var:spec_bestv_companies max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_companies multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_companies multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_m }
@@ -5961,7 +5951,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_futures }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_futures divide = global_var:spec_bestv_futures max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_futures subtract = 1 multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_futures subtract = 1 multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m < local_var:spec_ai_worst }
 							set_local_variable = { name = spec_ai_worst value = local_var:spec_ai_m }
@@ -5979,7 +5969,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_futures }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_futures divide = global_var:spec_bestv_futures max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_futures multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_futures multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_m }
@@ -5996,7 +5986,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_lender }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_lender divide = global_var:spec_bestv_lender max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_lender subtract = 1 multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_lender subtract = 1 multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m < local_var:spec_ai_worst }
 							set_local_variable = { name = spec_ai_worst value = local_var:spec_ai_m }
@@ -6014,7 +6004,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_lender }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_lender divide = global_var:spec_bestv_lender max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_lender multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_lender multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_m }
@@ -6031,7 +6021,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_railway }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_railway divide = global_var:spec_bestv_railway max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_railway subtract = 1 multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_railway subtract = 1 multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m < local_var:spec_ai_worst }
 							set_local_variable = { name = spec_ai_worst value = local_var:spec_ai_m }
@@ -6049,7 +6039,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_railway }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_railway divide = global_var:spec_bestv_railway max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_railway multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_railway multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_m }
@@ -6066,7 +6056,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_floor }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_floor divide = global_var:spec_bestv_floor max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_floor subtract = 1 multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_floor subtract = 1 multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m < local_var:spec_ai_worst }
 							set_local_variable = { name = spec_ai_worst value = local_var:spec_ai_m }
@@ -6084,7 +6074,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_floor }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_floor divide = global_var:spec_bestv_floor max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_floor multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_floor multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_m }
@@ -6101,7 +6091,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_sound }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_sound divide = global_var:spec_bestv_sound max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_sound subtract = 1 multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_sound subtract = 1 multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m < local_var:spec_ai_worst }
 							set_local_variable = { name = spec_ai_worst value = local_var:spec_ai_m }
@@ -6119,7 +6109,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_sound }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_sound divide = global_var:spec_bestv_sound max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_sound multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_sound multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_m }
@@ -6136,7 +6126,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_pockets }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_pockets divide = global_var:spec_bestv_pockets max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_pockets subtract = 1 multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_pockets subtract = 1 multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m < local_var:spec_ai_worst }
 							set_local_variable = { name = spec_ai_worst value = local_var:spec_ai_m }
@@ -6154,7 +6144,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_pockets }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_pockets divide = global_var:spec_bestv_pockets max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_pockets multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_pockets multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_m }
@@ -6171,7 +6161,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_door }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_door divide = global_var:spec_bestv_door max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_door subtract = 1 multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_door subtract = 1 multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m < local_var:spec_ai_worst }
 							set_local_variable = { name = spec_ai_worst value = local_var:spec_ai_m }
@@ -6189,13 +6179,13 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_door }
 							set_local_variable = { name = spec_ai_m value = { value = spec_name_door divide = global_var:spec_bestv_door max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_door multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_m value = { value = local_var:spec_ai_m divide = { value = global_var:spec_pun_door multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_m > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_m }
 						}
 					}
-					set_local_variable = { name = spec_ai_worst value = { value = local_var:spec_ai_worst multiply = 2 } }
+					set_local_variable = { name = spec_ai_worst value = { value = local_var:spec_ai_worst multiply = spec_cfg_centres_ai_switch } }
 					if = {
 						limit = { local_var:spec_ai_best > local_var:spec_ai_worst }
 						if = {
@@ -6295,7 +6285,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_price }
 							set_local_variable = { name = spec_ai_sh_price value = { value = spec_name_price divide = global_var:spec_bestv_price max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_price value = { value = local_var:spec_ai_sh_price divide = { value = global_var:spec_pun_price multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_price value = { value = local_var:spec_ai_sh_price divide = { value = global_var:spec_pun_price multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_price > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_price }
@@ -6313,7 +6303,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_harbour }
 							set_local_variable = { name = spec_ai_sh_harbour value = { value = spec_name_harbour divide = global_var:spec_bestv_harbour max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_harbour value = { value = local_var:spec_ai_sh_harbour divide = { value = global_var:spec_pun_harbour multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_harbour value = { value = local_var:spec_ai_sh_harbour divide = { value = global_var:spec_pun_harbour multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_harbour > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_harbour }
@@ -6331,7 +6321,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_companies }
 							set_local_variable = { name = spec_ai_sh_companies value = { value = spec_name_companies divide = global_var:spec_bestv_companies max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_companies value = { value = local_var:spec_ai_sh_companies divide = { value = global_var:spec_pun_companies multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_companies value = { value = local_var:spec_ai_sh_companies divide = { value = global_var:spec_pun_companies multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_companies > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_companies }
@@ -6349,7 +6339,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_futures }
 							set_local_variable = { name = spec_ai_sh_futures value = { value = spec_name_futures divide = global_var:spec_bestv_futures max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_futures value = { value = local_var:spec_ai_sh_futures divide = { value = global_var:spec_pun_futures multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_futures value = { value = local_var:spec_ai_sh_futures divide = { value = global_var:spec_pun_futures multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_futures > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_futures }
@@ -6367,7 +6357,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_lender }
 							set_local_variable = { name = spec_ai_sh_lender value = { value = spec_name_lender divide = global_var:spec_bestv_lender max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_lender value = { value = local_var:spec_ai_sh_lender divide = { value = global_var:spec_pun_lender multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_lender value = { value = local_var:spec_ai_sh_lender divide = { value = global_var:spec_pun_lender multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_lender > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_lender }
@@ -6385,7 +6375,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_railway }
 							set_local_variable = { name = spec_ai_sh_railway value = { value = spec_name_railway divide = global_var:spec_bestv_railway max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_railway value = { value = local_var:spec_ai_sh_railway divide = { value = global_var:spec_pun_railway multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_railway value = { value = local_var:spec_ai_sh_railway divide = { value = global_var:spec_pun_railway multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_railway > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_railway }
@@ -6403,7 +6393,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_floor }
 							set_local_variable = { name = spec_ai_sh_floor value = { value = spec_name_floor divide = global_var:spec_bestv_floor max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_floor value = { value = local_var:spec_ai_sh_floor divide = { value = global_var:spec_pun_floor multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_floor value = { value = local_var:spec_ai_sh_floor divide = { value = global_var:spec_pun_floor multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_floor > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_floor }
@@ -6421,7 +6411,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_sound }
 							set_local_variable = { name = spec_ai_sh_sound value = { value = spec_name_sound divide = global_var:spec_bestv_sound max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_sound value = { value = local_var:spec_ai_sh_sound divide = { value = global_var:spec_pun_sound multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_sound value = { value = local_var:spec_ai_sh_sound divide = { value = global_var:spec_pun_sound multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_sound > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_sound }
@@ -6439,7 +6429,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_pockets }
 							set_local_variable = { name = spec_ai_sh_pockets value = { value = spec_name_pockets divide = global_var:spec_bestv_pockets max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_pockets value = { value = local_var:spec_ai_sh_pockets divide = { value = global_var:spec_pun_pockets multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_pockets value = { value = local_var:spec_ai_sh_pockets divide = { value = global_var:spec_pun_pockets multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_pockets > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_pockets }
@@ -6457,7 +6447,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_door }
 							set_local_variable = { name = spec_ai_sh_door value = { value = spec_name_door divide = global_var:spec_bestv_door max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_door value = { value = local_var:spec_ai_sh_door divide = { value = global_var:spec_pun_door multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_door value = { value = local_var:spec_ai_sh_door divide = { value = global_var:spec_pun_door multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_door > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_door }
@@ -6559,7 +6549,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_price }
 							set_local_variable = { name = spec_ai_sh_price value = { value = spec_name_price divide = global_var:spec_bestv_price max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_price value = { value = local_var:spec_ai_sh_price divide = { value = global_var:spec_pun_price multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_price value = { value = local_var:spec_ai_sh_price divide = { value = global_var:spec_pun_price multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_price > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_price }
@@ -6577,7 +6567,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_harbour }
 							set_local_variable = { name = spec_ai_sh_harbour value = { value = spec_name_harbour divide = global_var:spec_bestv_harbour max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_harbour value = { value = local_var:spec_ai_sh_harbour divide = { value = global_var:spec_pun_harbour multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_harbour value = { value = local_var:spec_ai_sh_harbour divide = { value = global_var:spec_pun_harbour multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_harbour > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_harbour }
@@ -6595,7 +6585,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_companies }
 							set_local_variable = { name = spec_ai_sh_companies value = { value = spec_name_companies divide = global_var:spec_bestv_companies max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_companies value = { value = local_var:spec_ai_sh_companies divide = { value = global_var:spec_pun_companies multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_companies value = { value = local_var:spec_ai_sh_companies divide = { value = global_var:spec_pun_companies multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_companies > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_companies }
@@ -6613,7 +6603,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_futures }
 							set_local_variable = { name = spec_ai_sh_futures value = { value = spec_name_futures divide = global_var:spec_bestv_futures max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_futures value = { value = local_var:spec_ai_sh_futures divide = { value = global_var:spec_pun_futures multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_futures value = { value = local_var:spec_ai_sh_futures divide = { value = global_var:spec_pun_futures multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_futures > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_futures }
@@ -6631,7 +6621,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_lender }
 							set_local_variable = { name = spec_ai_sh_lender value = { value = spec_name_lender divide = global_var:spec_bestv_lender max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_lender value = { value = local_var:spec_ai_sh_lender divide = { value = global_var:spec_pun_lender multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_lender value = { value = local_var:spec_ai_sh_lender divide = { value = global_var:spec_pun_lender multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_lender > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_lender }
@@ -6649,7 +6639,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_railway }
 							set_local_variable = { name = spec_ai_sh_railway value = { value = spec_name_railway divide = global_var:spec_bestv_railway max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_railway value = { value = local_var:spec_ai_sh_railway divide = { value = global_var:spec_pun_railway multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_railway value = { value = local_var:spec_ai_sh_railway divide = { value = global_var:spec_pun_railway multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_railway > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_railway }
@@ -6667,7 +6657,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_floor }
 							set_local_variable = { name = spec_ai_sh_floor value = { value = spec_name_floor divide = global_var:spec_bestv_floor max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_floor value = { value = local_var:spec_ai_sh_floor divide = { value = global_var:spec_pun_floor multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_floor value = { value = local_var:spec_ai_sh_floor divide = { value = global_var:spec_pun_floor multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_floor > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_floor }
@@ -6685,7 +6675,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_sound }
 							set_local_variable = { name = spec_ai_sh_sound value = { value = spec_name_sound divide = global_var:spec_bestv_sound max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_sound value = { value = local_var:spec_ai_sh_sound divide = { value = global_var:spec_pun_sound multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_sound value = { value = local_var:spec_ai_sh_sound divide = { value = global_var:spec_pun_sound multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_sound > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_sound }
@@ -6703,7 +6693,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_pockets }
 							set_local_variable = { name = spec_ai_sh_pockets value = { value = spec_name_pockets divide = global_var:spec_bestv_pockets max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_pockets value = { value = local_var:spec_ai_sh_pockets divide = { value = global_var:spec_pun_pockets multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_pockets value = { value = local_var:spec_ai_sh_pockets divide = { value = global_var:spec_pun_pockets multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_pockets > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_pockets }
@@ -6721,7 +6711,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_door }
 							set_local_variable = { name = spec_ai_sh_door value = { value = spec_name_door divide = global_var:spec_bestv_door max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_door value = { value = local_var:spec_ai_sh_door divide = { value = global_var:spec_pun_door multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_door value = { value = local_var:spec_ai_sh_door divide = { value = global_var:spec_pun_door multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_door > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_door }
@@ -6823,7 +6813,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_price }
 							set_local_variable = { name = spec_ai_sh_price value = { value = spec_name_price divide = global_var:spec_bestv_price max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_price value = { value = local_var:spec_ai_sh_price divide = { value = global_var:spec_pun_price multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_price value = { value = local_var:spec_ai_sh_price divide = { value = global_var:spec_pun_price multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_price > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_price }
@@ -6841,7 +6831,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_harbour }
 							set_local_variable = { name = spec_ai_sh_harbour value = { value = spec_name_harbour divide = global_var:spec_bestv_harbour max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_harbour value = { value = local_var:spec_ai_sh_harbour divide = { value = global_var:spec_pun_harbour multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_harbour value = { value = local_var:spec_ai_sh_harbour divide = { value = global_var:spec_pun_harbour multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_harbour > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_harbour }
@@ -6859,7 +6849,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_companies }
 							set_local_variable = { name = spec_ai_sh_companies value = { value = spec_name_companies divide = global_var:spec_bestv_companies max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_companies value = { value = local_var:spec_ai_sh_companies divide = { value = global_var:spec_pun_companies multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_companies value = { value = local_var:spec_ai_sh_companies divide = { value = global_var:spec_pun_companies multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_companies > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_companies }
@@ -6877,7 +6867,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_futures }
 							set_local_variable = { name = spec_ai_sh_futures value = { value = spec_name_futures divide = global_var:spec_bestv_futures max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_futures value = { value = local_var:spec_ai_sh_futures divide = { value = global_var:spec_pun_futures multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_futures value = { value = local_var:spec_ai_sh_futures divide = { value = global_var:spec_pun_futures multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_futures > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_futures }
@@ -6895,7 +6885,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_lender }
 							set_local_variable = { name = spec_ai_sh_lender value = { value = spec_name_lender divide = global_var:spec_bestv_lender max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_lender value = { value = local_var:spec_ai_sh_lender divide = { value = global_var:spec_pun_lender multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_lender value = { value = local_var:spec_ai_sh_lender divide = { value = global_var:spec_pun_lender multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_lender > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_lender }
@@ -6913,7 +6903,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_railway }
 							set_local_variable = { name = spec_ai_sh_railway value = { value = spec_name_railway divide = global_var:spec_bestv_railway max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_railway value = { value = local_var:spec_ai_sh_railway divide = { value = global_var:spec_pun_railway multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_railway value = { value = local_var:spec_ai_sh_railway divide = { value = global_var:spec_pun_railway multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_railway > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_railway }
@@ -6931,7 +6921,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_floor }
 							set_local_variable = { name = spec_ai_sh_floor value = { value = spec_name_floor divide = global_var:spec_bestv_floor max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_floor value = { value = local_var:spec_ai_sh_floor divide = { value = global_var:spec_pun_floor multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_floor value = { value = local_var:spec_ai_sh_floor divide = { value = global_var:spec_pun_floor multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_floor > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_floor }
@@ -6949,7 +6939,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_sound }
 							set_local_variable = { name = spec_ai_sh_sound value = { value = spec_name_sound divide = global_var:spec_bestv_sound max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_sound value = { value = local_var:spec_ai_sh_sound divide = { value = global_var:spec_pun_sound multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_sound value = { value = local_var:spec_ai_sh_sound divide = { value = global_var:spec_pun_sound multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_sound > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_sound }
@@ -6967,7 +6957,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_pockets }
 							set_local_variable = { name = spec_ai_sh_pockets value = { value = spec_name_pockets divide = global_var:spec_bestv_pockets max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_pockets value = { value = local_var:spec_ai_sh_pockets divide = { value = global_var:spec_pun_pockets multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_pockets value = { value = local_var:spec_ai_sh_pockets divide = { value = global_var:spec_pun_pockets multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_pockets > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_pockets }
@@ -6985,7 +6975,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_door }
 							set_local_variable = { name = spec_ai_sh_door value = { value = spec_name_door divide = global_var:spec_bestv_door max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_door value = { value = local_var:spec_ai_sh_door divide = { value = global_var:spec_pun_door multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_door value = { value = local_var:spec_ai_sh_door divide = { value = global_var:spec_pun_door multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_door > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_door }
@@ -7087,7 +7077,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_price }
 							set_local_variable = { name = spec_ai_sh_price value = { value = spec_name_price divide = global_var:spec_bestv_price max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_price value = { value = local_var:spec_ai_sh_price divide = { value = global_var:spec_pun_price multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_price value = { value = local_var:spec_ai_sh_price divide = { value = global_var:spec_pun_price multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_price > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_price }
@@ -7105,7 +7095,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_harbour }
 							set_local_variable = { name = spec_ai_sh_harbour value = { value = spec_name_harbour divide = global_var:spec_bestv_harbour max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_harbour value = { value = local_var:spec_ai_sh_harbour divide = { value = global_var:spec_pun_harbour multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_harbour value = { value = local_var:spec_ai_sh_harbour divide = { value = global_var:spec_pun_harbour multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_harbour > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_harbour }
@@ -7123,7 +7113,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_companies }
 							set_local_variable = { name = spec_ai_sh_companies value = { value = spec_name_companies divide = global_var:spec_bestv_companies max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_companies value = { value = local_var:spec_ai_sh_companies divide = { value = global_var:spec_pun_companies multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_companies value = { value = local_var:spec_ai_sh_companies divide = { value = global_var:spec_pun_companies multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_companies > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_companies }
@@ -7141,7 +7131,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_futures }
 							set_local_variable = { name = spec_ai_sh_futures value = { value = spec_name_futures divide = global_var:spec_bestv_futures max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_futures value = { value = local_var:spec_ai_sh_futures divide = { value = global_var:spec_pun_futures multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_futures value = { value = local_var:spec_ai_sh_futures divide = { value = global_var:spec_pun_futures multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_futures > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_futures }
@@ -7159,7 +7149,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_lender }
 							set_local_variable = { name = spec_ai_sh_lender value = { value = spec_name_lender divide = global_var:spec_bestv_lender max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_lender value = { value = local_var:spec_ai_sh_lender divide = { value = global_var:spec_pun_lender multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_lender value = { value = local_var:spec_ai_sh_lender divide = { value = global_var:spec_pun_lender multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_lender > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_lender }
@@ -7177,7 +7167,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_railway }
 							set_local_variable = { name = spec_ai_sh_railway value = { value = spec_name_railway divide = global_var:spec_bestv_railway max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_railway value = { value = local_var:spec_ai_sh_railway divide = { value = global_var:spec_pun_railway multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_railway value = { value = local_var:spec_ai_sh_railway divide = { value = global_var:spec_pun_railway multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_railway > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_railway }
@@ -7195,7 +7185,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_floor }
 							set_local_variable = { name = spec_ai_sh_floor value = { value = spec_name_floor divide = global_var:spec_bestv_floor max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_floor value = { value = local_var:spec_ai_sh_floor divide = { value = global_var:spec_pun_floor multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_floor value = { value = local_var:spec_ai_sh_floor divide = { value = global_var:spec_pun_floor multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_floor > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_floor }
@@ -7213,7 +7203,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_sound }
 							set_local_variable = { name = spec_ai_sh_sound value = { value = spec_name_sound divide = global_var:spec_bestv_sound max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_sound value = { value = local_var:spec_ai_sh_sound divide = { value = global_var:spec_pun_sound multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_sound value = { value = local_var:spec_ai_sh_sound divide = { value = global_var:spec_pun_sound multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_sound > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_sound }
@@ -7231,7 +7221,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_pockets }
 							set_local_variable = { name = spec_ai_sh_pockets value = { value = spec_name_pockets divide = global_var:spec_bestv_pockets max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_pockets value = { value = local_var:spec_ai_sh_pockets divide = { value = global_var:spec_pun_pockets multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_pockets value = { value = local_var:spec_ai_sh_pockets divide = { value = global_var:spec_pun_pockets multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_pockets > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_pockets }
@@ -7249,7 +7239,7 @@ spec_rank_centres = {
 							limit = { has_global_variable = spec_bestv_door }
 							set_local_variable = { name = spec_ai_sh_door value = { value = spec_name_door divide = global_var:spec_bestv_door max = 1.5 } }
 						}
-						set_local_variable = { name = spec_ai_sh_door value = { value = local_var:spec_ai_sh_door divide = { value = global_var:spec_pun_door multiply = 0.25 add = 1 } } }
+						set_local_variable = { name = spec_ai_sh_door value = { value = local_var:spec_ai_sh_door divide = { value = global_var:spec_pun_door multiply = spec_cfg_centres_ai_crowd add = 1 } } }
 						if = {
 							limit = { local_var:spec_ai_sh_door > local_var:spec_ai_best }
 							set_local_variable = { name = spec_ai_best value = local_var:spec_ai_sh_door }
@@ -8220,6 +8210,8 @@ spec_rank_centres = {
 			if = {
 				limit = { NOT = { is_target_in_variable_list = { name = spec_rv_chosen target = scope:target } } }
 				add_to_variable_list = { name = spec_rv_chosen target = scope:target }
+				save_temporary_scope_as = spec_rv_namer
+				scope:target = { spec_rv_by_add = { WHO = scope:spec_rv_namer } }
 			}
 		}
 		if = {
@@ -8740,7 +8732,7 @@ spec_rank_centres = {
 		every_country = {
 			limit = { has_variable = spec_centre_trust has_variable = spec_bc_n var:spec_bc_n > 0 }
 			if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
-			set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = { value = spec_bc_counted multiply = 0.5 } max = 120 } }
+			set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = { value = spec_bc_counted multiply = spec_cfg_bc_dividend } max = spec_cfg_bluechips_calm } }
 			if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_chips_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
 		}
 		set_global_variable = { name = spec_coty_p value = 0 }
@@ -8763,7 +8755,7 @@ spec_rank_centres = {
 				if = {
 					limit = { has_variable = spec_centre_trust }
 					if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
-					set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = 3 max = 120 } }
+					set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = spec_cfg_bc_coty_trust max = spec_cfg_bluechips_calm } }
 					if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_chips_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
 				}
 				if = {
@@ -9330,17 +9322,21 @@ spec_rank_centres = {
 		check_range_bounds = no
 		add_to_global_variable_list = { name = spec_exch_prov target = this }
 	}
+	# one copy, on the first-ranked Exchange (PROV_HOLDER), which the World tab reads for everyone: an observer has
+	# no player country to hold it (2026-11-28: the Provincial tier was empty in observer mode)
 	every_country = {
-		limit = { is_player = yes }
-		if = {
-			limit = { has_variable_list = spec_exch_prov }
-			clear_variable_list = spec_exch_prov
-		}
-		save_scope_as = spec_prov_player
-		every_in_global_list = {
-			variable = spec_exch_prov
-			scope:spec_prov_player = {
-				add_to_variable_list = { name = spec_exch_prov target = prev }
+		limit = { has_variable_list = spec_exch_prov }
+		clear_variable_list = spec_exch_prov
+	}
+	if = {
+		limit = { has_global_variable = spec_centre_1 }
+		global_var:spec_centre_1 = {
+			save_scope_as = spec_prov_holder
+			every_in_global_list = {
+				variable = spec_exch_prov
+				scope:spec_prov_holder = {
+					add_to_variable_list = { name = spec_exch_prov target = prev }
+				}
 			}
 		}
 	}

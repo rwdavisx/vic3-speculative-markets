@@ -615,6 +615,8 @@ types interest_group_panel_types
 
 					flowcontainer = {
 						name = "spec_goods_stances"
+						# a light Provincial AI country rolls none (2026-11-28 review): no empty header
+						visible = "[InterestGroup.GetCountry.MakeScope.Var('spec_igs_rolled').IsSet]"
 						direction = vertical
 						parentanchor = hcenter
 						using = ig_panel_section_margins

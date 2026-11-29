@@ -1,6 +1,6 @@
 """Checks and sweeps on every core, the targets file, and the latest result the page shows.
 
-py -3 -B tools/tuner/lab.py check [KEY=value ...] [--note text] [--n 1000] [--seed 1]
+py -3 -B tools/tuner/lab.py check [KEY=value ...] [--note text] [--n 1000] [--seed 1] [--checks]
 py -3 -B tools/tuner/lab.py sweep KEY=lo:hi [KEY=lo:hi ...] [KEY=value ...] [--cands 48] [--n 1000] [--note text] [--halving [--rung 111]]
 py -3 -B tools/tuner/lab.py map [KEY ...] [--n 125] [--seed 1]   each key one grid step down and up -> tools/tuner/keymap.json
 
@@ -43,9 +43,11 @@ def save_targets(ts):
     clean = []
     for t in ts:
         assert t["metric"] in engine.METRICS, t["metric"]
-        assert all(b in engine.BOTS for b in t["who"].split("-")), t["who"]
+        for b in engine.who_bots(t["who"]):
+            name, _, rule = b.partition("@")
+            assert name in engine.BOTS and (not rule or rule in engine.RULES), t["who"]
         clean.append({"metric": t["metric"], "who": t["who"], **{k: float(t[k]) for k in ("aim", "lo", "hi")},
-                      "weight": float(t.get("weight", 1)), "why": str(t.get("why", ""))})
+                      "weight": float(t.get("weight", 1)), "group": str(t.get("group", "")), "why": str(t.get("why", ""))})
     TARGETS.write_text("[\n" + ",\n".join(" " + json.dumps(t) for t in clean) + "\n]\n", encoding="utf-8", newline="\n")
     return clean
 
@@ -133,7 +135,8 @@ def sweep(spec, pool, cur=None, emit=lambda e: None, stop=None):
     cands = [dict(c) for c in spec["list"]] if spec.get("list") else candidates(cur, fixed, vary, int(spec.get("candidates", 48)) if vary else 1, seed)
     if fixed:  # a check of new numbers also runs the current ones, for the ghost marks
         cands.insert(0, dict(cur))
-    bots = sorted({spec.get("bot", "passive"), *(b for t in tr for b in t[1].split("-"))})
+    # a target of weight 0 is a check: its styles run only when asked (--checks), on the finalists
+    bots = sorted({spec.get("bot", "passive"), *(b for t in tr for b in engine.who_bots(t[1]) if t[5] > 0 or spec.get("checks"))})
     B = max(1, min(8, BATCH_ECON // n, -(-len(cands) * len(bots) // (2 * CORES))))  # two jobs a core at least
     jobs = [(list(range(i, min(i + B, len(cands)))), b, cands[i:i + B], cfg, n, seed) for i in range(0, len(cands), B) for b in bots]
     total = len(cands) * len(bots)
@@ -379,7 +382,10 @@ def report(result):
         rng = f"  (10-90%: {m['p10']:.1f}-{m['p90']:.1f})" if "p10" in m else ""
         v = "not run" if p["value"] is None else f"{p['value']:.2f}"
         lines.append(f"  {'in ' if p['in'] else 'OUT'} {M[p['metric']][0]} ({p['who']}): {v}, band {p['lo']:g} to {p['hi']:g}{rng}")
-    lines.append(f"{sum(p['in'] for p in best['parts'])} of {len(best['parts'])} targets met. Score {best['score']:.2f}.")
+    steer = [p for p in best["parts"] if p.get("weight", 1) > 0]
+    checks = [p for p in best["parts"] if p.get("weight", 1) == 0 and p["value"] is not None]
+    lines.append(f"{sum(p['in'] for p in steer)} of {len(steer)} targets met"
+                 + (f", {sum(p['in'] for p in checks)} of {len(checks)} checks" if checks else "") + f". Score {best['score']:.2f}.")
     for c in result["cands"][1:6] if len(result["cands"]) > 2 else []:
         lines.append(f"  #{c['id']} score {c['score']:.2f}, {sum(p['in'] for p in c['parts'])} met: " +
                      (", ".join(f"{k} {n:g}" for k, (o, n) in c["changed"].items()) or "the current numbers"))
@@ -393,8 +399,8 @@ def _args(argv):
                                                           "--bot": "bot", "--rung": "rung"}, 0
     while i < len(argv):
         a = argv[i]
-        if a == "--halving":
-            spec["halving"], i = True, i + 1
+        if a in ("--halving", "--checks"):
+            spec[a[2:]], i = True, i + 1
             continue
         if a in KEYS:  # a bare key: the map's
             spec["keys"].append(a)

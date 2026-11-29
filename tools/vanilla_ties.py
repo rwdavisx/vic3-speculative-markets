@@ -4,21 +4,21 @@ exposed its own market is, and the tab can then show the player's own figures.""
 import tuning
 
 # trade policy law (variants included) -> scaling of the trade tie
-TRADE_TIE = {"free_trade": 1.5, "protectionism": 0.7, "mercantilism": 0.7, "isolationism": 0.1}
-EXCHANGE_TIE = 1.25         # international_exchange_standards: market and investment ties
-STOCK_HYPE = 1.1            # joint_stock_companies: hype
-DEBT_FROM = 0.5             # principal as a share of credit where debt starts to weigh: vanilla's healthy economy line
+TRADE_TIE = tuning.get("VANILLA_TIES_TRADE_TIE", {"free_trade": 1.5, "protectionism": 0.7, "mercantilism": 0.7, "isolationism": 0.1})
+EXCHANGE_TIE = tuning.get("VANILLA_TIES_EXCHANGE_TIE", 1.25)         # international_exchange_standards: market and investment ties
+STOCK_HYPE = tuning.get("VANILLA_TIES_STOCK_HYPE", 1.1)            # joint_stock_companies: hype
+DEBT_FROM = tuning.get("VANILLA_TIES_DEBT_FROM", 0.5)             # principal as a share of credit where debt starts to weigh: vanilla's healthy economy line
 DEBT_MAX = tuning.get("DEBT_MAX", 1)                # confidence lost a month at the credit limit
 # speculation depth: Financial District levels as a share of all building levels scale hype and the crash loss.
 # No districts gives DEPTH_MIN, FD_SHARE_FULL gives 1, more rises to DEPTH_MAX.
 # calibrated on a 1858 --log run: Austria's 3% share reads about 1, Britain, France, the US and Prussia sit near the
 # top, and the 58% of countries with no districts at all keep mild cycles
-FD_SHARE_FULL = 0.03
+FD_SHARE_FULL = tuning.get("VANILLA_TIES_FD_SHARE_FULL", 0.03)
 DEPTH_MIN, DEPTH_MAX = tuning.get("DEPTH_MIN", 0.8), tuning.get("DEPTH_MAX", 1.2)  # it scales both hype and crashes, so it compounds
 DEPTH_WORDS = (0.9, 1.1)    # Shallow below the first, Moderate below the second, Deep above (depth runs 0.8 to 1.2)
 # Manor Houses outnumber districts almost everywhere (0.6 to 1 of the two in 1858), so steadiness is measured from the
 # typical share: an economy more landed than MANOR_TYPICAL moves less, a more financial one moves more, within the clamp
-MANOR_TYPICAL, MANOR_STEADY = 0.9, 0.5
+MANOR_TYPICAL, MANOR_STEADY = tuning.get("VANILLA_TIES_MANOR_TYPICAL", 0.9), tuning.get("VANILLA_TIES_MANOR_STEADY", 0.5)
 STEADY_MIN, STEADY_MAX = tuning.get("STEADY_MIN", 0.85), tuning.get("STEADY_MAX", 1.1)
 # monthly, before the goods: the two ownership building counts, one pass over the states each
 MONTHLY = ("\t\t\tset_variable = { name = spec_fd value = spec_fd_levels }\n"
@@ -66,5 +66,5 @@ def script(k):
 def loc(k):
     p = "GetPlayer.MakeScope"
     return f""" SPEC_DRIVER_DEBT: "Government Debt"
- SPEC_DRIVER_DEBT_TT: "#header Government Debt: [{p}.Var('spec_c_debt').GetValue|+=1]#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_principal] has used #v [{p}.ScriptValue('spec_debt_share')|%0]#! of our [concept_credit].\\n\\nInvestors grow nervous once we pass #v {DEBT_FROM:.0%}#!. [concept_spec_market_confidence] then falls each month, by up to #N {DEBT_MAX:g}#! once all our $concept_credit$ is used.\\n\\n#instruction Pay our debt back below #v {DEBT_FROM:.0%}#! to end this#!"
+ SPEC_DRIVER_DEBT_TT: "#header Government Debt [{p}.Var('spec_c_debt').GetValue|+=1]#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_principal] has used #v [{p}.ScriptValue('spec_debt_share')|%0]#! of our [concept_credit].\\n\\nInvestors grow nervous once we pass #v {DEBT_FROM:.0%}#!. [concept_spec_market_confidence] then falls each month, by up to #N {DEBT_MAX:g}#! once all our $concept_credit$ is used.\\n\\n#instruction Pay our debt back below #v {DEBT_FROM:.0%}#! to end this#!"
 """

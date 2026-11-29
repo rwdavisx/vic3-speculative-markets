@@ -2,6 +2,7 @@
 Standard and Fiat Money each move a few of them. The figures change where they are worked out: journal.reform_parts
 adds parts() to the spec_reform_* multipliers (boom, heat, panic_len, rescue), and centres' spec_exch_loss adds
 tail("loss"). generate.main calls build(write) and adds loc() to the English."""
+import tuning
 import textwrap
 
 import icons
@@ -10,13 +11,13 @@ import tech_ties
 GROUP = "lawgroup_spec_monetary_standard"
 # bimetallism first: a country with no law in the group gets it, whether the game or fill() picks
 LAWS = ["bimetallism", "gold_standard", "fiat_money"]
-GOLD_LOAN = -0.1            # vanilla's loan interest under the Gold Standard
+GOLD_LOAN = tuning.get("MONETARY_GOLD_LOAN", -0.1)            # vanilla's loan interest under the Gold Standard
 # law -> {key: multiplier}. boom, heat, panic_len and rescue are journal.REFORMS keys; loss is the Exchange's Trust losses
 # Bimetallism: two metals mean more coin to support the banks with, but Gresham's law drains the dearer metal abroad
 # when a boom ends, so the fall is deeper
-FX = {"bimetallism": {"rescue": 0.9, "risk": 1.1},
+FX = tuning.get("MONETARY_FX", {"bimetallism": {"rescue": 0.9, "risk": 1.1},
       "gold_standard": {"panic_len": 1.2, "loss": 0.8},
-      "fiat_money": {"panic_len": 0.8, "rescue": 0.75, "boom": 1.1, "heat": 1.2, "loss": 1.25}}
+      "fiat_money": {"panic_len": 0.8, "rescue": 0.75, "boom": 1.1, "heat": 1.2, "loss": 1.25}})
 # law variants (vanilla's parent = ..., as Isolationism's Canton System): each takes its parent's place beside the
 # Economic System it suits, with stronger figures. variant -> (parent, economic system law, {key: its own multiplier, in place of
 # its parent's}, name, description). SWAP moves a country between parent and variant whenever a law changes.

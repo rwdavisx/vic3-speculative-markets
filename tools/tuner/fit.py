@@ -431,6 +431,284 @@ def campaign_history():
     print(f"  {len(tags)} tags, ranks {ranks.shape} at months {starts}; saved {engine.WORLD}")
 
 
+# countries that form out of another: the log may hold one and the history the other, so they share a score
+EXCH_SAME = (("GER", "PRU"), ("NGF", "PRU"))
+
+
+def exchange(log, months=360):
+    """fit.py --exchange <telemetry.log>: the Exchange scores off a --log game, into world.npz (engine.exch_limit). x_base:
+    each history tag's raw score without its trust (spec_xs_raw over spec_centre_calm_mult), a month; x_top, x_who: each
+    month's PLACES + 1 best scores in the world, and whose. A month a tag did not log keeps its last score."""
+    import centres
+    import windows
+    seen = windows.parse(log, 1836, months, ("gdp", "xs", "trust", "xreg"))
+    last = max(k for k in range(months) if sum(k in r for r in seen.values()) > 60)  # whole months: not the one the log ends in
+    M = last if last < months - 1 else months
+    for new, old in EXCH_SAME:
+        for k, r in seen.pop(new, {}).items():
+            if r["xs"] > seen[old].get(k, {"xs": -1})["xs"]:
+                seen[old][k] = r
+    with np.load(engine.WORLD) as z:
+        keep = {k: z[k] for k in z.files if not k.startswith("x_")}
+    for new, old in EXCH_SAME:
+        seen[new] = seen[old]
+    tags = sorted(t for t in seen if t in set(keep["h_tags"]))
+    base = np.zeros((len(tags), M), np.float32)
+    for i, t in enumerate(tags):
+        for k in range(M):
+            r = seen[t].get(k)
+            base[i, k] = r["xs"] / (min(r["trust"], centres.CALM) / centres.CALM + 0.5) if r else base[i, k - 1] if k else 0
+    top, who = np.zeros((M, centres.PLACES + 1), np.float32), np.full((M, centres.PLACES + 1), "---", dtype="<U3")
+    for k in range(M):
+        for j, (x, t) in enumerate(sorted(((r[k]["xs"], t) for t, r in seen.items() if k in r and t not in dict(EXCH_SAME)), reverse=True)[:centres.PLACES + 1]):
+            top[k, j], who[k, j] = x, t
+    # each tag's region (centres.REGIONS, 1 to 6; its last logged), and each region's two best scores a month, and whose
+    reg = np.array([int(next((r["xreg"] for k, r in sorted(seen[t].items(), reverse=True) if r["xreg"] > 0), 0)) for t in tags])
+    R = len(centres.REGIONS)
+    rtop, rwho = np.zeros((M, R + 1, 2), np.float32), np.full((M, R + 1, 2), "---", dtype="<U3")
+    for k in range(M):
+        for r in range(1, R + 1):
+            best = sorted(((x[k]["xs"], t) for t, x in seen.items() if k in x and t not in dict(EXCH_SAME) and int(x[k]["xreg"]) == r), reverse=True)[:2]
+            for j, (x, t) in enumerate(best):
+                rtop[k, r, j], rwho[k, r, j] = x, t
+    np.savez(engine.WORLD, **keep, x_tags=np.array(tags), x_base=base, x_top=top, x_who=who, x_same=np.array(EXCH_SAME),
+             x_reg=reg, x_rtop=rtop, x_rwho=rwho)
+    print(f"  {len(tags)} tags, {M} months; saved {engine.WORLD}")
+
+
+def _swing_stat(prem, was, w, was_w, size):
+    """One month's price movement of a market's goods, each over what engine.price_sd expects of its weight and the
+    economy's size: (sum, count) over the goods traded both months and off the +-0.75 clamp. The same for log and engine."""
+    ok = (w > 0) & (was_w > 0) & (np.abs(prem) < 0.749) & (np.abs(was) < 0.749)
+    z = np.abs(prem - was) / (np.maximum(w, 0.01) ** -engine.PRICE_W_EXP * size)
+    return np.where(ok, z, 0).sum(-1), ok.sum(-1)
+
+
+def market_swing(folder, months=360, n=1000, seed=31):
+    """fit.py --swing <game folder>: how much each history tag's market moved in a --log game against what the engine's
+    price formula gives an economy of that country's own GDP, into world.npz as h_swing (engine.price_sd). A country's
+    market is found a month at a time: the market owner whose goods' weights sum to the country's logged wsum (prices.log
+    holds each market once, from its owner). A tag with no market found keeps 1."""
+    import windows
+    import fastsim
+    folder = Path(folder)
+    pat = re.compile(r"SPECPX tag=(\w+) date=(\w+) \d+, (\d+) (.*)")
+    dev, wt = {}, {}  # owner -> {month: array over goods}
+    with open(folder / "prices.log", encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if m := pat.search(line):
+                k = (int(m[3]) - 1836) * 12 + fastsim.MONTHS.index(m[2])
+                if 0 <= k < months:
+                    pairs = [x.split("=", 1)[1].split(":") for x in m[4].split() if "=" in x]
+                    dev.setdefault(m[1], {})[k] = np.array([float(a) for a, _ in pairs])
+                    wt.setdefault(m[1], {})[k] = np.array([float(b) for _, b in pairs])
+    seen = windows.parse(folder / "telemetry.log", 1836, months, ("gdp", "wsum"))
+    for new, old in EXCH_SAME:
+        for k, r in seen.pop(new, {}).items():
+            seen.setdefault(old, {}).setdefault(k, r)
+        for d in (dev, wt):
+            for k, v in d.pop(new, {}).items():
+                d.setdefault(old, {}).setdefault(k, v)
+    owners = sorted(dev)
+    wsum = {o: {k: float(v.sum()) for k, v in wt[o].items()} for o in owners}
+    with np.load(engine.WORLD) as z:
+        W = {k: z[k] for k in z.files}
+    tags = list(W["h_tags"])
+    size = lambda gdp: (max(gdp, 1) / engine.PRICE_GDP_AT) ** -engine.PRICE_GDP_EXP
+    game, found = np.full(len(tags), np.nan), {}
+    for i, t in enumerate(tags):
+        rows = seen.get(t, {})
+        tot = cnt = 0.0
+        markets = defaultdict(int)
+        for k in sorted(rows):
+            if k == 0 or k - 1 not in rows:
+                continue
+            gdp = rows[k].get("rgdp") or 0
+            if gdp <= 0:
+                continue
+            # its market this month: its own if it owns one, else the owner whose weights sum to its wsum
+            o = t if k in wt.get(t, {}) and k - 1 in wt[t] else min(
+                (o for o in owners if k in wsum[o] and k - 1 in wsum[o]), key=lambda o: abs(wsum[o][k] - rows[k]["wsum"]), default=None)
+            if o is None or abs(wsum[o][k] - rows[k]["wsum"]) > 0.5:
+                continue
+            a, b = _swing_stat(dev[o][k], dev[o][k - 1], wt[o][k], wt[o][k - 1], size(gdp))
+            tot, cnt = tot + a, cnt + b
+            markets[o] += 1
+        if cnt > 200:
+            game[i] = tot / cnt
+            found[t] = max(markets, key=markets.get)
+
+    class Swing(engine.Economies):
+        def step(self, gc=None):
+            was, was_w = self.price_premium.copy(), self.w.copy()
+            super().step(gc)
+            sz = (np.maximum(self.gdp, 1) / engine.PRICE_GDP_AT) ** -engine.PRICE_GDP_EXP
+            a, b = _swing_stat(self.price_premium, was, self.w, was_w, sz[:, None])
+            self.sw[0] += a
+            self.sw[1] += b
+            self.who_m += [self.hist_rows[min(self.m - 1, len(self.hist_rows) - 1)].copy()]
+
+    cfg = engine.defaults()
+    cfg["inputs"] |= {"years": months // 12, "market_swing": 0}
+    e = Swing(engine.current(), cfg, "ai", n, seed)
+    e.sw, e.who_m = [np.zeros(n), np.zeros(n)], []
+    e.run()
+    base = e.sw[0].sum() / e.sw[1].sum()  # the engine's own figure, the same for every economy but for chance
+    swing = np.where(np.isfinite(game), np.clip(game / base, 0.2, 3.0), 1.0).astype(np.float32)
+    W["h_swing"] = swing
+    np.savez(engine.WORLD, **W)
+    for t, o in sorted(found.items(), key=lambda x: swing[tags.index(x[0])]):
+        print(f"  {t} in {o}'s market: x{swing[tags.index(t)]:.2f}")
+    print(f"  the engine's own swing figure {base:.4f}; {len(found)} of {len(tags)} tags measured, median x{np.median(swing[np.isfinite(game)]):.2f}; saved {engine.WORLD}")
+
+
+def treasury(folder, months=360):
+    """fit.py --treasury <game folder>: each history tag's treasury a month in a --log game (probe.log, the fiscal fields):
+    gold reserves and the weekly balance as shares of GDP, scaled debt, the borrowing limit as a share of GDP, default and
+    near-bankruptcy, into world.npz as h_cash, h_net, h_sdebt, h_cap, h_default, h_near (engine.finances). The balance is
+    without the country's own subsidies and levies, as fiscal.collect's. A month without a report keeps the last; before
+    its first, the first. A tag never seen is NaN and keeps its fiscal snapshot; h_cap is NaN while it owes nothing."""
+    import fastsim
+    pat = re.compile(r"PROBE tag=(\w+) date=(\w+) \d+, (\d+) (.*)")
+    seen = {}
+    with open(Path(folder) / "probe.log", encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if m := pat.search(line):
+                k = (int(m[3]) - 1836) * 12 + fastsim.MONTHS.index(m[2])
+                d = dict(x.split("=", 1) for x in m[4].split() if "=" in x)
+                if not 0 <= k < months or "cash" not in d:
+                    continue
+                r = {x: float(d[x]) for x in ("gdp", "cash", "sdebt", "debt", "net", "grant", "levy", "default", "near")}
+                tag = dict(EXCH_SAME).get(m[1], m[1])
+                if r["gdp"] > 0 and r["gdp"] > seen.setdefault(tag, {}).get(k, {"gdp": 0})["gdp"]:  # a breakaway: the larger
+                    seen[tag][k] = r
+    M = max((k for k in range(months) if sum(k in r for r in seen.values()) > 60), default=-1) + 1
+    with np.load(engine.WORLD) as z:
+        W = {k: z[k] for k in z.files}
+    tags = list(W["h_tags"])
+    out = {k: np.full((len(tags), M), np.nan, np.float32) for k in ("cash", "net", "sdebt", "cap", "default", "near")}
+    n = 0
+    for i, t in enumerate(tags):
+        rows = seen.get(t)
+        if not rows:
+            continue
+        n += 1
+        first = min(rows)
+        last = rows[first]
+        for k in range(M):
+            last = r = rows.get(k, last)
+            out["cash"][i, k], out["net"][i, k] = r["cash"] / r["gdp"], (r["net"] + r["grant"] - r["levy"]) / r["gdp"]
+            out["sdebt"][i, k], out["default"][i, k], out["near"][i, k] = r["sdebt"], r["default"], r["near"]
+            if r["sdebt"] > 0 and r["debt"] > 0:
+                out["cap"][i, k] = r["debt"] / (r["sdebt"] * r["gdp"])
+    for k, v in out.items():
+        W[f"h_{k}"] = v
+    np.savez(engine.WORLD, **W)
+    cash = out["cash"][np.isfinite(out["cash"][:, 0])]
+    for a in range(0, M, 60):
+        b = min(a + 60, M)
+        print(f"  {1836 + a // 12}-{1836 + (b - 1) // 12}: gold reserves, % of GDP: median {np.median(cash[:, a:b]) * 100:.2f}, 90th percentile {np.percentile(cash[:, a:b], 90) * 100:.2f}; "
+              f"months with none {np.mean(cash[:, a:b] <= 0) * 100:.0f}%")
+    print(f"  {n} of {len(tags)} tags over months 0 to {M - 1}; saved {engine.WORLD}")
+
+
+def pool_income(folders, months=360, n=1000, seed=31):
+    """fit.py --pool <game folder> [<game folder> ...]: each history tag's investment pool income a month as a share of its
+    GDP in --log games (telemetry ipi x WEEKS_PER_MONTH over probe.log's real GDP), into world.npz as h_pool (engine.inputs,
+    logged_pool). With several games, a tag-month is their mean. A month without a report keeps the last, before the first
+    the first; a tag never seen is NaN and keeps its drawn pool_share. The logged income has the mod's own investment
+    modifiers in it, and the engine multiplies its own (pool_inv) on top: h_pool is the logged share over the engine's mean
+    pool_inv in the followed months, measured once with h_pool undeflated."""
+    import windows
+    with np.load(engine.WORLD) as z:
+        W = {k: z[k] for k in z.files}
+    tags = list(W["h_tags"])
+    per = []
+    for folder in folders:
+        seen = windows.parse(Path(folder) / "telemetry.log", 1836, months, ("ipi",))
+        for new, old in EXCH_SAME:
+            for k, r in seen.pop(new, {}).items():
+                if r.get("rgdp", 0) > seen.setdefault(old, {}).get(k, {}).get("rgdp", 0):
+                    seen[old][k] = r
+        out = np.full((len(tags), months), np.nan)
+        for i, t in enumerate(tags):
+            rows = seen.get(t, {})
+            v = np.array([rows[k]["ipi"] * engine.g.WEEKS_PER_MONTH / rows[k]["rgdp"] if k in rows and rows[k].get("rgdp", 0) > 0 else np.nan
+                          for k in range(months)])
+            ok = np.isfinite(v)
+            if ok.sum() < 12:
+                continue
+            fill = np.maximum.accumulate(np.where(ok, np.arange(months), 0))
+            out[i] = np.where(np.arange(months) < ok.argmax(), v[ok.argmax()], v[fill])
+        per.append(out)
+    raw = np.nanmean(np.stack(per), 0) if len(per) > 1 else per[0]
+    seen_tags = np.isfinite(raw[:, 0])
+    if len(per) > 1:
+        both = np.isfinite(per[0][:, 0]) & np.isfinite(per[1][:, 0])
+        a, b = np.log(np.nanmean(per[0][both], 1)), np.log(np.nanmean(per[1][both], 1))
+        print(f"  {both.sum()} tags in both games: their mean shares correlate {np.corrcoef(a, b)[0, 1]:.2f} (logs)")
+
+    class Inv(engine.Economies):
+        def step(self, gc=None):
+            super().step(gc)
+            self.acc[0] += np.where(self.following, self.pool_inv, 0).sum()
+            self.acc[1] += self.following.sum()
+
+    W["h_pool"] = raw.astype(np.float32)
+    np.savez(engine.WORLD, **W)
+    cfg = engine.defaults()
+    cfg["inputs"] |= {"years": months // 12, "logged_pool": 1}
+    e = Inv(engine.current(), cfg, "ai", n, seed)
+    e.acc = [0.0, 0]
+    e.run()
+    inv = e.acc[0] / max(e.acc[1], 1)
+    W["h_pool"] = (raw / inv).astype(np.float32)
+    np.savez(engine.WORLD, **W)
+    sh = raw[seen_tags] * 12 * 100
+    print(f"  {seen_tags.sum()} of {len(tags)} tags; pool income, % of GDP a year: median {np.median(sh):.2f}, 90th percentile "
+          f"{np.percentile(sh, 90):.2f}, largest {sh.max():.2f}; the engine's mean pool_inv on them {inv:.4f} (divided out); saved {engine.WORLD}")
+    return inv
+
+
+def history_splice(log):
+    """fit.py --history-splice <telemetry.log>: a newer --log game's months over the start of the campaign history
+    (campaign_history), tag by tag: laws, techs, depth, steadiness, Standing and the replayed shocks. Its 1836 ranking
+    replaces the first h_rank; later months keep the older campaign's. A tag the newer game never logs keeps its row; one
+    it logs takes the newer months up to its last, its last state held from then to the end of the newer game."""
+    import windows
+    shocks = {"turmoil": "d_turmoil", "foreign": "d_foreign", "warend": "d_warend", "business": "d_business"}
+    keys = ("gdp", "econ", "money", "techs", "depth", "steady", "stand", *shocks.values())
+    seen = windows.parse(log, 1836, 360, keys)
+    for new, old in EXCH_SAME:
+        for k, r in seen.pop(new, {}).items():
+            if r["gdp"] > seen.setdefault(old, {}).get(k, {"gdp": -1})["gdp"]:
+                seen[old][k] = r
+    M = max(k for k in range(360) if sum(k in r for r in seen.values()) > 60) + 1
+    with np.load(engine.WORLD) as z:
+        W = {k: z[k] for k in z.files}
+    tags = list(W["h_tags"])
+    n = 0
+    for i, t in enumerate(tags):
+        rows = seen.get(t)
+        if not rows:
+            continue
+        n += 1
+        first, last = min(rows), min(max(rows), M - 1)
+        for k in ("econ", "money", "techs", "depth", "steady", "stand"):
+            v = np.array([rows[m][k] if m in rows else np.nan for m in range(M)])
+            ok = ~np.isnan(v)
+            fill = np.maximum.accumulate(np.where(ok, np.arange(M), 0))
+            v = np.where(np.arange(M) < first, v[first], v[fill])
+            W[f"h_{k}"][i, :M] = v
+        for k, key in shocks.items():
+            W[f"h_{k}"][i, :M] = [rows.get(m, {}).get(key, 0.0) for m in range(M)]
+    rank = [tags.index(t) for t in windows.top(seen, 0, 1) if t in tags]
+    if len(rank) >= W["h_rank"].shape[1]:
+        W["h_rank"][0] = rank[:W["h_rank"].shape[1]]
+    np.savez(engine.WORLD, **W)
+    print(f"  {n} of {len(tags)} tags spliced over months 0 to {M - 1}; 1836 ranking {'replaced' if len(rank) >= W['h_rank'].shape[1] else 'kept'}")
+
+
 BOOM_KEYS = ("price_sd", "price_months")  # fitted, from the logs' 14 months; the basket and engine.SHARE_SD's constants are measured
 BASKET_KEYS = ("goods", "goods_growth")
 RETIRED = ("good_share", "share_trend", "boom_rate", "boom_months", "boom_peak", "boom_fall")  # the old boom episodes' inputs
@@ -509,6 +787,16 @@ def campaign_boom():
 
 if __name__ == "__main__" and "--boom" in sys.argv:
     campaign_boom()
+elif __name__ == "__main__" and "--treasury" in sys.argv:
+    treasury(sys.argv[sys.argv.index("--treasury") + 1])
+elif __name__ == "__main__" and "--pool" in sys.argv:
+    pool_income(sys.argv[sys.argv.index("--pool") + 1:])
+elif __name__ == "__main__" and "--swing" in sys.argv:
+    market_swing(sys.argv[sys.argv.index("--swing") + 1])
+elif __name__ == "__main__" and "--history-splice" in sys.argv:
+    history_splice(sys.argv[sys.argv.index("--history-splice") + 1])
+elif __name__ == "__main__" and "--exchange" in sys.argv:
+    exchange(sys.argv[sys.argv.index("--exchange") + 1])
 elif __name__ == "__main__" and "--history" in sys.argv:
     campaign_history()
 elif __name__ == "__main__" and "--windows" in sys.argv:

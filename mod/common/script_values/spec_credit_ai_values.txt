@@ -4,7 +4,7 @@
 		limit = { has_variable = spec_temper }
 		add = {
 			value = var:spec_temper
-			multiply = 8
+			multiply = spec_cfg_temper_shift
 		}
 	}
 	if = {
@@ -17,24 +17,219 @@
 	}
 }
 
-spec_ai_tight_at = {
-	value = 80
-	add = spec_ai_lean
-}
-
-spec_ai_untight_at = {
-	value = 79
-	add = spec_ai_lean
-	min = 53
+spec_temper_econ_now = {
+	value = 0
+	if = {
+		limit = { has_law_or_variant = law_type:law_traditionalism }
+		value = 1
+	}
+	if = {
+		limit = { has_law_or_variant = law_type:law_agrarianism }
+		value = 2
+	}
+	if = {
+		limit = { has_law_or_variant = law_type:law_interventionism }
+		value = 3
+	}
+	if = {
+		limit = { has_law_or_variant = law_type:law_laissez_faire }
+		value = 4
+	}
+	if = {
+		limit = { has_law_or_variant = law_type:law_cooperative_ownership }
+		value = 5
+	}
+	if = {
+		limit = { has_law_or_variant = law_type:law_command_economy }
+		value = 6
+	}
+	if = {
+		limit = { has_law_or_variant = law_type:law_extraction_economy }
+		value = 7
+	}
+	if = {
+		limit = { has_law_or_variant = law_type:law_industry_banned }
+		value = 8
+	}
 }
 
 spec_ai_loose_at = {
-	value = 35
+	value = spec_cfg_ai_loose
 	add = spec_ai_lean
 }
 
 spec_ai_unloose_at = {
 	value = 50
 	add = spec_ai_lean
-	max = 49
+	max = 40
+}
+
+spec_ai_margin = {
+	value = spec_ai_lean
+	multiply = spec_cfg_ai_margin_lean
+	add = var:spec_conf
+	subtract = spec_panic_at
+}
+
+spec_ai_loose_lev = {
+	value = spec_ai_lev_limit
+	subtract = spec_cfg_ai_loose_room
+}
+
+spec_fin_lean = {
+	value = 1
+	if = {
+		limit = { has_trait = cautious }
+		add = -2
+	}
+	if = {
+		limit = { has_trait = meticulous }
+		add = -2
+	}
+	if = {
+		limit = { has_trait = reserved }
+		add = -2
+	}
+	if = {
+		limit = { has_trait = honorable }
+		add = -2
+	}
+	if = {
+		limit = { has_trait = reckless }
+		add = 2
+	}
+	if = {
+		limit = { has_trait = ambitious }
+		add = 2
+	}
+	if = {
+		limit = { has_trait = arrogant }
+		add = 2
+	}
+	if = {
+		limit = { has_trait = romantic }
+		add = 2
+	}
+	if = {
+		limit = { has_trait = grifter }
+		add = 2
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_market_liberal }
+		add = 2
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_orleanist }
+		add = 2
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_modernizer_leader }
+		add = 1
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_bonapartist }
+		add = 1
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_traditionalist }
+		add = -1
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_traditionalist_minoritarian }
+		add = -1
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_protectionist }
+		add = -1
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_legitimist }
+		add = -1
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_theocrat }
+		add = -2
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_luddite }
+		add = -2
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_carlist }
+		add = -2
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_miguelist }
+		add = -2
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_despotic_utopian }
+		add = -2
+	}
+	if = {
+		limit = { has_ideology = ideology:ideology_shojoi }
+		add = -2
+	}
+	if = {
+		limit = { interest_group ?= { is_interest_group_type = ig_industrialists } }
+		add = 2
+	}
+	if = {
+		limit = { interest_group ?= { is_interest_group_type = ig_petty_bourgeoisie } }
+		add = 1
+	}
+	if = {
+		limit = { interest_group ?= { is_interest_group_type = ig_landowners } }
+		add = -1
+	}
+	if = {
+		limit = { interest_group ?= { is_interest_group_type = ig_devout } }
+		add = -2
+	}
+	if = {
+		limit = { interest_group ?= { is_interest_group_type = ig_rural_folk } }
+		add = -2
+	}
+	min = -6
+	max = 6
+}
+
+spec_fin_ruler_persona = {
+	value = 3
+	if = {
+		limit = { ruler ?= { has_trait = spec_financier_1 } }
+		value = 1
+	}
+	if = {
+		limit = { ruler ?= { has_trait = spec_financier_2 } }
+		value = 2
+	}
+	if = {
+		limit = { ruler ?= { has_trait = spec_financier_3 } }
+		value = 3
+	}
+	if = {
+		limit = { ruler ?= { has_trait = spec_financier_4 } }
+		value = 4
+	}
+	if = {
+		limit = { ruler ?= { has_trait = spec_financier_5 } }
+		value = 5
+	}
+}
+
+spec_log_persona = {
+	value = 0
+	if = {
+		limit = { has_variable = spec_ai_persona }
+		value = var:spec_ai_persona
+	}
+}
+
+spec_log_rulers = {
+	value = 0
+	if = {
+		limit = { has_variable = spec_fin_rulers }
+		value = var:spec_fin_rulers
+	}
 }

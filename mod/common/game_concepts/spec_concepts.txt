@@ -114,6 +114,14 @@ concept_spec_bad_debts = {
 	texture = "gfx/interface/icons/spec_markets/concept_bad_debts.dds"
 }
 
+concept_spec_credit_network = {
+	texture = "gfx/interface/icons/spec_markets/credit_network.dds"
+}
+
+concept_spec_debt_service = {
+	texture = "gfx/interface/icons/spec_markets/credit_debt_service.dds"
+}
+
 concept_spec_lending_standards = {
 	texture = "gfx/interface/icons/spec_markets/concept_lending_standards.dds"
 }

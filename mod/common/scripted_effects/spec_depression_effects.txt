@@ -81,7 +81,7 @@ spec_ld_tick = {
 			OR = {
 				NOT = { has_global_variable = spec_ld_count }
 				AND = {
-					global_var:spec_ld_count < 2
+					global_var:spec_ld_count < spec_cfg_depression_max_per_game
 					has_global_variable = spec_ld_second
 				}
 			}
@@ -102,7 +102,7 @@ spec_ld_tick = {
 
 spec_ld_start = {
 	set_global_variable = { name = spec_ld_phase value = 1 }
-	set_global_variable = { name = spec_ld_months value = 4 }
+	set_global_variable = { name = spec_ld_months value = spec_cfg_depression_crash_months }
 	set_global_variable = { name = spec_ld_progress value = 0 }
 	if = {
 		limit = { has_global_variable = spec_ld_count }
@@ -125,7 +125,7 @@ spec_ld_start = {
 spec_ld_tied_join = {
 	set_local_variable = { name = spec_ld_w value = $WEIGHT$ }
 	if = {
-		limit = { local_var:spec_ld_w >= 0.5 }
+		limit = { local_var:spec_ld_w >= spec_cfg_spread_min }
 		spec_ld_join = yes
 	}
 }
@@ -221,7 +221,7 @@ spec_ld_next_phase = {
 	if = {
 		limit = { global_var:spec_ld_phase = 1 }
 		set_global_variable = { name = spec_ld_phase value = 2 }
-		set_global_variable = { name = spec_ld_months value = 60 }
+		set_global_variable = { name = spec_ld_months value = spec_cfg_depression_max }
 		every_country = {
 			limit = { has_variable = spec_ld }
 			remove_variable = spec_ld_spreading
@@ -232,7 +232,7 @@ spec_ld_next_phase = {
 	else_if = {
 		limit = { global_var:spec_ld_phase = 2 }
 		set_global_variable = { name = spec_ld_phase value = 3 }
-		set_global_variable = { name = spec_ld_months value = 12 }
+		set_global_variable = { name = spec_ld_months value = spec_cfg_depression_recovery_months }
 		set_global_variable = { name = spec_ld_progress value = 100 }
 		every_country = {
 			limit = { has_variable = spec_ld }
@@ -251,7 +251,7 @@ spec_ld_next_phase = {
 		remove_global_variable = spec_ld_progress
 		set_global_variable = { name = spec_ld_cooldown value = yes days = 9125 }
 		random = {
-			chance = 50
+			chance = spec_cfg_second_chance
 			set_global_variable = spec_ld_second
 		}
 		spec_ld_notify = { TYPE = spec_ld_over }
@@ -340,7 +340,7 @@ spec_ld_tariff_hit = {
 				value = root.gdp
 				divide = gdp
 				max = 1
-				multiply = 4
+				multiply = spec_cfg_depression_tariff_hit
 				multiply = $WEIGHT$
 			}
 		}

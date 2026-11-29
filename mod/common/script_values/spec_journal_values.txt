@@ -14,7 +14,7 @@ spec_stage = {
 		value = 4
 	}
 	else_if = {
-		limit = { has_variable = spec_conf var:spec_conf >= 80 }
+		limit = { has_variable = spec_conf var:spec_conf >= spec_cfg_mania }
 		value = 3
 	}
 	else_if = {
@@ -159,7 +159,7 @@ spec_burst_now = {
 		value = var:spec_heat
 		multiply = spec_burst_per_heat
 		multiply = spec_nx_burst
-		max = 60
+		max = spec_cfg_burst_below
 	}
 }
 spec_xs_bad_now = {
@@ -169,7 +169,7 @@ spec_xs_bad_now = {
 		value = var:spec_heat
 		multiply = spec_burst_per_heat
 		multiply = spec_nx_burst
-		subtract = 60
+		subtract = spec_cfg_burst_below
 		multiply = spec_nx_bad
 		min = 0
 	}
@@ -243,7 +243,7 @@ spec_xs_grow = {
 spec_xs_cool_0 = {
 	value = 0
 	if = {
-		limit = { has_variable = spec_heat has_variable = spec_conf var:spec_conf >= 60 NOT = { AND = { has_variable = spec_conf var:spec_conf >= spec_heat_from has_technology_researched = stock_exchange } } }
+		limit = { has_variable = spec_heat has_variable = spec_conf var:spec_conf >= spec_cfg_burst_below NOT = { AND = { has_variable = spec_conf var:spec_conf >= spec_heat_from has_technology_researched = stock_exchange } } }
 		value = var:spec_heat
 		multiply = -0.02
 	}
@@ -251,7 +251,7 @@ spec_xs_cool_0 = {
 spec_xs_cool_1 = {
 	value = 0
 	if = {
-		limit = { has_variable = spec_heat has_variable = spec_conf var:spec_conf >= 60 NOT = { AND = { has_variable = spec_conf var:spec_conf >= spec_heat_from has_technology_researched = stock_exchange } } spec_stance_value < 0 }
+		limit = { has_variable = spec_heat has_variable = spec_conf var:spec_conf >= spec_cfg_burst_below NOT = { AND = { has_variable = spec_conf var:spec_conf >= spec_heat_from has_technology_researched = stock_exchange } } spec_stance_value < 0 }
 		value = var:spec_heat
 		multiply = -0.03
 	}
@@ -263,7 +263,7 @@ spec_xs_cool = {
 spec_xs_pop = {
 	value = 0
 	if = {
-		limit = { has_variable = spec_heat has_variable = spec_conf var:spec_conf < 60 }
+		limit = { has_variable = spec_heat has_variable = spec_conf var:spec_conf < spec_cfg_burst_below }
 		value = var:spec_heat
 		multiply = -1
 	}
@@ -276,9 +276,9 @@ spec_xs_next = {
 spec_xs_mania = {
 	value = 0
 	if = {
-		limit = { has_variable = spec_conf var:spec_conf >= spec_heat_from has_technology_researched = stock_exchange var:spec_conf > 80 }
+		limit = { has_variable = spec_conf var:spec_conf >= spec_heat_from has_technology_researched = stock_exchange var:spec_conf > spec_cfg_mania }
 		value = var:spec_conf
-		subtract = 80
+		subtract = spec_cfg_mania
 	}
 }
 spec_xs_boom = {
@@ -286,7 +286,7 @@ spec_xs_boom = {
 	subtract = spec_xs_mania
 }
 spec_calm_left = {
-	value = 120
+	value = spec_cfg_journal_inquiry_calm
 	if = {
 		limit = { has_variable = spec_calm }
 		subtract = var:spec_calm

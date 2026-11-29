@@ -10,7 +10,9 @@ from pathlib import Path
 import numpy
 from PIL import Image, ImageChops, ImageFilter
 
-LAWS = Path("G:/SteamLibrary/steamapps/common/Victoria 3/game/gfx/interface/icons/law_icons")
+from game_path import GAME
+
+LAWS = GAME / "gfx/interface/icons/law_icons"
 SIZE = 302  # vanilla's law icons; all widths below are its pixels
 HIGHLIGHT = 214  # where the brightest tenth of vanilla's law icon metal starts
 

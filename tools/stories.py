@@ -4,14 +4,16 @@ A monthly pulse picks at most one with a small chance, never while the mania or 
 most one every STORY_GAP days. AI countries get none; they follow generate.py's scripted rules.
 build() writes the events, their modifiers, effects and pulse; loc() returns their localization.
 """
-STORY_CHANCE = 8         # percent a month that a pulse with a valid event fires one
-STORY_DELAY = 12         # days after the pulse, so the event's trigger is checked after the month's update
-STORY_GAP = 730          # days after a story event before the pulse can fire another
-HUSH = 120               # days after a mania or panic starts with no story events
-CRASH_SEEN = -3          # a month's collapse confidence at or below this makes a story
-FOREIGN_SEEN = -2        # and so does a foreign panic's hit
-REMEMBER = 90            # days either is remembered for
-WARN_EXPOSURE = 10       # confidence at risk from current booms for the press to sound the alarm
+import tuning
+
+STORY_CHANCE = tuning.get("STORIES_STORY_CHANCE", 8)         # percent a month that a pulse with a valid event fires one
+STORY_DELAY = tuning.get("STORIES_STORY_DELAY", 12)         # days after the pulse, so the event's trigger is checked after the month's update
+STORY_GAP = tuning.get("STORIES_STORY_GAP", 730)          # days after a story event before the pulse can fire another
+HUSH = tuning.get("STORIES_HUSH", 120)               # days after a mania or panic starts with no story events
+CRASH_SEEN = tuning.get("STORIES_CRASH_SEEN", -3)          # a month's collapse confidence at or below this makes a story
+FOREIGN_SEEN = tuning.get("STORIES_FOREIGN_SEEN", -2)        # and so does a foreign panic's hit
+REMEMBER = tuning.get("STORIES_REMEMBER", 90)            # days either is remembered for
+WARN_EXPOSURE = tuning.get("STORIES_WARN_EXPOSURE", 10)       # confidence at risk from current booms for the press to sound the alarm
 
 CAP = "[ROOT.GetCountry.GetCapital.GetCityHubName]"
 

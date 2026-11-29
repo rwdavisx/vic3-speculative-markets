@@ -27,6 +27,9 @@
 "e76932cb29",
 "63e81e614c"
 ],
+"SPEC_BAD_SCALE_END": [
+"106198bbdb"
+],
 "SPEC_BAILOUT": [
 "e2a0f65eb8"
 ],
@@ -69,7 +72,8 @@
 "59b205e2a2",
 "1ba2796102",
 "63f914d69c",
-"9d6ef46461"
+"9d6ef46461",
+"34ecd4158d"
 ],
 "SPEC_BAR_TIE_1": [
 "2e8e5f8b23"
@@ -108,7 +112,8 @@
 "315d1aadd9",
 "939b610c8e",
 "36a7aaceae",
-"df2c314edd"
+"df2c314edd",
+"495e5d6f21"
 ],
 "SPEC_BOOM_CAP": [
 "feb9189471",
@@ -129,247 +134,296 @@
 "SPEC_BOOM_WHY_AEROPLANES": [
 "4457bc3116",
 "2f2d3de38e",
-"c333eb1e79"
+"c333eb1e79",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_AMMUNITION": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_ARTILLERY": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_AUTOMOBILES": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_CLIPPERS": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_CLOTHES": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_COAL": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_COFFEE": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_COPPER": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_DYE": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_ELECTRICITY": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_ENGINES": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_EXPLOSIVES": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_FABRIC": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_FERTILIZER": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_FINE_ART": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_FISH": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_FRUIT": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_FURNITURE": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_GLASS": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_GRAIN": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_GROCERIES": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_HARDWOOD": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_IRON": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_LEAD": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_LIQUOR": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_LUXURY_CLOTHES": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_LUXURY_FURNITURE": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_MEAT": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_MERCHANT_MARINE": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_OIL": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_OPIUM": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_PAPER": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_PORCELAIN": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_RADIOS": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_RUBBER": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_SILK": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_SMALL_ARMS": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_STEAMERS": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_STEEL": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_SUGAR": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_SULFUR": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_TANKS": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_TEA": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_TELEPHONES": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_TOBACCO": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_TOOLS": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_WINE": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BOOM_WHY_WOOD": [
 "2f2d3de38e",
 "c333eb1e79",
-"4457bc3116"
+"4457bc3116",
+"8c991dca34"
 ],
 "SPEC_BUDGET_BANKING_TAB": [
 "bf8e5c092d"
@@ -462,7 +516,8 @@
 "da36cfaf48"
 ],
 "SPEC_CENTRE_PLACE_LIMIT": [
-"df32b7a146"
+"df32b7a146",
+"6b51ac424c"
 ],
 "SPEC_CENTRE_PLACE_TT": [
 "2016ca8f91"
@@ -477,40 +532,46 @@
 "c327452909",
 "effca294f6",
 "8c644c1631",
-"e6eda9ee3f"
+"e6eda9ee3f",
+"65a47bd0e1"
 ],
 "SPEC_CENTRE_TT_2": [
 "c327452909",
 "effca294f6",
 "8c644c1631",
 "e6eda9ee3f",
-"900854afc1"
+"900854afc1",
+"65a47bd0e1"
 ],
 "SPEC_CENTRE_TT_3": [
 "c327452909",
 "effca294f6",
 "8c644c1631",
 "e6eda9ee3f",
-"900854afc1"
+"900854afc1",
+"65a47bd0e1"
 ],
 "SPEC_CENTRE_TT_4": [
 "c327452909",
 "effca294f6",
 "8c644c1631",
 "e6eda9ee3f",
-"900854afc1"
+"900854afc1",
+"65a47bd0e1"
 ],
 "SPEC_CENTRE_TT_5": [
 "2fbfa566ad",
 "c327452909",
 "effca294f6",
 "ae1c049d91",
-"39d0faad79"
+"39d0faad79",
+"c07d7cb2b2"
 ],
 "SPEC_CENTRE_TT_OWN": [
 "73bd1674bf",
 "d0f59d6393",
-"5425c9b5f6"
+"5425c9b5f6",
+"5afcc432de"
 ],
 "SPEC_CHARTER_GRANT": [
 "1a6103d58c"
@@ -593,6 +654,9 @@
 "SPEC_CHIP_ROW_RIVAL": [
 "3ecd7db822"
 ],
+"SPEC_CHIP_ROW_STRAIN": [
+"082822b603"
+],
 "SPEC_CHIP_ROW_TIGHT": [
 "e3cbce8d5d"
 ],
@@ -615,7 +679,8 @@
 "c3e15bdc57"
 ],
 "SPEC_CONF_FORECAST": [
-"c50a7d0d58"
+"c50a7d0d58",
+"55d27dfde8"
 ],
 "SPEC_CONF_LINE": [
 "e53c08621f"
@@ -775,295 +840,344 @@
 "8844badad7",
 "cf62c359a4",
 "97f8fbb19e",
-"edd4d5ace3"
+"edd4d5ace3",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_AMMUNITION": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_ARTILLERY": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_AUTOMOBILES": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_CLIPPERS": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_CLOTHES": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_COAL": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_COFFEE": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_COPPER": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_DYE": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_ELECTRICITY": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_ENGINES": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_EXPLOSIVES": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_FABRIC": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_FERTILIZER": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_FINE_ART": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_FISH": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_FRUIT": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_FURNITURE": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_GLASS": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_GRAIN": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_GROCERIES": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_HARDWOOD": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_IRON": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_LEAD": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_LIQUOR": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_LUXURY_CLOTHES": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_LUXURY_FURNITURE": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_MEAT": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_MERCHANT_MARINE": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_OIL": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_OPIUM": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_PAPER": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_PORCELAIN": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_RADIOS": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_RUBBER": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_SILK": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_SMALL_ARMS": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_STEAMERS": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_STEEL": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_SUGAR": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_SULFUR": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_TANKS": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_TEA": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_TELEPHONES": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_TOBACCO": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_TOOLS": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_WINE": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CRASH_WHY_WOOD": [
 "cf62c359a4",
 "97f8fbb19e",
 "edd4d5ace3",
-"8844badad7"
+"8844badad7",
+"3318baec9c"
 ],
 "SPEC_CREDITW_0": [
 "6adf97f83a"
@@ -1079,6 +1193,12 @@
 ],
 "SPEC_CREDITW_4": [
 "9055b27d1f"
+],
+"SPEC_CREDIT_DEAR": [
+"c17fff6cd3"
+],
+"SPEC_CREDIT_DEAR_TT": [
+"8d0e080088"
 ],
 "SPEC_CREDIT_LENDING": [
 "018d47de56"
@@ -1157,7 +1277,17 @@
 "SPEC_DOWNSIDE_TT": [
 "d2b8ad4f22",
 "1f562a5109",
-"b2d87f9b07"
+"b2d87f9b07",
+"38235a36c8"
+],
+"SPEC_DRIFT_AFTER": [
+"185f8fe90f"
+],
+"SPEC_DRIFT_EUPHORIA": [
+"2d6384eee7"
+],
+"SPEC_DRIFT_LOW": [
+"8bcf9a8dd3"
 ],
 "SPEC_DRIFT_MACRO": [
 "d19f53c675"
@@ -1171,7 +1301,8 @@
 "SPEC_DRIVER_BOOM_TT": [
 "069e6e7f70",
 "c3bd997ded",
-"2bb51b7278"
+"2bb51b7278",
+"edfa6cc0a3"
 ],
 "SPEC_DRIVER_BURST": [
 "53ce94938d"
@@ -1180,7 +1311,8 @@
 "4b23063c5d",
 "03a9c1753e",
 "7a1a0b1b87",
-"e80cce0236"
+"e80cce0236",
+"dd43386198"
 ],
 "SPEC_DRIVER_BUSINESS": [
 "f34f443caa"
@@ -1188,7 +1320,8 @@
 "SPEC_DRIVER_BUSINESS_TT": [
 "d304a9fab2",
 "6a2608e4a5",
-"47553a5653"
+"47553a5653",
+"214a3e47a6"
 ],
 "SPEC_DRIVER_CAUTION": [
 "87accf3a9a"
@@ -1196,7 +1329,8 @@
 "SPEC_DRIVER_CAUTION_TT": [
 "8f1525cd8b",
 "2c61e5414e",
-"20a64f5bef"
+"20a64f5bef",
+"cdc417aca5"
 ],
 "SPEC_DRIVER_CRASH": [
 "503893a9a2",
@@ -1206,7 +1340,8 @@
 "b1801802da",
 "43d47c4c26",
 "fe44525445",
-"be82575733"
+"be82575733",
+"ca10d66507"
 ],
 "SPEC_DRIVER_DEBT": [
 "458b88caf2"
@@ -1215,7 +1350,8 @@
 "050c58bc4f",
 "9905069937",
 "f12a4dbbc9",
-"b3388d5b81"
+"b3388d5b81",
+"c05f5cf4ed"
 ],
 "SPEC_DRIVER_DRIFT": [
 "370f8401a9"
@@ -1225,7 +1361,8 @@
 "1e6af07c01",
 "3173454e7c",
 "d0c5eb2bd4",
-"f8cff85a3d"
+"f8cff85a3d",
+"9d696ee35c"
 ],
 "SPEC_DRIVER_DROP": [
 "c18a7e148f"
@@ -1233,7 +1370,8 @@
 "SPEC_DRIVER_DROP_TT": [
 "5aab0928a7",
 "6f91445225",
-"3d887e3199"
+"3d887e3199",
+"ae3cd0996f"
 ],
 "SPEC_DRIVER_FOREIGN": [
 "2ef10bd952"
@@ -1241,7 +1379,8 @@
 "SPEC_DRIVER_FOREIGN_TT": [
 "3f9995fd02",
 "8b7336c087",
-"d0ae538f0d"
+"d0ae538f0d",
+"95b007c16c"
 ],
 "SPEC_DRIVER_GROWTH": [
 "699aed86da"
@@ -1250,7 +1389,8 @@
 "24327fedfc",
 "8a6e14de4d",
 "93b87cdd29",
-"b16f8f357e"
+"b16f8f357e",
+"1c21c49109"
 ],
 "SPEC_DRIVER_LIMIT": [
 "f83c409220"
@@ -1258,7 +1398,8 @@
 "SPEC_DRIVER_LIMIT_TT": [
 "96f989e2ce",
 "a7a18f2ddc",
-"7893250dc7"
+"7893250dc7",
+"56042bee2e"
 ],
 "SPEC_DRIVER_MOOD": [
 "02353bd927"
@@ -1267,7 +1408,8 @@
 "8480a7293a",
 "30d0c806c9",
 "1df87801bb",
-"76eb23a94d"
+"76eb23a94d",
+"6167b2e3b9"
 ],
 "SPEC_DRIVER_RESCUE": [
 "4eacb65e3b"
@@ -1276,7 +1418,8 @@
 "79df54526c",
 "b468a3f73c",
 "9d8023dc87",
-"060fafd13c"
+"060fafd13c",
+"3a110e1931"
 ],
 "SPEC_DRIVER_RESTRAIN": [
 "051d3b3d3b"
@@ -1284,14 +1427,22 @@
 "SPEC_DRIVER_RESTRAIN_TT": [
 "4c18c51fa1",
 "c62f982d4e",
-"f2555aa3cd"
+"f2555aa3cd",
+"69282667c0"
 ],
 "SPEC_DRIVER_RIVAL": [
 "73e434c4f9"
 ],
 "SPEC_DRIVER_RIVAL_TT": [
 "1721de281a",
-"84cf078127"
+"84cf078127",
+"ae579f57e2"
+],
+"SPEC_DRIVER_STRAIN": [
+"1879960162"
+],
+"SPEC_DRIVER_STRAIN_TT": [
+"bc5dc5cb55"
 ],
 "SPEC_DRIVER_TIGHT": [
 "a71462baff"
@@ -1300,7 +1451,8 @@
 "9189e0ca9d",
 "e0719d1266",
 "5af2f0bc0f",
-"eaf00ee624"
+"eaf00ee624",
+"c075598cf3"
 ],
 "SPEC_DRIVER_TURMOIL": [
 "decf074b7a"
@@ -1309,7 +1461,8 @@
 "a4b88f1dde",
 "adf6357267",
 "173d98ee3e",
-"25b337dcea"
+"25b337dcea",
+"4422547c34"
 ],
 "SPEC_DRIVER_WAREND": [
 "e289ae0da4"
@@ -1318,14 +1471,16 @@
 "503f9a06b5",
 "9adba3c5d3",
 "7ee4b30116",
-"9095ca2bc1"
+"9095ca2bc1",
+"2db652cdf3"
 ],
 "SPEC_DRIVER_WORLD_TT": [
 "0378e00a0e",
 "d79bbdb0bd",
 "3f2f10fd54",
 "9a4e5222fd",
-"58b63aba35"
+"58b63aba35",
+"aab7692660"
 ],
 "SPEC_EFFECT_BAD_IF": [
 "303f02b33e"
@@ -1335,19 +1490,26 @@
 "9ca5273438",
 "2a4a18092c",
 "c40344ad85",
-"1166e9cc7b"
+"1166e9cc7b",
+"9c59bc745a"
 ],
 "SPEC_EFFECT_BAD_ON": [
 "4266feed2d"
 ],
 "SPEC_EFFECT_BAD_TT": [
+"15977c4f14",
 "9e9f60ce52",
 "52b4bb0e0d",
 "f584597e57",
 "53afaa739e",
 "8b5d76bbc7",
 "e3b008ad2d",
-"50668f4a34"
+"50668f4a34",
+"cb504b4a00"
+],
+"SPEC_EFFECT_CARRY_TT": [
+"c490d1779a",
+"b15f103a79"
 ],
 "SPEC_EFFECT_DEBT": [
 "106526c8ae"
@@ -1355,7 +1517,8 @@
 "SPEC_EFFECT_DEBT_TT": [
 "f0b3ed5f87",
 "9acf8baed3",
-"41834065a7"
+"41834065a7",
+"31f3b9d886"
 ],
 "SPEC_EFFECT_EXCH": [
 "db1f221466"
@@ -1364,7 +1527,8 @@
 "f3044999be",
 "0062788f0f",
 "d18c20aa17",
-"f7c86a1f5a"
+"f7c86a1f5a",
+"1c95faf5fb"
 ],
 "SPEC_EFFECT_GIVEN_TT": [
 "a85799cd30",
@@ -1374,12 +1538,14 @@
 "81d8d635f3",
 "55d96f3180",
 "e20a9e4da5",
-"6599e911c2"
+"6599e911c2",
+"741e659350"
 ],
 "SPEC_EFFECT_LAX": [
 "de5070519b"
 ],
 "SPEC_EFFECT_LAX_TT": [
+"e2dd006d70",
 "7ab75db983",
 "9507e89dd9",
 "3ed6408b36",
@@ -1394,12 +1560,23 @@
 "f6d322d1c8",
 "fd347bb5e7"
 ],
+"SPEC_EFFECT_NET_TT": [
+"24fb816e4b"
+],
+"SPEC_EFFECT_NORMAL_TT": [
+"75d0135df0",
+"d9702f76ba"
+],
 "SPEC_EFFECT_OWED_TT": [
 "893fb90988",
-"f614639bd6"
+"f614639bd6",
+"20198aa667"
 ],
 "SPEC_EFFECT_OWED_VALUE": [
 "e6a3390851"
+],
+"SPEC_EUPHORIA_LINE": [
+"3db636dc48"
 ],
 "SPEC_EXCESS_COST": [
 "84bee0f144",
@@ -1415,7 +1592,8 @@
 "b6dfe862bc",
 "770ac5d8a2",
 "1903f02396",
-"c6be2fca4f"
+"c6be2fca4f",
+"a91d5e5ca5"
 ],
 "SPEC_EXCH_CARD_NOTE": [
 "5c0bdb0f2a",
@@ -1425,34 +1603,41 @@
 ],
 "SPEC_EXCH_CARD_N_1": [
 "4e9a5c7456",
-"f3e406498c"
+"f3e406498c",
+"e1c59d8b61"
 ],
 "SPEC_EXCH_CARD_N_2": [
-"0026df9e0d"
+"0026df9e0d",
+"3b9d8409d7"
 ],
 "SPEC_EXCH_CARD_N_3": [
 "4048f721f8",
-"31e2348efe"
+"31e2348efe",
+"18e60294be"
 ],
 "SPEC_EXCH_CARD_TT_1": [
 "08f09362a9",
 "f45b0dc19b",
 "357307c63e",
-"ce037e65bf"
+"ce037e65bf",
+"742dd36732"
 ],
 "SPEC_EXCH_CARD_TT_2": [
 "ac003be938",
 "1d9c43b9e5",
-"7276292c70"
+"7276292c70",
+"5471b9bbb2"
 ],
 "SPEC_EXCH_CARD_TT_3": [
 "c73970f17f",
 "bd4cf88e8a",
-"3ae092afe0"
+"3ae092afe0",
+"ae8ec08ec6"
 ],
 "SPEC_EXCH_FX_CREDIT": [
 "9250c7b9a2",
-"3af5ccfe5e"
+"3af5ccfe5e",
+"b7e323f456"
 ],
 "SPEC_EXCH_FX_CRUNCH": [
 "641a87d786",
@@ -1460,7 +1645,8 @@
 "f1cc5cc52a"
 ],
 "SPEC_EXCH_FX_FLIGHT": [
-"f25a24bec1"
+"f25a24bec1",
+"7fab4dbda4"
 ],
 "SPEC_EXCH_FX_FLIGHT_GP": [
 "31751a7522",
@@ -1468,10 +1654,12 @@
 ],
 "SPEC_EXCH_FX_LEAN": [
 "ab22d799c2",
-"7cf8230eb5"
+"7cf8230eb5",
+"23410836c9"
 ],
 "SPEC_EXCH_FX_LOSS": [
-"66df652992"
+"66df652992",
+"51274a500f"
 ],
 "SPEC_EXCH_G_TRUST_TT": [
 "12350f88aa",
@@ -1479,7 +1667,9 @@
 "b09d7ee630",
 "706c072979",
 "d6722fe6bf",
-"fda130ac6b"
+"fda130ac6b",
+"7e21bdab36",
+"2e75f9b6f8"
 ],
 "SPEC_EXCH_KNOWN_0": [
 "4e6d327262"
@@ -1565,19 +1755,23 @@
 ],
 "SPEC_EXCH_TIER_N_0": [
 "9818feb8cc",
-"b3968a6c07"
+"b3968a6c07",
+"71053c704a"
 ],
 "SPEC_EXCH_TIER_N_1": [
 "b3968a6c07",
-"9818feb8cc"
+"9818feb8cc",
+"71053c704a"
 ],
 "SPEC_EXCH_TIER_N_2": [
 "b3968a6c07",
-"9818feb8cc"
+"9818feb8cc",
+"71053c704a"
 ],
 "SPEC_EXCH_TIER_N_3": [
 "b3968a6c07",
-"9818feb8cc"
+"9818feb8cc",
+"71053c704a"
 ],
 "SPEC_EXCH_TIER_OURS": [
 "24dc196a6a"
@@ -1715,6 +1909,12 @@
 "SPEC_FINANCE_BUTTON_TT": [
 "367485b3fb"
 ],
+"SPEC_FIN_APPETITE": [
+"8b89ccf4e7"
+],
+"SPEC_FIN_OURS": [
+"2ed398a6ef"
+],
 "SPEC_FIN_TAB_BANKING": [
 "bf8e5c092d"
 ],
@@ -1748,6 +1948,21 @@
 "937111ca1c",
 "417ca41a0c"
 ],
+"SPEC_FIN_WORD_1": [
+"6ed3ec81eb"
+],
+"SPEC_FIN_WORD_2": [
+"9ede786e1e"
+],
+"SPEC_FIN_WORD_3": [
+"c6589f5236"
+],
+"SPEC_FIN_WORD_4": [
+"114c305011"
+],
+"SPEC_FIN_WORD_5": [
+"a0ce26efd4"
+],
 "SPEC_FOREIGN_FLIGHT": [
 "5a0a24e7cf"
 ],
@@ -1763,26 +1978,30 @@
 "0eeb42d1f5"
 ],
 "SPEC_GAUGE_CHANGE": [
-"cb91cddf40"
+"cb91cddf40",
+"42e7b9eb84"
 ],
 "SPEC_GAUGE_FX_BUOYANT": [
 "d0bc23495b",
 "6bd5bbf33d",
 "878ee1dda5",
 "f777bb37cd",
-"b5b070a24a"
+"b5b070a24a",
+"581523b1c0"
 ],
 "SPEC_GAUGE_FX_MANIA": [
 "b5b070a24a",
 "69f943e744",
 "cf5c16bc87",
-"f47612bbc8"
+"f47612bbc8",
+"581523b1c0"
 ],
 "SPEC_GAUGE_FX_SHAKEN": [
 "b83adb35ed",
 "50829d659e",
 "7c8e576b45",
-"b722910540"
+"b722910540",
+"9883b9fb9a"
 ],
 "SPEC_GAUGE_FX_STEADY": [
 "83fb8029e1",
@@ -1792,7 +2011,8 @@
 "SPEC_GAUGE_FX_WARY": [
 "50829d659e",
 "7c8e576b45",
-"b722910540"
+"b722910540",
+"9883b9fb9a"
 ],
 "SPEC_GAUGE_LENDING": [
 "38386b03ae"
@@ -1881,6 +2101,9 @@
 "SPEC_GAUGE_ROW_RIVAL": [
 "3ecd7db822"
 ],
+"SPEC_GAUGE_ROW_STRAIN": [
+"082822b603"
+],
 "SPEC_GAUGE_ROW_TIGHT": [
 "e3cbce8d5d"
 ],
@@ -1895,7 +2118,8 @@
 ],
 "SPEC_GAUGE_TT": [
 "d7df1cdbb3",
-"e51894f82f"
+"e51894f82f",
+"0dccaca402"
 ],
 "SPEC_GP_RISK_NONE": [
 "3cfcbde4b8"
@@ -1910,112 +2134,148 @@
 "8ddfd9e333"
 ],
 "SPEC_HIST_10_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_11_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_12_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_13_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_14_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_15_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_16_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_17_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_18_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_19_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_1_ON": [
-"c0118124ff"
+"c0118124ff",
+"c6398da9ea"
 ],
 "SPEC_HIST_20_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_21_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_22_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_23_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_24_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_25_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_26_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_27_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_28_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_29_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_2_ON": [
-"3d012e3b4a"
+"3d012e3b4a",
+"988377834a"
 ],
 "SPEC_HIST_30_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_31_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_32_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_33_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_34_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_35_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_36_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_3_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_4_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_5_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_6_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_7_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_8_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_9_ON": [
-"e65a4e55b5"
+"e65a4e55b5",
+"c2667ce7c3"
 ],
 "SPEC_HIST_NONE": [
 "62aadc07c8"
@@ -2043,7 +2303,8 @@
 "f8fbd1c47d",
 "781e5dc490",
 "62f6379ba0",
-"83b1a23547"
+"83b1a23547",
+"0a4f8acb4c"
 ],
 "SPEC_H_COMPANIES": [
 "edefbda3a2"
@@ -2089,7 +2350,8 @@
 "f073495c09",
 "a379c10240",
 "ff68ff266a",
-"78f3b988b4"
+"78f3b988b4",
+"969f2a2ffa"
 ],
 "SPEC_H_LEDGER": [
 "1af8a6d9c1"
@@ -2102,6 +2364,21 @@
 ],
 "SPEC_H_NAMES_RIGHT": [
 "33d0585506"
+],
+"SPEC_H_NET": [
+"32e833ba41"
+],
+"SPEC_H_NET_HISTORY": [
+"c5470dcb25"
+],
+"SPEC_H_NET_HISTORY_RIGHT": [
+"3dd3b12573"
+],
+"SPEC_H_NET_HISTORY_TT": [
+"5008e7a6ab"
+],
+"SPEC_H_NET_RIGHT": [
+"4bbf7c7fe2"
 ],
 "SPEC_H_POLICY": [
 "33a234e313"
@@ -2151,80 +2428,104 @@
 "d9b5497c65"
 ],
 "SPEC_IGS_DOWN_armed_forces": [
-"b1e7552017"
+"b1e7552017",
+"f076db0825"
 ],
 "SPEC_IGS_DOWN_devout": [
-"b1e7552017"
+"b1e7552017",
+"f076db0825"
 ],
 "SPEC_IGS_DOWN_industrialists": [
-"b1e7552017"
+"b1e7552017",
+"f076db0825"
 ],
 "SPEC_IGS_DOWN_intelligentsia": [
-"b1e7552017"
+"b1e7552017",
+"f076db0825"
 ],
 "SPEC_IGS_DOWN_landowners": [
-"b1e7552017"
+"b1e7552017",
+"f076db0825"
 ],
 "SPEC_IGS_DOWN_petty_bourgeoisie": [
-"b1e7552017"
+"b1e7552017",
+"f076db0825"
 ],
 "SPEC_IGS_DOWN_rural_folk": [
-"b1e7552017"
+"b1e7552017",
+"f076db0825"
 ],
 "SPEC_IGS_DOWN_trade_unions": [
-"b1e7552017"
+"b1e7552017",
+"f076db0825"
 ],
 "SPEC_IGS_FAV_TT": [
 "129a7662a4",
 "70008c2824"
 ],
 "SPEC_IGS_ISSUE_DOWN_armed_forces": [
-"71fab82265"
+"71fab82265",
+"14b8ba811b"
 ],
 "SPEC_IGS_ISSUE_DOWN_devout": [
-"71fab82265"
+"71fab82265",
+"14b8ba811b"
 ],
 "SPEC_IGS_ISSUE_DOWN_industrialists": [
-"71fab82265"
+"71fab82265",
+"14b8ba811b"
 ],
 "SPEC_IGS_ISSUE_DOWN_intelligentsia": [
-"71fab82265"
+"71fab82265",
+"14b8ba811b"
 ],
 "SPEC_IGS_ISSUE_DOWN_landowners": [
-"71fab82265"
+"71fab82265",
+"14b8ba811b"
 ],
 "SPEC_IGS_ISSUE_DOWN_petty_bourgeoisie": [
-"71fab82265"
+"71fab82265",
+"14b8ba811b"
 ],
 "SPEC_IGS_ISSUE_DOWN_rural_folk": [
-"71fab82265"
+"71fab82265",
+"14b8ba811b"
 ],
 "SPEC_IGS_ISSUE_DOWN_trade_unions": [
-"71fab82265"
+"71fab82265",
+"14b8ba811b"
 ],
 "SPEC_IGS_ISSUE_UP_armed_forces": [
-"c45305685b"
+"c45305685b",
+"c9f4d89aca"
 ],
 "SPEC_IGS_ISSUE_UP_devout": [
-"c45305685b"
+"c45305685b",
+"c9f4d89aca"
 ],
 "SPEC_IGS_ISSUE_UP_industrialists": [
-"c45305685b"
+"c45305685b",
+"c9f4d89aca"
 ],
 "SPEC_IGS_ISSUE_UP_intelligentsia": [
-"c45305685b"
+"c45305685b",
+"c9f4d89aca"
 ],
 "SPEC_IGS_ISSUE_UP_landowners": [
-"c45305685b"
+"c45305685b",
+"c9f4d89aca"
 ],
 "SPEC_IGS_ISSUE_UP_petty_bourgeoisie": [
-"c45305685b"
+"c45305685b",
+"c9f4d89aca"
 ],
 "SPEC_IGS_ISSUE_UP_rural_folk": [
-"c45305685b"
+"c45305685b",
+"c9f4d89aca"
 ],
 "SPEC_IGS_ISSUE_UP_trade_unions": [
-"c45305685b"
+"c45305685b",
+"c9f4d89aca"
 ],
 "SPEC_IGS_LEVER_HEAD": [
 "5eb1bca902"
@@ -2244,28 +2545,36 @@
 "318d9957af"
 ],
 "SPEC_IGS_UP_armed_forces": [
-"2a711dd264"
+"2a711dd264",
+"aea4232e1e"
 ],
 "SPEC_IGS_UP_devout": [
-"2a711dd264"
+"2a711dd264",
+"aea4232e1e"
 ],
 "SPEC_IGS_UP_industrialists": [
-"2a711dd264"
+"2a711dd264",
+"aea4232e1e"
 ],
 "SPEC_IGS_UP_intelligentsia": [
-"2a711dd264"
+"2a711dd264",
+"aea4232e1e"
 ],
 "SPEC_IGS_UP_landowners": [
-"2a711dd264"
+"2a711dd264",
+"aea4232e1e"
 ],
 "SPEC_IGS_UP_petty_bourgeoisie": [
-"2a711dd264"
+"2a711dd264",
+"aea4232e1e"
 ],
 "SPEC_IGS_UP_rural_folk": [
-"2a711dd264"
+"2a711dd264",
+"aea4232e1e"
 ],
 "SPEC_IGS_UP_trade_unions": [
-"2a711dd264"
+"2a711dd264",
+"aea4232e1e"
 ],
 "SPEC_II_GLUT": [
 "6321197d42",
@@ -2300,7 +2609,8 @@
 "f8a25327f6",
 "4fde4de203",
 "72a65ededc",
-"2c2d3dab8c"
+"2c2d3dab8c",
+"2ca7d15322"
 ],
 "SPEC_IL_DANGER_TT": [
 "2478846f23",
@@ -2327,37 +2637,43 @@
 "97461d1e06",
 "e0196f6e1b",
 "6e1384fbc5",
-"a55e340490"
+"a55e340490",
+"3125462414"
 ],
 "SPEC_IL_LEVEL_2_TT": [
 "2a0ad5be7e",
 "7e1c423428",
 "795de0219b",
-"fbbe0b4eb7"
+"fbbe0b4eb7",
+"ae9925c95d"
 ],
 "SPEC_IL_LEVEL_3_TT": [
 "4fec445076",
 "bce3af0444",
 "95d5e276cb",
-"2c18b59912"
+"2c18b59912",
+"6f95839e56"
 ],
 "SPEC_IL_LEVEL_4_TT": [
 "58e78ea2a6",
 "59804329ea",
 "297611fd0c",
-"544329e117"
+"544329e117",
+"092977f3fa"
 ],
 "SPEC_IL_LEVEL_5_TT": [
 "70f6909c4b",
 "797151bbf9",
 "a9fc655b00",
-"d65f57c37a"
+"d65f57c37a",
+"e92884e28b"
 ],
 "SPEC_IL_LEVEL_6_TT": [
 "b41e2f286d",
 "15682a8d03",
 "593e69efbb",
-"9b4745073e"
+"9b4745073e",
+"a5ea2e9cd3"
 ],
 "SPEC_IL_LEVEL_CURRENT": [
 "d82312f089",
@@ -2597,7 +2913,8 @@
 "e2c2138e58"
 ],
 "SPEC_JE_EXCH_ON": [
-"6f6df5a662"
+"6f6df5a662",
+"bccae23cb9"
 ],
 "SPEC_JE_EXCH_TT": [
 "69938540d2",
@@ -2645,7 +2962,8 @@
 "f0cb0fabf7"
 ],
 "SPEC_JE_INST_SOME": [
-"5c83bd7d69"
+"5c83bd7d69",
+"48a6237cd6"
 ],
 "SPEC_JE_NEWS_0": [
 "0ff44c8e76"
@@ -2720,27 +3038,32 @@
 "SPEC_LAXL_0_TT": [
 "bf80f97b49",
 "cfb69c0cc7",
-"2c6918b020"
+"2c6918b020",
+"329835dd3a"
 ],
 "SPEC_LAXL_1_TT": [
 "456f30d807",
 "fbbd41bc6f",
-"28913731e8"
+"28913731e8",
+"29c1dd3998"
 ],
 "SPEC_LAXL_2_TT": [
 "c7a7cc23ec",
 "83d2a7ec54",
-"efff01f0ce"
+"efff01f0ce",
+"4a805dd27e"
 ],
 "SPEC_LAXL_3_TT": [
 "25c2503eae",
 "f1b96131ce",
-"36bfacad4b"
+"36bfacad4b",
+"50255c05ee"
 ],
 "SPEC_LAXL_4_TT": [
 "fb3f48ec6f",
 "936f43a422",
-"f2c82c35b9"
+"f2c82c35b9",
+"a44e04037b"
 ],
 "SPEC_LAXL_HERE": [
 "050bc7a23f"
@@ -2878,10 +3201,12 @@
 "6baac5b114"
 ],
 "SPEC_LEVERS_MANY": [
-"df24f0ccd2"
+"df24f0ccd2",
+"cea0f60afe"
 ],
 "SPEC_LEVERS_ONE": [
-"454d358d6d"
+"454d358d6d",
+"9d192da09e"
 ],
 "SPEC_LEVERS_TT": [
 "18258c39fa",
@@ -2936,7 +3261,8 @@
 ],
 "SPEC_LEV_ADVICE_SAFE": [
 "ea0e6ae11c",
-"bd5d2d08d9"
+"bd5d2d08d9",
+"f948168c37"
 ],
 "SPEC_LEV_BAD_NOW": [
 "c9301bc54e",
@@ -2958,11 +3284,13 @@
 "33cba3492b",
 "889d3e584a",
 "909ca282e5",
-"6737724280"
+"6737724280",
+"16367169b2"
 ],
 "SPEC_LEV_LIMIT_KEY": [
 "889d3e584a",
-"8e6c38b4d2"
+"8e6c38b4d2",
+"832fa9a5a3"
 ],
 "SPEC_LEV_LIM_BLOC": [
 "185081b414"
@@ -3002,13 +3330,15 @@
 "1ccd507438",
 "50a6f2cdb1",
 "7fd21549e2",
-"e44d90209f"
+"e44d90209f",
+"95fb760538"
 ],
 "SPEC_LEV_MONTHS_TT": [
 "e4e369e95e",
 "bc99612baf",
 "364d422dba",
-"2efa921a10"
+"2efa921a10",
+"ccb76113ee"
 ],
 "SPEC_LEV_PL": [
 "9fb9ab4540"
@@ -3024,30 +3354,35 @@
 ],
 "SPEC_LEV_STEP": [
 "04a2f765a5",
-"e81e4ea61d"
+"e81e4ea61d",
+"d728e6450f"
 ],
 "SPEC_LEV_TIER_0_TT": [
 "973a17df97",
 "4829f99fac",
-"be7c6499de"
+"be7c6499de",
+"a7383a644d"
 ],
 "SPEC_LEV_TIER_1_TT": [
 "7d38f1cbbd",
 "170ba5bda8",
 "8ec30ca8dd",
-"7f5db70d70"
+"7f5db70d70",
+"89fefb224d"
 ],
 "SPEC_LEV_TIER_2_TT": [
 "6369122539",
 "6a0f5e6aea",
 "75cb8b25af",
-"5c2641963c"
+"5c2641963c",
+"5417bba29f"
 ],
 "SPEC_LEV_TIER_3_TT": [
 "9d6486553e",
 "9a96a45bbd",
 "68aa6a896d",
-"9babe54f86"
+"9babe54f86",
+"c1b018d619"
 ],
 "SPEC_LEV_UNLOCK_0": [
 "c6321b0bf4"
@@ -3246,7 +3581,8 @@
 "SPEC_LHIST_PANIC_12_TT": [
 "89e4c4f249",
 "3bf14c16b0",
-"df869e87ba"
+"df869e87ba",
+"0633d732a5"
 ],
 "SPEC_LHIST_PANIC_3": [
 "3f7ea0fd81",
@@ -3255,7 +3591,8 @@
 "SPEC_LHIST_PANIC_3_TT": [
 "df869e87ba",
 "89e4c4f249",
-"3bf14c16b0"
+"3bf14c16b0",
+"0633d732a5"
 ],
 "SPEC_LHIST_PANIC_8": [
 "3f7ea0fd81",
@@ -3264,7 +3601,8 @@
 "SPEC_LHIST_PANIC_8_TT": [
 "89e4c4f249",
 "3bf14c16b0",
-"df869e87ba"
+"df869e87ba",
+"0633d732a5"
 ],
 "SPEC_MAP_STAGE_0": [
 "c9a89cc8c5"
@@ -3327,7 +3665,8 @@
 ],
 "SPEC_NAME_BAR_TT_futures": [
 "95a62c646f",
-"743587f3fd"
+"743587f3fd",
+"b66aabf824"
 ],
 "SPEC_NAME_BAR_TT_harbour": [
 "6442e86567",
@@ -3639,42 +3978,52 @@
 ],
 "SPEC_NAME_FX_companies": [
 "f8641942e8",
-"a663d60700"
+"a663d60700",
+"fc96fffcb1"
 ],
 "SPEC_NAME_FX_door": [
 "de1a86d4a3",
-"01b2ee79e0"
+"01b2ee79e0",
+"cdadfdb16e"
 ],
 "SPEC_NAME_FX_floor": [
 "9a6974c721",
 "e96afe6f9e",
-"2c5a6dfc3f"
+"2c5a6dfc3f",
+"70ee6bee49"
 ],
 "SPEC_NAME_FX_futures": [
-"549a4eec99"
+"549a4eec99",
+"2cda6d56cc"
 ],
 "SPEC_NAME_FX_harbour": [
 "de1a86d4a3",
-"2ff20ef497"
+"2ff20ef497",
+"5d10615e26"
 ],
 "SPEC_NAME_FX_lender": [
-"53becbebcf"
+"53becbebcf",
+"d85ea0814a"
 ],
 "SPEC_NAME_FX_pockets": [
 "2f80d8a7aa",
-"6533170aec"
+"6533170aec",
+"a660e16340"
 ],
 "SPEC_NAME_FX_price": [
 "9a6974c721",
 "e96afe6f9e",
-"c89167aa6a"
+"c89167aa6a",
+"440339f162"
 ],
 "SPEC_NAME_FX_railway": [
-"8f5f0dabcc"
+"8f5f0dabcc",
+"8ec58a878f"
 ],
 "SPEC_NAME_FX_sound": [
 "e4f86cd2aa",
-"4b9841851b"
+"4b9841851b",
+"7252fcfc6e"
 ],
 "SPEC_NAME_H_companies": [
 "e98594cae8"
@@ -4183,34 +4532,45 @@
 ],
 "SPEC_NAME_VAL_TT_companies": [
 "c740942bed",
-"19b2d45579"
+"19b2d45579",
+"c2d216a077"
 ],
 "SPEC_NAME_VAL_TT_door": [
-"0613b213b1"
+"0613b213b1",
+"6d38fcad1e"
 ],
 "SPEC_NAME_VAL_TT_floor": [
-"b6385cdbea"
+"b6385cdbea",
+"5edf152a9d"
 ],
 "SPEC_NAME_VAL_TT_futures": [
-"8d13d2e19d"
+"8d13d2e19d",
+"572fef9774",
+"d6ed1dbc28"
 ],
 "SPEC_NAME_VAL_TT_harbour": [
-"0ddd2fa512"
+"0ddd2fa512",
+"8c6936316c"
 ],
 "SPEC_NAME_VAL_TT_lender": [
-"7575d87c85"
+"7575d87c85",
+"92ed653c47"
 ],
 "SPEC_NAME_VAL_TT_pockets": [
-"4b9791504a"
+"4b9791504a",
+"80520ee17c"
 ],
 "SPEC_NAME_VAL_TT_price": [
-"200c1c30a0"
+"200c1c30a0",
+"166204b020"
 ],
 "SPEC_NAME_VAL_TT_railway": [
-"a08d17a618"
+"a08d17a618",
+"3b56ee734c"
 ],
 "SPEC_NAME_VAL_TT_sound": [
-"8544f25226"
+"8544f25226",
+"d6bc17abc4"
 ],
 "SPEC_NEEDS_BAILOUT": [
 "01fabd6057"
@@ -4276,7 +4636,8 @@
 "cba8b8ae8d"
 ],
 "SPEC_NEEDS_LEVERAGE_TT": [
-"f8c4162d9e"
+"f8c4162d9e",
+"3bcabacae7"
 ],
 "SPEC_NEEDS_NOTHING": [
 "c19236fb5a"
@@ -4303,10 +4664,95 @@
 "bfb0a8bb5d"
 ],
 "SPEC_NEEDS_RESCUED": [
-"1ea1050f09"
+"1ea1050f09",
+"727d6c809d"
 ],
 "SPEC_NEEDS_RESCUE_TT": [
 "faf57d46f7"
+],
+"SPEC_NETB_BAR_FADE": [
+"2d56a621b9"
+],
+"SPEC_NETB_BAR_FROZEN": [
+"7f120beefd"
+],
+"SPEC_NETB_BAR_GROW": [
+"197f127b76"
+],
+"SPEC_NETB_BAR_RIGHT": [
+"6333dbed24"
+],
+"SPEC_NETB_BAR_STILL": [
+"6f1e1f55c0"
+],
+"SPEC_NETB_BAR_TT": [
+"d683ffe5a7"
+],
+"SPEC_NETB_LABEL": [
+"0de22cd407"
+],
+"SPEC_NETB_LINE_FADE": [
+"f8b9145b6d"
+],
+"SPEC_NETB_LINE_FROZEN": [
+"1993586991"
+],
+"SPEC_NETB_LINE_GROW": [
+"1dd9f05b00"
+],
+"SPEC_NETB_LINE_NONE": [
+"8b3d757449"
+],
+"SPEC_NETB_LINE_STILL": [
+"711762b551"
+],
+"SPEC_NETB_NETWORK_TT": [
+"69b7ac0e1c"
+],
+"SPEC_NETB_PRICE": [
+"4b6b154435"
+],
+"SPEC_NETB_PRICE_TT": [
+"5b3284bbe6"
+],
+"SPEC_NETB_RATE_AFTER": [
+"09af6e8264"
+],
+"SPEC_NETB_RATE_CONF": [
+"b33a385f2b"
+],
+"SPEC_NETB_RATE_LAX": [
+"b12b1cd1c8"
+],
+"SPEC_NETB_RATE_PANIC": [
+"992b5985ed"
+],
+"SPEC_NETB_REST": [
+"4a7bf877dd"
+],
+"SPEC_NETB_REST_TT": [
+"c2fd5a4ca0"
+],
+"SPEC_NETB_STATE_FADE": [
+"c73090b4ff"
+],
+"SPEC_NETB_STATE_FROZEN": [
+"9eafbe6e24"
+],
+"SPEC_NETB_STATE_GROW": [
+"131cb3a518"
+],
+"SPEC_NETB_STATE_NONE": [
+"a4bc2d50f1"
+],
+"SPEC_NETB_STATE_STILL": [
+"cdf538b5c8"
+],
+"SPEC_NETB_STAT_CARRY": [
+"bc22c48dfc"
+],
+"SPEC_NETB_STAT_NET": [
+"aa287a5a3d"
 ],
 "SPEC_NEWS_AND": [
 "0060636b44"
@@ -4503,6 +4949,114 @@
 "SPEC_NEWS_SUM_MORE_ONE": [
 "46e0c9dc66"
 ],
+"SPEC_NHIST_10_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_11_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_12_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_13_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_14_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_15_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_16_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_17_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_18_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_19_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_1_ON": [
+"a64ababf01"
+],
+"SPEC_NHIST_20_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_21_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_22_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_23_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_24_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_25_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_26_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_27_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_28_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_29_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_2_ON": [
+"116558e43c"
+],
+"SPEC_NHIST_30_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_31_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_32_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_33_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_34_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_35_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_36_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_3_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_4_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_5_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_6_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_7_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_8_ON": [
+"f5c24ef9b9"
+],
+"SPEC_NHIST_9_ON": [
+"f5c24ef9b9"
+],
 "SPEC_NOTE_BANKS_ON": [
 "d71f086574",
 "599efded61"
@@ -4605,12 +5159,14 @@
 "535ad40207",
 "5cf719f993",
 "bcd342a282",
-"65c34ce1b0"
+"65c34ce1b0",
+"611214147a"
 ],
 "SPEC_PANIC_EFFECTS_RESCUED": [
 "bcd342a282",
 "65c34ce1b0",
-"535ad40207"
+"535ad40207",
+"611214147a"
 ],
 "SPEC_PANIC_LEFT": [
 "0d1756248c"
@@ -4635,7 +5191,8 @@
 "09a3819059",
 "4e66b4f23f",
 "ec489b8378",
-"177630966e"
+"177630966e",
+"3eaecab6f3"
 ],
 "SPEC_PANIC_LOANS": [
 "71df4b588d"
@@ -4648,7 +5205,8 @@
 "91b987bf1f",
 "48e2255de9",
 "7f792c96de",
-"b2a4baa425"
+"b2a4baa425",
+"ec861bdb8a"
 ],
 "SPEC_PANIC_NO_LOANS": [
 "89d396ed3d"
@@ -4668,7 +5226,8 @@
 ],
 "SPEC_PANIC_TT": [
 "296ac038df",
-"e56cdea362"
+"e56cdea362",
+"7425f79064"
 ],
 "SPEC_PANIC_TT_END": [
 "56f90339ec"
@@ -4680,7 +5239,8 @@
 "eaedf8f43f"
 ],
 "SPEC_PLEDGE_LEAVING": [
-"adce1d0024"
+"adce1d0024",
+"84af1bc3b9"
 ],
 "SPEC_PLEDGE_MAKE": [
 "6daaf9f16c",
@@ -4691,7 +5251,9 @@
 "61aadaa9f9",
 "44bccb9712",
 "f1827a8e2e",
-"68a378a550"
+"68a378a550",
+"2ff2cbf72b",
+"86cd833cfd"
 ],
 "SPEC_PLEDGE_NONE": [
 "cd294a45ec"
@@ -4710,7 +5272,9 @@
 "e288e52271",
 "1b03ce2629",
 "fec1bdb54d",
-"ed3f47442c"
+"ed3f47442c",
+"36af855c48",
+"f56517b570"
 ],
 "SPEC_PLEDGE_SUB": [
 "b54f68a314",
@@ -4724,7 +5288,8 @@
 "cc10817b50",
 "112a65f450",
 "bb0a0bad3b",
-"281245f6b1"
+"281245f6b1",
+"6ab65243ec"
 ],
 "SPEC_PLEDGE_WITHDRAW": [
 "402edb8948"
@@ -4763,7 +5328,8 @@
 "SPEC_PRESSURES_TT": [
 "d11305e08f",
 "b453c9c67c",
-"947936be0a"
+"947936be0a",
+"fa85908847"
 ],
 "SPEC_PRESSURE_ABROAD": [
 "f9185ded84"
@@ -5618,7 +6184,8 @@
 "SPEC_RESCUE_ACTION_TT": [
 "1a47018893",
 "bf61de0994",
-"b008f59e32"
+"b008f59e32",
+"1283bfec6a"
 ],
 "SPEC_RESCUE_EXCEPTIONS": [
 "833257eb73",
@@ -5650,7 +6217,8 @@
 "7ddd8995fa"
 ],
 "SPEC_RISKS_ON": [
-"2ec0630b7c"
+"2ec0630b7c",
+"3be6cc3f30"
 ],
 "SPEC_RISKS_SRC": [
 "a39056f8eb"
@@ -5687,7 +6255,8 @@
 "633a8134e4",
 "96cd641ec7",
 "6c0cd7c5ee",
-"6a518e3872"
+"6a518e3872",
+"70b8233753"
 ],
 "SPEC_RISK_4_BROKE": [
 "df7c58e2e8",
@@ -5704,7 +6273,8 @@
 "fb81818598",
 "b64f799ba9",
 "512e2d8d09",
-"cd5c17ae02"
+"cd5c17ae02",
+"919c8b7122"
 ],
 "SPEC_RISK_5_ALL": [
 "823ddc4f77"
@@ -5720,7 +6290,8 @@
 "241399aea0"
 ],
 "SPEC_RISK_5_ON": [
-"362d93bd58"
+"362d93bd58",
+"088f5c5114"
 ],
 "SPEC_RISK_CALM": [
 "efc7a048fb",
@@ -5751,7 +6322,8 @@
 "SPEC_RISK_SLIGHT": [
 "9c0854ce36",
 "38d432b835",
-"a671735706"
+"a671735706",
+"2f18cbfb42"
 ],
 "SPEC_RISK_TAG": [
 "c86fddaddc"
@@ -5761,350 +6333,400 @@
 "d8bce9f41b",
 "3ca8290368",
 "91bcde051e",
-"e4e82a8a30"
+"e4e82a8a30",
+"d37d735cc8"
 ],
 "SPEC_RISK_WHY_AEROPLANES": [
 "dbe1443df0",
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
-"a5a3f10c37"
+"a5a3f10c37",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_AMMUNITION": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_ARTILLERY": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_AUTOMOBILES": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_CLIPPERS": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_CLOTHES": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_COAL": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_COFFEE": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_COPPER": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_DYE": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_ELECTRICITY": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_ENGINES": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_EXPLOSIVES": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_FABRIC": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_FERTILIZER": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_FINE_ART": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_FISH": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_FRUIT": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_FURNITURE": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_GLASS": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_GRAIN": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_GROCERIES": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_HARDWOOD": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_IRON": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_LEAD": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_LIQUOR": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_LUXURY_CLOTHES": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_LUXURY_FURNITURE": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_MEAT": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_MERCHANT_MARINE": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_OIL": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_OPIUM": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_PAPER": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_PORCELAIN": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_RADIOS": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_RUBBER": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_SILK": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_SMALL_ARMS": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_STEAMERS": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_STEEL": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_SUGAR": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_SULFUR": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_TANKS": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_TEA": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_TELEPHONES": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_TOBACCO": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_TOOLS": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_WINE": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RISK_WHY_WOOD": [
 "2e18c198d1",
 "952e79ac0d",
 "e3e58c4367",
 "a5a3f10c37",
-"dbe1443df0"
+"dbe1443df0",
+"9f00d46e5c"
 ],
 "SPEC_RIVAL_CHOOSE": [
 "961f2247a2"
@@ -6252,7 +6874,8 @@
 ],
 "SPEC_RV_DID": [
 "fffece9e79",
-"838fb1cf57"
+"838fb1cf57",
+"59f9e19b37"
 ],
 "SPEC_RV_DID_COST1": [
 "0aeb2ce962"
@@ -6324,7 +6947,8 @@
 ],
 "SPEC_RV_DID_TT": [
 "c4c96b01fe",
-"7b6320b8fe"
+"7b6320b8fe",
+"3dc0e2f970"
 ],
 "SPEC_RV_D_LEAD": [
 "b21194662c"
@@ -6618,7 +7242,8 @@
 ],
 "SPEC_RV_SLOT_SHUT_TT": [
 "7e9da25399",
-"c0db6270ea"
+"c0db6270ea",
+"410a89c6a3"
 ],
 "SPEC_RV_SLOT_USED_TT": [
 "a3515d1df7",
@@ -6705,12 +7330,14 @@
 ],
 "SPEC_RV_TOGGLE_TT_OFF": [
 "8911fb12c9",
-"13a6b113dd"
+"13a6b113dd",
+"9e2ae24f64"
 ],
 "SPEC_RV_TOGGLE_TT_ON": [
 "ffa492a22c",
 "dbfc6b774a",
-"2a6754787a"
+"2a6754787a",
+"29e0593539"
 ],
 "SPEC_RV_US_LAST": [
 "c841e3e928"
@@ -6747,7 +7374,8 @@
 "3d0fa15845"
 ],
 "SPEC_RV_WHY": [
-"02e9be3f19"
+"02e9be3f19",
+"c16b9a4fe8"
 ],
 "SPEC_SECTOR_COMMUNICATIONS": [
 "d7b4be2838"
@@ -6883,27 +7511,32 @@
 "SPEC_SEP_DOUBTFUL_TT": [
 "781f8743cb",
 "26be65574e",
-"4de44ebfd8"
+"4de44ebfd8",
+"718e525d23"
 ],
 "SPEC_SEP_EAGER_TT": [
 "7efcec344e",
 "c083c7e2d7",
-"d1a453224d"
+"d1a453224d",
+"778e2c1ed1"
 ],
 "SPEC_SEP_FEVERISH_TT": [
 "b0f8db2815",
 "db681d30c6",
-"6c01b3ecc1"
+"6c01b3ecc1",
+"b97c009a7b"
 ],
 "SPEC_SEP_FLEEING_TT": [
 "20a72e1785",
 "b36a3b43fc",
-"3e7e7e56f1"
+"3e7e7e56f1",
+"90d2ddc4f4"
 ],
 "SPEC_SEP_KEEN_TT": [
 "744d46dde6",
 "31138fbe71",
-"38f71daaba"
+"38f71daaba",
+"6cadf77f4b"
 ],
 "SPEC_SHUN_IMPACT": [
 "16d85d0cd2"
@@ -7193,7 +7826,8 @@
 ],
 "SPEC_SO_BUILD_TT": [
 "fa59957a37",
-"946c6b7dba"
+"946c6b7dba",
+"840375f862"
 ],
 "SPEC_SO_BUILD_UP": [
 "f63ecb8d3b"
@@ -7233,11 +7867,17 @@
 "SPEC_SO_INVEST_UP": [
 "34f3c5785a"
 ],
+"SPEC_SO_L_SPEC_SO_BUILD_CARRY": [
+"f10eed54ea"
+],
 "SPEC_SO_L_SPEC_SO_BUILD_DEBTS": [
 "8140fbe356"
 ],
 "SPEC_SO_L_SPEC_SO_BUILD_LD": [
 "9a66a82d66"
+],
+"SPEC_SO_L_SPEC_SO_BUILD_NET": [
+"f450c18411"
 ],
 "SPEC_SO_L_SPEC_SO_BUILD_PANIC": [
 "992b5985ed"
@@ -7300,7 +7940,8 @@
 "35a2cbb6ca"
 ],
 "SPEC_SO_TP_TT": [
-"8c3d727ee1"
+"8c3d727ee1",
+"dcb331b115"
 ],
 "SPEC_SO_TP_UP": [
 "f5bffd3e6a"
@@ -7334,7 +7975,8 @@
 "478420a4f0",
 "7ab882046d",
 "c81eb81701",
-"fb47454374"
+"fb47454374",
+"3d1a5f7096"
 ],
 "SPEC_STANCE_NORMAL_TT": [
 "848ecf20bf",
@@ -7349,7 +7991,9 @@
 "1578bcdc11",
 "b03b0f493b",
 "803833c28d",
-"09febc2489"
+"09febc2489",
+"8bcb7366fa",
+"01f6d935ce"
 ],
 "SPEC_STATE_BUOYANT": [
 "3c0647a96e"
@@ -7583,28 +8227,33 @@
 "9247307de9",
 "e903a66790",
 "16de034561",
-"86181299e0"
+"86181299e0",
+"1715c5256b"
 ],
 "SPEC_TM_DEFAULT_TT": [
 "a2a809e7c1",
 "b0f2c2d00c",
-"cde3f5153d"
+"cde3f5153d",
+"7487f58fd9"
 ],
 "SPEC_TM_PLAY_TT": [
 "3c0a824dd8",
 "2010fb205e",
 "ddb8f9f1f3",
-"c597152db9"
+"c597152db9",
+"86250ac9b9"
 ],
 "SPEC_TM_REVOLUTION_TT": [
 "b100b2e671",
-"4d667570ec"
+"4d667570ec",
+"431822687f"
 ],
 "SPEC_TM_WARCAP_TT": [
 "d6540c38dd",
 "c0264f0f29",
 "fe35e6d1e2",
-"3986db6897"
+"3986db6897",
+"7ec1ffe13d"
 ],
 "SPEC_TOP_CHANGE_TT": [
 "b8249fda09"
@@ -7649,6 +8298,12 @@
 "SPEC_TRUST_M_CUT": [
 "e7083ff1bc",
 "dcbd675326"
+],
+"SPEC_TRUST_M_LOOSE": [
+"ca9fc8cab7"
+],
+"SPEC_TRUST_M_LOOSE_BAD": [
+"3447ff0145"
 ],
 "SPEC_TRUST_M_RECKLESS": [
 "c51cc3d344"
@@ -7802,17 +8457,20 @@
 "84cf864383",
 "cd181be14a",
 "e350d165fb",
-"0b78658afb"
+"0b78658afb",
+"55f674bfb0"
 ],
 "SPEC_WAR_WHY_2": [
 "e350d165fb",
 "0b78658afb",
-"84cf864383"
+"84cf864383",
+"55f674bfb0"
 ],
 "SPEC_WAR_WHY_3": [
 "e350d165fb",
 "0b78658afb",
-"84cf864383"
+"84cf864383",
+"55f674bfb0"
 ],
 "SPEC_WHY_CAP": [
 "09412edcd0"
@@ -7823,7 +8481,8 @@
 "33b3104c73",
 "7b2b38d9e5",
 "e0d06245fa",
-"b522226969"
+"b522226969",
+"fc68a02793"
 ],
 "SPEC_WHY_COND_DEPTH": [
 "92178472b0"
@@ -7837,11 +8496,14 @@
 ],
 "SPEC_WHY_END_1": [
 "0c7a74d3c0",
-"633e180433"
+"633e180433",
+"20b2c1c8ea"
 ],
 "SPEC_WHY_END_2": [
 "2cf6bae578",
-"d8ee50c712"
+"d8ee50c712",
+"94eaabc2b9",
+"928e518564"
 ],
 "SPEC_WHY_END_3": [
 "47ae674633",
@@ -7898,13 +8560,15 @@
 "SPEC_XS_CAP_TT": [
 "420fa48e26",
 "44a6aa9925",
-"02c0074103"
+"02c0074103",
+"f21e4ea509"
 ],
 "SPEC_XS_ECON_TT": [
 "14090cfeff",
 "39511f184f",
 "763849c2d3",
-"12440e0461"
+"12440e0461",
+"ace32f565f"
 ],
 "SPEC_XS_P0": [
 "b9ab1e48c3",
@@ -8037,7 +8701,8 @@
 "SPEC_XS_TECH_TT": [
 "e019541840",
 "71488c7b0a",
-"dffcf0bbad"
+"dffcf0bbad",
+"df10e7fc81"
 ],
 "SPEC_XS_TT": [
 "54c4c098a1"
@@ -8049,12 +8714,14 @@
 "f151276ac0"
 ],
 "SPEC_XS_TT_NEXT": [
-"559256ac1c"
+"559256ac1c",
+"d5c95290b1"
 ],
 "SPEC_XS_WEALTH_TT": [
 "f95ec13f94",
 "c29d2e0a84",
-"263ad7b6f5"
+"263ad7b6f5",
+"ae3eec2076"
 ],
 "alert_spec_bailout_alert_action": [
 "6b2b5614a2"
@@ -8140,6 +8807,7 @@
 "df1e224396"
 ],
 "concept_spec_bad_debts_desc": [
+"c7135d34b9",
 "e6133869f9",
 "1176abfe06",
 "5ad651e831",
@@ -8147,7 +8815,9 @@
 "885586ff6c",
 "fb0328375d",
 "568efb8336",
-"2f3d8def20"
+"2f3d8def20",
+"78a7fedb7c",
+"afac9b471b"
 ],
 "concept_spec_banking_reform": [
 "b8c53d159f"
@@ -8175,6 +8845,7 @@
 "4e1738cc73"
 ],
 "concept_spec_blue_chip_desc": [
+"127435bb7c",
 "d0bed451a6",
 "aad16e364c",
 "472d3e6229",
@@ -8217,7 +8888,8 @@
 "concept_spec_capital_flight_desc": [
 "538f6facd8",
 "c4d7a75a1c",
-"5e85ff75b6"
+"5e85ff75b6",
+"6a21d52bc4"
 ],
 "concept_spec_collapse": [
 "2b31634e3c"
@@ -8249,6 +8921,13 @@
 "79738e45ff",
 "237b69543f"
 ],
+"concept_spec_credit_network": [
+"32e833ba41"
+],
+"concept_spec_credit_network_desc": [
+"198fb2eacc",
+"5090d2250c"
+],
 "concept_spec_credit_policy": [
 "33a234e313"
 ],
@@ -8268,6 +8947,13 @@
 ],
 "concept_spec_credit_policy_tight": [
 "a71462baff"
+],
+"concept_spec_debt_service": [
+"397fbdb430"
+],
+"concept_spec_debt_service_desc": [
+"a377913c99",
+"7c284727bb"
 ],
 "concept_spec_exchange": [
 "992374d8e2"
@@ -8305,7 +8991,8 @@
 "e4293c07e5",
 "ca1cb3b63d",
 "d6d479e01e",
-"3e0f88ab76"
+"3e0f88ab76",
+"41d8fb4f75"
 ],
 "concept_spec_financial_panics": [
 "e3e347ef73"
@@ -8374,7 +9061,9 @@
 "adce6d9708",
 "d025aaea32",
 "1bff994045",
-"1c87b181bd"
+"1c87b181bd",
+"8f34f87662",
+"1fb3a9718a"
 ],
 "concept_spec_long_depression": [
 "684f0a3ab2"
@@ -8404,7 +9093,8 @@
 "68f203a446",
 "f770e75cba",
 "1898959028",
-"ba8072de02"
+"ba8072de02",
+"eb875ce569"
 ],
 "concept_spec_market_mood": [
 "02353bd927"
@@ -8435,11 +9125,13 @@
 "b1381ea64a"
 ],
 "concept_spec_outstanding_credit_desc": [
+"fe80f1ddc1",
 "6aab49f2a7",
 "ff87da08e4",
 "61ef4f3af3",
 "c42914e576",
-"00ce25b45f"
+"00ce25b45f",
+"455c458f1a"
 ],
 "concept_spec_sound_finance": [
 "13deb2ed5d"
@@ -8459,7 +9151,8 @@
 "788186a952",
 "cbdf4b94f4",
 "4ea6898455",
-"e577f27173"
+"e577f27173",
+"92e6110b69"
 ],
 "concept_spec_speculative_mania": [
 "11e9a23006"
@@ -8497,7 +9190,8 @@
 ],
 "country_spec_banknote_bool": [
 "92510508d4",
-"d766a6eded"
+"d766a6eded",
+"476b33e409"
 ],
 "country_spec_banknote_bool_desc": [
 "cfad0d5317"
@@ -8551,7 +9245,8 @@
 ],
 "country_spec_company_law_bool": [
 "d68cf2e9cd",
-"05d4d9bbff"
+"05d4d9bbff",
+"2b0342e5c0"
 ],
 "country_spec_company_law_bool_desc": [
 "2f9780ed35"
@@ -8613,7 +9308,8 @@
 ],
 "country_spec_llr_bool": [
 "f8a69005be",
-"410e8448c6"
+"410e8448c6",
+"04b98f924a"
 ],
 "country_spec_llr_bool_desc": [
 "1877f9256d"
@@ -9015,7 +9711,8 @@
 ],
 "setting_spec_volatility_heightened_desc": [
 "1b1beca5b9",
-"64896bd0e2"
+"64896bd0e2",
+"5603e8d96f"
 ],
 "setting_spec_volatility_historical": [
 "6c393b0e41"
@@ -9039,7 +9736,8 @@
 "3891827929"
 ],
 "spec_bailout_cost_tt": [
-"1b389f88f2"
+"1b389f88f2",
+"17deebd5bb"
 ],
 "spec_bailout_debts_tt": [
 "9bbdf689c3"
@@ -9054,7 +9752,8 @@
 "4eacb65e3b"
 ],
 "spec_bank_bailout_tt": [
-"a9ca6e686b"
+"a9ca6e686b",
+"06d0e4545a"
 ],
 "spec_bc_index": [
 "18c0673850"
@@ -9079,7 +9778,8 @@
 "12cec40765"
 ],
 "spec_bluechip.1.b.tt": [
-"6d519a45d5"
+"6d519a45d5",
+"6328cb900b"
 ],
 "spec_bluechip.1.d": [
 "1bdecf9f04"
@@ -9103,7 +9803,8 @@
 "spec_bluechip.2.b.tt": [
 "b6aac62821",
 "68ea7ba571",
-"cfcf189b65"
+"cfcf189b65",
+"edff2f32ac"
 ],
 "spec_bluechip.2.d": [
 "661cc8bbd5"
@@ -10300,11 +11001,67 @@
 "spec_credit_loose_desc": [
 "b7510e64d8",
 "004a6726e9",
-"99377190b7"
+"99377190b7",
+"d3212073e6"
 ],
 "spec_credit_loose_fx": [
 "9aa2106cb1",
 "e4a9d04295"
+],
+"spec_credit_net_bg_agriculture": [
+"32e833ba41"
+],
+"spec_credit_net_bg_agriculture_desc": [
+"f9802189fb"
+],
+"spec_credit_net_bg_extraction": [
+"32e833ba41"
+],
+"spec_credit_net_bg_extraction_desc": [
+"f9802189fb"
+],
+"spec_credit_net_bg_heavy_industry": [
+"32e833ba41"
+],
+"spec_credit_net_bg_heavy_industry_desc": [
+"f9802189fb"
+],
+"spec_credit_net_bg_infrastructure": [
+"32e833ba41"
+],
+"spec_credit_net_bg_infrastructure_desc": [
+"f9802189fb"
+],
+"spec_credit_net_bg_light_industry": [
+"32e833ba41"
+],
+"spec_credit_net_bg_light_industry_desc": [
+"f9802189fb"
+],
+"spec_credit_net_bg_military_industry": [
+"32e833ba41"
+],
+"spec_credit_net_bg_military_industry_desc": [
+"f9802189fb"
+],
+"spec_credit_net_bg_plantations": [
+"32e833ba41"
+],
+"spec_credit_net_bg_plantations_desc": [
+"f9802189fb"
+],
+"spec_credit_net_bg_ranching": [
+"32e833ba41"
+],
+"spec_credit_net_bg_ranching_desc": [
+"f9802189fb"
+],
+"spec_credit_net_mod": [
+"32e833ba41"
+],
+"spec_credit_net_mod_desc": [
+"198fb2eacc",
+"5090d2250c"
 ],
 "spec_credit_normal": [
 "ead474ff42"
@@ -10325,7 +11082,9 @@
 "dccbb4fb0f",
 "4243e6ec4e",
 "7b4ee44884",
-"a9451ae29e"
+"a9451ae29e",
+"4f8552aa53",
+"cc852a8580"
 ],
 "spec_credit_tight_fx": [
 "25b8db5d8a",
@@ -10505,7 +11264,8 @@
 ],
 "spec_finance_bar_desc": [
 "528887626e",
-"8d8a560c2a"
+"8d8a560c2a",
+"bfcf26651c"
 ],
 "spec_financial_centre": [
 "6bc433f0a3"
@@ -10514,6 +11274,37 @@
 "a008cca817",
 "7a836bbf36",
 "116afeaf95"
+],
+"spec_financier_1": [
+"06c0afb65a"
+],
+"spec_financier_1_desc": [
+"d0b9b8bd24"
+],
+"spec_financier_2": [
+"3f87366aaa"
+],
+"spec_financier_2_desc": [
+"223dbc4b15"
+],
+"spec_financier_3": [
+"8b1a2f0da3"
+],
+"spec_financier_3_desc": [
+"52fb440a03"
+],
+"spec_financier_4": [
+"51e6e384db"
+],
+"spec_financier_4_desc": [
+"5844fb2ac5"
+],
+"spec_financier_5": [
+"31cbf15b62"
+],
+"spec_financier_5_desc": [
+"89811b6641",
+"d2b73eec14"
 ],
 "spec_foreign_mania_notification_group": [
 "523fb2a390"
@@ -12730,13 +13521,23 @@
 "de9b342187",
 "d08fdcff7d",
 "21e467562d",
-"5423b16332"
+"5423b16332",
+"85f35232b0"
+],
+"spec_lev_carry_mod": [
+"252a87304a"
+],
+"spec_lev_carry_mod_desc": [
+"0144386074",
+"35d04534ec"
 ],
 "spec_lev_record": [
 "d16925b905"
 ],
 "spec_lev_record_desc": [
-"b4a4003bd1"
+"b4a4003bd1",
+"17a5cc1294",
+"85f35232b0"
 ],
 "spec_lever_authority_tt": [
 "0da57c0924"
@@ -13067,7 +13868,8 @@
 "99821c9aee"
 ],
 "spec_levy_tt": [
-"709e1359c4"
+"709e1359c4",
+"841310c53b"
 ],
 "spec_loose_credit": [
 "0c6e567f2f"
@@ -13687,7 +14489,8 @@
 "bff8bfd720"
 ],
 "spec_rescue_cost_tt": [
-"1b389f88f2"
+"1b389f88f2",
+"17deebd5bb"
 ],
 "spec_rescued_tt": [
 "0d6be6f64b",

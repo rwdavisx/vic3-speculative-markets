@@ -30,31 +30,32 @@ MAP_COLORS = {"ld": "rgb{ 70 45 95 }", "panic": "rgb{ 170 30 35 }", "aftermath":
 OWNER = "SCOPE.sCountry('spec_map_owner').MakeScope"
 MAP_STAGES = {6: "Long Depression", 5: "Panic", 4: "Aftermath", 3: "Mania", 2: "Buoyant", 1: "Steady", 0: "Wary"}
 
-CONVERT_DEBT = 0.2          # scaled debt (debt / credit limit) needed to convert
-CONVERT_RATE = -0.1         # loan interest while converted, and while the debt stays at CONVERT_DEBT (journal.MONTHLY)
-CONVERT_YEARS, CONVERT_COOLDOWN_YEARS, CONVERT_CONF = 5, 10, 5
-CONVERT_FROM = 60           # Market Confidence needed to convert
-RELIEF_MONTHS = 12
-SUSPEND_MONTHS, SUSPEND_CONF, SUSPEND_LEGIT, SUSPEND_YEARS = 2, 15, -10, 2
-HAZARD_YEARS, HAZARD_HEAT = 10, 1.5   # after a suspension, investors count on the next one (was 1.25)
-INQUIRY_CALM = 120          # months without a panic before an inquiry can sit outside an aftermath
-INQUIRY_MONTHS, INQUIRY_AUTHORITY = 6, -0.1
+CONVERT_DEBT = tuning.get("JOURNAL_CONVERT_DEBT", 0.2)          # scaled debt (debt / credit limit) needed to convert
+CONVERT_RATE = tuning.get("JOURNAL_CONVERT_RATE", -0.1)         # loan interest while converted, and while the debt stays at CONVERT_DEBT (journal.MONTHLY)
+CONVERT_YEARS, CONVERT_COOLDOWN_YEARS, CONVERT_CONF = tuning.get("JOURNAL_CONVERT_YEARS", 5), tuning.get("JOURNAL_CONVERT_COOLDOWN_YEARS", 10), tuning.get("JOURNAL_CONVERT_CONF", 5)
+CONVERT_FROM = tuning.get("JOURNAL_CONVERT_FROM", 60)           # Market Confidence needed to convert
+RELIEF_MONTHS = tuning.get("JOURNAL_RELIEF_MONTHS", 12)
+SUSPEND_MONTHS, SUSPEND_CONF, SUSPEND_LEGIT, SUSPEND_YEARS = tuning.get("JOURNAL_SUSPEND_MONTHS", 2), tuning.get("JOURNAL_SUSPEND_CONF", 15), tuning.get("JOURNAL_SUSPEND_LEGIT", -10), tuning.get("JOURNAL_SUSPEND_YEARS", 2)
+HAZARD_YEARS, HAZARD_HEAT = tuning.get("JOURNAL_HAZARD_YEARS", 10), tuning.get("JOURNAL_HAZARD_HEAT", 1.5)   # after a suspension, investors count on the next one (was 1.25)
+INQUIRY_CALM = tuning.get("JOURNAL_INQUIRY_CALM", 120)          # months without a panic before an inquiry can sit outside an aftermath
+INQUIRY_MONTHS, INQUIRY_AUTHORITY = tuning.get("JOURNAL_INQUIRY_MONTHS", 6), tuning.get("JOURNAL_INQUIRY_AUTHORITY", -0.1)
 # heat whose pop takes all the confidence a pop can find, generate.BURST_BELOW / BURST_PER_HEAT (Historical;
 # Heightened volatility and a Railway Exchange get there sooner). Was 200, where the old -40 cap began
-EXCESS_MAX = 300
-REFORMS = {
+EXCESS_MAX = tuning.get("JOURNAL_EXCESS_MAX", 300)
+REFORMS = tuning.get("JOURNAL_REFORMS", {
     "currency": {"credit": 0.75, "heat": 0.75, "panic_len": 1.25},
     "free": {"credit": 1.25, "boom": 1.1, "risk": 1.1},
     "llr": {"rescue": 0.5, "rescue_months": -1},
     "company": {"risk": 0.7},
-}
-SOUND_PRESTIGE = 10  # Sound Finance was also -5% loan interest until 1.2 (centres.WORLD_FX)
-SHELVE_CONF = 3  # Market Confidence when the inquiry is shelved
+})
+SOUND_PRESTIGE = tuning.get("JOURNAL_SOUND_PRESTIGE", 10)  # Sound Finance was also -5% loan interest until 1.2 (centres.WORLD_FX)
+SHELVE_CONF = tuning.get("JOURNAL_SHELVE_CONF", 3)  # Market Confidence when the inquiry is shelved
 # the AI's journal rules (MONTHLY_AI), percent a month once it can, and its weights in the inquiry's report (spec_reform.1's
 # ai_chance): Currency School and Free Banking each get REFORM_AI_TEMPER more from a Cautious or a Bold temperament
 AI_INQUIRY_CHANCE = tuning.get("AI_INQUIRY_CHANCE", 10)
 AI_CONVERT_CHANCE = tuning.get("AI_CONVERT_CHANCE", 10)
 AI_RELIEF_CHANCE = tuning.get("AI_RELIEF_CHANCE", 20)
+AI_RELIEF_WAIT = tuning.get("AI_RELIEF_WAIT", 12)  # months an AI waits after Relief Works end before paying for them again
 REFORM_AI_CURRENCY = tuning.get("REFORM_AI_CURRENCY", 10)
 REFORM_AI_FREE = tuning.get("REFORM_AI_FREE", 10)
 REFORM_AI_LLR = tuning.get("REFORM_AI_LLR", 25)
@@ -345,6 +346,7 @@ spec_do_suspend = {{
 		text = spec_suspend_tt
 		set_variable = {{ name = spec_panic value = {{ value = var:spec_panic max = {SUSPEND_MONTHS} }} }}
 {conf_jump("spec_c_rescue", f"add = {SUSPEND_CONF} max = 100", 2)}		set_variable = spec_rescued
+		set_variable = spec_suspended  # the penalties stay in full: what the tab shows (spec_eased_value)
 {cycle.rescued(2)}		set_variable = {{ name = spec_hazard years = {HAZARD_YEARS} }}
 		spec_pick_driver = yes
 		spec_update_band = yes
@@ -826,7 +828,8 @@ MONTHLY = f"""			# converted debt paid down: the lower rate goes with it (journa
 
 # in the AI block (is_player = no), after the AI's bank rescue roll
 MONTHLY_AI = f"""				# the journal entry's choices by rule (journal.py): an inquiry when one can sit, debt converted in good
-				# times, relief in a slump, and the Bank Act suspended when the state cannot lend to the banks
+				# times, relief in a slump (not straight after the last), and the Bank Act suspended when the state will
+				# not lend to the banks (its own rule for a rescue: in default, deep in debt or nearly broke)
 				if = {{
 					limit = {{
 						spec_reform_open = yes
@@ -847,12 +850,14 @@ MONTHLY_AI = f"""				# the journal entry's choices by rule (journal.py): an inqu
 				if = {{
 					limit = {{
 						spec_can_relief = yes
+						NOT = {{ has_variable = spec_ai_relief_wait }}
 						scaled_debt < 0.5
 						NOT = {{ spec_nearly_broke = yes }}
 					}}
 					random = {{
 						chance = {AI_RELIEF_CHANCE:g}
 						spec_do_relief = yes
+						set_variable = {{ name = spec_ai_relief_wait days = {(RELIEF_MONTHS + AI_RELIEF_WAIT) * 31} }}
 {_log("relief", chr(9) * 6)}					}}
 				}}
 				if = {{
@@ -861,8 +866,8 @@ MONTHLY_AI = f"""				# the journal entry's choices by rule (journal.py): an inqu
 						var:spec_panic > {SUSPEND_MONTHS}
 						OR = {{
 							in_default = yes
-							NOT = {{ has_technology_researched = banking }}
-							gold_reserves < spec_rescue_cost
+							scaled_debt >= 0.6
+							spec_nearly_broke = yes
 						}}
 					}}
 					spec_do_suspend = yes
@@ -1117,7 +1122,7 @@ def loc(k):
     for n, _ in reversed(STAGES[:-1]):
         map_chain = f"SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({OWNER}.ScriptValue('spec_stage'), '(CFixedPoint){n}'), 'SPEC_MAP_STAGE_{n}', {map_chain})"
     lines = {
-        "spec_map_tt": f"#header [SCOPE.sCountry('spec_map_owner').GetName]#!\\n[{map_chain}]\\n[concept_spec_market_confidence]: #v [{OWNER}.Var('spec_conf').GetValue|0]#!",
+        "spec_map_tt": f"#header [SCOPE.sCountry('spec_map_owner').GetName]#!\\n[{map_chain}]\\n[concept_spec_market_confidence] #v [{OWNER}.Var('spec_conf').GetValue|0]#!",
         "spec_map_tt_caught": f"Hit by the [concept_spec_financial_panic] in #v [{OWNER}.Var('spec_foreign_src').GetCountry.GetName]#!",
         **{f"SPEC_MAP_STAGE_{n}": t for n, t in MAP_STAGES.items()},
         "je_spec_markets": "Financial Markets",
@@ -1127,7 +1132,7 @@ def loc(k):
         **{f"SPEC_JE_NEWS_{n}": f"#italic {t}#!" for n, t in news.items()},
         "SPEC_JE_EXCH": ("[SelectLocalization(GetPlayer.MakeScope.Var('spec_exch_stand').IsSet, 'SPEC_JE_EXCH_ON', 'SPEC_JE_NONE')]"
                          if __import__("centres").ON else ""),
-        "SPEC_JE_EXCH_ON": "$SPEC_EXCH_CITY_ME$ Exchange: #v $SPEC_EXCH_STAND_ME$#!",
+        "SPEC_JE_EXCH_ON": "$SPEC_EXCH_CITY_ME$ Exchange #v $SPEC_EXCH_STAND_ME$#!",
         "SPEC_JE_EXCH_TT": "Our [concept_spec_exchange] and its Standing, which rises and falls with its score. A higher Standing makes booms run hotter and fall harder. The #bold $SPEC_FIN_TAB_EXCHANGE$#! tab of the #bold $SPEC_FINANCE$#! window shows its charter and specialities.",
         "SPEC_JE_FAVOURED": "Favored",
         "SPEC_OBS_RV_OUT": "Competitors named by [GetMetaPlayer.GetPlayedOrObservedCountry.GetName]",
@@ -1154,14 +1159,14 @@ def loc(k):
         "SPEC_JE_INQUIRY_HINT": "\\n\\nNow is the moment to ask how it happened. A Commission of Inquiry can reform how our "
                                 "banks lend and our companies report.",
         "SPEC_JE_INST_NONE": "We have passed no [concept_spec_banking_reforms] yet.",
-        "SPEC_JE_INST_SOME": "We have passed these [concept_spec_banking_reforms]:",
+        "SPEC_JE_INST_SOME": "We have passed these [concept_spec_banking_reforms]",
         "SPEC_JE_INST_CURRENCY": "\\nThe #bold Currency School#! means less credit, a slower bubble and longer panics.",
         "SPEC_JE_INST_FREE": "\\n#bold Free Banking#! means more credit, and larger booms and falls.",
         "SPEC_JE_INST_LLR": "\\nA #bold Lender of Last Resort#! makes #v Lend to the Banks#! cheaper and faster.",
         "SPEC_JE_INST_COMPANY": "\\n#bold Company Law#! makes booms cost less when they end.",
         "spec_excess_bar": "Speculative Excess",
         "concept_spec_speculative_excess": "Speculative Excess",
-        "concept_spec_speculative_excess_desc": f"The size of the bubble in a [concept_country]'s [concept_market], once it has {tech('stock_exchange')}. It grows each month [concept_spec_market_confidence] is #v [{G}('spec_heat_from')|0]#! or more, faster the higher $concept_spec_market_confidence$ is. Between #v {k['BURST_BELOW']}#! and #v [{G}('spec_heat_from')|0]#! it slowly shrinks, faster under a [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')] credit policy.\\n\\nIf $concept_spec_market_confidence$ falls below #v {k['BURST_BELOW']}#!, the bubble bursts and $concept_spec_market_confidence$ loses #N [{G}('spec_burst_per_heat')|%0]#! of its size{'. Whatever it cannot cover becomes the same amount of [concept_spec_bad_debts]' if leverage.ON else ', down to zero at most'}.",
+        "concept_spec_speculative_excess_desc": f"The size of the bubble in a [concept_country]'s [concept_market], once it has {tech('stock_exchange')}. It grows each month [concept_spec_market_confidence] is #v [{G}('spec_heat_from')|0]#! or more, faster the higher $concept_spec_market_confidence$ is. Between #v {k['BURST_BELOW']}#! and #v [{G}('spec_heat_from')|0]#! it slowly shrinks, faster under a [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')] credit policy.\\n\\nIf $concept_spec_market_confidence$ falls below #v {k['BURST_BELOW']}#!, the bubble bursts and $concept_spec_market_confidence$ loses #N [{G}('spec_burst_per_heat')|%0]#! of its size{'. Whatever it cannot cover becomes [concept_spec_bad_debts], one point for every #v ' + format(1 / leverage.POINT_SCALE, '.1f') + '#! it falls short' if leverage.ON else ', down to zero at most'}.",
         "concept_spec_sound_finance": "Sound Finance",
         "concept_spec_sound_finance_desc": f"The reward for passing all three [concept_spec_banking_reforms], Banknote Rules, a Lender of Last Resort and Company Law. A [concept_country] that has all three gains #P +{SOUND_PRESTIGE}#! [concept_prestige].",
         "concept_spec_banking_reforms": "Banking Reforms",
@@ -1188,12 +1193,12 @@ def loc(k):
         "alert_spec_bailout_alert_hint": f"Use #v Buy Up Bad Loans#! in the #bold $SPEC_FIN_TAB_BANKING$#! tab of the #bold $SPEC_FINANCE$#! window. Only once while they last.\\n#P Clears {leverage.BAILOUT_CUT:.0%}#! of the remaining [concept_spec_bad_debts]\\nCosts #v @money![{G}('spec_bailout_cost')|D]#!",
         "alert_spec_bailout_alert_action": "Journal",
         "spec_excess_bar_desc": f"[SelectLocalization({on('spec_has_stock_exchange')}, 'SPEC_EXCESS_ON', 'SPEC_EXCESS_OFF')]",
-        "SPEC_EXCESS_ON": f"{excess}: #v [{sv('spec_heat_shown')}|0]#![SelectLocalization({on('spec_burst_now')}, 'SPEC_EXCESS_COST', 'SPEC_JE_NONE')]",
+        "SPEC_EXCESS_ON": f"{excess} #v [{sv('spec_heat_shown')}|0]#![SelectLocalization({on('spec_burst_now')}, 'SPEC_EXCESS_COST', 'SPEC_JE_NONE')]",
         "SPEC_EXCESS_COST": f"\\nIf it burst now, {mc} would fall by #N [{sv('spec_burst_now')}|1]#!",
         "SPEC_EXCESS_OFF": f"{excess} builds up once [GetTechnology('stock_exchange').GetName] is researched",
         **{key: label for _, key, label in excess_calc(k)[1]},  # the Excess forecast's causes (excess), for the bar and the Finance tooltip
         "spec_finance_bar": "Sound Finance",
-        "spec_finance_bar_desc": "[concept_spec_sound_finance]: #v [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|0]#! of #v 3#! [concept_spec_banking_reforms]",
+        "spec_finance_bar_desc": "[concept_spec_sound_finance] #v [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|0]#! of #v 3#! [concept_spec_banking_reforms]",
         "spec_inquiry_no_panic_tt": f"No {fp} is under way",
         "spec_inquiry_reform_tt": "Our technology unlocks a [Concept('concept_spec_banking_reforms','$concept_spec_banking_reform$')] we have not passed yet",
         "spec_suspend_panic_tt": f"A {fp} is under way",
