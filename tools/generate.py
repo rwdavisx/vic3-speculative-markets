@@ -1565,7 +1565,7 @@ spec_monthly = {{
 					}}
 				}}
 {charts.history_shift()}			}}
-			if = {{
+{goods_panel.history(GOODS)}			if = {{
 				limit = {{ spec_tab_shown = yes{NOT_LIGHT} }}
 {exposure.ui(GOODS, chr(9) * 4)}{charts.script(GOODS, chr(9) * 4)}			}}
 			# mania warning, once per boom
@@ -2918,7 +2918,7 @@ def main(log=False):
     ig_stances.build(write, GOODS)
     power_bloc.build(write)
     english = (
-          loc() + journal.loc(k) + market_tab.loc(k) + hero.loc() + market_tab.item_loc(GOODS, k) + concepts.loc(k) + levers.loc() + stories.loc(k) + notify.loc(PANIC) + movements.loc() + vanilla_ties.loc(k) + companies.loc() + __import__("company_section").loc() + __import__("centres").loc() + market_visual.loc(k) + goods_panel.loc() + depression.loc() + tech_ties.loc() + cycle.loc() + ig_stances.loc())
+          loc() + journal.loc(k) + market_tab.loc(k) + hero.loc() + market_tab.item_loc(GOODS, k) + concepts.loc(k) + levers.loc() + stories.loc(k) + notify.loc(PANIC) + movements.loc() + vanilla_ties.loc(k) + companies.loc() + __import__("company_section").loc() + __import__("centres").loc() + market_visual.loc(k) + goods_panel.loc() + goods_panel.chart_loc([CRASH_BELOW, COOLING_HYPE, RISING_HYPE, EAGER_HYPE, PEAK_FOR_CRASH]) + depression.loc() + tech_ties.loc() + cycle.loc() + ig_stances.loc())
     english += power_bloc.loc()
     english += __import__("monetary").loc()
     english = tuning.plain(english)
@@ -2953,7 +2953,7 @@ def main(log=False):
     write("gui/topbar.gui", topbar())
     write("gui/topfrontend.gui", alert_row())
     write("gui/journal_entry.gui", journal_entry_gui())
-    write("gui/goods_panel.gui", goods_panel.patch((GAME / "gui/goods_panel.gui").read_text(encoding="utf-8-sig")))
+    write("gui/goods_panel.gui", goods_panel.patch((GAME / "gui/goods_panel.gui").read_text(encoding="utf-8-sig"), [CRASH_BELOW, COOLING_HYPE, RISING_HYPE, EAGER_HYPE, PEAK_FOR_CRASH]))
     write("gui/spec_goods_panel.gui", goods_panel.block_type())
     write("gui/outliner_pinnable_types.gui", goods_panel.outliner((GAME / "gui/outliner_pinnable_types.gui").read_text(encoding="utf-8-sig")))
     write("gui/interest_group_panel.gui", ig_stances.panel_patch((GAME / "gui/interest_group_panel.gui").read_text(encoding="utf-8-sig")))
