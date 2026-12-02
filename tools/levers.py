@@ -648,6 +648,8 @@ def strip():
         # an issue can't be lifted, so its selected icon is a passive marker
         items += _item("SPEC_LEVER_ISSUE_TT", icons.path("lever_issue"), can,
                        _sg("issue", "Execute"), active("issue"), "increase_button_sound", lift=False)
+    if __import__("exchanges").QUOTE_ON:
+        items += __import__("exchanges").quote_item()
     return "flowcontainer = {\n\tusing = set_level_bar_background\n\tignoreinvisible = yes\n" + "\n".join(
         "\t" + line if line.strip() else line for line in items.splitlines()) + "\n}\n"
 

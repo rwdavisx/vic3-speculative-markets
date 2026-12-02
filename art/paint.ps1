@@ -7,6 +7,7 @@ $refs = @{ excess = 'refs/alert_expensive_goods.png refs/alert_market_over_capac
            so = 'refs/investment_charter.png refs/gdp.png refs/basic_construction.png refs/trade.png'
            picture ='refs/event_trade.png refs/investment_banks.png'
            credit = 'raw/concept_leverage.png raw/concept_outstanding_credit.png raw/mod_loose.png'
+           lever = 'raw/lever_restrain.png raw/lever_encourage.png raw/lever_issue.png'
            house = 'refs/company_hbc.png refs/company_krupp.png refs/company_eic.png refs/company_sumitomo.png' }
 $jobs = foreach ($n in $Names) {
     if (Test-Path "raw/$n.png") { "skip $n"; continue }

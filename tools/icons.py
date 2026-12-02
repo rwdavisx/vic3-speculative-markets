@@ -70,6 +70,10 @@ SLOTS = {
     "lever_issue": (64, f"{V}/timed_modifier_icons/modifier_coins_positive.dds",
                     "a crisp new share certificate with an ornate border and a red wax seal, a small brass bell ringing "
                     "above it, bold dark outline so it reads clearly at 24 pixels"),
+    # quote the good on the Exchange's floor (exchanges.quote_item)
+    "lever_quote": (64, f"{V}/invention_icons/stock_exchanges.dds",
+                    "a slate price board on a small wooden easel with a column of chalked tick marks and a brass hand bell "
+                    "beside it, bold dark outline so it reads clearly at 24 pixels"),
 }
 # investor interest in a good, var:spec_word 1..6: one family of gold coins that heats up from Fleeing to Feverish
 _OUTLINE = ", bold dark outline so it reads clearly at 24 pixels"

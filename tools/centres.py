@@ -235,10 +235,13 @@ def boom_end(g, sev, share, t="\t\t\t\t"):
         return ""
     d = TRUST_END[sev]
     apply = lambda d, t: _record_trust(_gain(d, t) if d > 0 else _lose(-d, t), "goods", t, f"end{sev}")
+    # a quoted good (exchanges.py): the result counts QUOTE_TRUST times
+    quoted = (f"{t}\tif = {{\n{t}\t\tlimit = {{ has_variable = spec_quote_{g} }}\n" + apply(round(d * (exchanges.QUOTE_TRUST - 1), 4), t + "\t\t")
+              + f"{t}\t}}\n") if exchanges.QUOTE_ON else ""
     if not levers.ISSUE_ON:
-        return f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_centre_trust spec_weight_{g} >= {share:.3f} }}\n" + apply(d, t + "\t") + f"{t}}}\n"
+        return f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_centre_trust spec_weight_{g} >= {share:.3f} }}\n" + apply(d, t + "\t") + quoted + f"{t}}}\n"
     # a Great Issue on g (levers.py): the result counts ISSUE_TRUST times, then the issue is over and the market rests
-    return (f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_centre_trust spec_weight_{g} >= {share:.3f} }}\n" + apply(d, t + "\t")
+    return (f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_centre_trust spec_weight_{g} >= {share:.3f} }}\n" + apply(d, t + "\t") + quoted
             + f"{t}\tif = {{\n{t}\t\tlimit = {{ has_variable = spec_issue_{g} }}\n" + apply(d * (levers.ISSUE_TRUST - 1), t + "\t\t") + f"{t}\t}}\n{t}}}\n"
             f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_issue_{g} }}\n{t}\tremove_variable = spec_issue_{g}\n{t}\tremove_variable = spec_issue\n"
             f"{t}\tset_variable = {{ name = spec_issue_cool value = {levers.COOL_MONTHS} }}\n"  # pulses left (levers.spec_issue_clock)
@@ -749,7 +752,7 @@ def _names(t="\t"):
     return (f"{t}# once a year (centres.py): the AI's charters and specialities\n"
             f"{t}if = {{\n{T(1)}limit = {{\n{T(2)}NOT = {{ has_global_variable = spec_names_year }}\n"
             f"{T(2)}any_country = {{\n{T(3)}has_variable = spec_exch_stand\n{T(3)}var:spec_exch_stand >= 1\n{T(2)}}}\n{T(1)}}}\n"
-            f"{T(1)}set_global_variable = {{ name = spec_names_year days = 365 }}\n{_charter_balance(T(1))}"
+            f"{T(1)}set_global_variable = {{ name = spec_names_year days = 365 }}\n{_charter_balance(T(1))}{exchanges.ai_quote(T(1))}"
             + _ai_best(T(1)) + f"{T(1)}every_country = {{\n{T(2)}limit = {{ has_variable = spec_exch_stand }}\n"
             + _pursue_ai(T(2)) + f"{T(1)}}}\n{t}}}\n"
             f"{t}# each field's three leaders among those pursuing it, monthly (centres.py)\n{lead}" + _leaders(t))
@@ -2351,7 +2354,7 @@ def _exch_clear():
     keep = (["spec_centre_score", "spec_centre_score_was", "spec_centre_rank", "spec_centre_new", "spec_centre_also", "spec_centre_pos", "spec_exch_stand",
              "spec_centre_trust", "spec_centre_calm", "spec_centre_yrs", "spec_exch_known", "spec_exch_tally",
              "spec_exch_sound", "spec_exch_hold", "spec_charter_lock", "spec_exch_seat", "spec_exch_seat_t", "spec_pledge",
-             "spec_pledge_leave", "spec_xs_inc", "spec_xs_raw", "spec_xs_reg", "spec_xs_regtop", "spec_xs_regshare", "spec_xs_trust_v"] + exchanges.CLEAR_VARS
+             "spec_pledge_leave", "spec_xs_inc", "spec_xs_raw", "spec_xs_reg", "spec_xs_regtop", "spec_xs_regshare", "spec_xs_trust_v"] + exchanges.clear_vars()
             + TRUST_RECORD + (["spec_exch_best"] if not EARN else [])  # current builds never set the legacy standing-choice variable
             + [f"spec_xs_{k}_v" for k in XS_KEEP + ["own", "reach", "size", "ratio", "wealth"]]
             + (["spec_pursue_n", "spec_pw_sum"] + [f"spec_{p}_{k}" for k, *_ in NAMES
@@ -3949,9 +3952,11 @@ if __name__ == "__main__":
             got[sev] = (sum(float(x) for x in re.findall(r"add = (-?[\d.]+) max", s))
                         - sum(float(x) for x in re.findall(r"subtract = \{ value = ([\d.]+) ", s)))
             assert s.rindex("remove_variable = spec_issue_grain") > s.rindex("spec_centre_trust") and "spec_issue_cool" in s
-        assert got == {sev: d * levers.ISSUE_TRUST for sev, d in TRUST_END.items()}, got
+        # the regex sums every branch: a quoted good adds QUOTE_TRUST - 1 more
+        extra = exchanges.QUOTE_TRUST - 1 if exchanges.QUOTE_ON else 0
+        assert got == {sev: d * (levers.ISSUE_TRUST + extra) for sev, d in TRUST_END.items()}, got
         if TRUST_END == {1: 2, 2: -6, 3: -18} and levers.ISSUE_TRUST == 2:
-            assert got == {1: 4, 2: -12, 3: -36}
+            assert got == ({1: 5, 2: -15, 3: -45} if extra == 0.5 else {1: 4, 2: -12, 3: -36} if not extra else got)
         assert f"value = var:spec_issue_w\n\t\t\tmultiply = {levers.ISSUE_SCORE - 1:g}" in values() and "spec_log_issue" in values() + LOG
     if EARN:
         # the yearly tally: one branch per name, a panic run unrescued restarts the sound years, and the tooltip shows all three

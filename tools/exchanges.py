@@ -4,12 +4,23 @@ Any other Exchange is "<city> Exchange" with its region's emblem (var:spec_xs_re
 
 At International Standing or higher a house holds its Famous Instrument (var:spec_instr, the prestige goods of
 finance): prestige and a trade-off on two of the Exchange's hooks (centres.FX_WORDS). Seats follow the state, so a
-conquered Holland or an Exchange moved to Lancashire carries the name with it."""
+conquered Holland or an Exchange moved to Lancashire carries the name with it.
+
+Quoted goods (QUOTE_ON): an Exchange quotes one good on its floor for each step of Standing above Provincial
+(var:spec_quote_<g>, the count var:spec_quote_n). The trust its boom's end wins or loses counts QUOTE_TRUST times
+(centres.boom_end); dropping a quote while the good runs hot costs trust by how hot. A goods-backed instrument
+(INSTR_GOOD) is held only while its good is quoted. The AI quotes its instrument's good, then its main goods, yearly."""
 import tuning
 
 INSTR_STAND = tuning.get("EXCH_INSTR_STAND", 2)       # International Standing
 INSTR_PRESTIGE = tuning.get("EXCH_INSTR_PRESTIGE", 10)
 GOLD = "has_law_or_variant = law_type:law_spec_gold_standard"
+QUOTE_ON = tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_QUOTE_ON", 1)
+QUOTE_TRUST = tuning.get("EXCH_QUOTE_TRUST", 1.5)     # times a quoted good's boom-end trust result (centres.TRUST_END)
+UNQUOTE_TRUST = tuning.get("EXCH_UNQUOTE_TRUST", 3)   # trust lost dropping a quote, for each Investor Interest step above Keen
+QUOTE_SHARE = tuning.get("CENTRES_MAIN_SHARE", 0.01)  # centres.MAIN_SHARE: a good must be this much of our trade to quote
+AI_QUOTE_W = tuning.get("EXCH_AI_QUOTE_W", 0.08)      # the AI quotes goods of at least this share of its trade
+GOODS = []  # generate.main fills it before the Exchange's script is written
 
 # key, state, name, Famous Instrument, its hooks, lore (vanilla's #lore line), emblem to paint, extra condition
 HOUSES = [
@@ -136,6 +147,10 @@ GENERIC = [
 ]
 KEYS = [h[0] for h in HOUSES]
 N = {k: i + 1 for i, k in enumerate(KEYS)}
+# the goods-backed instruments: held only while the good is quoted (the rest are debt, bills and shares)
+INSTR_GOOD = {"manchester": "fabric", "chicago": "grain", "osaka": "grain", "milan": "silk", "stockholm": "iron",
+              "christiania": "clippers", "alexandria": "fabric", "bombay": "fabric", "calcutta": "fabric", "rio": "coffee",
+              "montreal": "wood", "sydney": "fabric", "santiago": "fertilizer", "canton": "tea"} if QUOTE_ON else {}
 
 
 def icon(k):
@@ -153,6 +168,7 @@ def month(t):
     out += f"{u}else = {{\n{u}\tremove_variable = spec_exch_house\n{u}}}\n{t}}}\n{t}else = {{\n{u}remove_variable = spec_exch_house\n{t}}}\n"
     # a house with its own condition (London's gold) is barred without it
     bar = "".join(f" AND = {{ var:spec_exch_house = {N[k]} NOT = {{ {cond} }} }}" for k, *_, cond in HOUSES if cond)
+    bar += "".join(f" AND = {{ var:spec_exch_house = {N[k]} NOT = {{ has_variable = spec_quote_{g} }} }}" for k, g in INSTR_GOOD.items())
     return out + (f"{t}if = {{\n{u}limit = {{\n{u}\thas_variable = spec_exch_house\n{u}\thas_variable = spec_exch_stand\n"
                   f"{u}\tvar:spec_exch_stand >= {INSTR_STAND}\n" + (f"{u}\tNOR = {{{bar} }}\n" if bar else "") + f"{u}}}\n"
                   f"{u}set_variable = {{ name = spec_instr value = var:spec_exch_house }}\n"
@@ -161,8 +177,96 @@ def month(t):
                   f"{u}if = {{\n{u}\tlimit = {{ has_modifier = spec_exch_instrument }}\n{u}\tremove_modifier = spec_exch_instrument\n{u}}}\n{t}}}\n")
 
 
-CLEAR_VARS = ["spec_exch_house", "spec_instr"]
+def clear_vars():
+    return ["spec_exch_house", "spec_instr"] + (["spec_quote_n"] + [f"spec_quote_{g}" for g in GOODS] if QUOTE_ON else [])
+
+
 CLEAR_MODS = ["spec_exch_instrument"]
+
+# -- quoted goods ------------------------------------------------------------------------------------------
+
+SLOT_FREE = "OR = { NOT = { has_variable = spec_quote_n } var:spec_quote_n < var:spec_exch_stand }"
+
+
+def _chain(body, trigger=False):
+    """One branch per good, picked by scope:spec_good (levers._chain)."""
+    pre = "trigger_" if trigger else ""
+    return "".join(f"\t{pre}{'if' if i == 0 else 'else_if'} = {{\n\t\tlimit = {{ scope:spec_good = {{ this = g:{g} }} }}\n"
+                   f"\t\t{body(g)}\n\t}}\n" for i, g in enumerate(GOODS))
+
+
+def quote_script():
+    """{mod path: text}: the quote's trigger, toggle effect and scripted GUI."""
+    import centres
+    hot = f"var:spec_word_$G$ subtract = 4 multiply = {UNQUOTE_TRUST:g}"
+    lose = centres._record_trust(centres._lose(hot, "\t\t\t"), "goods", "\t\t\t")
+    triggers = f"""# quoting good G, or dropping it (exchanges.py)
+spec_quote_free = {{
+	trigger_if = {{
+		limit = {{ NOT = {{ has_variable = spec_quote_$G$ }} }}
+		custom_tooltip = {{
+			text = spec_quote_slot_tt
+			has_variable = spec_exch_stand
+			var:spec_exch_stand >= 1
+			{SLOT_FREE}
+		}}
+		custom_tooltip = {{
+			text = spec_quote_traded_tt
+			spec_weight_$G$ >= {QUOTE_SHARE:g}
+		}}
+	}}
+}}
+
+spec_can_quote = {{
+{_chain(lambda g: f"spec_quote_free = {{ G = {g} }}", trigger=True)}}}
+"""
+    effects = f"""spec_quote_toggle = {{
+	if = {{
+		limit = {{ has_variable = spec_quote_$G$ }}
+		remove_variable = spec_quote_$G$
+		change_variable = {{ name = spec_quote_n add = -1 }}
+		if = {{
+			limit = {{ has_variable = spec_centre_trust var:spec_word_$G$ >= 5 }}
+{lose}		}}
+	}}
+	else = {{
+		set_variable = {{ name = spec_quote_$G$ value = 1 }}
+		if = {{
+			limit = {{ NOT = {{ has_variable = spec_quote_n }} }}
+			set_variable = {{ name = spec_quote_n value = 0 }}
+		}}
+		change_variable = {{ name = spec_quote_n add = 1 }}
+	}}
+}}
+"""
+    sguis = f"""spec_sgui_quote = {{
+	scope = country
+	saved_scopes = {{ spec_good }}
+	is_valid = {{ spec_can_quote = yes }}
+	effect = {{
+		if = {{
+			limit = {{ spec_can_quote = yes }}
+{_chain(lambda g: f"spec_quote_toggle = {{ G = {g} }}")}		}}
+	}}
+}}
+"""
+    return {"common/scripted_triggers/spec_quote_triggers.txt": triggers,
+            "common/scripted_effects/spec_quote_effects.txt": effects,
+            "common/scripted_guis/spec_quote_sguis.txt": sguis}
+
+
+def ai_quote(t):
+    """Yearly, global scope: each AI Exchange of National Standing or better fills its free quotes, its instrument's
+    good first, then its goods of at least AI_QUOTE_W of its trade in a fixed order. It never drops one."""
+    if not QUOTE_ON:
+        return ""
+    u = t + "\t"
+    one = lambda g, extra: (f"{u}if = {{\n{u}\tlimit = {{ {extra}{SLOT_FREE} NOT = {{ has_variable = spec_quote_{g} }} "
+                            f"spec_weight_{g} >= {{w}} }}\n{u}\tspec_quote_toggle = {{ G = {g} }}\n{u}}}\n")
+    body = "".join(one(g, f"var:spec_exch_house ?= {N[k]} ").replace("{w}", f"{QUOTE_SHARE:g}") for k, g in INSTR_GOOD.items())
+    body += "".join(one(g, "").replace("{w}", f"{AI_QUOTE_W:g}") for g in GOODS)
+    return (f"{t}# the AI's quoted goods (exchanges.py)\n{t}every_country = {{\n"
+            f"{u}limit = {{ is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 }}\n{body}{t}}}\n")
 
 
 def tail(hook):
@@ -194,6 +298,10 @@ def custom_loc():
 
 def build(write):
     write("common/customizable_localization/spec_exch_custom_loc.txt", custom_loc())
+    if QUOTE_ON:
+        assert GOODS, "generate.main sets exchanges.GOODS"
+        for rel, text in quote_script().items():
+            write(rel, text)
 
 
 def _lines(fx):
@@ -217,7 +325,8 @@ def loc():
     out = name_keys()
     out += ' SPEC_HOUSE_LORE_G: "A market of local renown, where the merchants of the province meet to settle their bills."\n'
     for k, _, name, instr, fx, lore, _, need in HOUSES:
-        cond = " while the country is on the #v Gold Standard#!" if need else ""
+        cond = (" while the country is on the #v Gold Standard#!" if need else
+                f" while [GetGoods('{INSTR_GOOD[k]}').GetName] is quoted on its floor" if k in INSTR_GOOD else "")
         out += (f' SPEC_HOUSE_{k}: "{name}"\n SPEC_HOUSE_LORE_{k}: "{lore}"\n SPEC_HOUSE_INSTR_{k}: "{instr}"\n'
                 f' SPEC_HOUSE_INSTR_TT_{k}: "#header {instr}#!\\n$TOOLTIP_DELIMITER$\\n'
                 f'The {name} is known the world over for its #v {instr}#! at #v International#! Standing or higher{cond}.\\n'
@@ -227,10 +336,49 @@ def loc():
     out += (' spec_exch_instrument: "Famous Instrument"\n'
             f" SPEC_HOUSE_INSTR_LINE: \"[SelectLocalization({held}, 'SPEC_HOUSE_INSTR_ON', 'SPEC_HOUSE_INSTR_OFF')]\"\n"
             ' SPEC_HOUSE_INSTR_ON: "Its #v [GetPlayer.GetCustom(\'spec_exch_instr\')]#! trade the world over."\n'
-            ' SPEC_HOUSE_INSTR_OFF: "#weak Its [GetPlayer.GetCustom(\'spec_exch_instr\')] will be traded the world over at International Standing.#!"\n'
+            ' SPEC_HOUSE_INSTR_OFF: "#weak Its [GetPlayer.GetCustom(\'spec_exch_instr\')] are not yet traded the world over.#!"\n'
             ' SPEC_HOUSE_INSTR_TT: "[GetPlayer.GetCustom(\'spec_exch_instr_tt\')]"\n'
             ' SPEC_HOUSE_LORE: "#lore [GetPlayer.GetCustom(\'spec_exch_lore\')]#!"\n')
-    return out
+    return out + (_quote_loc() if QUOTE_ON else "")
+
+
+def _quote_loc():
+    P = "Country.MakeScope"
+    val = lambda name, c=P: f"{c}.Var('{name}').GetValueWithDefault('(CFixedPoint)0')"
+    quoted = f"GreaterThan_CFixedPoint({P}.Var(Concatenate('spec_quote_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)0')"
+    return (f' SPEC_LEVER_QUOTE_TT: "#header Quote [Goods.GetName] on Our Floor#!\\n$TOOLTIP_DELIMITER$\\n'
+            f'The trust our [concept_spec_exchange] wins or loses when a boom in [Goods.GetName] ends counts #v x{QUOTE_TRUST:g}#!: '
+            f'a [concept_spec_correction] earns more, a [concept_spec_collapse] costs more.\\n\\n'
+            f'We quote #v [{val("spec_quote_n")}|0]#! of #v [{val("spec_exch_stand")}|0]#! goods, one for each step of Standing above #v Provincial#!. '
+            f'Dropping a quote while [concept_spec_investor_interest] is #v Eager#! or hotter costs #N {UNQUOTE_TRUST:g}#! trust for each step above #v Keen#!.'
+            f"[AddLocalizationIf({quoted}, 'SPEC_QUOTE_DROP')]\\n\\n[GetScriptedGui('spec_sgui_quote').IsValidTooltip(GuiScope.SetRoot({P}).AddScope('spec_good', Goods.MakeScope).End)]\"\n"
+            ' SPEC_QUOTE_DROP: "\\n\\n#instruction Click to drop the quote#!"\n'
+            ' spec_quote_slot_tt: "Our [concept_spec_exchange] has a free quote: one for each step of Standing above #v Provincial#!"\n'
+            f' spec_quote_traded_tt: "It makes up at least #v {QUOTE_SHARE:.0%}#! of our market\'s trade"\n'
+            f' SPEC_QUOTE_LINE: "We quote #v [{val("spec_quote_n", "GetPlayer.MakeScope")}|0]#! of #v [{val("spec_exch_stand", "GetPlayer.MakeScope")}|0]#! goods on our floor. '
+            f'Their booms\' ends move our trust #v x{QUOTE_TRUST:g}#!."\n'
+            ' SPEC_QUOTE_LINE_TT: "#header Quoted Goods#!\\n$TOOLTIP_DELIMITER$\\nQuote a good from its row in the goods list, beside the [concept_spec_intervention] buttons."\n')
+
+
+def quote_item():
+    """For levers.strip: the Quote toggle in a goods row (datacontext Goods), its state read from variables."""
+    import icons
+    import levers
+    P = "Country.MakeScope"
+    num = lambda e: f"{P}.Var({e}).GetValueWithDefault('(CFixedPoint)0')"
+    key, stand, n = "Concatenate('spec_quote_', Goods.GetKey)", "'spec_exch_stand'", "'spec_quote_n'"
+    quoted = f"GreaterThan_CFixedPoint({num(key)}, '(CFixedPoint)0')"
+    free = f"GreaterThan_CFixedPoint({num(stand)}, {num(n)})"
+    traded = f"GreaterThanOrEqualTo_CFixedPoint({P}.ScriptValue(Concatenate('spec_weight_', Goods.GetKey)), '(CFixedPoint){QUOTE_SHARE:g}')"
+    can = f"And(Country.IsLocalPlayer, Or({quoted}, And({free}, {traded})))"
+    run = f"GetScriptedGui('spec_sgui_quote').Execute(GuiScope.SetRoot({P}).AddScope('spec_good', Goods.MakeScope).End)"
+    return levers._item("SPEC_LEVER_QUOTE_TT", icons.path("lever_quote"), can, run, quoted, "increase_button_sound")
+
+
+def quoted_icons(size=28):
+    """The player's quoted goods, by their vanilla icons: one per good, shown when quoted."""
+    return "".join(f"icon = {{\n\tsize = {{ {size} {size} }}\n\tvisible = \"[GetPlayer.MakeScope.Var('spec_quote_{g}').IsSet]\"\n"
+                   f"\ttexture = \"gfx/interface/icons/goods_icons/{g}.dds\"\n\ttooltip = \"[GetGoods('{g}').GetName]\"\n}}\n" for g in GOODS)
 
 
 def emblem(c, size, x=0, tooltip=""):
@@ -272,7 +420,24 @@ def block(w):
 		tooltip = "SPEC_HOUSE_INSTR_TT"
 	}}
 }}
-"""
+""" + ("" if not QUOTE_ON else f"""widget = {{
+	size = {{ {w} 40 }}
+	tooltip = "SPEC_QUOTE_LINE_TT"
+	textbox = {{
+		position = {{ 16 0 }}
+		size = {{ {w - 32} 20 }}
+		align = left|nobaseline
+		elide = right
+		text = "SPEC_QUOTE_LINE"
+	}}
+	flowcontainer = {{
+		position = {{ 16 20 }}
+		spacing = 4
+		ignoreinvisible = yes
+{chr(10).join(chr(9) * 2 + line for line in quoted_icons(20).splitlines())}
+	}}
+}}
+""")
 
 
 def row_icon(x, size):

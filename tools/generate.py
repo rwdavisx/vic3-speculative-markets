@@ -2842,6 +2842,7 @@ def main(log=False):
         raise SystemExit("Debug builds require SPEC_MOD_OUT pointing outside mod/. The release was not changed.")
     WRITTEN.clear()
     tuning.USED.clear()
+    __import__("exchanges").GOODS[:] = GOODS  # quoted goods (exchanges.py)
     painted = icons.build(MOD) + icons.rings(MOD, GAME / "gfx/interface/progressbar/progress_round_default.dds",
                                             {s: journal.MAP_COLORS[s] for _, s in journal.STAGES})
     WRITTEN.update((Path(icons.DIR) / f"{name}.dds").as_posix() for name in painted)
