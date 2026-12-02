@@ -145,6 +145,18 @@ GENERIC = [
     "a merchant's brass scale hanging over a bale of cloth before a carved gateway, on a round saffron seal",
     "a pagoda-roofed counting house with a string of square-holed coins, on a round dark red lacquer seal",
 ]
+# emblems only for picking on the founding panel
+EXTRA = [
+    "a charging bull with lowered horns, on a round dark green seal",
+    "a rearing bear, on a round deep red seal",
+    "a three-masted merchant ship under full sail over waves, on a round navy blue seal",
+    "a domed straw beehive skep with honeybees flying around it, symbol of industry, on a round ochre yellow seal (no staff, no snakes, no wings)",
+    "a winged caduceus staff of Mercury with two snakes, on a round silver seal",
+    "a lighthouse throwing rays over a harbour, on a round slate blue seal",
+]
+# the founding panel's name styles: (before the city, after it); style 0 is the house's own name or '<city> Exchange'
+STYLES = [("", " Stock Exchange"), ("", " Bourse"), ("Royal Exchange of ", ""), ("", " Börse"), ("Bolsa de ", ""),
+          ("", " Board of Trade"), ("Merchants' Hall of ", ""), ("", " Commodity Exchange"), ("", " Beurs"), ("Borsa di ", "")]
 KEYS = [h[0] for h in HOUSES]
 N = {k: i + 1 for i, k in enumerate(KEYS)}
 # the goods-backed instruments: held only while the good is quoted (the rest are debt, bills and shares)
@@ -292,12 +304,36 @@ def custom_loc():
                            for r in range(1, len(GENERIC)))
             out += f"\ttext = {{\n\t\tlocalization_key = {generic(len(GENERIC))}\n\t}}\n"
         return out + "}\n"
+    def style(part):
+        return (f"spec_exch_{part} = {{\n\ttype = country\n\trandom_valid = no\n"
+                + "".join(f"\ttext = {{\n\t\ttrigger = {{ var:spec_exch_style ?= {s} }}\n\t\tlocalization_key = SPEC_EXCH_{part.upper()}_{s}\n\t}}\n"
+                          for s in range(1, len(STYLES) + 1)) + "}\n")
     return (one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", lambda r: "SPEC_HOUSE_LORE_G")
-            + one("instr", lambda k: f"SPEC_HOUSE_INSTR_{k}") + one("instr_tt", lambda k: f"SPEC_HOUSE_INSTR_TT_{k}"))
+            + one("instr", lambda k: f"SPEC_HOUSE_INSTR_{k}") + one("instr_tt", lambda k: f"SPEC_HOUSE_INSTR_TT_{k}")
+            + style("pre") + style("post"))
+
+
+EMBLEMS = len(HOUSES) + len(GENERIC) + len(EXTRA)  # the picker's order: houses, regions, extras
+
+
+def found_script():
+    """{mod path: text}: the founding panel's pickers, each cycling a variable through 1..n and back to unset (the default)."""
+    def cyc(var, n, step):
+        first, back = (1, f"var:{var} > {n}") if step > 0 else (n, f"var:{var} < 1")
+        return (f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_variable = {var} }} }}\n\t\t\tset_variable = {{ name = {var} value = {first} }}\n\t\t}}\n"
+                f"\t\telse = {{\n\t\t\tchange_variable = {{ name = {var} add = {step} }}\n"
+                f"\t\t\tif = {{\n\t\t\t\tlimit = {{ {back} }}\n\t\t\t\tremove_variable = {var}\n\t\t\t}}\n\t\t}}\n")
+    out = ""
+    for name, var, n in (("style", "spec_exch_style", len(STYLES)), ("emblem", "spec_exch_emblem", EMBLEMS)):
+        for d, step in (("next", 1), ("prev", -1)):
+            out += f"spec_sgui_exch_{name}_{d} = {{\n\tscope = country\n\teffect = {{\n{cyc(var, n, step)}\t}}\n}}\n"
+    return {"common/scripted_guis/spec_exch_found_sguis.txt": out}
 
 
 def build(write):
     write("common/customizable_localization/spec_exch_custom_loc.txt", custom_loc())
+    for rel, text in found_script().items():
+        write(rel, text)
     if QUOTE_ON:
         assert GOODS, "generate.main sets exchanges.GOODS"
         for rel, text in quote_script().items():
@@ -314,15 +350,18 @@ def _lines(fx):
 
 
 def name_keys():
-    """SPEC_EXCH_NAME (the tab's Country) and SPEC_EXCH_NAME_ME (the player): a house's own name, else '<city> Exchange'."""
-    return "".join(f" SPEC_EXCH_NAME{me}: \"[SelectLocalization({c}.MakeScope.Var('spec_exch_house').IsSet, 'SPEC_EXCH_HOUSE{me}', 'SPEC_EXCH_GENERIC{me}')]\"\n"
+    """SPEC_EXCH_NAME (the tab's Country) and SPEC_EXCH_NAME_ME (the player): the chosen style around the city, else a
+    house's own name, else '<city> Exchange'."""
+    return "".join(f" SPEC_EXCH_NAME{me}: \"[SelectLocalization({c}.MakeScope.Var('spec_exch_style').IsSet, 'SPEC_EXCH_STYLED{me}', 'SPEC_EXCH_OWN{me}')]\"\n"
+                   f" SPEC_EXCH_STYLED{me}: \"[{c}.GetCustom('spec_exch_pre')]$SPEC_EXCH_CITY{me}$[{c}.GetCustom('spec_exch_post')]\"\n"
+                   f" SPEC_EXCH_OWN{me}: \"[SelectLocalization({c}.MakeScope.Var('spec_exch_house').IsSet, 'SPEC_EXCH_HOUSE{me}', 'SPEC_EXCH_GENERIC{me}')]\"\n"
                    f" SPEC_EXCH_HOUSE{me}: \"[{c}.GetCustom('spec_exch_name')]\"\n"
                    f' SPEC_EXCH_GENERIC{me}: "$SPEC_EXCH_CITY{me}$ Exchange"\n' for me, c in (("", "Country"), ("_ME", "GetPlayer")))
 
 
 def loc():
     import icons
-    out = name_keys()
+    out = name_keys() + found_loc()
     out += ' SPEC_HOUSE_LORE_G: "A market of local renown, where the merchants of the province meet to settle their bills."\n'
     for k, _, name, instr, fx, lore, _, need in HOUSES:
         cond = (" while the country is on the #v Gold Standard#!" if need else
@@ -386,15 +425,20 @@ def emblem(c, size, x=0, tooltip=""):
     ponytail: 43 stacked icons, as a texture cannot come from localization (2026-12-01, blank in game)."""
     def val(n):
         return f"'(CFixedPoint){n}'"
+    import icons
     house = f"{c}.MakeScope.Var('spec_exch_house')"
+    pic = f"{c}.MakeScope.Var('spec_exch_emblem')"  # the founding panel's pick, by EMBLEMS order
     reg = f"{c}.MakeScope.Var('spec_xs_reg').GetValueWithDefault({val(len(GENERIC))})"
+    picked = lambda i: f"EqualTo_CFixedPoint({pic}.GetValueWithDefault({val(0)}), {val(i)})"
     tt = f'\ttooltip = "{tooltip}"\n' if tooltip else ""
     one = lambda vis, tex: (f"icon = {{\n\tsize = {{ {size} {size} }}\n\tposition = {{ {x} 0 }}\n\tparentanchor = vcenter\n"
                             f'\tvisible = "[{vis}]"\n\ttexture = "{tex}"\n{tt}}}\n')
-    out = "".join(one(f"EqualTo_CFixedPoint({house}.GetValueWithDefault({val(0)}), {val(N[k])})", icon(k)) for k in KEYS)
-    import icons
-    return out + "".join(one(f"And(Not({house}.IsSet), EqualTo_CFixedPoint({reg}, {val(r)}))", icons.path(f"house_generic_{r}"))
-                         for r in range(1, len(GENERIC) + 1))
+    H, G = len(HOUSES), len(GENERIC)
+    out = "".join(one(f"Or({picked(N[k])}, And(Not({pic}.IsSet), EqualTo_CFixedPoint({house}.GetValueWithDefault({val(0)}), {val(N[k])})))", icon(k))
+                  for k in KEYS)
+    out += "".join(one(f"Or({picked(H + r)}, And(Not({pic}.IsSet), And(Not({house}.IsSet), EqualTo_CFixedPoint({reg}, {val(r)}))))",
+                       icons.path(f"house_generic_{r}")) for r in range(1, G + 1))
+    return out + "".join(one(picked(H + G + e), icons.path(f"house_extra_{e}")) for e in range(1, len(EXTRA) + 1))
 
 
 def block(w):
@@ -438,6 +482,38 @@ def block(w):
 	}}
 }}
 """)
+
+
+def found_block(w):
+    """Exchange tab, Founding: the player's Exchange name and emblem, each with arrows through the choices."""
+    def arrows(name, h, mid):
+        run = lambda d: f"[GetScriptedGui('spec_sgui_exch_{name}_{d}').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+        btn = lambda d, x, anchor, tex, mirror="": (f"\tbutton = {{\n\t\tsize = {{ 32 32 }}\n\t\tposition = {{ {x} 0 }}\n\t\tparentanchor = {anchor}|vcenter\n"
+                                                    f"\t\tusing = default_button\n\t\tonclick = \"{run(d)}\"\n"
+                                                    f"\t\ttooltip = \"SPEC_FOUND_{name.upper()}_TT\"\n"
+                                                    f"\t\ticon = {{\n\t\t\tsize = {{ 20 20 }}\n\t\t\tparentanchor = center\n\t\t\ttexture = \"{tex}\"\n\t\t}}\n\t}}\n")
+        A = "gfx/interface/icons/generic_icons/arrow_"
+        return (f"widget = {{\n\tsize = {{ {w} {h} }}\n\ttextbox = {{\n\t\tposition = {{ 20 0 }}\n\t\tsize = {{ 100 {h} }}\n"
+                f"\t\talign = left|nobaseline\n\t\tparentanchor = vcenter\n\t\ttext = \"SPEC_FOUND_{name.upper()}\"\n\t}}\n"
+                f"{btn('prev', 130, 'left', A + 'left_small.dds')}{mid}{btn('next', -20, 'right', A + 'right_small.dds')}}}\n")
+    name = (f"\ttextbox = {{\n\t\tposition = {{ 170 0 }}\n\t\tsize = {{ {w - 240} 40 }}\n\t\tparentanchor = vcenter\n"
+            f"\t\talign = center|nobaseline\n\t\telide = right\n\t\tfontsize = 18\n\t\ttext = \"SPEC_FOUND_NAME_NOW\"\n\t}}\n")
+    mid = 170 + (w - 240 - 88) // 2
+    pic = "".join("\t" + line + "\n" for line in emblem("GetPlayer", 88, mid).splitlines())
+    return arrows("style", 44, name) + arrows("emblem", 96, pic)
+
+
+def found_loc():
+    out = "".join(f' SPEC_EXCH_PRE_{s}: "{pre}"\n SPEC_EXCH_POST_{s}: "{post}"\n' for s, (pre, post) in enumerate(STYLES, 1))
+    return out + (' SPEC_H_FOUND: "Founding of the Exchange"\n'
+                  ' SPEC_H_FOUND_TT: "#header Founding of the Exchange#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] carries the name and emblem we give it. '
+                  'Its city follows its seat."\n'
+                  ' SPEC_H_FOUND_RIGHT: "#v $SPEC_EXCH_NAME_ME$#!"\n'
+                  ' SPEC_FOUND_STYLE: "Name"\n'
+                  ' SPEC_FOUND_EMBLEM: "Emblem"\n'
+                  ' SPEC_FOUND_NAME_NOW: "#v $SPEC_EXCH_NAME_ME$#!"\n'
+                  ' SPEC_FOUND_STYLE_TT: "Choose another name for our [concept_spec_exchange]. The first is its historical name."\n'
+                  ' SPEC_FOUND_EMBLEM_TT: "Choose another emblem for our [concept_spec_exchange]. The first is its own."\n')
 
 
 def row_icon(x, size):

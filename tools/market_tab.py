@@ -1990,7 +1990,9 @@ def tabs(k):
 """
     out = []
     if exch.ON:
-        out.append(("exchange", block(header("SPEC_H_EXCH", "SPEC_CENTRE_STAND", "SPEC_EFFECT_EXCH_TT"), __import__("exchanges").block(exch.W) + exch.standing_block())                    + ((block(header("SPEC_H_CHARTER", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
+        out.append(("exchange", block(header("SPEC_H_EXCH", "SPEC_CENTRE_STAND", "SPEC_EFFECT_EXCH_TT"), __import__("exchanges").block(exch.W) + exch.standing_block())
+                       + block(header("SPEC_H_FOUND", "SPEC_H_FOUND_RIGHT"), __import__("exchanges").found_block(exch.W) + (exch.seat_block() if exch.MOVE_ON else ""))
+                       + ((block(header("SPEC_H_CHARTER", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
                         + block(header("SPEC_H_KNOWN", "SPEC_H_NAMES_RIGHT"), exch.names_block())
                         + block(header("SPEC_H_CONTEST"), exch.contest_block())
                         ) if exch.NAMES_ON else

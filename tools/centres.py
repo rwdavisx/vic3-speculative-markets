@@ -2110,6 +2110,44 @@ def _trust(t="\t\t\t"):
 
 
 SEAT_MARGIN = tuning.get("EXCH_SEAT_MARGIN", 2)  # Financial District levels another state needs beyond the seat's
+# 1.4.3: a player moves the Exchange to another state with a Financial District (seat_block): it costs MOVE_TRUST of its
+# trust and cannot move again for MOVE_YEARS; the seat, chosen or not, has SEAT_FX. A chosen seat ends the yearly move.
+MOVE_ON = ON and tuning.get("EXCH_MOVE_ON", 1)
+MOVE_TRUST = tuning.get("EXCH_MOVE_TRUST", 0.25)
+MOVE_YEARS = tuning.get("EXCH_MOVE_YEARS", 10)
+MOVE_CANDS = 5  # the states listed, most Financial District levels first
+SEAT_FX = tuning.get("EXCH_SEAT_FX", [["building_financial_district_throughput_add", 0.1]])
+
+
+def _seat_mod(t):
+    """The seat's modifier onto var:spec_exch_seat, off the state that had it (spec_exch_seat_mod). Each month, so a
+    seat moved by any path, or lost, carries it within a month. ponytail: remove and re-add, no comparison of scopes."""
+    if not MOVE_ON:
+        return ""
+    return _seat_mod_off(t) + (f"{t}if = {{\n{t}\tlimit = {{ exists = var:spec_exch_seat.owner this = var:spec_exch_seat.owner }}\n"
+                               f"{t}\tvar:spec_exch_seat = {{ add_modifier = {{ name = spec_exch_seat }} }}\n"
+                               f"{t}\tset_variable = {{ name = spec_exch_seat_mod value = var:spec_exch_seat }}\n{t}}}\n")
+
+
+def _seat_mod_off(t):
+    if not MOVE_ON:
+        return ""
+    return (f"{t}if = {{\n{t}\tlimit = {{ exists = var:spec_exch_seat_mod.owner }}\n"
+            f"{t}\tvar:spec_exch_seat_mod = {{ remove_modifier = spec_exch_seat }}\n{t}}}\n"
+            f"{t}remove_variable = spec_exch_seat_mod\n")
+
+
+def _seat_cands(t):
+    """Players: the states the Exchange could move to (spec_exch_cands), for seat_block."""
+    if not MOVE_ON:
+        return ""
+    u = t + "\t"
+    return (f"{t}if = {{\n{u}limit = {{ is_player = yes }}\n{u}clear_variable_list = spec_exch_cands\n"
+            f"{u}if = {{\n{u}\tlimit = {{ exists = var:spec_exch_seat }}\n"
+            f"{u}\tordered_scope_state = {{\n{u}\t\tlimit = {{\n{u}\t\t\thas_building = building_financial_district\n"
+            f"{u}\t\t\tNOT = {{ this = owner.var:spec_exch_seat }}\n{u}\t\t}}\n"
+            f"{u}\t\torder_by = spec_seat_fd\n{u}\t\tmax = {MOVE_CANDS}\n{u}\t\tcheck_range_bounds = no\n"
+            f"{u}\t\towner = {{ add_to_variable_list = {{ name = spec_exch_cands target = prev }} }}\n{u}\t}}\n{u}}}\n{t}}}\n")
 
 
 def _seat(t):
@@ -2120,7 +2158,7 @@ def _seat(t):
     u, w = t + "\t", t + "\t\t"
     # A transferred/merged state can leave a set variable whose object no longer exists. Clear it even if this
     # country temporarily has no capital, and never compare owners until the saved state's owner resolves.
-    drop = f"remove_variable = spec_exch_seat\n{{indent}}remove_variable = spec_exch_seat_t\n"
+    drop = f"remove_variable = spec_exch_seat\n{{indent}}remove_variable = spec_exch_seat_t\n{{indent}}remove_variable = spec_exch_chosen\n"
     living = (f"{t}if = {{\n{u}limit = {{ exists = var:spec_exch_seat.owner }}\n"
             f"{u}if = {{\n{w}limit = {{ NOT = {{ this = var:spec_exch_seat.owner }} }}\n"
             f"{w}{drop.format(indent=w)}{u}}}\n{t}}}\n"
@@ -2128,7 +2166,7 @@ def _seat(t):
             f"{t}if = {{\n{u}limit = {{\n{w}exists = capital.owner\n{w}NOT = {{ has_variable = spec_exch_seat }}\n{u}}}\n"
             f"{u}if = {{\n{w}limit = {{ this = capital.owner }}\n"
             f"{w}set_variable = {{ name = spec_exch_seat value = capital }}\n{u}}}\n{t}}}\n"
-            f"{t}if = {{\n{u}limit = {{\n{w}exists = var:spec_exch_seat\n{w}NOT = {{ has_variable = spec_exch_seat_t }}\n{u}}}\n"
+            f"{t}if = {{\n{u}limit = {{\n{w}exists = var:spec_exch_seat\n{w}NOT = {{ has_variable = spec_exch_seat_t }}\n{w}NOT = {{ has_variable = spec_exch_chosen }}\n{u}}}\n"
             f"{u}set_variable = {{ name = spec_exch_seat_t days = 365 }}\n"
             f"{u}var:spec_exch_seat = {{\n{w}save_temporary_scope_as = spec_seat_old\n"
             f"{w}set_variable = {{ name = spec_seat_need value = {{ value = spec_seat_fd add = {SEAT_MARGIN} }} }}\n{u}}}\n"
@@ -2142,8 +2180,8 @@ def _seat(t):
             f"{t}}}\n")
     # Annexed countries can retain a capital target belonging to their annexer for the rest of this execution.
     # Existence alone is therefore insufficient: stop before any fallback can republish that foreign capital.
-    return (f"{outer}if = {{\n{t}limit = {{ is_country_alive = no }}\n{t}{drop.format(indent=t)}{outer}}}\n"
-            f"{outer}else = {{\n{living}{outer}}}\n")
+    return (f"{outer}if = {{\n{t}limit = {{ is_country_alive = no }}\n{t}{drop.format(indent=t)}{_seat_mod_off(t)}{outer}}}\n"
+            f"{outer}else = {{\n{living}{_seat_mod(t)}{_seat_cands(t)}{outer}}}\n")
 
 
 def seat(levels, seat_at):
@@ -2359,7 +2397,8 @@ def _exch_clear():
             + [f"spec_xs_{k}_v" for k in XS_KEEP + ["own", "reach", "size", "ratio", "wealth"]]
             + (["spec_pursue_n", "spec_pw_sum"] + [f"spec_{p}_{k}" for k, *_ in NAMES
                                                    for p in ("pu", "pw", "has", "pu_lock", "pu_lost", "lead", "sh", "shl")] if NAMES_ON else []))
-    return ("spec_exch_clear = {\n" + "".join(f"\tif = {{\n\t\tlimit = {{ has_modifier = {m} }}\n\t\tremove_modifier = {m}\n\t}}\n" for m in mods)
+    keep += ["spec_exch_chosen", "spec_exch_moved"] if MOVE_ON else []
+    return ("spec_exch_clear = {\n" + _seat_mod_off("\t") + "".join(f"\tif = {{\n\t\tlimit = {{ has_modifier = {m} }}\n\t\tremove_modifier = {m}\n\t}}\n" for m in mods)
             + "".join(f"\tremove_variable = {x}\n" for x in keep) + "}\n\n")
 
 
@@ -2447,6 +2486,11 @@ def effects():
                   f"spec_pledge_withdraw = {{\n\tset_variable = {{ name = spec_pledge_leave value = {PLEDGE_NOTICE} }}\n}}\n\n")
     if NAMES_ON:
         pre += _charter_effects()
+    if MOVE_ON:
+        cut = f"\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust multiply = {1 - MOVE_TRUST:g} }} }}\n"
+        pre += ("spec_exch_move = {\n\tset_variable = { name = spec_exch_seat value = scope:target }\n\tset_variable = spec_exch_chosen\n"
+                f"\tset_variable = {{ name = spec_exch_moved years = {MOVE_YEARS} }}\n"
+                + _record_trust(cut, "charter", "\t", "move") + _seat_mod("\t") + _seat_cands("\t") + exchanges.month("\t") + "}\n\n")
     return pre + f"""# the Financial Centres (centres.py): once a month, for the whole world
 spec_rank_centres = {{
 {_xs_world() if ON else ''}	every_country = {{
@@ -2576,7 +2620,11 @@ spec_exch_industry = {{
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
 	interest_group_ig_industrialists_pol_str_mult = {LINK_IND:g}
 }}
-""" if LINKS and LINK_IND else "") + _effect_mods()
+""" if LINKS and LINK_IND else "") + (f"""
+spec_exch_seat = {{
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+{''.join(f'{chr(9)}{m} = {x:g}{chr(10)}' for m, x in SEAT_FX)}}}
+""" if MOVE_ON else "") + _effect_mods()
 
 KNOWN_PICS = {"west": "europenorthamerica_capitalists_meeting", "mideast": "middleeast_upperclass_party"}  # as Sound Finance
 
@@ -2627,7 +2675,23 @@ spec_exchange.1 = {{
 
 def triggers():
     """As generate.triggers' Credit Policy ones: the reasons a button cannot be used, in its tooltip."""
-    return ("" if not PLEDGE_ON else f"""
+    move = (f"""
+spec_can_exch_move = {{
+	has_variable = spec_centre_trust
+	custom_tooltip = {{
+		text = spec_exch_move_wait_tt
+		NOT = {{ has_variable = spec_exch_moved }}
+	}}
+	custom_tooltip = {{
+		text = spec_exch_move_fd_tt
+		scope:target = {{
+			owner = root
+			has_building = building_financial_district
+		}}
+	}}
+}}
+""" if MOVE_ON else "")
+    return move + ("" if not PLEDGE_ON else f"""
 spec_can_pledge = {{
 	has_technology_researched = banking
 	custom_tooltip = {{
@@ -2676,6 +2740,7 @@ spec_sgui_{k} = {{
               + [(f"pursue_{k}", f"pursue_to_{k}") for k, *_ in NAMES if NAMES_ON]
               + [(f"pursue_stop_{k}", f"pursue_stop_{k}") for k, *_ in NAMES if NAMES_ON]
               + [(f"pursue_{d}_{k}", f"pursue_{d}_{k}") for k, *_ in NAMES for d in ("left", "right") if NAMES_ON]
+              + [("exch_move", "exch_move")] * bool(MOVE_ON)
               )
 
 
@@ -2693,7 +2758,7 @@ spec_pledge_broken = {
 """ if PLEDGE_ON else ""
 
 
-BUTTONS = PLEDGE_ON or NAMES_ON or RIVAL_ON  # the Exchange's buttons: triggers and scripted guis
+BUTTONS = PLEDGE_ON or NAMES_ON or RIVAL_ON or MOVE_ON  # the Exchange's buttons: triggers and scripted guis
 
 
 def build(write):
@@ -3314,6 +3379,94 @@ widget = {{
 CARDS = [(1, "building_icons/building_trade_center"), (2, "invention_icons/banking"), (3, "invention_icons/stock_exchanges")]
 
 
+def seat_block():
+    """Exchange tab: where the Exchange sits, and the player's other states with a Financial District, each with a button
+    that moves it there (spec_sgui_exch_move)."""
+    if not MOVE_ON:
+        return ""
+    from market_tab import BTN_W, BTN_H
+    cands = "GetPlayer.MakeScope.GetList('spec_exch_cands')"
+    call = lambda what: f"GetScriptedGui('spec_sgui_exch_move').{what}(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', State.MakeScope).End)"
+    name_w = W - 40 - BTN_W - 20
+    return f"""widget = {{
+	size = {{ {W} 44 }}
+	tooltip = "SPEC_SEAT_NOW_TT"
+	textbox = {{
+		position = {{ 20 0 }}
+		size = {{ {W - 40} 44 }}
+		align = left|nobaseline
+		multiline = yes
+		text = "SPEC_SEAT_NOW"
+	}}
+}}
+flowcontainer = {{
+	direction = vertical
+	datamodel = "[{cands}]"
+	item = {{
+		widget = {{
+			size = {{ {W} {ROW_H} }}
+			datacontext = "[Scope.GetState]"
+			background = {{
+				using = entry_bg_simple
+			}}
+			textbox = {{
+				position = {{ 20 0 }}
+				size = {{ {name_w} {ROW_H} }}
+				align = left|nobaseline
+				elide = right
+				text = "SPEC_SEAT_ROW"
+			}}
+			button = {{
+				size = {{ {BTN_W} {BTN_H} }}
+				position = {{ -20 0 }}
+				parentanchor = right|vcenter
+				using = default_button
+				align = center|nobaseline
+				enabled = "[{call('IsValid')}]"
+				onclick = "[{call('Execute')}]"
+				text = "SPEC_SEAT_MOVE"
+				tooltip = "SPEC_SEAT_MOVE_TT"
+			}}
+		}}
+	}}
+}}
+empty_state = {{
+	blockoverride "visible" {{
+		visible = "[IsDataModelEmpty({cands})]"
+	}}
+	blockoverride "text" {{
+		text = "SPEC_SEAT_EMPTY"
+	}}
+}}
+"""
+
+
+def seat_loc():
+    if not MOVE_ON:
+        return ""
+    fx_text = "Its Financial Districts work #P +10%#! harder"
+    assert SEAT_FX == [["building_financial_district_throughput_add", 0.1]], "SPEC_SEAT texts name SEAT_FX"
+    valid = "GetScriptedGui('spec_sgui_exch_move').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', State.MakeScope).End)"
+    return (' SPEC_H_SEAT: "Seat of the Exchange"\n'
+            ' SPEC_H_SEAT_TT: "#header Seat of the Exchange#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] takes its name from the city it sits in. '
+            f'{fx_text}. Until we choose a seat, it sits in the capital, or in the state with #v {SEAT_MARGIN}#! more Financial District levels."\n'
+            ' SPEC_H_SEAT_RIGHT: "#v $SPEC_EXCH_CITY$#!"\n'
+            f' SPEC_SEAT_NOW: "Our [concept_spec_exchange] sits in #v $SPEC_EXCH_CITY$#!. {fx_text}."\n'
+            f' SPEC_SEAT_NOW_TT: "Moving it costs #N {MOVE_TRUST:.0%}#! of its [concept_spec_trust], and it cannot move again for #v {MOVE_YEARS}#! years."\n'
+            ' SPEC_SEAT_ROW: "#v [State.GetCityHubName]#! in [State.GetName], with #v [State.MakeScope.ScriptValue(\'spec_seat_fd\')|0]#! Financial District levels"\n'
+            ' SPEC_SEAT_MOVE: "Move Here"\n'
+            ' SPEC_SEAT_MOVE_TT: "#header Move the Exchange to [State.GetCityHubName]#!\\n$TOOLTIP_DELIMITER$\\n'
+            f'Our [concept_spec_exchange] takes the name of [State.GetCityHubName], and its Financial Districts work #P +10%#! harder. '
+            f'Investors take the move badly: it costs #N {MOVE_TRUST:.0%}#! of our [concept_spec_trust]. It cannot move again for #v {MOVE_YEARS}#! years.'
+            f"[AddLocalizationIf(Not({valid}), 'SPEC_SEAT_WAIT')]\"\n"
+            f' SPEC_SEAT_WAIT: "\\n\\n#N We moved it less than {MOVE_YEARS} years ago.#!"\n'
+            ' SPEC_SEAT_EMPTY: "Build a Financial District in another state to move the [concept_spec_exchange] there."\n'
+            f' spec_exch_move_wait_tt: "We have not moved our [concept_spec_exchange] in the last #v {MOVE_YEARS}#! years"\n'
+            ' spec_exch_move_fd_tt: "The state is ours and has a Financial District"\n'
+            ' spec_exch_seat: "Seat of the Exchange"\n'
+            ' spec_exch_seat_desc: "This state\'s city is the seat of its country\'s [concept_spec_exchange]."\n')
+
+
 def known_block():
     """Exchange tab: the three things an Exchange can be known for, each with how far the country has built toward it."""
     if NAMES_ON:
@@ -3633,7 +3786,7 @@ def _exch_loc(score, rank, centres):
     nonzero = lambda x: f"Or({gt(x, 0.05)}, LessThan_CFixedPoint({x}, {fx(-0.05)}))"
     cause_words = {"goods": "boom endings", "panics": "[concept_spec_financial_panic]", "lending": "[concept_spec_lending_standards]",
                    "debts": "[concept_spec_bad_debts]", "rivals": "rival Exchanges", "chips": "our blue chip companies",
-                   "charter": "changing our charter"}
+                   "charter": "changing our charter or moving our Exchange"}
     held_pts = pts(held)
     panic_now = f"Multiply_CFixedPoint(Multiply_CFixedPoint({P}.ScriptValue('spec_exch_panic_cut'), {loss}), {held_pts})"
     panic_rest = f"Multiply_CFixedPoint(Multiply_CFixedPoint({fx(PANIC_OVER_CUT)}, {loss}), Subtract_CFixedPoint({held_pts}, {panic_now}))"
@@ -3846,7 +3999,7 @@ def _exch_loc(score, rank, centres):
                       f'[concept_country]\'s [concept_spec_exchange] is #v {TRUST_LV[i]}#! by investors."\n' for i, f in enumerate(TRUST_FX) if f) +
             ' spec_exch_national_desc: "The [concept_country]\'s [concept_spec_exchange] is known well beyond its own city, though it '
             'is not yet one of the $concept_spec_financial_centres$."\n'
-            + (f' SPEC_EXCH_KNOWN_ME: "{known_me}"\n' if EARN else _choice_loc(city)) + links_loc)
+            + (f' SPEC_EXCH_KNOWN_ME: "{known_me}"\n' if EARN else _choice_loc(city)) + links_loc + seat_loc())
 
 
 def _choice_loc(city):
@@ -3876,7 +4029,7 @@ def _choice_loc(city):
 if __name__ == "__main__":
     import re
     script, words = effects(), loc()
-    gui = section() + pledge_row() + ((standing_block() + known_block() + (names_block() + contest_block() if NAMES_ON else "")
+    gui = section() + pledge_row() + seat_block() + ((standing_block() + known_block() + (names_block() + contest_block() if NAMES_ON else "")
                                        + (rival_block() if RIVAL_ON else "")) if ON else "")
     hooks = [boom_end("grain", sev, 0.333) for sev in TRUST_END] + [PANIC, PANIC_OVER, PLEDGE_COST, PLEDGE_RESCUE]
     rules = [triggers(), sguis(), PLEDGE_MESSAGE] if BUTTONS else []
@@ -3918,7 +4071,7 @@ if __name__ == "__main__":
         assert "remove_modifier = spec_financial_centre" in clr
         assert all(f"remove_variable = {key}\n" in clr for key in ("spec_exch_stand", "spec_centre_rank", "spec_xs_regtop"))
         assert ("remove_variable = spec_exch_best" in clr) != EARN
-        assert script.count("spec_exch_seat value =") == 2 and "SPEC_EXCH_CITY_ME" in words and "$SPEC_EXCH_CITY$ Exchange" in words
+        assert script.count("spec_exch_seat value =") == 2 + bool(MOVE_ON) and "SPEC_EXCH_CITY_ME" in words and "$SPEC_EXCH_CITY$ Exchange" in words
         assert "spec_seat_new" not in _seat("\t")  # no candidate scope shared by different countries' searches
         assert re.search(r"owner = \{\n\s+set_variable = \{ name = spec_exch_seat value = prev \}", _seat("\t"))
         assert seat({"cap": 3, "ny": 4}, "cap") == "cap" and seat({"cap": 3, "ny": 5}, "cap") == "ny" and seat({"cap": 0}, "cap") == "cap"
