@@ -1132,7 +1132,7 @@ def loc(k):
         **{f"SPEC_JE_NEWS_{n}": f"#italic {t}#!" for n, t in news.items()},
         "SPEC_JE_EXCH": ("[SelectLocalization(GetPlayer.MakeScope.Var('spec_exch_stand').IsSet, 'SPEC_JE_EXCH_ON', 'SPEC_JE_NONE')]"
                          if __import__("centres").ON else ""),
-        "SPEC_JE_EXCH_ON": "$SPEC_EXCH_CITY_ME$ Exchange #v $SPEC_EXCH_STAND_ME$#!",
+        "SPEC_JE_EXCH_ON": "$SPEC_EXCH_NAME_ME$ #v $SPEC_EXCH_STAND_ME$#!",
         "SPEC_JE_EXCH_TT": "Our [concept_spec_exchange] and its Standing, which rises and falls with its score. A higher Standing makes booms run hotter and fall harder. The #bold $SPEC_FIN_TAB_EXCHANGE$#! tab of the #bold $SPEC_FINANCE$#! window shows its charter and specialities.",
         "SPEC_JE_FAVOURED": "Favored",
         "SPEC_OBS_RV_OUT": "Competitors named by [GetMetaPlayer.GetPlayedOrObservedCountry.GetName]",

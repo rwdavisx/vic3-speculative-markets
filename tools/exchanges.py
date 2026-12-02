@@ -1,0 +1,286 @@
+"""The world's historical Exchanges, as vanilla's flavoured companies: an Exchange seated in one of these states
+(centres._seat, var:spec_exch_seat) takes its name, emblem and lore line, var:spec_exch_house is its place in HOUSES.
+Any other Exchange is "<city> Exchange" with its region's emblem (var:spec_xs_reg, centres.REGIONS).
+
+At International Standing or higher a house holds its Famous Instrument (var:spec_instr, the prestige goods of
+finance): prestige and a trade-off on two of the Exchange's hooks (centres.FX_WORDS). Seats follow the state, so a
+conquered Holland or an Exchange moved to Lancashire carries the name with it."""
+import tuning
+
+INSTR_STAND = tuning.get("EXCH_INSTR_STAND", 2)       # International Standing
+INSTR_PRESTIGE = tuning.get("EXCH_INSTR_PRESTIGE", 10)
+GOLD = "has_law_or_variant = law_type:law_spec_gold_standard"
+
+# key, state, name, Famous Instrument, its hooks, lore (vanilla's #lore line), emblem to paint, extra condition
+HOUSES = [
+    ("london", "HOME_COUNTIES", "London Stock Exchange", "Consols", {"shore": 1.15, "hype": 1.1},
+     "In Capel Court the price of the Consols is read each morning as other cities read the weather.",
+     "a heraldic shield with a red cross on white and a gold sword, supported by two small griffins, on a scroll", GOLD),
+    ("manchester", "LANCASHIRE", "Manchester Royal Exchange", "Cotton Bills", {"tie_trade": 1.15, "crash": 1.1},
+     "Under the great dome the spinners and merchants of a whole county strike their bargains on a handshake.",
+     "a large glass dome of a trading hall seen from the front, with a ring of white cotton bolls around it, on a red enamel shield, no trees", ""),
+    ("paris", "ILE_DE_FRANCE", "Paris Bourse", "Rentes", {"bad": 0.85, "hype": 0.9},
+     "Every concierge in Paris keeps a little Rente, and every minister watches its price.",
+     "the columned front of the Palais Brongniart in gold on a deep blue enamel oval with a laurel border", ""),
+    ("amsterdam", "HOLLAND", "Amsterdam Beurs", "Dutch Loans", {"lure": 1.15, "bad": 1.1},
+     "The oldest bourse in the world has lent to half the crowned heads of Europe.",
+     "three white saltire crosses stacked on a black pale, on a red shield under a small gold crown", ""),
+    ("brussels", "FLANDERS", "Brussels Bourse", "Société Générale Shares", {"blue": 1.15, "crash": 1.1},
+     "One great bank owns half the mines and mills of the kingdom, and its shares trade here.",
+     "a golden lion rampant on a black shield inside a gilded oval cartouche", ""),
+    ("new_york", "NEW_YORK", "New York Stock Exchange", "Railroad Bonds", {"blue": 1.15, "burst": 1.15},
+     "Under a buttonwood tree two dozen brokers once agreed their terms; now a continent's railroads are sold on Wall Street.",
+     "a buttonwood tree in a round brass seal with a ring of small stars, green patina in the recesses", ""),
+    ("chicago", "ILLINOIS", "Chicago Board of Trade", "Wheat Futures", {"crash": 0.85, "hype": 0.9},
+     "The prairie's whole harvest is bought and sold in the pit before a single ear is cut.",
+     "a sheaf of golden wheat crossed with a plough on a dark green enamel octagon with a gold rim", ""),
+    ("philadelphia", "PENNSYLVANIA", "Philadelphia Stock Exchange", "Canal Shares", {"tie_inv": 1.15, "burst": 1.1},
+     "America's first exchange still counts its canals and coal roads among the soundest of investments.",
+     "a cracked bronze bell over a keystone, on a round ivory medallion with a blue rim", ""),
+    ("berlin", "BRANDENBURG", "Berlin Börse", "Great Bank Shares", {"loss": 0.85, "ceiling": 0.9},
+     "The great banks of Berlin sit on the boards of the companies they lend to, and they lend with care.",
+     "a black eagle with spread wings on a white shield, a small bear on its breast, in an iron-grey frame", ""),
+    ("frankfurt", "HESSE", "Frankfurt Börse", "Sovereign Loans", {"lure": 1.15, "panic": 1.1},
+     "From a narrow street of counting-houses the bankers of Frankfurt float the debts of empires.",
+     "a white eagle on a red shield before five crossed gold arrows bound with a ribbon", ""),
+    ("hamburg", "ELBE", "Hamburg Börse", "Bills on Hamburg", {"tie_trade": 1.15, "flight": 1.1},
+     "A bill drawn on Hamburg is good in every port from Valparaíso to Riga.",
+     "a white three-towered castle gate on a red shield, a small ship's anchor below it", ""),
+    ("vienna", "AUSTRIA", "Vienna Börse", "Gründer Shares", {"hype": 1.15, "burst": 1.15},
+     "New companies are founded here faster than their builders can lay a single brick.",
+     "a gold double-headed eagle on a black and gold ground in a round frame with a laurel wreath", ""),
+    ("st_petersburg", "INGRIA", "St Petersburg Exchange", "Imperial Loans", {"rescue": 0.85, "hype": 0.9},
+     "The Treasury sets the tone on the Neva, and the exchange takes care to follow it.",
+     "two crossed silver anchors under a gold sceptre on a red shield, a rostral column behind", ""),
+    ("moscow", "MOSCOW", "Moscow Exchange", "Merchant Bills", {"tie_trade": 1.1, "ceiling": 0.9},
+     "Old-believer merchants trade here by their word, and their word is worth more than paper.",
+     "a mounted rider slaying a dragon in silver on a red shield, a small gold bundle of grain", ""),
+    ("milan", "LOMBARDY", "Milan Borsa", "Silk Bills", {"tie_trade": 1.1, "crash": 1.1},
+     "Raw silk from a hundred valleys is pledged here against bills on Lyon and London.",
+     "a red cross on a white shield beside a skein of golden silk on a spool, in a gilded frame", ""),
+    ("madrid", "NEW_CASTILE", "Madrid Bolsa", "Railway Concessions", {"lure": 1.1, "burst": 1.15},
+     "Concessions for railways yet unbuilt change hands here at prices that would buy the railway twice.",
+     "a bear standing against a strawberry tree on a silver shield under a gold crown", ""),
+    ("barcelona", "CATALONIA", "Barcelona Bolsa", "Gold Fever Shares", {"hype": 1.15, "panic": 1.15},
+     "When the vines of France fail, Barcelona grows rich, and its clerks buy shares in anything at all.",
+     "four red vertical stripes on gold on a lozenge, a small spinning wheel beneath", ""),
+    ("lisbon", "ESTREMADURA", "Lisbon Exchange", "Colonial Loans", {"lure": 1.1, "bad": 1.1},
+     "The merchants of the Praça do Comércio lend on the strength of colonies they have never seen.",
+     "a sailing ship with two black ravens on a gold ground, in a round blue and white tiled medallion", ""),
+    ("copenhagen", "ZEALAND", "Copenhagen Børsen", "Sound Dues Bills", {"tie_trade": 1.15, "credit": 0.9},
+     "Under a spire of four twisted dragons' tails the Baltic's trade is reckoned and settled.",
+     "a tall twisted spire made of four intertwined green copper dragon tails, standing upright on a gabled red brick roof, on a white and red enamel lozenge, no ships", ""),
+    ("stockholm", "SVEALAND", "Stockholm Exchange", "Iron Bonds", {"blue": 1.1, "hype": 0.9},
+     "Swedish iron is the best in the world, and so the bonds secured on it are the dullest and the safest.",
+     "three gold crowns on a blue shield above a dark iron ingot with a stamped mark", ""),
+    ("christiania", "EASTERN_NORWAY", "Christiania Exchange", "Shipping Shares", {"tie_trade": 1.15, "crash": 1.1},
+     "Half the town owns a share in some ship, and the other half owns a share in two.",
+     "a golden lion holding an axe on a red shield, a small sailing ship below", ""),
+    ("zurich", "EAST_SWITZERLAND", "Zürich Exchange", "Swiss Deposits", {"shore": 1.2, "credit": 0.85},
+     "Money that fears its own government crosses the mountains and asks no questions here.",
+     "a white cross on a red square shield above a small steel strongbox with a brass keyhole", ""),
+    ("constantinople", "EASTERN_THRACE", "Galata Bourse", "Ottoman Consolidated Debt", {"lure": 1.15, "bad": 1.2},
+     "In the lanes of Galata the Sultan's bonds are bought by bankers who expect to be paid in tobacco and salt.",
+     "a white crescent and star on a red oval within a gilded Ottoman frame, a small tower beside it", ""),
+    ("alexandria", "LOWER_EGYPT", "Alexandria Cotton Exchange", "Cotton Futures", {"crash": 0.85, "flight": 0.9},
+     "Egypt's long-staple cotton is sold here before it has left the Nile.",
+     "an open cotton boll on its stem before a small lighthouse, on a sand-coloured round seal", ""),
+    ("bombay", "BOMBAY", "Bombay Brokers' Exchange", "Cotton Shares", {"hype": 1.15, "crash": 1.15},
+     "Under a banyan tree in Dalal Street the brokers made and lost fortunes on cotton in a single season.",
+     "a spreading banyan tree on a round saffron and gold medallion with a ring of small beads", ""),
+    ("calcutta", "WEST_BENGAL", "Calcutta Exchange", "Jute Shares", {"tie_inv": 1.1, "crash": 1.1},
+     "The jute mills of the Hooghly raise their capital here, from Scots agents and Marwari financiers alike.",
+     "a bundle of golden jute fibre tied with a cord before a river boat sail, on a dark green round seal", ""),
+    ("osaka", "KANSAI", "Dōjima Rice Exchange", "Rice Tickets", {"crash": 0.85, "credit": 0.9},
+     "The world's first futures market traded rice that had not yet been grown, by the light of a burning fuse.",
+     "a straw rice bale bound with rope and a slow-match fuse, on a round black lacquer seal with a gold rim", ""),
+    ("tokyo", "KANTO", "Tokyo Stock Exchange", "Kōsai Bonds", {"ceiling": 1.1, "bad": 1.1},
+     "The bonds that paid off the samurai now pay for the new nation's mills and railways.",
+     "a stylized gold chrysanthemum on a vermilion lacquer roundel with a thin black rim", ""),
+    ("shanghai", "SUZHOU", "Shanghai Sharebrokers' Association", "Treaty Port Shares", {"lure": 1.1, "flight": 1.1},
+     "On the Bund the shares of steamship lines and godowns change hands in three currencies at once.",
+     "a small junk with a square sail before a domed customs house, on a round jade green seal", ""),
+    ("canton", "GUANGDONG", "Canton Cohong", "Hong Bills", {"tie_trade": 1.15, "raid": 1.1},
+     "Thirteen merchant houses hold the empire's trade with the barbarians, and their bills are good everywhere.",
+     "a lacquered red merchant's seal with a coiled dragon around a square-holed coin, gold edging", ""),
+    ("rio", "RIO_DE_JANEIRO", "Rio de Janeiro Bolsa", "Coffee Bills", {"lure": 1.1, "crash": 1.1},
+     "Every bag of coffee leaving the bay is already pledged against a bill on London.",
+     "a coffee branch with red berries around an armillary sphere, on a round green and gold medallion", ""),
+    ("buenos_aires", "BUENOS_AIRES", "Buenos Aires Bolsa", "Cédulas", {"lure": 1.2, "panic": 1.15},
+     "Mortgage bonds on the endless pampa sell in London faster than the land can be surveyed.",
+     "a rising sun with a face over two clasped hands holding a pike, on a sky blue and white oval", ""),
+    ("mexico", "MEXICO", "Mexico City Exchange", "Silver Bills", {"credit": 1.1, "crash": 1.1},
+     "The world still counts in Mexican silver dollars, and the bills drawn on them are minted here.",
+     "an eagle on a cactus holding a serpent, before a stack of silver coins, in a round silver frame", ""),
+    ("santiago", "SANTIAGO", "Santiago Bolsa", "Nitrate Shares", {"hype": 1.1, "burst": 1.1},
+     "Every ship that leaves the desert ports carries nitrate, and every clerk in Santiago holds a share of it.",
+     "a white five-pointed star on blue above red, before a sack of white nitrate crystals, round seal", ""),
+    ("montreal", "QUEBEC", "Montreal Stock Exchange", "Timber Bonds", {"tie_inv": 1.1, "ceiling": 0.9},
+     "The fur trade's old counting-houses now finance the timber, canals and railways of a whole dominion.",
+     "a beaver on a log beneath a maple leaf, on a round dark red enamel badge with a gold rim", ""),
+    ("melbourne", "VICTORIA", "Melbourne Stock Exchange", "Gold Mining Scrip", {"hype": 1.15, "crash": 1.15},
+     "Scrip in deep leads and quartz reefs sells in Collins Street before the shaft is sunk.",
+     "a gold nugget and a miner's pick crossed with a shovel, under a small Southern Cross, round navy seal", ""),
+    ("sydney", "NEW_SOUTH_WALES", "Sydney Stock Exchange", "Wool Bills", {"tie_trade": 1.1, "credit": 0.9},
+     "The colony's wool clip is sold in London and pledged here months before shearing.",
+     "a ram's head over a golden fleece on a round sky blue medallion with a gold rim", ""),
+]
+# the emblems of every other Exchange, by centres.REGIONS (var:spec_xs_reg 1..6)
+GENERIC = [
+    "a small classical exchange hall with four columns and a clock in its pediment, in grey stone on a round bronze seal",
+    "a colonial arcaded customs house with a bell tower, on a round terracotta seal",
+    "a brick exchange building with a cupola and a weather vane, on a round dark green seal",
+    "a domed caravanserai gate with a pointed arch over a merchant's scale, on a round turquoise tiled seal",
+    "a merchant's brass scale hanging over a bale of cloth before a carved gateway, on a round saffron seal",
+    "a pagoda-roofed counting house with a string of square-holed coins, on a round dark red lacquer seal",
+]
+KEYS = [h[0] for h in HOUSES]
+N = {k: i + 1 for i, k in enumerate(KEYS)}
+
+
+def icon(k):
+    import icons
+    return icons.path(f"house_{k}")
+
+
+def month(t):
+    """Monthly, after the seat: which house the Exchange is, and whether it holds its Famous Instrument."""
+    u = t + "\t"
+    out = f"{t}if = {{\n{u}limit = {{ exists = var:spec_exch_seat }}\n"
+    for i, (k, state, *_) in enumerate(HOUSES):
+        out += (f"{u}{'if' if i == 0 else 'else_if'} = {{\n{u}\tlimit = {{ var:spec_exch_seat = {{ state_region = s:STATE_{state} }} }}\n"
+                f"{u}\tset_variable = {{ name = spec_exch_house value = {N[k]} }}\n{u}}}\n")
+    out += f"{u}else = {{\n{u}\tremove_variable = spec_exch_house\n{u}}}\n{t}}}\n{t}else = {{\n{u}remove_variable = spec_exch_house\n{t}}}\n"
+    # a house with its own condition (London's gold) is barred without it
+    bar = "".join(f" AND = {{ var:spec_exch_house = {N[k]} NOT = {{ {cond} }} }}" for k, *_, cond in HOUSES if cond)
+    return out + (f"{t}if = {{\n{u}limit = {{\n{u}\thas_variable = spec_exch_house\n{u}\thas_variable = spec_exch_stand\n"
+                  f"{u}\tvar:spec_exch_stand >= {INSTR_STAND}\n" + (f"{u}\tNOR = {{{bar} }}\n" if bar else "") + f"{u}}}\n"
+                  f"{u}set_variable = {{ name = spec_instr value = var:spec_exch_house }}\n"
+                  f"{u}if = {{\n{u}\tlimit = {{ NOT = {{ has_modifier = spec_exch_instrument }} }}\n{u}\tadd_modifier = {{ name = spec_exch_instrument }}\n{u}}}\n{t}}}\n"
+                  f"{t}else = {{\n{u}remove_variable = spec_instr\n"
+                  f"{u}if = {{\n{u}\tlimit = {{ has_modifier = spec_exch_instrument }}\n{u}\tremove_modifier = spec_exch_instrument\n{u}}}\n{t}}}\n")
+
+
+CLEAR_VARS = ["spec_exch_house", "spec_instr"]
+CLEAR_MODS = ["spec_exch_instrument"]
+
+
+def tail(hook):
+    """A script value's tail for the hook: the held instrument's multiplier."""
+    return "".join(f"\tif = {{\n\t\tlimit = {{ var:spec_instr ?= {N[k]} }}\n\t\tmultiply = {fx[hook]:g}\n\t}}\n"
+                   for k, _, _, _, fx, *_ in HOUSES if hook in fx)
+
+
+MODIFIER = f"""spec_exch_instrument = {{
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_prestige_add = {INSTR_PRESTIGE}
+}}
+"""
+
+
+def custom_loc():
+    """Customizable localization by the Exchange's house (vanilla's GetCustom): its name, emblem, lore and instrument."""
+    def one(name, keyf, generic=None):
+        out = f"spec_exch_{name} = {{\n\ttype = country\n\trandom_valid = no\n"
+        out += "".join(f"\ttext = {{\n\t\ttrigger = {{ var:spec_exch_house ?= {N[k]} }}\n\t\tlocalization_key = {keyf(k)}\n\t}}\n" for k in KEYS)
+        if generic:
+            out += "".join(f"\ttext = {{\n\t\ttrigger = {{ var:spec_xs_reg ?= {r} }}\n\t\tlocalization_key = {generic(r)}\n\t}}\n"
+                           for r in range(1, len(GENERIC)))
+            out += f"\ttext = {{\n\t\tlocalization_key = {generic(len(GENERIC))}\n\t}}\n"
+        return out + "}\n"
+    return (one("icon", lambda k: f"SPEC_HOUSE_ICON_{k}", lambda r: f"SPEC_HOUSE_ICON_G{r}")
+            + one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", lambda r: "SPEC_HOUSE_LORE_G")
+            + one("instr", lambda k: f"SPEC_HOUSE_INSTR_{k}") + one("instr_tt", lambda k: f"SPEC_HOUSE_INSTR_TT_{k}"))
+
+
+def build(write):
+    write("common/customizable_localization/spec_exch_custom_loc.txt", custom_loc())
+
+
+def _lines(fx):
+    from centres import FX_WORDS, FX_LINE
+    def one(hook, x):
+        good = FX_WORDS[hook][1]
+        col = "v" if not good else "P" if (x > 1) == (good > 0) else "N"
+        return f"#{col} {x - 1:+.0%}#! {FX_LINE[hook]}"
+    return "\\n".join(one(h, x) for h, x in fx.items())
+
+
+def name_keys():
+    """SPEC_EXCH_NAME (the tab's Country) and SPEC_EXCH_NAME_ME (the player): a house's own name, else '<city> Exchange'."""
+    return "".join(f" SPEC_EXCH_NAME{me}: \"[SelectLocalization({c}.MakeScope.Var('spec_exch_house').IsSet, 'SPEC_EXCH_HOUSE{me}', 'SPEC_EXCH_GENERIC{me}')]\"\n"
+                   f" SPEC_EXCH_HOUSE{me}: \"[{c}.GetCustom('spec_exch_name')]\"\n"
+                   f' SPEC_EXCH_GENERIC{me}: "$SPEC_EXCH_CITY{me}$ Exchange"\n' for me, c in (("", "Country"), ("_ME", "GetPlayer")))
+
+
+def loc():
+    import icons
+    out = name_keys()
+    out += "".join(f' SPEC_HOUSE_ICON_{k}: "{icon(k)}"\n' for k in KEYS)
+    out += "".join(f' SPEC_HOUSE_ICON_G{r}: "{icons.path(f"house_generic_{r}")}"\n' for r in range(1, len(GENERIC) + 1))
+    out += ' SPEC_HOUSE_LORE_G: "A market of local renown, where the merchants of the province meet to settle their bills."\n'
+    for k, _, name, instr, fx, lore, _, need in HOUSES:
+        cond = " while the country is on the #v Gold Standard#!" if need else ""
+        out += (f' SPEC_HOUSE_{k}: "{name}"\n SPEC_HOUSE_LORE_{k}: "{lore}"\n SPEC_HOUSE_INSTR_{k}: "{instr}"\n'
+                f' SPEC_HOUSE_INSTR_TT_{k}: "#header {instr}#!\\n$TOOLTIP_DELIMITER$\\n'
+                f'The {name} is known the world over for its #v {instr}#! at #v International#! Standing or higher{cond}.\\n'
+                f'$TOOLTIP_DELIMITER$\\n#P +{INSTR_PRESTIGE}#! Prestige\\n{_lines(fx)}"\n')
+    P = "GetPlayer.MakeScope"
+    held = f"{P}.Var('spec_instr').IsSet"
+    out += (' spec_exch_instrument: "Famous Instrument"\n'
+            f" SPEC_HOUSE_INSTR_LINE: \"[SelectLocalization({held}, 'SPEC_HOUSE_INSTR_ON', 'SPEC_HOUSE_INSTR_OFF')]\"\n"
+            ' SPEC_HOUSE_INSTR_ON: "Its #v [GetPlayer.GetCustom(\'spec_exch_instr\')]#! trade the world over."\n'
+            ' SPEC_HOUSE_INSTR_OFF: "#weak Its [GetPlayer.GetCustom(\'spec_exch_instr\')] will be traded the world over at International Standing.#!"\n'
+            ' SPEC_HOUSE_INSTR_TT: "[GetPlayer.GetCustom(\'spec_exch_instr_tt\')]"\n'
+            ' SPEC_HOUSE_LORE: "#lore [GetPlayer.GetCustom(\'spec_exch_lore\')]#!"\n')
+    return out
+
+
+def block(w):
+    """Exchange tab, above the Standings: the house's emblem, its lore line and its Famous Instrument."""
+    has = "GetPlayer.MakeScope.Var('spec_exch_house').IsSet"
+    return f"""widget = {{
+	size = {{ {w} 100 }}
+	icon = {{
+		size = {{ 88 88 }}
+		position = {{ 16 0 }}
+		parentanchor = vcenter
+		texture = "[GetPlayer.GetCustom('spec_exch_icon')]"
+	}}
+	flowcontainer = {{
+		direction = vertical
+		position = {{ 116 0 }}
+		parentanchor = vcenter
+		spacing = 6
+		textbox = {{
+			size = {{ {w - 136} 0 }}
+			autoresize = yes
+			multiline = yes
+			align = left|nobaseline
+			text = "SPEC_HOUSE_LORE"
+		}}
+		textbox = {{
+			visible = "[{has}]"
+			size = {{ {w - 136} 0 }}
+			autoresize = yes
+			multiline = yes
+			align = left|nobaseline
+			text = "SPEC_HOUSE_INSTR_LINE"
+			tooltip = "SPEC_HOUSE_INSTR_TT"
+		}}
+	}}
+}}
+"""
+
+
+def row_icon(x, size):
+    """A ranked row's emblem (the row's Country)."""
+    return (f"icon = {{\n\tsize = {{ {size} {size} }}\n\tposition = {{ {x} 0 }}\n\tparentanchor = vcenter\n"
+            f"\ttexture = \"[Country.GetCustom('spec_exch_icon')]\"\n\ttooltip = \"SPEC_EXCH_NAME\"\n}}\n")
+
+
+if __name__ == "__main__":
+    assert len(set(KEYS)) == len(KEYS) and len({h[1] for h in HOUSES}) == len(HOUSES)
+    assert all(len(h[4]) == 2 for h in HOUSES)
+    assert "state_region = s:STATE_HOME_COUNTIES" in month("\t") and "multiply = 1.15" in tail("shore")
+    print(len(HOUSES), "houses ok")

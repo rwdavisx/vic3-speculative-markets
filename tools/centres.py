@@ -15,6 +15,7 @@ var:spec_exch_stand is a market's Standing (0 Provincial, 1 National, 2 Internat
 more capital flight received. var:spec_exch_known is what it is known for (1 Commodity Exchange, 2 Deposit Banks,
 3 Stock Exchange), chosen in spec_exchange.1 each time it reaches a Standing above var:spec_exch_best."""
 import companies
+import exchanges
 import cycle
 import icons
 import leverage
@@ -687,8 +688,8 @@ def _name_tail(hook):
     """A speciality's two hooks, the good and the bad alike, follow its strength (spec_pw_<key>): they build up over
     PURSUE_MONTHS once chosen and end at once when dropped, as its modifiers do."""
     if not NAMES_ON:
-        return ""
-    return "".join(f"\tif = {{\n\t\tlimit = {{ has_variable = spec_pw_{k} var:spec_pw_{k} > 0 }}\n"
+        return exchanges.tail(hook)
+    return exchanges.tail(hook) + "".join(f"\tif = {{\n\t\tlimit = {{ has_variable = spec_pw_{k} var:spec_pw_{k} > 0 }}\n"
                    f"\t\tmultiply = {{ value = var:spec_pw_{k} multiply = {round(NAME_FX[k][hook] - 1, 4):g} add = 1 }}\n\t}}\n"
                    for k, *_ in NAMES if hook in NAME_FX[k])
 
@@ -2102,7 +2103,7 @@ def _trust(t="\t\t\t"):
             f"{t}\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_calm min = {CALM / 2:g} max = {CALM} }} }}\n{t}}}\n"
             + _trust_review(t)
             + f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_panic }} }}\n{month}{t}}}\n"
-            + levers.TR("pledge", t) + _pledge_month(t) + levers.TR("trustdone", t) + _pursue_month(t) + _trust_mods(t) + _shares(t) + _seat(t))
+            + levers.TR("pledge", t) + _pledge_month(t) + levers.TR("trustdone", t) + _pursue_month(t) + _trust_mods(t) + _shares(t) + _seat(t) + exchanges.month(t))
 
 
 SEAT_MARGIN = tuning.get("EXCH_SEAT_MARGIN", 2)  # Financial District levels another state needs beyond the seat's
@@ -2346,11 +2347,11 @@ def _exch_clear():
     Timed punishment for a broken pledge remains until it expires. The world's list refreshes at its next ranking."""
     mods = ([f"spec_trust_{i}" for i, f in enumerate(TRUST_FX) if f] + ["spec_exch_national", "spec_exch_world", "spec_financial_centre"]
             + (["spec_exch_industry"] if LINKS and LINK_IND else [])
-            + ([f"spec_pursue_{k}_{lv}" for k, *_ in NAMES for lv in range(4)] if NAMES_ON else []))
+            + ([f"spec_pursue_{k}_{lv}" for k, *_ in NAMES for lv in range(4)] if NAMES_ON else []) + exchanges.CLEAR_MODS)
     keep = (["spec_centre_score", "spec_centre_score_was", "spec_centre_rank", "spec_centre_new", "spec_centre_also", "spec_centre_pos", "spec_exch_stand",
              "spec_centre_trust", "spec_centre_calm", "spec_centre_yrs", "spec_exch_known", "spec_exch_tally",
              "spec_exch_sound", "spec_exch_hold", "spec_charter_lock", "spec_exch_seat", "spec_exch_seat_t", "spec_pledge",
-             "spec_pledge_leave", "spec_xs_inc", "spec_xs_raw", "spec_xs_reg", "spec_xs_regtop", "spec_xs_regshare", "spec_xs_trust_v"]
+             "spec_pledge_leave", "spec_xs_inc", "spec_xs_raw", "spec_xs_reg", "spec_xs_regtop", "spec_xs_regshare", "spec_xs_trust_v"] + exchanges.CLEAR_VARS
             + TRUST_RECORD + (["spec_exch_best"] if not EARN else [])  # current builds never set the legacy standing-choice variable
             + [f"spec_xs_{k}_v" for k in XS_KEEP + ["own", "reach", "size", "ratio", "wealth"]]
             + (["spec_pursue_n", "spec_pw_sum"] + [f"spec_{p}_{k}" for k, *_ in NAMES
@@ -2696,7 +2697,8 @@ def build(write):
     write("common/script_values/spec_centre_values.txt", values())
     write("common/scripted_effects/spec_centre_effects.txt", effects())
     write("common/on_actions/spec_centre_on_actions.txt", ON_ACTIONS)
-    write("common/static_modifiers/spec_centre_modifiers.txt", MODIFIER)
+    write("common/static_modifiers/spec_centre_modifiers.txt", MODIFIER + exchanges.MODIFIER)
+    exchanges.build(write)
     if ON and not EARN:
         write("events/spec_exchange_events.txt", events())
     if BUTTONS:
@@ -2788,9 +2790,9 @@ def row(n=None, t=None, item=False):
 				using = paper_bg
 			}}
 		}}
-{tint(t)}{ind(text(0, 40, f"SPEC_CENTRE_N_{n or 'NONE'}", "center"), 2)}		textbox = {{  # flag and name as one link, as vanilla's ranked lists (map_list_panel)
-			position = {{ 44 0 }}
-			size = {{ 168 {ROW_H} }}
+{tint(t)}{ind(text(0, 40, f"SPEC_CENTRE_N_{n or 'NONE'}", "center") + exchanges.row_icon(44, 32), 2)}		textbox = {{  # flag and name as one link, as vanilla's ranked lists (map_list_panel)
+			position = {{ 78 0 }}
+			size = {{ 134 {ROW_H} }}
 			margin_left = 4
 			align = nobaseline
 			parentanchor = vcenter
@@ -3472,7 +3474,7 @@ def _pledge_loc():
            ' spec_pledge_broken_desc: "The [concept_country] pledged to rescue its banks, then went into [concept_default]."\n'
            ' notification_spec_pledge_broken_name: "Our default breaks the Pledge"\n'
            ' notification_spec_pledge_broken_desc: "Our default has broken our Pledge to Rescue the Banks, and the '
-           '$SPEC_EXCH_CITY_ME$ Exchange has lost all the trust it held."\n'
+           '$SPEC_EXCH_NAME_ME$ has lost all the trust it held."\n'
            ' notification_spec_pledge_broken_tooltip: "#header $notification_spec_pledge_broken_name$#!\\n$TOOLTIP_DELIMITER$\\n'
            '$notification_spec_pledge_broken_desc$"\n')
     for k in ("pledge", "pledge_leave"):
@@ -3788,7 +3790,7 @@ def _exch_loc(score, rank, centres):
                       f"'SPEC_EXCH_CAPITAL{me}')]\"\n"
                       f" SPEC_EXCH_SEAT{me}: \"[{c}.MakeScope.Var('spec_exch_seat').GetState.GetCityHubName]\"\n"
                       f' SPEC_EXCH_CAPITAL{me}: "[{c}.GetCapital.GetCityHubName]"\n' for me, c in (("", "Country"), ("_ME", "GetPlayer")))
-            + ' SPEC_EFFECT_EXCH: "$SPEC_EXCH_CITY$ Exchange"\n'
+            + exchanges.loc() + ' SPEC_EFFECT_EXCH: "$SPEC_EXCH_NAME$"\n'
             f" SPEC_EFFECT_EXCH_VALUE: \"$SPEC_CENTRE_STAND$[AddLocalizationIf({P}.Var('spec_centre_rank').IsSet, 'SPEC_EXCH_PLACE')]\"\n"
             f' SPEC_EXCH_PLACE: ", #v ##{rank}#!"\n'
             f' SPEC_EFFECT_EXCH_TT: "#header $SPEC_EFFECT_EXCH$ $SPEC_EFFECT_EXCH_VALUE$#!\\n'

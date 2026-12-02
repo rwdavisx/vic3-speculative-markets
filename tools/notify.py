@@ -77,7 +77,7 @@ NOTES |= ig_stances.NOTES
 NOTES["spec_market_bulletin"] = ("spec_boom_end_notification_group", "goods", "neutral",
                                  "Domestic market bulletin", market_news.description())
 if centres.ON:  # its Standing toasts replace the Financial Centre ones
-    EXCH = "$SPEC_EXCH_CITY_ME$ Exchange"
+    EXCH = "$SPEC_EXCH_NAME_ME$"
     NEWS = "spec_exchange_notification_group"  # the Exchange's own news, muted apart from the panic warnings
     GROUPS[NEWS] = "Exchange News"
     NOTES = {k: x for k, x in NOTES.items() if k not in ("spec_centre_gained", "spec_centre_lost")} | {

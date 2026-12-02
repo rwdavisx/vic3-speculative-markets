@@ -103,6 +103,13 @@ SLOTS.update({f"name_{k}": (128, f"{V}/{fb}.dds", d) for k, fb, d in [
 ]})
 
 
+# the historical Exchanges' emblems and the regions' generic ones (exchanges.HOUSES, GENERIC), as vanilla's
+# flavoured company icons: one flat badge or seal each, 256 as theirs
+import exchanges
+SLOTS.update({f"house_{k}": (256, f"{V}/company_charter_icons/investment_charter.dds", d) for k, _, _, _, _, _, d, _ in exchanges.HOUSES})
+SLOTS.update({f"house_generic_{r}": (256, f"{V}/company_charter_icons/investment_charter.dds", d) for r, d in enumerate(exchanges.GENERIC, 1)})
+
+
 from sectors import GROUPS
 
 for sector, (title, members) in GROUPS.items():
