@@ -143,7 +143,8 @@ def values(panic, near):
         # what a crunch is sized from: that figure at first, real leverage by the end of the relief
         "spec_lev_bad = {\n\tvalue = spec_lev\n\tif = {\n\t\tlimit = { has_variable = spec_lev_fade }\n\t\tvalue = spec_lev_adj\n\t\tsubtract = spec_lev\n"
         f"\t\tmultiply = var:spec_lev_fade\n\t\tdivide = {RELIEF_MONTHS}\n\t\tadd = spec_lev\n\t}}\n}}",
-        f"spec_lev_stress = {{\n\tvalue = spec_lev\n\tsubtract = {SAFE}\n\tdivide = {RUIN - SAFE}\n\tmin = 0\n\tmax = 1\n}}",
+        # foreign loans count toward the risk (spec_lev_risk, foreign_loans.py), not the boom bonus
+        f"spec_lev_stress = {{\n\tvalue = spec_lev_risk\n\tsubtract = {SAFE}\n\tdivide = {RUIN - SAFE}\n\tmin = 0\n\tmax = 1\n}}",
         # the Panic Threshold a part a line, for its tooltip's breakdown (market_tab SPEC_PANIC_LINE_TT): panic_value's sum
         f"spec_pl_lev = {{\n\tvalue = spec_lev_stress\n\tmultiply = {PANIC_SPAN}\n}}",
         "spec_pl_shallow = {\n\tvalue = spec_shallow_panic\n\tmultiply = -1\n}",
@@ -166,7 +167,7 @@ def values(panic, near):
         "spec_crunch_lend = {\n\tvalue = spec_crunch_sv\n\tdivide = spec_crunch_stop\n\tmultiply = -1\n\tadd = 1\n\tmin = 0\n}",
         "spec_crunch_lend_cut = {\n\tvalue = 1\n\tsubtract = spec_crunch_lend\n\tmultiply = 100\n}",
         "spec_lev_fade_sv = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_lev_fade }\n\t\tvalue = var:spec_lev_fade\n\t}\n}",
-        f"spec_crunch_stress = {{\n\tvalue = spec_lev_bad\n\tsubtract = {SAFE}\n\tdivide = {RUIN - SAFE}\n\tmin = 0\n\tmax = 1\n}}",
+        f"spec_crunch_stress = {{\n\tvalue = spec_lev_bad\n\tadd = spec_sd_lev\n\tsubtract = {SAFE}\n\tdivide = {RUIN - SAFE}\n\tmin = 0\n\tmax = 1\n}}",
         # what a panic would leave today, for the panic and the tab's warning: a new panic never eases bad debts already there,
         # but a burst this month (ON_BURST) adds to it
         "spec_xs_bad_sv = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_xs_bad }\n\t\tvalue = var:spec_xs_bad\n\t}\n}",

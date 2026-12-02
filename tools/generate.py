@@ -235,7 +235,8 @@ EVENT_MODIFIERS = [
 STANCE_COOLDOWN = 6         # months before the credit stance can change again
 CONTAGION = tuning.get("CONTAGION", 20)              # confidence a linked country loses when a panic starts, before weighting
 # how close each tie is: the share of CONTAGION a linked country takes, before scaling by the two GDPs
-LINKS = {"market": 1, "subject": 0.8, "investment": 0.6, "trade": 0.4, "owned": 0.9}
+# loan: a government loan between the two (foreign_loans.py), both ways
+LINKS = {"market": 1, "subject": 0.8, "investment": 0.6, "trade": 0.4, "owned": 0.9, "loan": 0.7}
 # ownership tie: from OWNED_FROM of a country's GDP owned by the panicking country, growing to LINKS["owned"] at OWNED_FULL
 OWNED_FROM, OWNED_FULL = tuning.get("OWNED_FROM", 0.1), tuning.get("OWNED_FULL", 0.3)
 TRADE_RELIANCE = 0.2        # a market relying this much on trade with the panicking market is linked
@@ -1465,6 +1466,17 @@ spec_every_tied = {{
 		}}
 		$EFFECT$ = {{ WEIGHT = spec_tie_owned }}
 	}}
+	# a government loan (foreign_loans.py): our borrowers, and our lender
+	every_country = {{
+		limit = {{ var:spec_sd_lender ?= root }}
+		$EFFECT$ = {{ WEIGHT = spec_tie_loan }}
+	}}
+	if = {{
+		limit = {{ has_variable = spec_sd_lender }}
+		var:spec_sd_lender = {{
+			$EFFECT$ = {{ WEIGHT = spec_tie_loan }}
+		}}
+	}}
 	every_market = {{
 		limit = {{
 			NOT = {{ this = root.market }}
@@ -1555,6 +1567,16 @@ spec_find_risk_src = {{
 		if = {{
 			limit = {{ root = {{ spec_owned_share >= {OWNED_FROM} }} }}
 			spec_rate_risk_src = {{ WEIGHT = root.spec_tie_owned TIE = 5 }}
+		}}
+	}}
+	every_country = {{
+		limit = {{ var:spec_sd_lender ?= root }}
+		spec_rate_risk_src = {{ WEIGHT = root.spec_tie_loan TIE = 6 }}
+	}}
+	if = {{
+		limit = {{ has_variable = spec_sd_lender }}
+		var:spec_sd_lender = {{
+			spec_rate_risk_src = {{ WEIGHT = root.spec_tie_loan TIE = 6 }}
 		}}
 	}}
 	every_market = {{
@@ -2450,9 +2472,11 @@ def main(log=False):
     depression.build(write, GAME, MOD, log)
     ig_stances.build(write, GOODS)
     power_bloc.build(write)
+    __import__("foreign_loans").build(write, k, log)  # Loans Between Powers
     english = (
           loc() + journal.loc(k) + market_tab.loc(k) + hero.loc() + market_tab.item_loc(GOODS, k) + concepts.loc(k) + levers.loc() + stories.loc(k) + notify.loc(PANIC) + movements.loc() + vanilla_ties.loc(k) + companies.loc() + __import__("company_section").loc() + __import__("centres").loc() + market_visual.loc(k) + goods_panel.loc() + depression.loc() + tech_ties.loc() + cycle.loc() + ig_stances.loc())
     english += power_bloc.loc()
+    english += __import__("foreign_loans").loc()
     english += __import__("monetary").loc()
     write("localization/english/spec_markets_l_english.yml", english)
     write("localization/english/replace/spec_markets_replace_l_english.yml", pool_breakdown())
