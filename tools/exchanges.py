@@ -351,7 +351,9 @@ def ai_quote(t):
     body = "".join(one(g, f"var:spec_exch_house ?= {N[k]} ").replace("{w}", f"{QUOTE_SHARE:g}") for k, g in INSTR_GOOD.items())
     body += "".join(one(g, "").replace("{w}", f"{AI_QUOTE_W:g}") for g in GOODS)
     return (f"{t}# the AI's quoted goods (exchanges.py)\n{t}every_country = {{\n"
-            f"{u}limit = {{ is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 }}\n{body}{t}}}\n")
+            # spec_weight_<g> divides by spec_mv_total: without it 362 Div/0 a year (2026-12-02 log)
+            f"{u}limit = {{ is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 "
+            f"has_variable = spec_mv_total var:spec_mv_total > 0 }}\n{body}{t}}}\n")
 
 
 def tail(hook):
