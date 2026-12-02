@@ -2116,7 +2116,8 @@ MOVE_ON = ON and tuning.get("EXCH_MOVE_ON", 1)
 MOVE_TRUST = tuning.get("EXCH_MOVE_TRUST", 0.25)
 MOVE_YEARS = tuning.get("EXCH_MOVE_YEARS", 10)
 MOVE_CANDS = 5  # the states listed, most Financial District levels first
-SEAT_FX = tuning.get("EXCH_SEAT_FX", [["building_group_bg_financial_districts_throughput_add", 0.1]])
+# 2026-12-02: was +10% Financial District throughput, which the game has no modifier for (they make no goods)
+SEAT_FX = tuning.get("EXCH_SEAT_FX", [["building_group_bg_financial_districts_standard_of_living_add", 1]])
 
 
 def _seat_mod(t):
@@ -3444,8 +3445,8 @@ empty_state = {{
 def seat_loc():
     if not MOVE_ON:
         return ""
-    fx_text = "Its Financial Districts work #P +10%#! harder"
-    assert SEAT_FX == [["building_group_bg_financial_districts_throughput_add", 0.1]], "SPEC_SEAT texts name SEAT_FX"
+    fx_text = "The employees of its Financial Districts live #P +1#! better"
+    assert SEAT_FX == [["building_group_bg_financial_districts_standard_of_living_add", 1]], "SPEC_SEAT texts name SEAT_FX"
     valid = "GetScriptedGui('spec_sgui_exch_move').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', State.MakeScope).End)"
     return (' SPEC_H_SEAT: "Seat of the Exchange"\n'
             ' SPEC_H_SEAT_TT: "#header Seat of the Exchange#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] takes its name from the city it sits in. '
