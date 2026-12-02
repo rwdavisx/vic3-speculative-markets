@@ -417,7 +417,7 @@ def quote_item():
 def quoted_icons(size=28):
     """The player's quoted goods, by their vanilla icons: one per good, shown when quoted."""
     return "".join(f"icon = {{\n\tsize = {{ {size} {size} }}\n\tvisible = \"[GetPlayer.MakeScope.Var('spec_quote_{g}').IsSet]\"\n"
-                   f"\ttexture = \"gfx/interface/icons/goods_icons/{g}.dds\"\n\ttooltip = \"[GetGoods('{g}').GetName]\"\n}}\n" for g in GOODS)
+                   f"\ttexture = \"[GetGoods('{g}').GetTexture]\"\n\ttooltip = \"[GetGoods('{g}').GetName]\"\n}}\n" for g in GOODS)
 
 
 def emblem(c, size, x=0, tooltip=""):
