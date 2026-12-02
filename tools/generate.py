@@ -2643,7 +2643,8 @@ def information_panel_bar(k):
     # opening or closing Finance also ends the Exchange tab's speciality pick (centres.py), so no slot stays armed
     unpick = "[GetVariableSystem.Clear('spec_pick_slot')]"
     sub(r'^(\s*)(onclick = "\[InformationPanelBar\.Open[^\n]*)$',
-        lambda m: f"{m[0]}\n{m[1]}onclick = \"[GetVariableSystem.Clear('{market_tab.FIN}')]\"\n{m[1]}onclick = \"{unpick}\"", None, re.M)
+        lambda m: (f"{m[0]}\n{m[1]}onclick = \"[GetVariableSystem.Clear('{market_tab.FIN}')]\"\n{m[1]}onclick = \"{unpick}\""
+                   f"\n{m[1]}onclick = \"[GetVariableSystem.Clear('{market_tab.DESIGN}')]\""), None, re.M)
     # each click the next tab, as vanilla's side bar buttons cycle their panels' tabs
     # two of each button, by whether the journal entry has saved itself: only then open its panel under the window
     # for its map mode (market_tab.JE_OK)

@@ -1949,10 +1949,12 @@ JE_PANEL = "[InformationPanelBar.OpenJournalEntryPanel(JournalEntry.AccessSelf)]
 JE_CONTEXT = "datacontext = \"[GetPlayer.MakeScope.Var('spec_je').GetJournalEntry]\""  # on the widget whose onclick has JE_PANEL
 # only then: an empty panel, opened before the entry first saved itself, checked its triggers on no country every
 # frame (error.log, 2026-11-16)
+DESIGN = "spec_exch_design"  # exchanges.DESIGN: the window shows the Exchange designer instead of its tabs
 JE_OK = "GetPlayer.MakeScope.Var('spec_je').GetJournalEntry.IsValid"
 JE_PANEL_OPEN = "InformationPanelBar.IsPanelOpen('journal_entry')"
 JOURNAL_MAP = f"GetVariableSystem.HasValue('{FIN}', 'journal_map')"
 CLOSE = (f"[GetVariableSystem.Clear('{FIN}')]\"\n\t\t\t\tonclick = \"[GetVariableSystem.Clear('{PICK}')]\"\n"
+         f"\t\t\t\tonclick = \"[GetVariableSystem.Clear('{DESIGN}')]\"\n"
          "\t\t\t\tonclick = \"[InformationPanelBar.ClosePanel]")
 
 
@@ -1990,13 +1992,8 @@ def tabs(k):
 """
     out = []
     if exch.ON:
-        out.append(("exchange", block(header("SPEC_H_EXCH", "SPEC_CENTRE_STAND", "SPEC_EFFECT_EXCH_TT"), __import__("exchanges").block(exch.W) + exch.standing_block())
-                       + block(header("SPEC_H_FOUND", "SPEC_H_FOUND_RIGHT"), __import__("exchanges").found_block(exch.W) + (exch.seat_block() if exch.MOVE_ON else ""))
-                       + ((block(header("SPEC_H_CHARTER", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
-                        + block(header("SPEC_H_KNOWN", "SPEC_H_NAMES_RIGHT"), exch.names_block())
-                        + block(header("SPEC_H_CONTEST"), exch.contest_block())
-                        ) if exch.NAMES_ON else
-                       block(header("SPEC_H_KNOWN", "SPEC_H_KNOWN_RIGHT"), exch.known_block()) if exch.EARN else "")
+        # the overview here; name, emblem, seat, charter and specialities on the designer page (exchanges.designer)
+        out.append(("exchange", block(header("SPEC_H_EXCH", "SPEC_CENTRE_STAND", "SPEC_EFFECT_EXCH_TT"), __import__("exchanges").hero(exch.W) + exch.standing_block())
                        + __import__("company_section").section()))
     return out + [
         ("booms", block(header("SPEC_H_MOOD"), card) + __import__("hero").section() + block(header("SPEC_H_GOODS", "SPEC_LEVERS_RIGHT", "SPEC_LEVERS_TT"), goods_board(k))),
@@ -2026,6 +2023,7 @@ blockoverride "{n}_button_tooltip" {{
 }}
 blockoverride "{n}_button_click" {{
 	onclick = "[GetVariableSystem.Set('{FIN_TAB}', '{name}')]"
+	onclick = "[GetVariableSystem.Clear('{DESIGN}')]"
 }}
 blockoverride "{n}_button_visibility" {{
 	visible = "[{on(i)}]"
@@ -2040,10 +2038,12 @@ blockoverride "{n}_button_selected" {{
     bodies = "".join(f"""flowcontainer = {{
 	direction = vertical
 	parentanchor = hcenter
-	visible = "[And({ACTIVE}, {on(i)})]"
+	visible = "[And({ACTIVE}, And({on(i)}, Not(GetVariableSystem.Exists('{DESIGN}'))))]"
 
 {ind(body, 1)}}}
 """ for i, (_, body) in enumerate(ts))
+    design = (f"flowcontainer = {{\n\tdirection = vertical\n\tparentanchor = hcenter\n\tvisible = \"[GetVariableSystem.Exists('{DESIGN}')]\"\n\n"
+              + ind(__import__("exchanges").designer(W), 1) + "}\n") if __import__("centres").ON else ""
     return f"""types spec_market_types {{
 {ind(interest_list.overlay_types(), 1)}
 {ind(navigation_guard(), 1)}
@@ -2052,12 +2052,20 @@ blockoverride "{n}_button_selected" {{
 		datacontext = "[GetPlayer]"
 
 		blockoverride "window_header_name" {{
-			text = "SPEC_FINANCE"
+			text = "SPEC_FIN_HEAD"
 		}}
 		blockoverride "entire_back_button" {{
 			back_button_large = {{
+				visible = "[Not(GetVariableSystem.Exists('{DESIGN}'))]"
 				position = {{ 8 30 }}
 				onclick = "{CLOSE}"
+				input_action = "back"
+			}}
+			back_button_large = {{
+				visible = "[GetVariableSystem.Exists('{DESIGN}')]"
+				position = {{ 8 30 }}
+				onclick = "[GetVariableSystem.Clear('{DESIGN}')]"
+				onclick = "[GetVariableSystem.Clear('{PICK}')]"
 				input_action = "back"
 			}}
 		}}
@@ -2066,6 +2074,7 @@ blockoverride "{n}_button_selected" {{
 		}}
 		blockoverride "fixed_top" {{
 			tab_buttons = {{
+				visible = "[Not(GetVariableSystem.Exists('{DESIGN}'))]"
 {ind(buttons, 4)}			}}
 		}}
 		blockoverride "scrollarea_content" {{
@@ -2077,7 +2086,7 @@ blockoverride "{n}_button_selected" {{
 				ignoreinvisible = yes
 
 {ind(off_notice(), 4)}
-{ind(bodies, 4)}			}}
+{ind(bodies, 4)}{ind(design, 4)}			}}
 		}}
 	}}
 }}

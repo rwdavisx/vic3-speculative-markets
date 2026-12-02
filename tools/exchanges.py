@@ -154,9 +154,78 @@ EXTRA = [
     "a winged caduceus staff of Mercury with two snakes, on a round silver seal",
     "a lighthouse throwing rays over a harbour, on a round slate blue seal",
 ]
-# the founding panel's name styles: (before the city, after it); style 0 is the house's own name or '<city> Exchange'
+# a country's own emblem, for an Exchange whose seat is no historical house's: (tag, emblem)
+NATIONS = [
+    ("SAR", "the white cross of Savoy on red beneath a crown, over a bale of silk, on a round red seal"),
+    ("TUS", "the Florentine red lily over a gold florin coin, on a round cream seal"),
+    ("SIC", "Mount Vesuvius smoking over the Bay of Naples with a moored felucca, on a round blue seal"),
+    ("PAP", "the crossed keys of Saint Peter over a sack of coins, on a round gold and white seal"),
+    ("ITA", "a laurel-wreathed Italia head beside a bundle of wheat, on a round green, white and red seal"),
+    ("BAV", "white and blue lozenges behind a beer barrel and a hop vine, on a round sky blue seal"),
+    ("SAX", "the green crancelin bend over a Leipzig trade-fair bale and scales, on a round black and gold seal"),
+    ("WUR", "three black antlers over a vineyard and a wine press, on a round gold seal"),
+    ("HAN", "the white horse of Hanover leaping over a merchant's ledger, on a round red seal"),
+    ("GER", "a black imperial eagle clutching a bundle of share certificates, on a round gold seal"),
+    ("BAD", "a red diagonal band over a Rhine barge laden with timber, on a round yellow seal"),
+    ("HUN", "the Holy Crown of Hungary over a sheaf of wheat and the Danube, on a round red and green seal"),
+    ("POL", "a white eagle over a Warsaw merchant's counting table, on a round crimson seal"),
+    ("KRA", "a fortified city gate with three towers over a salt block, on a round blue seal"),
+    ("GRE", "the owl of Athena perched on a silver drachma coin, on a round blue and white seal"),
+    ("SER", "a double-headed white eagle over a herd of pigs and an oak, on a round red seal"),
+    ("ROM", "an eagle with a cross in its beak over an oil derrick and wheat, on a round blue and yellow seal"),
+    ("BUL", "a golden lion rampant over a basket of roses, on a round dark red seal"),
+    ("NOR", "a golden lion with an axe over a herring boat, on a round red seal"),
+    ("FIN", "a crowned lion with a sword standing over a log raft on a lake, on a round crimson seal"),
+    ("IRE", "a golden harp beside a bale of linen, on a round green seal"),
+    ("PER", "the lion and sun over a woven carpet, on a round turquoise seal"),
+    ("TUN", "a crescent over a merchant galley and olive branches, on a round red seal"),
+    ("MOR", "a green interlaced star over a camel caravan, on a round deep red seal"),
+    ("ETH", "the crowned Lion of Judah holding a cross over coffee branches, on a round green, gold and red seal"),
+    ("TRN", "a miner's pick and a gold nugget beneath a wagon, on a round green seal"),
+    ("ORA", "an orange tree over an ox wagon on the veld, on a round orange seal"),
+    ("SAF", "a springbok over a heap of gold ore and a diamond, on a round dark green seal"),
+    ("AFG", "a domed mosque gate behind crossed swords and a pomegranate, on a round black seal"),
+    ("PAN", "a Sikh khanda emblem over the five rivers of the Punjab, on a round saffron seal"),
+    ("HYD", "the Charminar arches over a heap of diamonds, on a round yellow seal"),
+    ("SIA", "a white elephant over a sheaf of rice, on a round red seal"),
+    ("BUR", "a golden peacock over a teak log raft on a river, on a round dark green seal"),
+    ("KOR", "a red and blue taeguk over a bundle of ginseng roots, on a round white seal"),
+    ("DAI", "a golden dragon over a sampan loaded with rice sacks, on a round yellow seal"),
+    ("PHI", "a sun with eight rays over a bundle of abaca hemp, on a round blue and red seal"),
+    ("HAW", "a royal feather helmet over sugar cane and a whaling ship, on a round red and yellow seal"),
+    ("CAN", "a beaver gnawing a maple log beside a timber raft, on a round red seal"),
+    ("NZL", "a southern cross of four stars over a flock of sheep and a wool bale, on a round navy seal"),
+    ("GCO", "a condor over a cornucopia of coffee and gold, on a round yellow, blue and red seal"),
+    ("CLM", "a condor over a coffee branch and an emerald, on a round yellow seal"),
+    ("PEU", "a vicuna over a guano heap and a sailing ship, on a round red and white seal"),
+    ("BOL", "the silver mountain of Potosi with a mine entrance, on a round red, yellow and green seal"),
+    ("VNZ", "a galloping white horse over cacao pods, on a round yellow seal"),
+    ("URU", "a sun of May over a herd of cattle and a hide, on a round sky blue seal"),
+    ("PRG", "a lion and a liberty cap over yerba mate leaves, on a round red and blue seal"),
+    ("ECU", "a condor over a snow-capped volcano and a banana bunch, on a round yellow seal"),
+    ("CUB", "a palm tree over sugar cane and a cigar bundle, on a round blue seal"),
+    ("TEX", "a lone star over a cotton bale and a longhorn, on a round blue seal"),
+    ("CSA", "a cotton bale and a magnolia flower beside a riverboat, on a round grey seal"),
+    ("UCA", "five volcanoes between two seas with a rising sun over indigo plants, on a round blue seal"),
+    ("HAI", "a royal palm with a liberty cap over coffee branches and cannons, on a round blue and red seal"),
+    ("DEI", "a VOC-style spice ship over nutmeg and pepper, on a round orange seal"),
+]
+# the designer's name styles: (before the city, after it). Unset is the Exchange's own name: its house's, else the
+# city in its country's language (LANG); style 1 is its house's landmark (LANDMARKS), skipped where there is none
 STYLES = [("", " Stock Exchange"), ("", " Bourse"), ("Royal Exchange of ", ""), ("", " Börse"), ("Bolsa de ", ""),
-          ("", " Board of Trade"), ("Merchants' Hall of ", ""), ("", " Commodity Exchange"), ("", " Beurs"), ("Borsa di ", "")]
+          ("", " Board of Trade"), ("Merchants' Hall of ", ""), ("", " Commodity Exchange"), ("", " Beurs"), ("Borsa di ", ""),
+          ("", " Corn Exchange"), ("", " Royal Exchange"), ("", " Mercantile Exchange"), ("", " Bankers' Exchange")]
+# an Exchange's own name by its primary culture's language, first match: (language trait, before, after)
+LANG = [("germanophone", "", " Börse"), ("francophone", "Bourse de ", ""), ("hispanophone", "Bolsa de ", ""),
+        ("lusophone", "Bolsa de ", ""), ("italian", "Borsa di ", ""), ("dutch", "Beurs van ", ""),
+        ("scandinavian", "", " Børs"), ("oghuz", "", " Borsası"), ("east_slavic", "", " Birzha"),
+        ("japanese", "", " Torihikijo"), ("mandarin", "", " Jiaoyisuo"), ("yue", "", " Jiaoyisuo"), ("korean", "", " Georaeso"),
+        ("greek", "", " Chrimatistirio"), ("arabic", "", " Bourse")]
+LANDMARKS = {"new_york": "Wall Street", "london": "Change Alley", "paris": "Palais Brongniart", "amsterdam": "Damrak",
+             "tokyo": "Kabutocho", "osaka": "Dojima Rice Exchange", "bombay": "Dalal Street", "shanghai": "The Bund",
+             "chicago": "LaSalle Street", "philadelphia": "Merchants' Exchange", "st_petersburg": "Strelka Bourse",
+             "vienna": "Schottenring", "berlin": "Burgstrasse", "brussels": "Palais de la Bourse", "constantinople": "Galata",
+             "hamburg": "Adolphsplatz", "milan": "Piazza Affari", "calcutta": "Dalhousie Square"}
 KEYS = [h[0] for h in HOUSES]
 N = {k: i + 1 for i, k in enumerate(KEYS)}
 # the goods-backed instruments: held only while the good is quoted (the rest are debt, bills and shares)
@@ -178,6 +247,10 @@ def month(t):
         out += (f"{u}{'if' if i == 0 else 'else_if'} = {{\n{u}\tlimit = {{ var:spec_exch_seat = {{ state_region = s:STATE_{state} }} }}\n"
                 f"{u}\tset_variable = {{ name = spec_exch_house value = {N[k]} }}\n{u}}}\n")
     out += f"{u}else = {{\n{u}\tremove_variable = spec_exch_house\n{u}}}\n{t}}}\n{t}else = {{\n{u}remove_variable = spec_exch_house\n{t}}}\n"
+    # the country's own emblem (NATIONS), for an Exchange in no house's seat
+    out += "".join(f"{t}{'if' if j == 0 else 'else_if'} = {{\n{u}limit = {{ c:{tag} ?= this }}\n"
+                   f"{u}set_variable = {{ name = spec_exch_nat value = {j + 1} }}\n{t}}}\n" for j, (tag, _) in enumerate(NATIONS))
+    out += f"{t}else = {{\n{u}remove_variable = spec_exch_nat\n{t}}}\n"
     # a house with its own condition (London's gold) is barred without it
     bar = "".join(f" AND = {{ var:spec_exch_house = {N[k]} NOT = {{ {cond} }} }}" for k, *_, cond in HOUSES if cond)
     bar += "".join(f" AND = {{ var:spec_exch_house = {N[k]} NOT = {{ has_variable = spec_quote_{g} }} }}" for k, g in INSTR_GOOD.items())
@@ -190,7 +263,7 @@ def month(t):
 
 
 def clear_vars():
-    return ["spec_exch_house", "spec_instr"] + (["spec_quote_n"] + [f"spec_quote_{g}" for g in GOODS] if QUOTE_ON else [])
+    return ["spec_exch_house", "spec_exch_nat", "spec_instr"] +(["spec_quote_n"] + [f"spec_quote_{g}" for g in GOODS] if QUOTE_ON else [])
 
 
 CLEAR_MODS = ["spec_exch_instrument"]
@@ -307,26 +380,47 @@ def custom_loc():
     def style(part):
         return (f"spec_exch_{part} = {{\n\ttype = country\n\trandom_valid = no\n"
                 + "".join(f"\ttext = {{\n\t\ttrigger = {{ var:spec_exch_style ?= {s} }}\n\t\tlocalization_key = SPEC_EXCH_{part.upper()}_{s}\n\t}}\n"
-                          for s in range(1, len(STYLES) + 1)) + "}\n")
+                          for s in range(2, len(STYLES) + 2)) + "}\n")
+    def lang(part):
+        out = f"spec_exch_l{part} = {{\n\ttype = country\n\trandom_valid = no\n"
+        out += "".join(f"\ttext = {{\n\t\ttrigger = {{ any_primary_culture = {{ has_discrimination_trait = language_{t} }} }}\n"
+                       f"\t\tlocalization_key = SPEC_EXCH_L{part.upper()}_{t}\n\t}}\n" for t, *_ in LANG)
+        return out + f"\ttext = {{\n\t\tlocalization_key = SPEC_EXCH_L{part.upper()}\n\t}}\n}}\n"
+    land = ("spec_exch_landmark = {\n\ttype = country\n\trandom_valid = no\n"
+            + "".join(f"\ttext = {{\n\t\ttrigger = {{ var:spec_exch_house ?= {N[k]} }}\n\t\tlocalization_key = SPEC_HOUSE_LAND_{k}\n\t}}\n" for k in LANDMARKS)
+            + "\ttext = {\n\t\tlocalization_key = SPEC_EXCH_NO_LAND\n\t}\n}\n")
     return (one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", lambda r: "SPEC_HOUSE_LORE_G")
             + one("instr", lambda k: f"SPEC_HOUSE_INSTR_{k}") + one("instr_tt", lambda k: f"SPEC_HOUSE_INSTR_TT_{k}")
-            + style("pre") + style("post"))
+            + style("pre") + style("post") + lang("pre") + lang("post") + land)
 
 
-EMBLEMS = len(HOUSES) + len(GENERIC) + len(EXTRA)  # the picker's order: houses, regions, extras
+H, G, E = len(HOUSES), len(GENERIC), len(EXTRA)
+EMBLEMS = H + G + E + len(NATIONS)  # the picker's order: houses, regions, symbols, nations
+NSTYLE = len(STYLES) + 1  # 1 the landmark, then STYLES
+HAS_LAND = "OR = { " + " ".join(f"var:spec_exch_house ?= {N[k]}" for k in LANDMARKS) + " }"
 
 
 def found_script():
-    """{mod path: text}: the founding panel's pickers, each cycling a variable through 1..n and back to unset (the default)."""
-    def cyc(var, n, step):
+    """{mod path: text}: the designer's pickers. Name and emblem arrows cycle a variable through 1..n and back to unset
+    (the Exchange's own); a name past the landmark it lacks steps on; each emblem in the grid has its own button."""
+    def cyc(var, n, step, skip=""):
         first, back = (1, f"var:{var} > {n}") if step > 0 else (n, f"var:{var} < 1")
+        hop = (f"\t\tif = {{\n\t\t\tlimit = {{ has_variable = {var} {skip} }}\n\t\t\tchange_variable = {{ name = {var} add = {step} }}\n\t\t}}\n"
+               if skip else "")
         return (f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_variable = {var} }} }}\n\t\t\tset_variable = {{ name = {var} value = {first} }}\n\t\t}}\n"
-                f"\t\telse = {{\n\t\t\tchange_variable = {{ name = {var} add = {step} }}\n"
-                f"\t\t\tif = {{\n\t\t\t\tlimit = {{ {back} }}\n\t\t\t\tremove_variable = {var}\n\t\t\t}}\n\t\t}}\n")
+                f"\t\telse = {{\n\t\t\tchange_variable = {{ name = {var} add = {step} }}\n\t\t}}\n{hop}"
+                f"\t\tif = {{\n\t\t\tlimit = {{ has_variable = {var} {back} }}\n\t\t\tremove_variable = {var}\n\t\t}}\n")
+    sg = lambda name, body: f"{name} = {{\n\tscope = country\n\teffect = {{\n{body}\t}}\n}}\n"
+    no_land = f"var:spec_exch_style = 1 NOT = {{ {HAS_LAND} }}"
     out = ""
-    for name, var, n in (("style", "spec_exch_style", len(STYLES)), ("emblem", "spec_exch_emblem", EMBLEMS)):
-        for d, step in (("next", 1), ("prev", -1)):
-            out += f"spec_sgui_exch_{name}_{d} = {{\n\tscope = country\n\teffect = {{\n{cyc(var, n, step)}\t}}\n}}\n"
+    for d, step in (("next", 1), ("prev", -1)):
+        out += sg(f"spec_sgui_exch_style_{d}", cyc("spec_exch_style", NSTYLE, step, no_land))
+    pick = lambda i: (f"\t\tset_variable = {{ name = spec_exch_style value = {i} }}\n" if i else "\t\tremove_variable = spec_exch_style\n")
+    out += sg("spec_sgui_exch_style_random", "\t\trandom_list = {\n" + "".join(
+        f"\t\t\t1 = {{\n\t{pick(i)}\t\t\t}}\n" for i in [0] + list(range(2, NSTYLE + 1))) + "\t\t}\n")
+    out += sg("spec_sgui_exch_emblem_0", "\t\tremove_variable = spec_exch_emblem\n")
+    out += "".join(sg(f"spec_sgui_exch_emblem_{i}", f"\t\tset_variable = {{ name = spec_exch_emblem value = {i} }}\n")
+                   for i in range(1, EMBLEMS + 1))
     return {"common/scripted_guis/spec_exch_found_sguis.txt": out}
 
 
@@ -350,13 +444,22 @@ def _lines(fx):
 
 
 def name_keys():
-    """SPEC_EXCH_NAME (the tab's Country) and SPEC_EXCH_NAME_ME (the player): the chosen style around the city, else a
-    house's own name, else '<city> Exchange'."""
-    return "".join(f" SPEC_EXCH_NAME{me}: \"[SelectLocalization({c}.MakeScope.Var('spec_exch_style').IsSet, 'SPEC_EXCH_STYLED{me}', 'SPEC_EXCH_OWN{me}')]\"\n"
-                   f" SPEC_EXCH_STYLED{me}: \"[{c}.GetCustom('spec_exch_pre')]$SPEC_EXCH_CITY{me}$[{c}.GetCustom('spec_exch_post')]\"\n"
-                   f" SPEC_EXCH_OWN{me}: \"[SelectLocalization({c}.MakeScope.Var('spec_exch_house').IsSet, 'SPEC_EXCH_HOUSE{me}', 'SPEC_EXCH_GENERIC{me}')]\"\n"
-                   f" SPEC_EXCH_HOUSE{me}: \"[{c}.GetCustom('spec_exch_name')]\"\n"
-                   f' SPEC_EXCH_GENERIC{me}: "$SPEC_EXCH_CITY{me}$ Exchange"\n' for me, c in (("", "Country"), ("_ME", "GetPlayer")))
+    """SPEC_EXCH_NAME (the tab's Country) and SPEC_EXCH_NAME_ME (the player): the designer's pick (the house's landmark,
+    or a style around the city), else the Exchange's own: its house's name, else the city in its country's language."""
+    out = ""
+    for me, c in (("", "Country"), ("_ME", "GetPlayer")):
+        var = lambda n: f"{c}.MakeScope.Var('{n}')"
+        land = f"EqualTo_CFixedPoint({var('spec_exch_style')}.GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')"
+        out += (f" SPEC_EXCH_NAME{me}: \"[SelectLocalization({var('spec_exch_style')}.IsSet, 'SPEC_EXCH_PICKED{me}', 'SPEC_EXCH_OWN{me}')]\"\n"
+                f" SPEC_EXCH_PICKED{me}: \"[SelectLocalization({land}, 'SPEC_EXCH_LAND{me}', 'SPEC_EXCH_STYLED{me}')]\"\n"
+                f" SPEC_EXCH_LAND{me}: \"[{c}.GetCustom('spec_exch_landmark')]\"\n"
+                f" SPEC_EXCH_STYLED{me}: \"[{c}.GetCustom('spec_exch_pre')]$SPEC_EXCH_CITY{me}$[{c}.GetCustom('spec_exch_post')]\"\n"
+                f" SPEC_EXCH_OWN{me}: \"[SelectLocalization({var('spec_exch_house')}.IsSet, 'SPEC_EXCH_HOUSE{me}', 'SPEC_EXCH_GENERIC{me}')]\"\n"
+                f" SPEC_EXCH_HOUSE{me}: \"[{c}.GetCustom('spec_exch_name')]\"\n"
+                f" SPEC_EXCH_GENERIC{me}: \"[{c}.GetCustom('spec_exch_lpre')]$SPEC_EXCH_CITY{me}$[{c}.GetCustom('spec_exch_lpost')]\"\n")
+    out += "".join(f' SPEC_EXCH_LPRE_{t}: "{pre}"\n SPEC_EXCH_LPOST_{t}: "{post}"\n' for t, pre, post in LANG)
+    out += ' SPEC_EXCH_LPRE: ""\n SPEC_EXCH_LPOST: " Exchange"\n SPEC_EXCH_NO_LAND: ""\n'
+    return out + "".join(f' SPEC_HOUSE_LAND_{k}: "{n}"\n' for k, n in LANDMARKS.items())
 
 
 def loc():
@@ -420,100 +523,336 @@ def quoted_icons(size=28):
                    f"\ttexture = \"[GetGoods('{g}').GetTexture]\"\n\ttooltip = \"[GetGoods('{g}').GetName]\"\n}}\n" for g in GOODS)
 
 
-def emblem(c, size, x=0, tooltip=""):
-    """The Exchange's emblem for the scope c (GetPlayer, Country): one icon per house and region, the matching one shown.
-    ponytail: 43 stacked icons, as a texture cannot come from localization (2026-12-01, blank in game)."""
-    def val(n):
-        return f"'(CFixedPoint){n}'"
+def _emblem_textures():
+    """[(index, texture, tooltip)] in EMBLEMS order: houses, regions, symbols, nations."""
     import icons
-    house = f"{c}.MakeScope.Var('spec_exch_house')"
-    pic = f"{c}.MakeScope.Var('spec_exch_emblem')"  # the founding panel's pick, by EMBLEMS order
-    reg = f"{c}.MakeScope.Var('spec_xs_reg').GetValueWithDefault({val(len(GENERIC))})"
-    picked = lambda i: f"EqualTo_CFixedPoint({pic}.GetValueWithDefault({val(0)}), {val(i)})"
+    return ([(N[k], icon(k), f"SPEC_HOUSE_{k}") for k in KEYS]
+            + [(H + r, icons.path(f"house_generic_{r}"), "") for r in range(1, G + 1)]
+            + [(H + G + e, icons.path(f"house_extra_{e}"), "") for e in range(1, E + 1)]
+            + [(H + G + E + j, icons.path(f"house_nation_{t.lower()}"), t) for j, (t, _) in enumerate(NATIONS, 1)])
+
+
+def emblem(c, size, x=0, tooltip="", anchor="vcenter", y=0):
+    """The Exchange's emblem for the scope c (GetPlayer, Country): the designer's pick, else its house's, else its
+    country's (NATIONS), else its region's. ponytail: one stacked icon per emblem, as a texture cannot come from
+    localization (2026-12-01, blank in game)."""
+    val = lambda n: f"'(CFixedPoint){n}'"
+    var = lambda n: f"{c}.MakeScope.Var('{n}')"
+    eq = lambda n, i: f"EqualTo_CFixedPoint({var(n)}.GetValueWithDefault({val(0)}), {val(i)})"
+    own = f"Not({var('spec_exch_emblem')}.IsSet)"
+    no_house = f"Not({var('spec_exch_house')}.IsSet)"
+    reg = f"EqualTo_CFixedPoint({var('spec_xs_reg')}.GetValueWithDefault({val(G)}), {val('{r}')})"
     tt = f'\ttooltip = "{tooltip}"\n' if tooltip else ""
-    one = lambda vis, tex: (f"icon = {{\n\tsize = {{ {size} {size} }}\n\tposition = {{ {x} 0 }}\n\tparentanchor = vcenter\n"
-                            f'\tvisible = "[{vis}]"\n\ttexture = "{tex}"\n{tt}}}\n')
-    H, G = len(HOUSES), len(GENERIC)
-    out = "".join(one(f"Or({picked(N[k])}, And(Not({pic}.IsSet), EqualTo_CFixedPoint({house}.GetValueWithDefault({val(0)}), {val(N[k])})))", icon(k))
-                  for k in KEYS)
-    out += "".join(one(f"Or({picked(H + r)}, And(Not({pic}.IsSet), And(Not({house}.IsSet), EqualTo_CFixedPoint({reg}, {val(r)}))))",
-                       icons.path(f"house_generic_{r}")) for r in range(1, G + 1))
-    return out + "".join(one(picked(H + G + e), icons.path(f"house_extra_{e}")) for e in range(1, len(EXTRA) + 1))
+    out = ""
+    for i, tex, _ in _emblem_textures():
+        if i <= H:
+            dflt = eq("spec_exch_house", i)
+        elif i <= H + G:
+            dflt = f"And({no_house}, And(Not({var('spec_exch_nat')}.IsSet), {reg.replace('{r}', str(i - H))}))"
+        elif i <= H + G + E:
+            dflt = ""
+        else:
+            dflt = f"And({no_house}, {eq('spec_exch_nat', i - H - G - E)})"
+        vis = f"Or({eq('spec_exch_emblem', i)}, And({own}, {dflt}))" if dflt else eq("spec_exch_emblem", i)
+        out += (f"icon = {{\n\tsize = {{ {size} {size} }}\n\tposition = {{ {x} {y} }}\n\tparentanchor = {anchor}\n"
+                f'\tvisible = "[{vis}]"\n\ttexture = "{tex}"\n{tt}}}\n')
+    return out
 
 
-def block(w):
-    """Exchange tab, above the Standings: the house's emblem, its lore line and its Famous Instrument."""
+DESIGN = "spec_exch_design"  # GetVariableSystem: the Finance window shows the designer
+GRID, SEATS = "spec_exch_grid", "spec_exch_seats"  # GetVariableSystem: the designer's emblem grid, seat list open
+OPEN_DESIGN = f"[GetVariableSystem.Set('{DESIGN}', '1')]"
+
+
+def _sg(name):
+    return f"[GetScriptedGui('{name}').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+
+
+def _ind(text, n):
+    return "".join("\t" * n + line + "\n" if line else "\n" for line in text.splitlines())
+
+
+def hero(w):
+    """Exchange tab, top: as a company's panel, the trading floor behind the Exchange's emblem, name, seat, lore and
+    Famous Instrument, tinted in our map colour, with the button to the designer."""
+    import icons
     has = "GetPlayer.MakeScope.Var('spec_exch_house').IsSet"
-    tw = w - 136
+    tw = w - 250
+    PG = "gfx/interface/icons/goods_icons/prestige_goods/trade_good_icon_prestige_"
+    back = (f"\ticon = {{\n\t\tsize = {{ 100% 100% }}\n\t\ttexture = \"{icons.path('picture_rival')}\"\n\t\tfittype = centercrop\n\t\talpha = 0.45\n"
+            "\t\tmodify_texture = {\n\t\t\ttexture = \"gfx/interface/masks/fade_vertical_center.dds\"\n\t\t\tspriteType = Corneredstretched\n"
+            "\t\t\tblend_mode = alphamultiply\n\t\t}\n\t}\n") if icons.has("picture_rival") else ""
     return f"""widget = {{
-	size = {{ {w} 100 }}
-{emblem("GetPlayer", 88, 16)}	textbox = {{
-		position = {{ 116 8 }}
-		size = {{ {tw} 50 }}
+	size = {{ {w} 290 }}
+	background = {{
+		using = entry_bg_fancy
+	}}
+{back}	background = {{
+		using = fade_top_entry_header_colored
+		color = "[GetPlayer.GetMapColor]"
+	}}
+{_ind(emblem("GetPlayer", 190, 20, "SPEC_HERO_EMBLEM_TT", "top|left", 24), 1)}	textbox = {{
+		position = {{ 226 20 }}
+		size = {{ {tw} 36 }}
+		align = left|nobaseline
+		elide = right
+		using = fontsize_xl
+		text = "SPEC_FOUND_NAME_NOW"
+	}}
+	textbox = {{
+		position = {{ 226 58 }}
+		size = {{ {tw} 22 }}
+		align = left|nobaseline
+		elide = right
+		text = "SPEC_HERO_SEAT"
+	}}
+	textbox = {{
+		position = {{ 226 86 }}
+		size = {{ {tw} 96 }}
 		multiline = yes
 		align = left|top
 		text = "SPEC_HOUSE_LORE"
 	}}
-	textbox = {{
+	widget = {{
 		visible = "[{has}]"
-		position = {{ 116 62 }}
-		size = {{ {tw} 34 }}
-		multiline = yes
-		align = left|top
-		text = "SPEC_HOUSE_INSTR_LINE"
+		position = {{ 226 186 }}
+		size = {{ {tw} 56 }}
 		tooltip = "SPEC_HOUSE_INSTR_TT"
+		icon = {{
+			size = {{ 52 52 }}
+			parentanchor = vcenter
+			texture = "gfx/interface/market_view/trade_good_icon_bg.dds"
+		}}
+		icon = {{
+			size = {{ 36 36 }}
+			position = {{ 8 0 }}
+			parentanchor = vcenter
+			texture = "gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds"
+		}}
+		icon = {{
+			size = {{ 52 52 }}
+			parentanchor = vcenter
+			texture = "{PG}frame.dds"
+		}}
+		textbox = {{
+			position = {{ 62 0 }}
+			size = {{ {tw - 62} 52 }}
+			parentanchor = vcenter
+			multiline = yes
+			align = left|nobaseline
+			text = "SPEC_HOUSE_INSTR_LINE"
+		}}
+	}}
+	button = {{
+		position = {{ -16 -14 }}
+		size = {{ 230 38 }}
+		parentanchor = bottom|right
+		using = default_button_primary
+		align = center|nobaseline
+		onclick = "{OPEN_DESIGN}"
+		text = "SPEC_DESIGN_OPEN"
+		tooltip = "SPEC_DESIGN_OPEN_TT"
 	}}
 }}
 """ + ("" if not QUOTE_ON else f"""widget = {{
-	size = {{ {w} 40 }}
+	size = {{ {w} 44 }}
 	tooltip = "SPEC_QUOTE_LINE_TT"
 	textbox = {{
-		position = {{ 16 0 }}
+		position = {{ 16 2 }}
 		size = {{ {w - 32} 20 }}
 		align = left|nobaseline
 		elide = right
 		text = "SPEC_QUOTE_LINE"
 	}}
 	flowcontainer = {{
-		position = {{ 16 20 }}
+		position = {{ 16 22 }}
 		spacing = 4
 		ignoreinvisible = yes
-{chr(10).join(chr(9) * 2 + line for line in quoted_icons(20).splitlines())}
-	}}
+{_ind(quoted_icons(20), 2)}	}}
 }}
 """)
 
 
-def found_block(w):
-    """Exchange tab, Founding: the player's Exchange name and emblem, each with arrows through the choices."""
-    def arrows(name, h, mid):
-        run = lambda d: f"[GetScriptedGui('spec_sgui_exch_{name}_{d}').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-        btn = lambda d, x, anchor, tex, mirror="": (f"\tbutton = {{\n\t\tsize = {{ 32 32 }}\n\t\tposition = {{ {x} 0 }}\n\t\tparentanchor = {anchor}|vcenter\n"
-                                                    f"\t\tusing = default_button\n\t\tonclick = \"{run(d)}\"\n"
-                                                    f"\t\ttooltip = \"SPEC_FOUND_{name.upper()}_TT\"\n"
-                                                    f"\t\ticon = {{\n\t\t\tsize = {{ 20 20 }}\n\t\t\tparentanchor = center\n\t\t\ttexture = \"{tex}\"\n\t\t}}\n\t}}\n")
-        A = "gfx/interface/icons/generic_icons/arrow_"
-        return (f"widget = {{\n\tsize = {{ {w} {h} }}\n\ttextbox = {{\n\t\tposition = {{ 20 0 }}\n\t\tsize = {{ 100 {h} }}\n"
-                f"\t\talign = left|nobaseline\n\t\tparentanchor = vcenter\n\t\ttext = \"SPEC_FOUND_{name.upper()}\"\n\t}}\n"
-                f"{btn('prev', 130, 'left', A + 'left_small.dds')}{mid}{btn('next', -20, 'right', A + 'right_small.dds')}}}\n")
-    name = (f"\ttextbox = {{\n\t\tposition = {{ 170 0 }}\n\t\tsize = {{ {w - 240} 40 }}\n\t\tparentanchor = vcenter\n"
-            f"\t\talign = center|nobaseline\n\t\telide = right\n\t\tfontsize = 18\n\t\ttext = \"SPEC_FOUND_NAME_NOW\"\n\t}}\n")
-    mid = 170 + (w - 240 - 88) // 2
-    pic = "".join("\t" + line + "\n" for line in emblem("GetPlayer", 88, mid).splitlines())
-    return arrows("style", 44, name) + arrows("emblem", 96, pic)
+def _name_row(w):
+    """The designer's name: a field showing it, arrows through the styles inside it, a die beside it."""
+    fw = w - 100
+    move = lambda kind, d, x, anchor: f"""	{kind} = {{
+		position = {{ {x} 0 }}
+		size = {{ 30 30 }}
+		parentanchor = {anchor}|vcenter
+		onclick = "{_sg(f'spec_sgui_exch_style_{d}')}"
+		tooltip = "SPEC_DESIGN_NAME_TT"
+	}}
+"""
+    return f"""widget = {{
+	size = {{ {w} 60 }}
+	widget = {{
+		position = {{ 20 0 }}
+		size = {{ {fw} 44 }}
+		parentanchor = vcenter
+		background = {{
+			using = text_edit_bg
+		}}
+		textbox = {{
+			position = {{ 0 0 }}
+			size = {{ {fw - 90} 44 }}
+			parentanchor = center
+			align = center|nobaseline
+			elide = right
+			fontsize = 18
+			text = "SPEC_FOUND_NAME_NOW"
+		}}
+{move("button_icon_move_left", "prev", 6, "left")}{move("button_icon_move_right", "next", -6, "right")}	}}
+	button_icon_round_action = {{
+		position = {{ -24 0 }}
+		size = {{ 44 44 }}
+		parentanchor = right|vcenter
+		onclick = "{_sg('spec_sgui_exch_style_random')}"
+		tooltip = "SPEC_DESIGN_RANDOM_TT"
+		blockoverride "icon" {{
+			texture = "gfx/interface/buttons/button_icons/randomise.dds"
+		}}
+		blockoverride "icon_size" {{
+			size = {{ 75% 75% }}
+		}}
+	}}
+}}
+"""
+
+
+def _cards(w):
+    """The designer's two framed cards, as a power bloc's emblem and statue: Emblem opens the grid, Seat the seat list."""
+    card = lambda flag, other, title, tt, inner: f"""widget = {{
+	size = {{ 220 220 }}
+	background = {{
+		using = entry_bg_fancy
+	}}
+	background = {{
+		using = fade_top_entry_header_colored
+		color = "[GetPlayer.GetMapColor]"
+	}}
+	icon = {{
+		visible = "[GetVariableSystem.Exists('{flag}')]"
+		size = {{ 100% 100% }}
+		using = highlighted_square_selection
+	}}
+{_ind(inner, 1)}	textbox = {{
+		position = {{ 0 -8 }}
+		size = {{ 200 26 }}
+		parentanchor = bottom|hcenter
+		align = center|nobaseline
+		elide = right
+		text = "{title}"
+	}}
+	button_normal = {{
+		size = {{ 100% 100% }}
+		onclick = "[GetVariableSystem.Toggle('{flag}')]"
+		onclick = "[GetVariableSystem.Clear('{other}')]"
+		tooltip = "{tt}"
+	}}
+}}
+"""
+    seat = """icon = {
+	size = { 120 120 }
+	position = { 0 30 }
+	parentanchor = top|hcenter
+	texture = "gfx/interface/icons/building_icons/building_financial_district.dds"
+}
+"""
+    return f"""flowcontainer = {{
+	parentanchor = hcenter
+	spacing = 24
+{_ind(card(GRID, SEATS, "SPEC_DESIGN_EMBLEM", "SPEC_DESIGN_EMBLEM_TT", emblem("GetPlayer", 160, 0, "", "top|hcenter", 18))
+      + card(SEATS, GRID, "SPEC_DESIGN_SEAT", "SPEC_DESIGN_SEAT_TT", seat), 1)}}}
+"""
+
+
+def _grid(w):
+    """The emblem grid, open under the cards: its own first, then the Exchanges of history, the nations, the regions and
+    symbols, five a row; a click takes one and closes the grid."""
+    cell = lambda i, tex, tt: f"""widget = {{
+	size = {{ 96 96 }}
+	background = {{
+		using = entry_bg_simple
+	}}
+	icon = {{
+		visible = "[{'Not(GetPlayer.MakeScope.Var(' + chr(39) + 'spec_exch_emblem' + chr(39) + ').IsSet)' if not i else
+                     f"EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('spec_exch_emblem').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint){i}')"}]"
+		size = {{ 100% 100% }}
+		using = highlighted_square_selection
+	}}
+{_ind(tex, 1)}	button_normal = {{
+		size = {{ 100% 100% }}
+		onclick = "{_sg(f'spec_sgui_exch_emblem_{i}')}"
+		onclick = "[GetVariableSystem.Clear('{GRID}')]"
+		tooltip = "{tt}"
+	}}
+}}
+"""
+    pic = lambda tex: f'icon = {{\n\tsize = {{ 84 84 }}\n\tparentanchor = center\n\ttexture = "{tex}"\n}}\n'
+    own = emblem("GetPlayer", 84, 0, "", "center").replace("spec_exch_emblem')", "spec_exch_none')")  # its default, ignoring the pick
+    cells = [cell(0, own, "SPEC_DESIGN_OWN_TT")] + [cell(i, pic(tex), tt) for i, tex, tt in _emblem_textures()]
+    groups = [("SPEC_DESIGN_G_OWN", cells[:1]), ("SPEC_DESIGN_G_HOUSES", cells[1:H + 1]),
+              ("SPEC_DESIGN_G_NATIONS", cells[H + G + E + 1:]), ("SPEC_DESIGN_G_SYMBOLS", cells[H + 1:H + G + E + 1])]
+    out = ""
+    for key, cs in groups:
+        rows = "".join(f"flowcontainer = {{\n\tspacing = 6\n{_ind(''.join(cs[r:r + 5]), 1)}}}\n" for r in range(0, len(cs), 5))
+        out += (f"textbox = {{\n\tsize = {{ {w - 40} 28 }}\n\talign = left|nobaseline\n\ttext = \"{key}\"\n}}\n"
+                f"flowcontainer = {{\n\tdirection = vertical\n\tspacing = 6\n{_ind(rows, 1)}}}\n")
+    return f"""flowcontainer = {{
+	visible = "[GetVariableSystem.Exists('{GRID}')]"
+	direction = vertical
+	parentanchor = hcenter
+	margin_top = 8
+	spacing = 4
+{_ind(out, 1)}}}
+"""
+
+
+def designer(w):
+    """The Finance window's designer page (market_tab.tab_type, while GetVariableSystem has DESIGN), as vanilla's power
+    bloc formation: the name, the emblem and seat cards, the charter, the specialities and the Paths to Renown."""
+    import centres as exch
+    from market_tab import block, header
+    seats = exch.seat_block() if exch.MOVE_ON else ""
+    look = (_cards(w) + _grid(w)
+            + (f"flowcontainer = {{\n\tvisible = \"[GetVariableSystem.Exists('{SEATS}')]\"\n\tdirection = vertical\n\tmargin_top = 8\n"
+               f"{_ind(seats, 1)}}}\n" if seats else ""))
+    out = block(header("SPEC_DESIGN_H_NAME"), _name_row(w)) + block(header("SPEC_DESIGN_H_LOOK"), look)
+    if exch.NAMES_ON:
+        out += (block(header("SPEC_H_CHARTER", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
+                + block(header("SPEC_H_KNOWN", "SPEC_H_NAMES_RIGHT"), exch.names_block())
+                + block(header("SPEC_H_CONTEST"), exch.contest_block()))
+    elif exch.EARN:
+        out += block(header("SPEC_H_KNOWN", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
+    return out
 
 
 def found_loc():
-    out = "".join(f' SPEC_EXCH_PRE_{s}: "{pre}"\n SPEC_EXCH_POST_{s}: "{post}"\n' for s, (pre, post) in enumerate(STYLES, 1))
-    return out + (' SPEC_H_FOUND: "Founding of the Exchange"\n'
-                  ' SPEC_H_FOUND_TT: "#header Founding of the Exchange#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] carries the name and emblem we give it. '
-                  'Its city follows its seat."\n'
-                  ' SPEC_H_FOUND_RIGHT: "#v $SPEC_EXCH_NAME_ME$#!"\n'
-                  ' SPEC_FOUND_STYLE: "Name"\n'
-                  ' SPEC_FOUND_EMBLEM: "Emblem"\n'
-                  ' SPEC_FOUND_NAME_NOW: "#v $SPEC_EXCH_NAME_ME$#!"\n'
-                  ' SPEC_FOUND_STYLE_TT: "Choose another name for our [concept_spec_exchange]. The first is its historical name."\n'
-                  ' SPEC_FOUND_EMBLEM_TT: "Choose another emblem for our [concept_spec_exchange]. The first is its own."\n')
+    out = "".join(f' SPEC_EXCH_PRE_{s}: "{pre}"\n SPEC_EXCH_POST_{s}: "{post}"\n' for s, (pre, post) in enumerate(STYLES, 2))
+    E_ = "[concept_spec_exchange]"
+    return out + (' SPEC_DESIGN_TITLE: "Our Exchange"\n'
+                  ' SPEC_FIN_HEAD: "[SelectLocalization(GetVariableSystem.Exists(\'spec_exch_design\'), \'SPEC_DESIGN_TITLE\', \'SPEC_FINANCE\')]"\n'
+                  ' SPEC_DESIGN_OPEN: "Shape Our Exchange"\n'
+                  f' SPEC_DESIGN_OPEN_TT: "Choose our {E_}\'s name, emblem and seat, its charter and its specialities."\n'
+                  ' SPEC_FOUND_NAME_NOW: "$SPEC_EXCH_NAME_ME$"\n'
+                  ' SPEC_HERO_SEAT: "Seated in #v $SPEC_EXCH_CITY_ME$#!"\n'
+                  f' SPEC_HERO_EMBLEM_TT: "The emblem of the $SPEC_EXCH_NAME_ME$. Choose another when shaping our {E_}."\n'
+                  ' SPEC_DESIGN_H_NAME: "Name"\n'
+                  f' SPEC_DESIGN_H_NAME_TT: "#header Name#!\\n$TOOLTIP_DELIMITER$\\nOur {E_} is known by its house\'s name, or by its city in our own tongue, until we give it another."\n'
+                  ' SPEC_DESIGN_H_LOOK: "Emblem and Seat"\n'
+                  f' SPEC_DESIGN_H_LOOK_TT: "#header Emblem and Seat#!\\n$TOOLTIP_DELIMITER$\\nThe emblem our {E_} shows the world, and the city it sits in."\n'
+                  ' SPEC_DESIGN_NAME_TT: "Give our Exchange another name. Past the last it returns to its own."\n'
+                  ' SPEC_DESIGN_RANDOM_TT: "Pick a name at random"\n'
+                  ' SPEC_DESIGN_EMBLEM: "Emblem"\n'
+                  ' SPEC_DESIGN_EMBLEM_TT: "Choose the emblem of our Exchange"\n'
+                  ' SPEC_DESIGN_SEAT: "Seated in #v $SPEC_EXCH_CITY_ME$#!"\n'
+                  ' SPEC_DESIGN_SEAT_TT: "Choose the city our Exchange sits in"\n'
+                  ' SPEC_DESIGN_OWN_TT: "Its own emblem"\n'
+                  ' SPEC_DESIGN_G_OWN: "Its Own"\n'
+                  ' SPEC_DESIGN_G_HOUSES: "The Great Exchanges"\n'
+                  ' SPEC_DESIGN_G_NATIONS: "Nations"\n'
+                  ' SPEC_DESIGN_G_SYMBOLS: "Symbols of Trade"\n')
 
 
 def row_icon(x, size):

@@ -113,6 +113,7 @@ import exchanges
 SLOTS.update({f"house_{k}": (256, f"{V}/company_charter_icons/investment_charter.dds", d) for k, _, _, _, _, _, d, _ in exchanges.HOUSES})
 SLOTS.update({f"house_generic_{r}": (256, f"{V}/company_charter_icons/investment_charter.dds", d) for r, d in enumerate(exchanges.GENERIC, 1)})
 SLOTS.update({f"house_extra_{e}": (256, f"{V}/company_charter_icons/investment_charter.dds", d) for e, d in enumerate(exchanges.EXTRA, 1)})
+SLOTS.update({f"house_nation_{t.lower()}": (256, f"{V}/company_charter_icons/investment_charter.dds", d) for t, d in exchanges.NATIONS})
 
 
 from sectors import GROUPS

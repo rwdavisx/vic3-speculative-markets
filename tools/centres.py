@@ -4071,7 +4071,7 @@ if __name__ == "__main__":
         assert "remove_modifier = spec_financial_centre" in clr
         assert all(f"remove_variable = {key}\n" in clr for key in ("spec_exch_stand", "spec_centre_rank", "spec_xs_regtop"))
         assert ("remove_variable = spec_exch_best" in clr) != EARN
-        assert script.count("spec_exch_seat value =") == 2 + bool(MOVE_ON) and "SPEC_EXCH_CITY_ME" in words and "$SPEC_EXCH_CITY$ Exchange" in words
+        assert script.count("spec_exch_seat value =") == 2 + bool(MOVE_ON) and "SPEC_EXCH_CITY_ME" in words and "$SPEC_EXCH_CITY$[Country.GetCustom('spec_exch_lpost')]" in words
         assert "spec_seat_new" not in _seat("\t")  # no candidate scope shared by different countries' searches
         assert re.search(r"owner = \{\n\s+set_variable = \{ name = spec_exch_seat value = prev \}", _seat("\t"))
         assert seat({"cap": 3, "ny": 4}, "cap") == "cap" and seat({"cap": 3, "ny": 5}, "cap") == "ny" and seat({"cap": 0}, "cap") == "cap"
@@ -4229,5 +4229,5 @@ if __name__ == "__main__":
     used = {k.strip('"') for k in __import__("re").findall(r'"SPEC_[A-Z0-9_]+"', gui)}
     assert used <= keys, used - keys
     picked = set(__import__("re").findall(r"'(SPEC_\w+)'", words))  # Select/AddLocalizationIf picks (2026-11-19: SPEC_ORD_<key>_<n> missing)
-    assert {p for p in picked if not p.startswith("SPEC_DATE_")} <= keys, sorted(picked - keys)[:8]  # dates: market_tab.py
+    assert {p for p in picked if not p.startswith("SPEC_DATE_") and p != "SPEC_FINANCE"} <= keys, sorted(picked - keys)[:8]  # dates, the window title: market_tab.py
     print("ok")
