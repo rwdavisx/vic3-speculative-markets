@@ -42,7 +42,7 @@ spec_wv_gdp = {
 }
 spec_wc_gdp = {
 	value = spec_wv_gdp
-	add = 0.1
+	add = spec_cfg_diplomacy_war_gdp_free
 	max = 0
 	min = -0.35
 	max = 0
@@ -109,7 +109,7 @@ spec_wv_length = {
 }
 spec_wc_length = {
 	value = spec_wv_length
-	subtract = 12
+	subtract = spec_cfg_diplomacy_war_grace_months
 	min = 0
 	multiply = -0.0083
 	min = -0.2
@@ -143,7 +143,7 @@ spec_war_month = {
 }
 spec_war_stakes = {
 	value = var:spec_war_end
-	multiply = 4
-	min = 0.25
+	divide = spec_cfg_diplomacy_war_stakes_full
+	min = spec_cfg_diplomacy_war_stakes_min
 	max = 1
 }

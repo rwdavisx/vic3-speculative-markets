@@ -1,0 +1,29 @@
+{
+  "id": "speculative_markets_bpm_compat",
+  "version": "1.2.3",
+  "source": "G:\\GameDev\\speculative-markets\\.claude\\worktrees\\focused-benz-957276\\runs\\release143\\bpm\\mod",
+  "built_against": "1.15.3",
+  "packaged_utc": "2026-12-02T02:59:37.485505+00:00",
+  "archive": "Speculative_Markets_BPM_Compatibility_1.2.3.zip",
+  "archive_sha256": "f352562fb72f460941e4de211601e21b54e3579595aff29781a65e632da9e0b6",
+  "file_count": 17,
+  "files_sha256": {
+    ".metadata/metadata.json": "80ff064e2d5f5d8ed1b7284f93c7efa07cc1126e4f76d8fa2305e8696bdeba63",
+    "common/on_actions/spec_igs_on_actions.txt": "62dbf37496b270d5e02ac64687c94d596165b0b8b916656dab0b36f3afe55f8c",
+    "common/script_values/spec_igs_values.txt": "029467650b1f622f8e2be7b7abf9ea917070f9fb7a97cfd42ac7b8412069f2b5",
+    "common/scripted_effects/spec_igs_effects.txt": "72bd4c003f9358b4ed02f4f6be8e0fdc8568c535422e1ebbca721f41e7b33c75",
+    "gui/BPM_interest_group_panel.gui": "83b72d2909aa43c2bf79ceed70fac4ddb8514073e0ccce116d492f221b4ec4be",
+    "gui/spec_market_tab.gui": "87e139dec2ed774176100505af837f92696f1eaac79deb4401f8b244e50e3c9d",
+    "localization/braz_por/spec_markets_l_braz_por.yml": "00cb1380f3ed51302c31f501c2777d85d375495aa168b2f2af4ed17af0a9fddd",
+    "localization/english/spec_markets_l_english.yml": "09a251bdca8ac21174f2c79ccd30aef5ce5d21130031e446479c6ca63116d2b3",
+    "localization/french/spec_markets_l_french.yml": "996414dbdb0ad6f6a5c1487443da15fd0255746e679ea506559b75e59b38ec8f",
+    "localization/german/spec_markets_l_german.yml": "afa13623dda4e1f48d1f0c3cd8e9bc8defe98bd1ed1939fa39c9c6c332f3c91a",
+    "localization/japanese/spec_markets_l_japanese.yml": "d78f23408959a464e85d62e96f0e3521c73f15ce6f1128e0f6dc3d0fb565fce0",
+    "localization/korean/spec_markets_l_korean.yml": "413af8c061af35f2e6b63caa509f65a0ef59404640c62d5220f4a4b230bf83eb",
+    "localization/polish/spec_markets_l_polish.yml": "3328478092df0ea33e98f7c6f4b410c1add69a50896b3fe0ea69f7c818724f08",
+    "localization/russian/spec_markets_l_russian.yml": "01ed40c8d5a678ffc6c0c6c88668d91d6f74bc2dc977066a65625bbde8ccfbb6",
+    "localization/simp_chinese/spec_markets_l_simp_chinese.yml": "03d960eb6ca067c70132fd6d2bc5f604b26a2bdd92e2070b3fa355df8adc2abd",
+    "localization/spanish/spec_markets_l_spanish.yml": "9fecfaa09e50b2aa5a4811aa987ea9638752c4cfd4bd4d09f0dbd765a9c6f1d0",
+    "localization/turkish/spec_markets_l_turkish.yml": "9b77b97db46e4ca16f4e6a962983ab8ae6a4349d60298c3afc6272de4009db46"
+  }
+}

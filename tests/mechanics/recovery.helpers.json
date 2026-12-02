@@ -1,7 +1,8 @@
 {
   "spec_mechanics_steel_month": {
     "path": "common/on_actions/spec_on_actions.txt",
-    "start": "set_variable = { name = spec_risk_steamers value = spec_risk_next_steamers }\n\t\t\t}",
-    "end": "\t\t\tif = {\n\t\t\t\tlimit = {\n\t\t\t\t\tNOT = {\n\t\t\t\t\t\tAND = {\n\t\t\t\t\t\t\thas_variable = spec_word_sugar"
+    "start": "set_variable = { name = spec_risk_steamers value = 0 }\n\t\t\t\t}\n\t\t\t}",
+    "end": "\t\t\tif = {\n\t\t\t\tlimit = {\n\t\t\t\t\tNOT = {\n\t\t\t\t\t\tAND = {\n\t\t\t\t\t\t\tlocal_var:spec_lmv_sugar = 0",
+    "prefix": "\t\t\tset_local_variable = { name = spec_lmv_steel value = spec_mv_steel }\n\t\t\tset_local_variable = { name = spec_ldev_steel value = spec_dev_steel }\n\t\t\tset_local_variable = { name = spec_cs value = spec_crash_scale }\n"
   }
 }

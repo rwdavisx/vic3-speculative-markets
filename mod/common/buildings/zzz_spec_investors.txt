@@ -1,5 +1,5 @@
 ﻿# investors favour building what is booming: each building's ai_value grows with its good's hype
-INJECT:building_food_industry = {
+TRY_INJECT:building_food_industry = {
 	ai_value = {
 		value = pmr_ai_value_food_industry
 		if = {
@@ -11,7 +11,7 @@ INJECT:building_food_industry = {
 	}
 }
 
-INJECT:building_textile_mill = {
+TRY_INJECT:building_textile_mill = {
 	ai_value = {
 		value = pmr_ai_value_textile_mill
 		if = {
@@ -23,7 +23,7 @@ INJECT:building_textile_mill = {
 	}
 }
 
-INJECT:building_furniture_manufactory = {
+TRY_INJECT:building_furniture_manufactory = {
 	ai_value = {
 		value = pmr_ai_value_furniture_manufactory
 		if = {
@@ -35,7 +35,7 @@ INJECT:building_furniture_manufactory = {
 	}
 }
 
-INJECT:building_glassworks = {
+TRY_INJECT:building_glassworks = {
 	ai_value = {
 		value = pmr_ai_value_glassworks
 		if = {
@@ -47,7 +47,7 @@ INJECT:building_glassworks = {
 	}
 }
 
-INJECT:building_tooling_workshop = {
+TRY_INJECT:building_tooling_workshop = {
 	ai_value = {
 		value = pmr_ai_value_tooling_workshop
 		if = {
@@ -59,7 +59,7 @@ INJECT:building_tooling_workshop = {
 	}
 }
 
-INJECT:building_paper_mill = {
+TRY_INJECT:building_paper_mill = {
 	ai_value = {
 		value = pmr_ai_value_paper_mill
 		if = {
@@ -71,7 +71,7 @@ INJECT:building_paper_mill = {
 	}
 }
 
-INJECT:building_chemical_plant = {
+TRY_INJECT:building_chemical_plant = {
 	ai_value = {
 		value = pmr_ai_value_chemical_plant
 		if = {
@@ -83,7 +83,7 @@ INJECT:building_chemical_plant = {
 	}
 }
 
-INJECT:building_explosives_factory = {
+TRY_INJECT:building_explosives_factory = {
 	ai_value = {
 		value = pmr_ai_value_explosives_factory
 		if = {
@@ -95,7 +95,7 @@ INJECT:building_explosives_factory = {
 	}
 }
 
-INJECT:building_steel_mill = {
+TRY_INJECT:building_steel_mill = {
 	ai_value = {
 		value = pmr_ai_value_steel_mill
 		if = {
@@ -107,7 +107,7 @@ INJECT:building_steel_mill = {
 	}
 }
 
-INJECT:building_motor_industry = {
+TRY_INJECT:building_motor_industry = {
 	ai_value = {
 		value = pmr_ai_value_motor_industry
 		if = {
@@ -119,7 +119,7 @@ INJECT:building_motor_industry = {
 	}
 }
 
-INJECT:building_shipyard = {
+TRY_INJECT:building_shipyard = {
 	ai_value = {
 		value = pmr_ai_value_shipyard
 		if = {
@@ -131,7 +131,7 @@ INJECT:building_shipyard = {
 	}
 }
 
-INJECT:building_automotive_industry = {
+TRY_INJECT:building_automotive_industry = {
 	ai_value = {
 		value = pmr_ai_value_automotive_industry
 		if = {
@@ -143,7 +143,7 @@ INJECT:building_automotive_industry = {
 	}
 }
 
-INJECT:building_electrics_industry = {
+TRY_INJECT:building_electrics_industry = {
 	ai_value = {
 		value = pmr_ai_value_electrics_industry
 		if = {
@@ -155,7 +155,7 @@ INJECT:building_electrics_industry = {
 	}
 }
 
-INJECT:building_arms_industry = {
+TRY_INJECT:building_arms_industry = {
 	ai_value = {
 		value = pmr_ai_value_arms_industry
 		if = {
@@ -167,7 +167,7 @@ INJECT:building_arms_industry = {
 	}
 }
 
-INJECT:building_artillery_foundry = {
+TRY_INJECT:building_artillery_foundry = {
 	ai_value = {
 		value = pmr_ai_value_artillery_foundry
 		if = {
@@ -179,7 +179,7 @@ INJECT:building_artillery_foundry = {
 	}
 }
 
-INJECT:building_munition_plant = {
+TRY_INJECT:building_munition_plant = {
 	ai_value = {
 		value = pmr_ai_value_munition_plant
 		if = {
@@ -191,7 +191,7 @@ INJECT:building_munition_plant = {
 	}
 }
 
-INJECT:building_synthetics_plant = {
+TRY_INJECT:building_synthetics_plant = {
 	ai_value = {
 		value = pmr_ai_value_synthetics_plant
 		if = {
@@ -203,7 +203,7 @@ INJECT:building_synthetics_plant = {
 	}
 }
 
-INJECT:building_rye_farm = {
+TRY_INJECT:building_rye_farm = {
 	ai_value = {
 		value = pmr_ai_value_rye_farm
 		if = {
@@ -215,7 +215,7 @@ INJECT:building_rye_farm = {
 	}
 }
 
-INJECT:building_wheat_farm = {
+TRY_INJECT:building_wheat_farm = {
 	ai_value = {
 		value = pmr_ai_value_wheat_farm
 		if = {
@@ -227,7 +227,7 @@ INJECT:building_wheat_farm = {
 	}
 }
 
-INJECT:building_rice_farm = {
+TRY_INJECT:building_rice_farm = {
 	ai_value = {
 		value = pmr_ai_value_rice_farm
 		if = {
@@ -239,7 +239,7 @@ INJECT:building_rice_farm = {
 	}
 }
 
-INJECT:building_maize_farm = {
+TRY_INJECT:building_maize_farm = {
 	ai_value = {
 		value = pmr_ai_value_maize_farm
 		if = {
@@ -251,7 +251,7 @@ INJECT:building_maize_farm = {
 	}
 }
 
-INJECT:building_millet_farm = {
+TRY_INJECT:building_millet_farm = {
 	ai_value = {
 		value = pmr_ai_value_millet_farm
 		if = {
@@ -263,7 +263,7 @@ INJECT:building_millet_farm = {
 	}
 }
 
-INJECT:building_livestock_ranch = {
+TRY_INJECT:building_livestock_ranch = {
 	ai_value = {
 		value = pmr_ai_value_livestock_ranch
 		if = {
@@ -275,7 +275,7 @@ INJECT:building_livestock_ranch = {
 	}
 }
 
-INJECT:building_vineyard = {
+TRY_INJECT:building_vineyard = {
 	ai_value = {
 		value = pmr_ai_value_vineyard
 		if = {
@@ -287,7 +287,7 @@ INJECT:building_vineyard = {
 	}
 }
 
-INJECT:building_coal_mine = {
+TRY_INJECT:building_coal_mine = {
 	ai_value = {
 		value = pmr_ai_value_coal_mine
 		if = {
@@ -299,7 +299,7 @@ INJECT:building_coal_mine = {
 	}
 }
 
-INJECT:building_copper_mine = {
+TRY_INJECT:building_copper_mine = {
 	ai_value = {
 		value = pmr_ai_value_copper_mine
 		if = {
@@ -311,7 +311,7 @@ INJECT:building_copper_mine = {
 	}
 }
 
-INJECT:building_iron_mine = {
+TRY_INJECT:building_iron_mine = {
 	ai_value = {
 		value = pmr_ai_value_iron_mine
 		if = {
@@ -323,7 +323,7 @@ INJECT:building_iron_mine = {
 	}
 }
 
-INJECT:building_lead_mine = {
+TRY_INJECT:building_lead_mine = {
 	ai_value = {
 		value = pmr_ai_value_lead_mine
 		if = {
@@ -335,7 +335,7 @@ INJECT:building_lead_mine = {
 	}
 }
 
-INJECT:building_sulfur_mine = {
+TRY_INJECT:building_sulfur_mine = {
 	ai_value = {
 		value = pmr_ai_value_sulfur_mine
 		if = {
@@ -347,7 +347,7 @@ INJECT:building_sulfur_mine = {
 	}
 }
 
-INJECT:building_coffee_plantation = {
+TRY_INJECT:building_coffee_plantation = {
 	ai_value = {
 		value = pmr_ai_value_coffee_plantation
 		if = {
@@ -359,7 +359,7 @@ INJECT:building_coffee_plantation = {
 	}
 }
 
-INJECT:building_cotton_plantation = {
+TRY_INJECT:building_cotton_plantation = {
 	ai_value = {
 		value = pmr_ai_value_cotton_plantation
 		if = {
@@ -371,7 +371,7 @@ INJECT:building_cotton_plantation = {
 	}
 }
 
-INJECT:building_dye_plantation = {
+TRY_INJECT:building_dye_plantation = {
 	ai_value = {
 		value = pmr_ai_value_dye_plantation
 		if = {
@@ -383,7 +383,7 @@ INJECT:building_dye_plantation = {
 	}
 }
 
-INJECT:building_opium_plantation = {
+TRY_INJECT:building_opium_plantation = {
 	ai_value = {
 		value = pmr_ai_value_opium_plantation
 		if = {
@@ -395,7 +395,7 @@ INJECT:building_opium_plantation = {
 	}
 }
 
-INJECT:building_tea_plantation = {
+TRY_INJECT:building_tea_plantation = {
 	ai_value = {
 		value = pmr_ai_value_tea_plantation
 		if = {
@@ -407,7 +407,7 @@ INJECT:building_tea_plantation = {
 	}
 }
 
-INJECT:building_tobacco_plantation = {
+TRY_INJECT:building_tobacco_plantation = {
 	ai_value = {
 		value = pmr_ai_value_tobacco_plantation
 		if = {
@@ -419,7 +419,7 @@ INJECT:building_tobacco_plantation = {
 	}
 }
 
-INJECT:building_sugar_plantation = {
+TRY_INJECT:building_sugar_plantation = {
 	ai_value = {
 		value = pmr_ai_value_sugar_plantation
 		if = {
@@ -431,7 +431,7 @@ INJECT:building_sugar_plantation = {
 	}
 }
 
-INJECT:building_banana_plantation = {
+TRY_INJECT:building_banana_plantation = {
 	ai_value = {
 		value = pmr_ai_value_banana_plantation
 		if = {
@@ -443,7 +443,7 @@ INJECT:building_banana_plantation = {
 	}
 }
 
-INJECT:building_silk_plantation = {
+TRY_INJECT:building_silk_plantation = {
 	ai_value = {
 		value = pmr_ai_value_silk_plantation
 		if = {
@@ -455,7 +455,7 @@ INJECT:building_silk_plantation = {
 	}
 }
 
-INJECT:building_logging_camp = {
+TRY_INJECT:building_logging_camp = {
 	ai_value = {
 		value = pmr_ai_value_logging_camp
 		if = {
@@ -467,7 +467,7 @@ INJECT:building_logging_camp = {
 	}
 }
 
-INJECT:building_rubber_plantation = {
+TRY_INJECT:building_rubber_plantation = {
 	ai_value = {
 		value = pmr_ai_value_rubber_plantation
 		if = {
@@ -479,7 +479,7 @@ INJECT:building_rubber_plantation = {
 	}
 }
 
-INJECT:building_fishing_wharf = {
+TRY_INJECT:building_fishing_wharf = {
 	ai_value = {
 		value = pmr_ai_value_fishing_wharf
 		if = {
@@ -491,7 +491,7 @@ INJECT:building_fishing_wharf = {
 	}
 }
 
-INJECT:building_oil_rig = {
+TRY_INJECT:building_oil_rig = {
 	ai_value = {
 		value = pmr_ai_value_oil_rig
 		if = {
@@ -503,7 +503,7 @@ INJECT:building_oil_rig = {
 	}
 }
 
-INJECT:building_whaling_station = {
+TRY_INJECT:building_whaling_station = {
 	ai_value = {
 		value = pmr_ai_value_whaling_station
 		if = {
@@ -515,7 +515,7 @@ INJECT:building_whaling_station = {
 	}
 }
 
-INJECT:building_art_academy = {
+TRY_INJECT:building_art_academy = {
 	ai_value = {
 		value = pmr_ai_value_art_academy
 		if = {
@@ -527,7 +527,7 @@ INJECT:building_art_academy = {
 	}
 }
 
-INJECT:building_power_plant = {
+TRY_INJECT:building_power_plant = {
 	ai_value = {
 		value = pmr_ai_value_power_plant
 		if = {
@@ -539,7 +539,7 @@ INJECT:building_power_plant = {
 	}
 }
 
-INJECT:building_port = {
+TRY_INJECT:building_port = {
 	ai_value = {
 		value = pmr_ai_value_port
 		if = {

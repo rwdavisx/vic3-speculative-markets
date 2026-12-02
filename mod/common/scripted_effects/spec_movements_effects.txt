@@ -20,16 +20,16 @@ spec_update_movements = {
 	if = {
 		limit = {
 			has_variable = spec_mania
-			var:spec_conf >= 80
+			var:spec_conf >= spec_cfg_mania
 		}
 		if = {
 			limit = { NOT = { has_variable = spec_mania_heat } }
 			set_variable = { name = spec_mania_heat value = 0 }
 		}
-		change_variable = { name = spec_mania_heat add = { value = var:spec_conf subtract = 70 } }
+		change_variable = { name = spec_mania_heat add = { value = var:spec_conf subtract = spec_cfg_movements_heat_base } }
 		# heat starts over, so a mania that keeps going renews it
 		if = {
-			limit = { var:spec_mania_heat >= 120 }
+			limit = { var:spec_mania_heat >= spec_cfg_movements_heat }
 			if = {
 				limit = { has_modifier = spec_mania_movements }
 				remove_modifier = spec_mania_movements

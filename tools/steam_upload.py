@@ -23,10 +23,12 @@ import sys
 import time
 import uuid
 
+from game_path import BINARIES
+
 ROOT = Path(__file__).resolve().parents[1]
 STAGING = ROOT / "workshop/upload_staging"
 RECEIPTS = ROOT / "workshop/upload_receipts"
-DLL = Path("G:/SteamLibrary/steamapps/common/Victoria 3/binaries/steam_api64.dll")
+DLL = BINARIES / "steam_api64.dll"
 APP = 529340
 STABLE = 3831434383
 CMF_PARENT = 3385002128
@@ -37,6 +39,7 @@ CHANNELS = {
     "cmf": ("speculative_markets_cmf_compat", "Speculative Markets - CMF Compatibility", "compatibility/cmf/workshop_description.bbcode"),
     "morgenroete": ("speculative_markets_morgenroete", "Speculative Markets - Morgenroete Compatibility", "compatibility/morgenroete/workshop_description.bbcode"),
     "techres": ("speculative_markets_techres", "Speculative Markets - Tech & Res Compatibility", "compatibility/techres/workshop_description.bbcode"),
+    "bpm": ("speculative_markets_bpm_compat", "Speculative Markets - Better Politics Mod Compatibility", "compatibility/bpm/workshop_description.bbcode"),
 }
 U64, U32, I32, PTR = C.c_uint64, C.c_uint32, C.c_int32, C.c_void_p
 
@@ -128,9 +131,10 @@ def inspect_stage(channel):
             "files_sha256": hashes, "source_archive_sha256": item["source_archive_sha256"]}
 
 
-def description(channel):
+def description(channel, version):
     path = ROOT / CHANNELS[channel][2]
-    text = path.read_text(encoding="utf-8").strip()
+    # __VERSION__ becomes the staged version, so the listing always names what it ships
+    text = path.read_text(encoding="utf-8").strip().replace("__VERSION__", version)
     if re.search(r"__[A-Z][A-Z0-9_]*__", text):
         raise ValueError(f"Unresolved publication placeholder in {path}")
     raw = text.encode("utf-8")
@@ -140,7 +144,7 @@ def description(channel):
 
 
 def changelog(plan):
-    folder = {"stable": "workshop", "beta": "beta", "cmf": "compatibility/cmf", "morgenroete": "compatibility/morgenroete", "techres": "compatibility/techres"}[plan['channel']]
+    folder = {"stable": "workshop", "beta": "beta", "cmf": "compatibility/cmf", "morgenroete": "compatibility/morgenroete", "techres": "compatibility/techres", "bpm": "compatibility/bpm"}[plan['channel']]
     path = ROOT / folder / f"changelog_{plan['version']}.bbcode"
     text = path.read_text(encoding="utf-8").strip()
     if not text or "\0" in text or len(text.encode("utf-8")) >= 8000:
@@ -195,6 +199,9 @@ class Steam:
         self.ugcb("SetAllowCachedResponse", C.c_bool, [U64, U32])
         self.ugcb("SetReturnLongDescription", C.c_bool, [U64, C.c_bool])
         self.ugcb("SetReturnChildren", C.c_bool, [U64, C.c_bool])
+        self.ugcb("SetReturnAdditionalPreviews", C.c_bool, [U64, C.c_bool])
+        self.ugcb("GetQueryUGCNumAdditionalPreviews", U32, [U64, U32])
+        self.ugcb("GetQueryUGCAdditionalPreview", C.c_bool, [U64, U32, U32, C.c_char_p, U32, C.c_char_p, U32, C.POINTER(I32)])
         self.ugcb("SetLanguage", C.c_bool, [U64, C.c_char_p])
         self.ugcb("SendQueryUGCRequest", U64, [U64])
         self.ugcb("GetQueryUGCResult", C.c_bool, [U64, U32, C.POINTER(Details)])
@@ -206,6 +213,7 @@ class Steam:
             self.ugcb(name, C.c_bool, [U64, C.c_char_p])
         self.ugcb("SetItemVisibility", C.c_bool, [U64, I32])
         self.ugcb("SetItemTags", C.c_bool, [U64, C.POINTER(StringArray)])
+        self.ugcb("AddItemPreviewFile", C.c_bool, [U64, C.c_char_p, I32])
         self.ugcb("SubmitItemUpdate", U64, [U64, C.c_char_p])
         self.ugcb("GetItemUpdateProgress", I32, [U64, C.POINTER(U64), C.POINTER(U64)])
 
@@ -253,7 +261,8 @@ class Steam:
             raise RuntimeError("Invalid UGC query handle")
         try:
             for name, value in (("SetAllowCachedResponse", 0), ("SetReturnLongDescription", True),
-                                ("SetReturnChildren", True), ("SetLanguage", b"english")):
+                                ("SetReturnChildren", True), ("SetReturnAdditionalPreviews", True),
+                                ("SetLanguage", b"english")):
                 if not self.ugc_call(name, handle, value):
                     raise RuntimeError(f"{name} failed")
             result = self.wait(self.ugc_call("SendQueryUGCRequest", handle), QueryResult, 3401)
@@ -269,16 +278,23 @@ class Steam:
             children = (U64 * details.children)()
             if details.children and not self.ugc_call("GetQueryUGCChildren", handle, 0, children, details.children):
                 raise RuntimeError("Failed to retrieve required Workshop item IDs")
+            gallery = []
+            for k in range(self.ugc_call("GetQueryUGCNumAdditionalPreviews", handle, 0)):
+                url, name, kind = C.create_string_buffer(1024), C.create_string_buffer(1024), I32()
+                if self.ugc_call("GetQueryUGCAdditionalPreview", handle, 0, k, url, 1024, name, 1024, C.byref(kind)):
+                    gallery.append({"name": name.value.decode("utf-8", "replace"), "type": kind.value,
+                                    "url": url.value.decode("utf-8", "replace")})
             return {"item_id": item, "consumer_app": details.consumer_app, "creator_app": details.creator_app,
                     "owned_by_current_user": True, "title": details.title.decode("utf-8"),
                     "visibility": details.visibility, "file_size": details.file_size,
                     "preview_size": details.preview_size, "updated": details.updated,
                     "description_sha256": sha(bytes(details.description)),
-                    "tags": details.tags.decode("utf-8"), "children": details.children, "child_ids": list(children)}
+                    "tags": details.tags.decode("utf-8"), "children": details.children, "child_ids": list(children),
+                    "gallery": gallery}
         finally:
             self.ugc_call("ReleaseQueryUGCRequest", handle)
 
-    def submit(self, item, plan, text, visibility, content=True):
+    def submit(self, item, plan, text, visibility, content=True, preview=None, gallery=()):
         handle = self.ugc_call("StartItemUpdate", APP, item)
         if handle in (0, INVALID):
             raise RuntimeError("Invalid UGC update handle")
@@ -287,6 +303,11 @@ class Steam:
         if content:
             values += [("SetItemContent", plan["folder"].encode("utf-8")),
                        ("SetItemPreview", str(Path(plan["folder"]) / "thumbnail.png").encode("utf-8"))]
+        elif preview:  # the listing's picture alone; the published content stays as it is
+            values += [("SetItemPreview", str(preview).encode("utf-8"))]
+        for image in gallery:  # appended to the listing's gallery (EItemPreviewType 0, an image file)
+            if not self.ugc_call("AddItemPreviewFile", handle, str(image).encode("utf-8"), 0):
+                raise RuntimeError(f"Steam rejected gallery image {image}; nothing submitted")
         for name, value in values:
             if not self.ugc_call(name, handle, value):
                 raise RuntimeError(f"Steam rejected {name}; nothing submitted")
@@ -314,10 +335,25 @@ def main(argv=None):
     parser.add_argument("--execute", action="store_true", help="Explicitly perform a reviewed create/update")
     parser.add_argument("--public", action="store_true", help="Publish update publicly; otherwise keep private")
     parser.add_argument("--description-only", action="store_true", help="Update listing metadata without replacing content or preview")
-    parser.add_argument("--note", type=Path, help="Change note file for a --description-only update")
+    parser.add_argument("--note", type=Path, help="Change note file for a --description-only or --preview update")
+    parser.add_argument("--preview", type=Path, help="Replace only the listing's preview image with this PNG; content is not uploaded")
+    parser.add_argument("--gallery", type=Path, nargs="+", default=[], help="Add these images to the listing's gallery; content is not uploaded")
     args = parser.parse_args(argv)
     if args.description_only and args.command != "update":
         parser.error("--description-only requires update")
+    if args.preview:
+        if args.command != "update" or args.description_only:
+            parser.error("--preview requires update, without --description-only")
+        args.preview = args.preview.resolve()
+        if not (16 <= args.preview.stat().st_size < 1048576):
+            parser.error("Preview must be between 16 bytes and 1 MiB")
+    if args.gallery:
+        if args.command != "update" or args.description_only or args.preview:
+            parser.error("--gallery requires update, without --description-only or --preview")
+        args.gallery = [g.resolve() for g in args.gallery]
+        for g in args.gallery:
+            if g.suffix.lower() not in (".jpg", ".jpeg", ".png", ".gif") or not (16 <= g.stat().st_size < 1048576):
+                parser.error(f"Gallery image must be jpg/png/gif between 16 bytes and 1 MiB: {g}")
     steam = None
     try:
         plan = inspect_stage(args.channel)
@@ -327,8 +363,12 @@ def main(argv=None):
         summary = {k: v for k, v in plan.items() if k != "files_sha256"}
         summary.update(command=args.command, item_id=item, execute=args.execute, visibility=0 if args.public else 2)
         summary["description_only"] = args.description_only
+        if args.preview:
+            summary.update(preview_only=str(args.preview), preview_sha256=sha(args.preview.read_bytes()), preview_size=args.preview.stat().st_size)
+        if args.gallery:
+            summary["gallery_add"] = [{"file": str(g), "sha256": sha(g.read_bytes()), "size": g.stat().st_size} for g in args.gallery]
         if args.command in ("plan", "update"):
-            body, body_hash = description(args.channel)
+            body, body_hash = description(args.channel, plan["version"])
             summary["description_sha256"] = body_hash
         emit(summary)
         if args.command == "plan" or args.command in ("create", "update") and not args.execute:
@@ -388,10 +428,20 @@ def main(argv=None):
             submit_plan["note"] = args.note.read_text(encoding="utf-8").strip()
         receipt("update_intent", args.channel, {"item_id": item, "before": before, "plan": submit_plan,
                 "description": body, "description_sha256": body_hash, "visibility": 0 if args.public else 2,
-                "description_only": args.description_only})
-        result = steam.submit(item, submit_plan, body, 0 if args.public else 2, content=not args.description_only)
+                "description_only": args.description_only,
+                **({"preview_only": summary["preview_only"], "preview_sha256": summary["preview_sha256"]} if args.preview else {}),
+                **({"gallery_add": summary["gallery_add"]} if args.gallery else {})})
+        result = steam.submit(item, submit_plan, body, 0 if args.public else 2,
+                              content=not (args.description_only or args.preview or args.gallery), preview=args.preview,
+                              gallery=args.gallery)
         receipt("update_result", args.channel, result)
         after = steam.query(item)
+        if args.gallery and len(after["gallery"]) < len(before["gallery"]) + len(args.gallery):
+            receipt("update_observed_mismatch", args.channel, after)
+            raise RuntimeError("Gallery did not grow by the images sent; inspect receipt before retry")
+        if args.preview and after["preview_size"] != summary["preview_size"]:
+            receipt("update_observed_mismatch", args.channel, after)
+            raise RuntimeError("Post-upload preview size does not match the file sent; inspect receipt before retry")
         if after["title"] != plan["title"] or after["description_sha256"] != body_hash or after["visibility"] != (0 if args.public else 2):
             receipt("update_observed_mismatch", args.channel, after)
             raise RuntimeError("Post-upload title/description/visibility do not match; inspect receipt before retry")

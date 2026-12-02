@@ -72,7 +72,7 @@ spec_story.1 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_story_cd value = yes days = 730 }
+		set_variable = { name = spec_story_cd value = yes days = spec_cfg_stories_story_gap }
 		remove_variable = spec_story_crash
 	}
 
@@ -198,7 +198,7 @@ spec_story.2 = {
 		var:spec_conf >= 60
 		trigger_if = {
 			limit = { has_variable = spec_top1_v }
-			var:spec_top1_v >= 3
+			var:spec_top1_v >= 2.7
 		}
 		trigger_else = {
 			always = no
@@ -207,7 +207,7 @@ spec_story.2 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_story_cd value = yes days = 730 }
+		set_variable = { name = spec_story_cd value = yes days = spec_cfg_stories_story_gap }
 		if = {
 			limit = { has_variable = spec_top1 }
 			set_variable = { name = spec_story_good value = var:spec_top1 }
@@ -335,7 +335,7 @@ spec_story.3 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_story_cd value = yes days = 730 }
+		set_variable = { name = spec_story_cd value = yes days = spec_cfg_stories_story_gap }
 	}
 
 	option = {
@@ -465,7 +465,7 @@ spec_story.4 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_story_cd value = yes days = 730 }
+		set_variable = { name = spec_story_cd value = yes days = spec_cfg_stories_story_gap }
 		remove_variable = spec_story_foreign
 	}
 
@@ -556,7 +556,7 @@ spec_story.5 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_story_cd value = yes days = 730 }
+		set_variable = { name = spec_story_cd value = yes days = spec_cfg_stories_story_gap }
 	}
 
 	option = {
@@ -640,7 +640,7 @@ spec_story.6 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_story_cd value = yes days = 730 }
+		set_variable = { name = spec_story_cd value = yes days = spec_cfg_stories_story_gap }
 	}
 
 	option = {
@@ -754,12 +754,12 @@ spec_story.7 = {
 	trigger = {
 		spec_story_quiet = yes
 		has_variable = spec_mania
-		var:spec_conf >= 80
+		var:spec_conf >= spec_cfg_mania
 		NOT = { has_variable = spec_panic }
 	}
 
 	immediate = {
-		set_variable = { name = spec_story_cd value = yes days = 730 }
+		set_variable = { name = spec_story_cd value = yes days = spec_cfg_stories_story_gap }
 		if = {
 			limit = { has_variable = spec_top1 }
 			set_variable = { name = spec_story_good value = var:spec_top1 }
@@ -880,14 +880,14 @@ spec_story.8 = {
 		var:spec_conf >= 60
 		trigger_if = {
 			limit = { has_variable = spec_top1_v }
-			var:spec_top1_v >= 3
+			var:spec_top1_v >= 2.7
 		}
 		trigger_else = {
 			always = no
 		}
 		trigger_if = {
 			limit = { has_variable = spec_exposure }
-			var:spec_exposure >= 10
+			var:spec_exposure >= spec_cfg_stories_warn_exposure
 		}
 		trigger_else = {
 			always = no
@@ -896,7 +896,7 @@ spec_story.8 = {
 	}
 
 	immediate = {
-		set_variable = { name = spec_story_cd value = yes days = 730 }
+		set_variable = { name = spec_story_cd value = yes days = spec_cfg_stories_story_gap }
 		if = {
 			limit = { has_variable = spec_top1 }
 			set_variable = { name = spec_story_good value = var:spec_top1 }

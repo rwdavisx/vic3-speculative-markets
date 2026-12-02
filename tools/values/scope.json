@@ -1,0 +1,1278 @@
+{
+ "AI_LOOSE": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_ai_loose"
+ },
+ "AI_PLEDGE_DEBT": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_ai_pledge_debt"
+ },
+ "AI_PLEDGE_LEAVE": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_ai_pledge_leave"
+ },
+ "AI_RELIEF_CHANCE": {
+  "kind": "outside",
+  "why": "Relief Works are not modelled"
+ },
+ "BAND_RATE_STEP": {
+  "kind": "outside",
+  "why": "loan interest by confidence tier: no interest rates in the growth model"
+ },
+ "BAND_TRADE_STEP": {
+  "kind": "outside",
+  "why": "trade volume by confidence tier: no trade in the growth model"
+ },
+ "BC_BELL_TRUST": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_CAP": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_COTY_PRESTIGE": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_COTY_TRUST": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_DIVIDEND": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_FALL_CONF": {
+  "kind": "outside",
+  "why": "Blue Chips need companies"
+ },
+ "BC_FALL_TRUST": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_FRAGILE": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_INDEX": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_PROP_GDP": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_PROP_MONTHS": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_PULL": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_RATTLE_DAYS": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_SHARES": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BC_SHELTER": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "BLUE_BONUS": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "BLUE_LOSE": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "BLUE_MONTHS": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "BLUE_PROSPER": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "CENTRE_MONTHS": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "CENTRE_STEP": {
+  "kind": "outside",
+  "why": "prestige from a Financial Centre place: no prestige in the simulator"
+ },
+ "CENTRE_TRUST_FX": {
+  "kind": "outside",
+  "why": "trust's modifiers other than those the simulator adds (TRUST_ALLOC_STEP, TRUST_IND_DISTRUST): loan interest and minting are not in its growth model"
+ },
+ "COMPANY_BUST": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "CYCLE_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "DEBT_MAX": {
+  "kind": "deep",
+  "why": "moves the simulator in the deep runs (inventory.py deep)"
+ },
+ "DEPRESSION_MAX": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_depression_max"
+ },
+ "DEPTH_MAX": {
+  "kind": "logged",
+  "why": "market depth: replayed"
+ },
+ "EXCH_BRAKE_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "EXCH_CAP_PER": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_CHARTER_COST": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_charter_cost_and_lock"
+ },
+ "EXCH_CHARTER_LOCK": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_charter_cost_and_lock"
+ },
+ "EXCH_COST_SCALE": {
+  "kind": "outside",
+  "why": "specialities are not modelled"
+ },
+ "EXCH_CO_CAP": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_CO_STEP": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_CO_STRENGTH": {
+  "kind": "outside",
+  "why": "Company Strength needs companies"
+ },
+ "EXCH_EARN_CO": {
+  "kind": "outside",
+  "why": "earning a charter needs companies"
+ },
+ "EXCH_EARN_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "EXCH_EARN_PROSPER": {
+  "kind": "outside",
+  "why": "earning a charter needs companies"
+ },
+ "EXCH_EARN_SOUND": {
+  "kind": "outside",
+  "why": "earning a charter: AI charters are not modelled"
+ },
+ "EXCH_EARN_TC": {
+  "kind": "outside",
+  "why": "earning a charter needs Trade Centers and companies the simulator has not got"
+ },
+ "EXCH_ECON": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_FD_CAP": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_FD_STEP": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_FLIGHT": {
+  "kind": "logged",
+  "why": "capital flight by Standing: the replayed foreign hits carry the logged country's flight (engine.inputs)"
+ },
+ "EXCH_HOLD": {
+  "kind": "fixed",
+  "why": "Standing (engine.exchange_month)"
+ },
+ "EXCH_HYPE": {
+  "kind": "fixed",
+  "why": "Standing (engine.exchange_month)"
+ },
+ "EXCH_ISSUE_EXPO": {
+  "kind": "outside",
+  "why": "Great Issues: not modelled"
+ },
+ "EXCH_ISSUE_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "EXCH_ISSUE_SCORE": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_ISSUE_TRUST": {
+  "kind": "outside",
+  "why": "Great Issues: not modelled"
+ },
+ "EXCH_KNOWN_CREDIT": {
+  "kind": "deep",
+  "why": "moves the simulator in the deep runs (inventory.py deep)"
+ },
+ "EXCH_KNOWN_HYPE": {
+  "kind": "deep",
+  "why": "moves the simulator in the deep runs (inventory.py deep)"
+ },
+ "EXCH_KNOWN_LOSS": {
+  "kind": "deep",
+  "why": "moves the simulator in the deep runs (inventory.py deep)"
+ },
+ "EXCH_LINK_IND": {
+  "kind": "outside",
+  "why": "Industrialists' political strength: 0 as shipped, and no politics in the simulator"
+ },
+ "EXCH_LINK_PROSPER": {
+  "kind": "outside",
+  "why": "Market Mood from the Share Market's tally needs companies"
+ },
+ "EXCH_NAMES_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "EXCH_NAME_FX": {
+  "kind": "outside",
+  "why": "specialities are not modelled"
+ },
+ "EXCH_NATIONAL": {
+  "kind": "fixed",
+  "why": "Standing (engine.exchange_month)"
+ },
+ "EXCH_PLEDGE_BREAK": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_exch_pledge_break"
+ },
+ "EXCH_PLEDGE_DEBT": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_exch_pledge_debt"
+ },
+ "EXCH_PLEDGE_FLIGHT": {
+  "kind": "logged",
+  "why": "capital flight while pledged: in the replayed foreign hits"
+ },
+ "EXCH_PLEDGE_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "EXCH_PRESTIGE": {
+  "kind": "outside",
+  "why": "prestige: no prestige in the simulator"
+ },
+ "EXCH_PURSUE_COST": {
+  "kind": "outside",
+  "why": "specialities are not modelled"
+ },
+ "EXCH_PURSUE_FX": {
+  "kind": "outside",
+  "why": "specialities are not modelled"
+ },
+ "EXCH_PURSUE_LOCK": {
+  "kind": "outside",
+  "why": "specialities are not modelled"
+ },
+ "EXCH_PURSUE_MONTHS": {
+  "kind": "outside",
+  "why": "specialities are not modelled"
+ },
+ "EXCH_RANK": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_REACH": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_REG_HOLD": {
+  "kind": "fixed",
+  "why": "Standing (engine.exchange_month)"
+ },
+ "EXCH_REG_NATIONAL": {
+  "kind": "fixed",
+  "why": "Standing (engine.exchange_month)"
+ },
+ "EXCH_RIVAL_BITTER": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "EXCH_RIVAL_FLIGHT": {
+  "kind": "outside",
+  "why": "capital flight between rival Exchanges (rivals)"
+ },
+ "EXCH_RIVAL_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "EXCH_SEAT_MARGIN": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_SIZE_ROOT": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_SIZE_X": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_SMOOTH": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_TECHS": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_WEALTH": {
+  "kind": "logged",
+  "why": "part of the Exchange score; the simulator takes each country's score from the 1.3.1 game log (fit.py --exchange) and applies its own trust"
+ },
+ "EXCH_WORLD_FX": {
+  "kind": "outside",
+  "why": "a World Centre's influence: no diplomacy in the simulator"
+ },
+ "EXCH_WORLD_PLACES": {
+  "kind": "fixed",
+  "why": "Standing (engine.exchange_month)"
+ },
+ "EXCH_WORLD_SHELTER": {
+  "kind": "logged",
+  "why": "a World Centre's shelter from foreign panics: in the replayed foreign hits"
+ },
+ "EXP_MULT_MAX": {
+  "kind": "deep",
+  "why": "moves the simulator in the deep runs (inventory.py deep)"
+ },
+ "INTEREST_THROUGHPUT": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "LD_WORLD": {
+  "kind": "outside",
+  "why": "the depression events' choices"
+ },
+ "LEV_LAND_LOST": {
+  "kind": "outside",
+  "why": "losing land: the simulator has no territory"
+ },
+ "LEV_RELIEF_MONTHS": {
+  "kind": "outside",
+  "why": "losing land: the simulator has no territory"
+ },
+ "OVER_PER": {
+  "kind": "fixed",
+  "why": "with the supply built taken as the input over_end (engine.inputs)"
+ },
+ "OWNED_FROM": {
+  "kind": "logged",
+  "why": "contagion through ownership: in the replayed foreign hits"
+ },
+ "OWNED_FULL": {
+  "kind": "logged",
+  "why": "contagion through ownership: in the replayed foreign hits"
+ },
+ "PANIC_RELIEF": {
+  "kind": "fixed",
+  "why": "read from the mod (engine.PANIC_RELIEF)"
+ },
+ "PANIC_TAX": {
+  "kind": "fixed",
+  "why": "read from the mod (engine.PANIC_TAX)"
+ },
+ "REACH": {
+  "kind": "logged",
+  "why": "how far a panic spreads: in the replayed foreign hits"
+ },
+ "REACH_MINOR": {
+  "kind": "logged",
+  "why": "how far a panic spreads: in the replayed foreign hits"
+ },
+ "RESCUE_SCALE": {
+  "kind": "deep",
+  "why": "moves the simulator in the deep runs (inventory.py deep)"
+ },
+ "RIVAL_LURE_SHARE": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "RIVAL_RAID_CAP": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "RIVAL_RAID_GDP": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "RIVAL_RAID_HIT": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "RIVAL_STAKE": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "SECOND_CHANCE": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_second_chance"
+ },
+ "SPREAD_MIN": {
+  "kind": "logged",
+  "why": "joining the Long Depression: the simulator draws each country's tie (ld_join, fitted)"
+ },
+ "STEADY_MAX": {
+  "kind": "logged",
+  "why": "steadiness: replayed"
+ },
+ "TRUST_IND_DISTRUST": {
+  "kind": "logged",
+  "why": "Industrialists' approval: the simulator replays the logged Business Mood, which carries it"
+ },
+ "TRUST_PRESTIGE": {
+  "kind": "outside",
+  "why": "prestige: no prestige in the simulator"
+ },
+ "WORLD_DRIFT": {
+  "kind": "outside",
+  "why": "the world recovery gauge: the simulator draws each phase's length (ld_months, fitted)"
+ },
+ "bluechips.CALM": {
+  "kind": "outside",
+  "why": "Blue Chips need named companies and their prosperity, which the simulator has no model of"
+ },
+ "bluechips.LOG": {
+  "kind": "derived",
+  "why": "worked out in the generators: \"--log\" in __import__(\"sys\").argv"
+ },
+ "centres.AI_CROWD": {
+  "kind": "outside",
+  "why": "the AI's choice of speciality: specialities are not modelled"
+ },
+ "centres.AI_SWITCH": {
+  "kind": "outside",
+  "why": "the AI's choice of speciality: specialities are not modelled"
+ },
+ "centres.APPROVAL_COST": {
+  "kind": "outside",
+  "why": "specialities are not modelled"
+ },
+ "centres.BRAKE": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "centres.BUTTONS": {
+  "kind": "derived",
+  "why": "worked out in the generators: PLEDGE_ON or NAMES_ON or RIVAL_ON"
+ },
+ "centres.CAUGHT_CUT": {
+  "kind": "fixed",
+  "why": "caught panics (engine.caught)"
+ },
+ "centres.CHARTER_ROOM": {
+  "kind": "outside",
+  "why": "the AI's charter choice: AI charters are not modelled, a player bot's are (player_finance_orders)"
+ },
+ "centres.EARN": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "centres.NAMES_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "centres.NAME_FX": {
+  "kind": "outside",
+  "why": "specialities are not modelled"
+ },
+ "centres.PLEDGE_BROKEN_MONTHS": {
+  "kind": "outside",
+  "why": "the Broken Pledge modifier's length: one break in all logged games"
+ },
+ "centres.PLEDGE_LOG": {
+  "kind": "derived",
+  "why": "worked out in the generators: \"--log\" in __import__(\"sys\").argv"
+ },
+ "centres.PLEDGE_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "centres.PURSUE_BASE": {
+  "kind": "outside",
+  "why": "specialities are not modelled"
+ },
+ "centres.PURSUE_FX": {
+  "kind": "outside",
+  "why": "specialities are not modelled"
+ },
+ "centres.RIVAL_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "centres.SHOWN": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "centres.SQ_STEPS": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "centres.TIE_EDGE": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "charts.CHART_MIN": {
+  "kind": "display",
+  "why": "the Finance tab's charts"
+ },
+ "charts.TOP_N": {
+  "kind": "display",
+  "why": "the Finance tab's charts"
+ },
+ "companies.BUST_DAYS": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "companies.FD_BANDS": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "companies.FD_MANIA": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "companies.FD_PANIC": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "companies.PANIC_COMPANY": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "companies.SWEEP": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "companies.TIE_PER_TECH": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "companies.UNWIND": {
+  "kind": "outside",
+  "why": "companies and their buildings: the simulator has no buildings or companies, only GDP and pool income"
+ },
+ "credit_ai.IG_APPROVAL": {
+  "kind": "outside",
+  "why": "interest group approval of the credit policy: no politics"
+ },
+ "credit_ai.PREFS": {
+  "kind": "fixed",
+  "why": "the observed governments' lean read it (engine.finances hard-coded +1 and -1)"
+ },
+ "credit_ai.RESCUE_CHANCE": {
+  "kind": "derived",
+  "why": "from RESCUE_CHANCE and RESCUE_SCALE"
+ },
+ "cycle.BB_FULL": {
+  "kind": "fixed",
+  "why": "boom building by industry (engine.feedback)"
+ },
+ "cycle.BURN_LEVEL": {
+  "kind": "outside",
+  "why": "which states a boom's end hits: no states"
+ },
+ "cycle.OVER_SHOWN": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "depression.EVENT_CHANCE": {
+  "kind": "outside",
+  "why": "the depression events"
+ },
+ "depression.EVENT_GAP": {
+  "kind": "outside",
+  "why": "the depression events"
+ },
+ "depression.IG_MODS": {
+  "kind": "outside",
+  "why": "interest group modifiers: no politics"
+ },
+ "depression.MAX_PER_GAME": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_max_per_game"
+ },
+ "depression.MODS": {
+  "kind": "fixed",
+  "why": "the phases' investment and construction (engine.feedback); their trade, loan interest and district pay stay outside"
+ },
+ "depression.OWN_DRIFT": {
+  "kind": "outside",
+  "why": "a country's own recovery gauge: phase lengths are drawn"
+ },
+ "depression.TARIFF_HIT": {
+  "kind": "outside",
+  "why": "the depression events' tariffs"
+ },
+ "depression.WORLD": {
+  "kind": "derived",
+  "why": "from LD_WORLD"
+ },
+ "diplomacy.FLIGHT_FROM": {
+  "kind": "logged",
+  "why": "capital flight's gate: in the replayed foreign hits"
+ },
+ "diplomacy.FLIGHT_GAIN": {
+  "kind": "logged",
+  "why": "capital flight: in the replayed foreign hits"
+ },
+ "diplomacy.PLAY_TURMOIL": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.SOURCES": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "diplomacy.WAR_ALL_MAX": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.WAR_ALL_MIN": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.WAR_BASE": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.WAR_END": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.WAR_GDP_FREE": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.WAR_GRACE_MONTHS": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.WAR_RISK_ARMY": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.WAR_RISK_NAVY": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.WAR_ROWS": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.WAR_SLOTS": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "diplomacy.WAR_STAKES_FULL": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "diplomacy.WAR_STAKES_MIN": {
+  "kind": "logged",
+  "why": "wars and plays: the simulator replays each followed country's logged war and play turmoil"
+ },
+ "economy.BROKE_COST": {
+  "kind": "logged",
+  "why": "nearly bankrupt: in the replayed turmoil"
+ },
+ "economy.BROKE_WEEKS": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_broke_weeks"
+ },
+ "economy.BUSINESS": {
+  "kind": "logged",
+  "why": "Business Mood: the simulator replays each followed country's logged Industrialist approval"
+ },
+ "economy.DEFAULT_COST": {
+  "kind": "logged",
+  "why": "default: the simulator replays the logged turmoil, defaults included"
+ },
+ "economy.DEFAULT_FROM": {
+  "kind": "display",
+  "why": "Default Risk's warning line"
+ },
+ "economy.PLAYS": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "economy.REVOLUTION_COST": {
+  "kind": "logged",
+  "why": "revolutions: in the replayed turmoil"
+ },
+ "exposure.SHOWN": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "generate.BAND_INVEST": {
+  "kind": "derived",
+  "why": "from BAND_INVEST_STEP"
+ },
+ "generate.BAND_RATE": {
+  "kind": "derived",
+  "why": "from BAND_RATE_STEP"
+ },
+ "generate.BAND_TRADE": {
+  "kind": "derived",
+  "why": "from BAND_TRADE_STEP"
+ },
+ "generate.CAUGHT_DAYS": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_caught_days_and_from"
+ },
+ "generate.CAUGHT_FROM": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_caught_days_and_from"
+ },
+ "generate.EVENT_MODIFIERS": {
+  "kind": "outside",
+  "why": "the events' interest group modifiers: no politics"
+ },
+ "generate.FLIGHT_BASE": {
+  "kind": "logged",
+  "why": "capital flight: in the replayed foreign hits"
+ },
+ "generate.FLIGHT_TECHS": {
+  "kind": "logged",
+  "why": "capital flight: in the replayed foreign hits"
+ },
+ "generate.GLUT_HYPE": {
+  "kind": "deep",
+  "why": "moves the simulator in the deep runs (inventory.py deep)"
+ },
+ "generate.HYPE_MIN": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_hype_min"
+ },
+ "generate.IMPACT": {
+  "kind": "fixed",
+  "why": "the Market Impact rule (input impact)"
+ },
+ "generate.LINKS": {
+  "kind": "logged",
+  "why": "panic contagion between tied countries: the replayed foreign hits carry it"
+ },
+ "generate.MANIA_AI": {
+  "kind": "derived",
+  "why": "from the MANIA_AI_* settings"
+ },
+ "generate.MANIA_TAX": {
+  "kind": "fixed",
+  "why": "the Mania levy's money to the treasury (engine took only its confidence)"
+ },
+ "generate.PANIC_APPROVAL": {
+  "kind": "logged",
+  "why": "approval in a panic: the simulator replays the logged Business Mood"
+ },
+ "generate.PANIC_NEAR": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "generate.PANIC_RADICALS": {
+  "kind": "outside",
+  "why": "radicals: no population in the simulator"
+ },
+ "generate.RESCUE_MONTHS_PRIVATE": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_rescue_months_private"
+ },
+ "generate.RESCUE_SCALE": {
+  "kind": "fixed",
+  "why": "read from the mod (engine.rescue_cost)"
+ },
+ "generate.STANCES": {
+  "kind": "derived",
+  "why": "the three credit policies' names and codes"
+ },
+ "generate.TOAST_SHARE": {
+  "kind": "derived",
+  "why": "worked out in the generators: centres.MAIN_SHARE"
+ },
+ "generate.TRADE_RELIANCE": {
+  "kind": "logged",
+  "why": "contagion through trade: in the replayed foreign hits"
+ },
+ "generate.UNSTANDARD": {
+  "kind": "logged",
+  "why": "foreign losses without Currency Standards: in the replayed foreign hits"
+ },
+ "ig_stances.DEAL": {
+  "kind": "outside",
+  "why": "interest group stances on goods: the simulator has no interest groups beyond the governing ones' credit preferences"
+ },
+ "ig_stances.DISLIKE_CHANCE": {
+  "kind": "outside",
+  "why": "interest group stances on goods: the simulator has no interest groups beyond the governing ones' credit preferences"
+ },
+ "ig_stances.DROP": {
+  "kind": "outside",
+  "why": "interest group stances on goods: the simulator has no interest groups beyond the governing ones' credit preferences"
+ },
+ "ig_stances.EAGER": {
+  "kind": "outside",
+  "why": "interest group stances on goods: the simulator has no interest groups beyond the governing ones' credit preferences"
+ },
+ "ig_stances.FAVORED": {
+  "kind": "outside",
+  "why": "interest group stances on goods: the simulator has no interest groups beyond the governing ones' credit preferences"
+ },
+ "ig_stances.MODS": {
+  "kind": "outside",
+  "why": "interest group stances on goods: the simulator has no interest groups beyond the governing ones' credit preferences"
+ },
+ "ig_stances.POOLS": {
+  "kind": "outside",
+  "why": "interest group stances on goods: the simulator has no interest groups beyond the governing ones' credit preferences"
+ },
+ "ig_stances.REROLL_CHANCE": {
+  "kind": "outside",
+  "why": "interest group stances on goods: the simulator has no interest groups beyond the governing ones' credit preferences"
+ },
+ "interest_board.MOVE_MIN": {
+  "kind": "display",
+  "why": "the goods board's arrows"
+ },
+ "journal.CONVERT_DEBT": {
+  "kind": "deep",
+  "why": "moves the simulator in the deep runs (inventory.py deep)"
+ },
+ "journal.CONVERT_RATE": {
+  "kind": "outside",
+  "why": "loan interest: not in the growth model"
+ },
+ "journal.CONVERT_YEARS": {
+  "kind": "outside",
+  "why": "a conversion's length only times its loan interest cut and the landowners' modifier: no interest or politics in the simulator"
+ },
+ "journal.EXCESS_MAX": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "journal.GLIDE": {
+  "kind": "derived",
+  "why": "worked out in the generators: mt.GLIDE"
+ },
+ "journal.IG_MODIFIERS": {
+  "kind": "outside",
+  "why": "interest group modifiers: no politics"
+ },
+ "journal.INQUIRY_AUTHORITY": {
+  "kind": "outside",
+  "why": "Authority while an inquiry sits: the simulator's Authority is a drawn input"
+ },
+ "journal.LOG": {
+  "kind": "derived",
+  "why": "worked out in the generators: \"--log\" in __import__(\"sys\").argv"
+ },
+ "journal.REFORM_AI": {
+  "kind": "derived",
+  "why": "from the REFORM_AI_* settings"
+ },
+ "journal.RELIEF_MONTHS": {
+  "kind": "outside",
+  "why": "Relief Works: the AI's relief is not modelled (AI_RELIEF_CHANCE)"
+ },
+ "journal.SOUND_PRESTIGE": {
+  "kind": "outside",
+  "why": "prestige: no prestige in the simulator"
+ },
+ "journal.STAGES": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "journal.SUSPEND_LEGIT": {
+  "kind": "outside",
+  "why": "legitimacy: no politics"
+ },
+ "journal.SUSPEND_YEARS": {
+  "kind": "outside",
+  "why": "legitimacy: no politics"
+ },
+ "leverage.AI_LIMIT": {
+  "kind": "derived",
+  "why": "from AI_LEV_LIMIT and AI_LEV_SCALE"
+ },
+ "leverage.FEVER": {
+  "kind": "derived",
+  "why": "from AI_FEVER and AI_FEVER_SCALE"
+ },
+ "leverage.HELD_MAX": {
+  "kind": "derived",
+  "why": "from LEV_RUIN"
+ },
+ "leverage.LADDER_STEPS": {
+  "kind": "derived",
+  "why": "from LEV_LADDER"
+ },
+ "leverage.POINT_SCALE": {
+  "kind": "derived",
+  "why": "from LEV_CRUNCH_THROUGHPUT"
+ },
+ "leverage.RECORD": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "leverage.SMOOTH": {
+  "kind": "derived",
+  "why": "worked out in the generators: bool(ON and (TP_FULL or INV_FULL))"
+ },
+ "levers.COOL_MONTHS": {
+  "kind": "outside",
+  "why": "Great Issues: not modelled"
+ },
+ "levers.GRACE_DAYS": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_wait_months_and_grace_days"
+ },
+ "levers.ISSUE_AI_CONF": {
+  "kind": "outside",
+  "why": "Great Issues: not modelled"
+ },
+ "levers.ISSUE_MONTHS": {
+  "kind": "outside",
+  "why": "Great Issues: not modelled"
+ },
+ "levers.ISSUE_ON": {
+  "kind": "switch",
+  "why": "a feature switch; the simulator assumes it as shipped"
+ },
+ "levers.ISSUE_WORD": {
+  "kind": "outside",
+  "why": "Great Issues: not modelled"
+ },
+ "levers.MODIFIERS": {
+  "kind": "derived",
+  "why": "the levers' modifiers, from LEVER_THROUGHPUT"
+ },
+ "levers.WAIT_MONTHS": {
+  "kind": "tested",
+  "why": "tests/test_inventory_reach.py::test_wait_months_and_grace_days"
+ },
+ "market_news.LINES": {
+  "kind": "display",
+  "why": "the market news bulletins"
+ },
+ "market_news.SLOTS": {
+  "kind": "display",
+  "why": "the market news bulletins"
+ },
+ "market_tab.GLIDE": {
+  "kind": "display",
+  "why": "the Finance tab"
+ },
+ "market_tab.HISTORY": {
+  "kind": "display",
+  "why": "the Finance tab"
+ },
+ "market_tab.NEAR_PEAK": {
+  "kind": "display",
+  "why": "the Finance tab"
+ },
+ "monetary.GOLD_LOAN": {
+  "kind": "outside",
+  "why": "loan interest: not in the growth model"
+ },
+ "movements.HEAT": {
+  "kind": "outside",
+  "why": "political movements: no politics in the simulator"
+ },
+ "movements.HEAT_BASE": {
+  "kind": "outside",
+  "why": "political movements: no politics in the simulator"
+ },
+ "movements.MANIA": {
+  "kind": "outside",
+  "why": "political movements: no politics in the simulator"
+ },
+ "movements.PANIC": {
+  "kind": "outside",
+  "why": "political movements: no politics in the simulator"
+ },
+ "power_bloc.SHARE": {
+  "kind": "outside",
+  "why": "power blocs: the 1.3.1 log has no member with a bloc limit, and the simulator has no blocs"
+ },
+ "power_bloc.SHELTER": {
+  "kind": "outside",
+  "why": "power blocs: the 1.3.1 log has no member with a bloc limit, and the simulator has no blocs"
+ },
+ "rivals.AI_CAP": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.AI_CUT": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.AI_EVERY": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.AI_LATE": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.AI_NEAR": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.AI_PICK_CHANCE": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.AI_REACH": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.AI_RESERVE": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.BIG_X": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.CALM_GAIN": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.CALM_STAND": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.CAMPS": {
+  "kind": "derived",
+  "why": "worked out in the generators: {\"raid\": RAID_MONTHS, \"lure\": LURE_MONTHS, \"shore\": SHORE_MONTHS}"
+ },
+ "rivals.CD_DAYS": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.CONTESTS": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.COUNTER_GDP": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.DECISIVE": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.DRAW": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.EVEN": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.EV_GAP": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.INTEREST_TIER": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.INVOLVE_MONTH": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.INVOLVE_START": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.KEEP_DAYS": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.LOG": {
+  "kind": "derived",
+  "why": "worked out in the generators: \"--log\" in __import__(\"sys\").argv"
+ },
+ "rivals.LURE_SHARE": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.MONTHS": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.PRESS_EXPOSE": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.PRESS_EXPOSE_BY": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.PRESS_INFL": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.PRESS_MONTHS": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.PRESS_REL": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.PRESS_TRUST": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.PUSH": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.PUSHES": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.RAID_FAIL": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.RAID_FAIL_MORE": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.RAID_HIT": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.RAID_MONTHS": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.RAMPS": {
+  "kind": "derived",
+  "why": "worked out in the generators: {\"raid\": RAID_MONTHS, \"lure\": LURE_MONTHS, \"press\": PRESS_MONTHS}"
+ },
+ "rivals.REACH": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.REL_DRIFT": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.REL_HIT": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.ROUND": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.SHORE_CD": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.SHORE_MONTHS": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.SLOTS": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.THIN": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.UPKEEP": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "rivals.WIN_X": {
+  "kind": "outside",
+  "why": "Exchange rivalries (contests, raids, lures, press) are player and AI duels between named countries; the simulator steps one economy against a replayed world"
+ },
+ "sectors.CHART_NAMED_SECTORS": {
+  "kind": "display",
+  "why": "shown or laid out, nothing played"
+ },
+ "stories.CRASH_SEEN": {
+  "kind": "outside",
+  "why": "story events are flavour with small timed modifiers"
+ },
+ "stories.FOREIGN_SEEN": {
+  "kind": "outside",
+  "why": "story events are flavour with small timed modifiers"
+ },
+ "stories.HUSH": {
+  "kind": "outside",
+  "why": "story events are flavour with small timed modifiers"
+ },
+ "stories.IG_MODS": {
+  "kind": "outside",
+  "why": "story events are flavour with small timed modifiers"
+ },
+ "stories.REMEMBER": {
+  "kind": "outside",
+  "why": "story events are flavour with small timed modifiers"
+ },
+ "stories.STORY_CHANCE": {
+  "kind": "outside",
+  "why": "story events are flavour with small timed modifiers"
+ },
+ "stories.STORY_DELAY": {
+  "kind": "outside",
+  "why": "story events are flavour with small timed modifiers"
+ },
+ "stories.STORY_GAP": {
+  "kind": "outside",
+  "why": "story events are flavour with small timed modifiers"
+ },
+ "stories.WARN_EXPOSURE": {
+  "kind": "outside",
+  "why": "story events are flavour with small timed modifiers"
+ },
+ "vanilla_ties.EXCHANGE_TIE": {
+  "kind": "logged",
+  "why": "market ties: in the replayed foreign hits"
+ },
+ "vanilla_ties.FD_SHARE_FULL": {
+  "kind": "logged",
+  "why": "market depth: the simulator replays each followed country's logged depth"
+ },
+ "vanilla_ties.MANOR_STEADY": {
+  "kind": "logged",
+  "why": "steadiness: replayed"
+ },
+ "vanilla_ties.MANOR_TYPICAL": {
+  "kind": "logged",
+  "why": "steadiness: replayed"
+ },
+ "vanilla_ties.TRADE_TIE": {
+  "kind": "logged",
+  "why": "trade ties: in the replayed foreign hits"
+ }
+}

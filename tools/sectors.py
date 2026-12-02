@@ -1,7 +1,9 @@
 """Category confirmation for individual goods. Use the last completed pulse for every good in the next one."""
+import tuning
+
 
 CHART_NAMED_SECTORS = 4
-CATEGORY_WEIGHT = 0.5
+CATEGORY_WEIGHT = tuning.get("SECTORS_CATEGORY_WEIGHT", 0.5)
 CATEGORIES = ("staple", "industrial", "luxury", "military")
 
 
@@ -121,7 +123,7 @@ def rank_chart():
 
 def finish(categories, indent):
     return (f"{indent}clear_variable_list = spec_sector_chart\n"
-            + "".join(f"{indent}if = {{ limit = {{ OR = {{ is_player = yes market ?= {{ owner ?= root }} }} }}\n"
+            + "".join(f"{indent}if = {{ limit = {{ spec_tab_shown = yes }}\n"
                    f"{indent}    set_variable = {{ name = spec_sector_share_{cat} value = local_var:spec_cat_weight_{cat} }}\n"
                    f"{indent}    if = {{ limit = {{ local_var:spec_cat_weight_{cat} > 0 }} add_to_variable_list = {{ name = spec_sector_chart target = g:{GROUPS[cat][1].split()[0]} }} }}\n"
                    f"{indent}    if = {{ limit = {{ has_variable = spec_cat_trend_{cat} }} set_variable = {{ name = spec_review_{cat} value = var:spec_cat_trend_{cat} }} }}\n"

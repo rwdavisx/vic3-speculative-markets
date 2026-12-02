@@ -23,7 +23,10 @@ SPEC_ALERT = "gui/topfrontend.gui"
 CMF_ALERT = "gui/00_com_topfrontend.gui"
 SPEC_JOURNAL = "gui/journal_entry.gui"
 CMF_JOURNAL = "gui/com_gui_journal_entry.gui"
-VANILLA_ALERT = Path("G:/SteamLibrary/steamapps/common/Victoria 3/game") / SPEC_ALERT
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from game_path import GAME as _GAME, WORKSHOP as _WORKSHOP  # the installed game, wherever Steam keeps it
+VANILLA_ALERT = _GAME / SPEC_ALERT
 SPEC_ID = "speculative_markets"
 CMF_ID = "com.github.Victoria-3-Modding-Co-op.Community-Mod-Framework"
 SPEC_GUI = "gui/information_panel_bar.gui"

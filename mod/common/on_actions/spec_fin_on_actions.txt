@@ -1,0 +1,56 @@
+﻿# the financial temperament of rulers, heirs and interest group leaders (credit_ai.py). Only on_actions lists on vanilla's on_actions, never an
+# effect block, which would replace vanilla's
+on_new_interest_group_leader = {
+	on_actions = { spec_fin_new_leader }
+}
+
+spec_fin_new_leader = {
+	effect = {
+		if = {
+			limit = { spec_has_fin = no }
+			spec_fin_roll = yes
+		}
+	}
+}
+
+on_new_ruler = {
+	on_actions = { spec_fin_new_ruler }
+}
+
+spec_fin_new_ruler = {
+	effect = {
+		spec_fin_roll = yes
+		owner ?= {
+			if = {
+				limit = { has_variable = spec_ai_persona }
+				spec_fin_sync = yes
+			}
+		}
+	}
+}
+
+on_monthly_pulse = {
+	on_actions = { spec_fin_once }
+}
+
+spec_fin_once = {
+	trigger = {
+		NOT = { has_global_variable = spec_fin_done }
+	}
+	effect = {
+		set_global_variable = spec_fin_done
+		spec_fin_first = yes
+	}
+}
+
+# the catch-up for a character no hook saw, and the countries no monthly rule visits (a player's)
+on_yearly_pulse_country = {
+	on_actions = { spec_fin_yearly }
+}
+
+spec_fin_yearly = {
+	effect = {
+		spec_fin_roles = yes
+		spec_fin_sync = yes
+	}
+}

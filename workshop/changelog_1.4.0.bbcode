@@ -1,0 +1,78 @@
+[b]Speculative Markets 1.4.0[/b]
+
+Leverage is now a real gamble. Borrowing a little is safe and pays a little; borrowing to the top of your Lending Limit can pay off handsomely or wreck you in the next panic. The whole market has been retuned against logged games, rulers now have their own appetite for risk, and the mod is much lighter on performance.
+
+[b]Credit Network (replaces Sound Credit)[/b]
+[list]
+[*]Borrowing through calm months builds a Credit Network: banks, contractors and railway companies gathering around your credit, giving construction efficiency. The more you borrow, the bigger it grows. Past 6 months of leverage it also grows on itself the longer a calm stretch lasts.
+[*]It settles at a resting point set by your leverage and keeps its size for years after the borrowing ends.
+[*]A quarter of it goes to your booming industries, so it pays most in boom years.
+[*]A Financial Panic cuts it, and the more you have borrowed the deeper the cut: about a quarter at 3 months or less, over half at 6, nine tenths at 9 and all of it at 12. A burst of Speculative Excess also cuts it.
+[*]Sound Credit and the old Credit Boom bonus are gone; saves from 1.3 have them removed.
+[/list]
+
+[b]Debt Service[/b]
+[list]
+[*]Normal credit now lends up to about 70% of your Lending Limit; Loose credit lends up to all of it.
+[*]Going past what Normal credit lends ties up construction: -4.5% construction efficiency for each month of leverage past that line.
+[*]That cost follows the Price of Credit: cheaper while confidence is high and banks lend freely, dearer as confidence falls or standards tighten, much dearer in a panic and for up to 3 years after one.
+[*]Your Exchange's trust sets part of the price: credit from a Distrusted Exchange costs nearly twice as much, from a Trusted one about half.
+[/list]
+
+[b]Banking tab[/b]
+[list]
+[*]The Credit Network now leads the Banking tab: its net effect, whether it is growing, settled, fading or frozen, a bar with its resting point and what a panic would take, and the Network, Debt Service and Price of Credit side by side.
+[*]A warning appears when your debt service is growing faster than your network.
+[*]Normal credit's limit shows as a mark on the Credit Leverage scale.
+[*]Bad Debts show one clean scale; the tier marks are gone.
+[*]Tooltips across the mod have been tightened and rewritten in the game's own style. A new Debt Service concept holds the details.
+[*]The Speculation tab's construction figure now has a breakdown of every part that makes it up.
+[/list]
+
+[b]Bad Debts and panics[/b]
+[list]
+[*]Bad Debts now start only past 2 months of leverage and grow evenly from there, to at most 15 points at 12 months. Light borrowing is safe.
+[*]Bad Debts clear 0.33 points a month (was 0.35), 1 a month under Tight credit (was 1.5) and 0.85 a month under Loose credit, which now clears them faster too.
+[*]A panic now starts below 23.5 Market Confidence and sets confidence down to about 11. After it ends, confidence climbs back more slowly for about 3 years.
+[*]Panics cost 33% private construction, 49% private investment and 10% throughput while they run.
+[*]Bad Debts and panics weigh on confidence while they last (Banking Strain).
+[*]Loose credit costs your Exchange a little trust each month outside a panic, and more while you have Bad Debts.
+[/list]
+
+[b]Market mood[/b]
+[list]
+[*]Retuned against logged games. Confidence now rests at 41 and drifts back to it faster.
+[*]Euphoria: above 77, booms lift confidence 1.15 times as much and it drifts back down more slowly, so a Mania feeds on itself.
+[*]A slump: below 40, confidence climbs back more slowly.
+[*]A good now counts as booming from a hype of 2.7 (was 3). Booming goods lift confidence more (6.8 each, up to 4.4 a month).
+[*]A Bust costs 2.2 times the boom's size in confidence (was 1.5); a quiet correction 1.5 times. The most a month of endings can take is 25 (was 35).
+[*]Booming industries build faster: their construction bonus is more than twice as large.
+[/list]
+
+[b]Rulers and the AI[/b]
+[list]
+[*]Rulers, heirs and interest group leaders now have a financial temperament, shown as a trait: Prudent Financier, Steady Financier, Balanced Financier, Bold Financier or Speculator. Cautious, traditionalist and rural-minded characters lean prudent; ambitious, reckless, liberal and industrialist ones lean bold.
+[*]An AI country handles credit by its ruler's temperament, from about 2 months of leverage for a Prudent Financier to the full Lending Limit for a Speculator. A new ruler can change it.
+[*]Other countries' rows in the Exchange and rival lists show their risk appetite.
+[/list]
+
+[b]Lending Limit[/b]
+[list]
+[*]The Lending Limit is 3 months of leverage, 6 with Central Banking, 9 with Investment Banks and 12 with International Exchange Standards. (The 1.3.1 changelog said Central Banking raised it to 10; that was wrong. 1.3.1 already set it to 6.)
+[/list]
+
+[b]Performance[/b]
+[list]
+[*]AI countries whose Exchange has Provincial Standing now run a lighter market each month: they follow their market's leader for booms and busts instead of tracking every good themselves. Your own country always runs the full market.
+[*]Goods far from a boom take a short path each month, with identical results.
+[*]In our tests the mod's extra time per game month fell by about three quarters (headless, 1836 to 1837: from +26% over the unmodded game to +6%).
+[/list]
+
+[b]Fixes and compatibility[/b]
+[list]
+[*]The Exchange tab's Provincial list now fills in observer mode.
+[*]Investors' preference for booming buildings skips buildings another mod has removed, instead of logging an error.
+[*]The financial temperament traits need a third condition-trait slot; a mod that changes the same limit may conflict depending on load order.
+[/list]
+
+Saves from 1.3 carry on: existing rulers take their country's current temperament. Some new text is English only for now. The Morgenroete, Tech & Res and Better Politics Mod patches have been rebuilt for this version; update them together with the mod.

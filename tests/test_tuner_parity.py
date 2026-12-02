@@ -307,7 +307,7 @@ class TunerParityTests(unittest.TestCase):
         e.enacted["currency"][:] = True
         e.in_panic[:] = True
         e.panic[:] = 5
-        e.reserves[:] = 0
+        e.sdebt[:] = 0.7  # the AI will not lend to the banks this deep in debt (journal.MONTHLY_AI), so it suspends
         e.ai_journal(np.ones((e.n, 3)))
         self.assertTrue(e.rescued[0])
         self.assertEqual(e.panic[0], engine.journal.SUSPEND_MONTHS)

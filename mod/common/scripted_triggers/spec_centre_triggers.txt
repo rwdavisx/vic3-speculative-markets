@@ -10,7 +10,7 @@ spec_can_pledge = {
 	}
 	custom_tooltip = {
 		text = spec_pledge_debt_tt
-		scaled_debt <= 0.5
+		scaled_debt <= spec_cfg_exch_pledge_debt
 	}
 	custom_tooltip = {
 		text = spec_pledge_panic_tt

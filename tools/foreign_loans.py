@@ -376,7 +376,7 @@ def effects(log):
 				multiply = {WRITE_OFF:g}
 				multiply = spec_nx_bad
 				add = spec_crunch_sv
-				max = {leverage.CRUNCH_MAX}
+				max = {leverage.DEBT_MAX}
 			}}
 		}}
 		if = {{

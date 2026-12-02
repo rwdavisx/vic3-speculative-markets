@@ -58,3 +58,36 @@ spec_can_bailout = {
 		NOT = { has_variable = spec_bailed }
 	}
 }
+
+# where the Finance tab can be seen: the player's own country (its window reads GetPlayer); with no player in
+# the game (an observer), every market owner, as before
+spec_tab_shown = {
+	OR = {
+		is_player = yes
+		AND = {
+			NOT = { has_global_variable = spec_players_in_game }
+			market ?= { owner ?= root }
+		}
+	}
+}
+
+spec_market_light = {
+	is_player = no
+	OR = {
+		NOT = { has_variable = spec_exch_stand }
+		var:spec_exch_stand < 1
+	}
+}
+
+spec_full_market = {
+	is_country_alive = yes
+	has_variable = spec_conf
+	has_variable = spec_boom_raw
+	NOT = { has_variable = spec_light }
+}
+
+spec_donor_ok = {
+	has_variable = spec_donor
+	exists = var:spec_donor
+	var:spec_donor = { spec_full_market = yes }
+}

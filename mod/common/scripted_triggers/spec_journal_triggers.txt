@@ -34,7 +34,7 @@ spec_can_inquire = {
 			}
 			AND = {
 				has_variable = spec_calm
-				var:spec_calm >= 120
+				var:spec_calm >= spec_cfg_journal_inquiry_calm
 			}
 		}
 	}
@@ -45,11 +45,11 @@ spec_can_convert = {
 		text = spec_convert_conf_tt
 		NOT = { has_variable = spec_panic }
 		has_variable = spec_conf
-		var:spec_conf >= 60
+		var:spec_conf >= spec_cfg_journal_convert_from
 	}
 	custom_tooltip = {
 		text = spec_convert_debt_tt
-		scaled_debt >= 0.2
+		scaled_debt >= spec_cfg_journal_convert_debt
 	}
 	custom_tooltip = {
 		text = spec_convert_cd_tt

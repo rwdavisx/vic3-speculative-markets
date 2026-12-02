@@ -45,9 +45,17 @@ def fixture_helpers(source, suite):
     if helper_file.exists():
         for name, spec in json.loads(helper_file.read_text()).items():
             original = (source / spec["path"]).read_text(encoding="utf-8-sig")
-            if original.count(spec["start"]) != 1 or original.count(spec["end"]) != 1:
+            # the start must be unique and the end must follow it; an identical end earlier in the file (another
+            # block's closing braces, e.g. spec_players_pulse before spec_monthly) is not part of the helper
+            if original.count(spec["start"]) != 1 or spec["end"] not in original.split(spec["start"], 1)[1]:
                 raise ValueError(f"Ambiguous production helper boundary: {name}")
             snippet = original.split(spec["start"], 1)[1].split(spec["end"], 1)[0]
+            # "prefix": the locals the production pulse sets at its top before this block runs (copied, not reimplemented)
+            if spec.get("prefix"):
+                for line in spec["prefix"].strip().splitlines():
+                    if line.strip() not in original:
+                        raise ValueError(f"Helper prefix line is not production text: {name}: {line}")
+                snippet = spec["prefix"] + snippet
             if snippet.count("{") != snippet.count("}"):
                 raise ValueError(f"Helper must contain complete production blocks: {name}")
             helpers[name] = {**spec, "sha256": hashlib.sha256(snippet.encode()).hexdigest()}

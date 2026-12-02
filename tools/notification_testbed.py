@@ -14,10 +14,11 @@ import shutil
 import subprocess
 
 import notify
+from game_path import BINARIES, WORKSHOP
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT/'runs/notification_scope_repro'
-GAME = Path('G:/SteamLibrary/steamapps/common/Victoria 3/binaries')
+GAME = BINARIES
 SAVE = Path('G:/GameDev/_claude_scratch/vic/saves/hotfix_1_0_baseline_early_base_1_1840.v3')
 
 
@@ -93,7 +94,7 @@ def main():
     (fixture/'common/on_actions/spec_note_test.txt').write_text(fixture_files(), encoding='utf-8-sig')
     mods = [spec, fixture]
     if args.cmf:
-        mods.insert(0, Path('G:/SteamLibrary/steamapps/workshop/content/529340/3385002128'))
+        mods.insert(0, WORKSHOP / '3385002128')
         mods.append(ROOT/'compatibility/cmf/mod')
     (user/'content_load.json').write_text(json.dumps({'enabledMods':[{'path':str(p)} for p in mods], 'disabledDLC':[], 'enabledUGC':[]}))
     # Audio and notifications enabled, matching normal play. No normal-profile changes.

@@ -56,10 +56,10 @@ spec_war_won = {
 			set_variable = { name = spec_war_stakes_now value = var:spec_war_end }
 			if = {
 				limit = { exists = scope:benefitted_from_wargoal }
-				change_variable = { name = spec_war_end multiply = 4 }
+				change_variable = { name = spec_war_end multiply = spec_cfg_diplomacy_war_end_won_1 }
 			}
 			else = {
-				change_variable = { name = spec_war_end multiply = 1 }
+				change_variable = { name = spec_war_end multiply = spec_cfg_diplomacy_war_end_won_2 }
 			}
 			spec_war_jump = yes
             if = {
@@ -116,10 +116,10 @@ spec_war_lost = {
 			set_variable = { name = spec_war_stakes_now value = var:spec_war_end }
 			if = {
 				limit = { exists = scope:victim_of_wargoal }
-				change_variable = { name = spec_war_end multiply = -8 }
+				change_variable = { name = spec_war_end multiply = spec_cfg_diplomacy_war_end_lost_1 }
 			}
 			else = {
-				change_variable = { name = spec_war_end multiply = -2 }
+				change_variable = { name = spec_war_end multiply = spec_cfg_diplomacy_war_end_lost_2 }
 			}
 			spec_war_jump = yes
             if = {
@@ -174,7 +174,7 @@ spec_war_drawn = {
 			}
 			set_variable = { name = spec_war_end value = spec_war_stakes }
 			set_variable = { name = spec_war_stakes_now value = var:spec_war_end }
-			change_variable = { name = spec_war_end multiply = -1 }
+			change_variable = { name = spec_war_end multiply = spec_cfg_diplomacy_war_end_drawn_1 }
 			spec_war_jump = yes
             if = {
                 limit = { exists = scope:diplomatic_play }
@@ -224,9 +224,9 @@ spec_war_capitulated = {
             set_variable = { name = spec_war_stakes_now value = var:spec_war_end }
             if = {
                 limit = { is_target_in_variable_list = { name = spec_defeat_goal_plays target = scope:diplomatic_play } }
-                change_variable = { name = spec_war_end multiply = -8 }
+                change_variable = { name = spec_war_end multiply = spec_cfg_diplomacy_war_end_lost_1 }
             }
-            else = { change_variable = { name = spec_war_end multiply = -2 } }
+            else = { change_variable = { name = spec_war_end multiply = spec_cfg_diplomacy_war_end_lost_2 } }
             spec_war_jump = yes
             if = {
                 limit = { exists = scope:diplomatic_play }

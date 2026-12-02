@@ -1,20 +1,722 @@
 [
- {"metric": "panics_per_century", "who": "passive", "aim": 5.5, "lo": 4.0, "hi": 7.0, "weight": 1.0, "why": "A country that never touches the levers panics about as often as the 19th century's large economies did: Britain and the United States had a major crisis about once a decade."},
- {"metric": "panic_months_pct", "who": "passive", "aim": 1.5, "lo": 0.8, "hi": 2.5, "weight": 1.0, "why": "Panics are sharp events, not a permanent state."},
- {"metric": "panic_length", "who": "passive", "aim": 4.5, "lo": 3.0, "hi": 6.0, "weight": 1.0, "why": "A panic lasts a season or two, as the historical ones did."},
- {"metric": "mania_pct", "who": "passive", "aim": 4.0, "lo": 2.0, "hi": 8.0, "weight": 1.0, "why": "A Mania is rare and memorable."},
- {"metric": "mania_to_panic_pct", "who": "passive", "aim": 35.0, "lo": 25.0, "hi": 50.0, "weight": 1.0, "why": "Many Manias end in a panic, as 1825, 1837, 1847, 1857, 1873 and 1890 did; the rest cool off."},
- {"metric": "output_pct", "who": "reckless-careful", "aim": -3.0, "lo": -8.0, "hi": -1.0, "weight": 1.0, "why": "Reckless play costs output over a century compared with careful play, once its rescues and buy-ups are paid for."},
- {"metric": "output_pct", "who": "careful-passive", "aim": 2.0, "lo": 0.5, "hi": 5.0, "weight": 1.0, "why": "Mastery pays: a player who learns the market ends the century richer than one who leaves it alone."},
- {"metric": "output_pct", "who": "skilled-careful", "aim": 1.0, "lo": 0.3, "hi": 3.0, "weight": 1.0, "why": "Credit used well beats credit avoided: a player who lets leverage run and reins it in on time out-earns one who never borrows."},
- {"metric": "panics_per_century", "who": "careful", "aim": 2.0, "lo": 1.0, "hi": 3.5, "weight": 1.0, "why": "Still a challenge: even careful play meets a panic or two a century; skill softens them, it can't abolish them."},
- {"metric": "frozen_pct", "who": "reckless", "aim": 60.0, "lo": 35.0, "hi": 90.0, "weight": 1.0, "why": "Reckless leverage stops the banks: most of a reckless player's panics freeze lending for a while."},
- {"metric": "frozen_pct", "who": "skilled", "aim": 3.0, "lo": 0.0, "hi": 10.0, "weight": 1.0, "why": "Skilled play almost never freezes lending."},
- {"metric": "crunch_months_pct", "who": "skilled", "aim": 3.0, "lo": 0.0, "hi": 8.0, "weight": 1.0, "why": "Skilled play rarely carries Bad Debts."},
- {"metric": "crunch_max", "who": "skilled", "aim": 8.0, "lo": 0.0, "hi": 15.0, "weight": 1.0, "why": "And when it does, they are small."},
- {"metric": "bad_spell", "who": "passive", "aim": 18.0, "lo": 9.0, "hi": 30.0, "weight": 1.0, "why": "Left alone, Bad Debts clear in a year or two."},
- {"metric": "output_pct", "who": "reckless-nobuy", "aim": 0.6, "lo": 0.1, "hi": 2.0, "weight": 1.0, "why": "Buying up Bad Debts pays for itself: a reckless player who buys them up ends richer than one who never does."},
- {"metric": "output_pct", "who": "ai-passive", "aim": 1.0, "lo": 0.0, "hi": 3.0, "weight": 1.0, "why": "The AI plays the market sensibly: AI countries end at least as rich as one that ignores it, so rivals stay competitive."},
- {"metric": "output_pct", "who": "skilled-ai", "aim": 1.0, "lo": 0.2, "hi": 4.0, "weight": 1.0, "why": "A skilled player out-plays the AI at the market."},
- {"metric": "panics_per_century", "who": "ai", "aim": 4.5, "lo": 3.0, "hi": 6.0, "weight": 1.0, "why": "AI countries have panics about as history did, so Great Powers meet crises and the Long Depression can start."}
+ {
+  "metric": "panics_per_century",
+  "who": "passive",
+  "aim": 5.5,
+  "lo": 4.0,
+  "hi": 7.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "A country that never touches the levers panics about as often as the 19th century's large economies did."
+ },
+ {
+  "metric": "panic_months_pct",
+  "who": "passive",
+  "aim": 1.5,
+  "lo": 0.8,
+  "hi": 3.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "Panics are sharp events, not a permanent state."
+ },
+ {
+  "metric": "panic_length",
+  "who": "passive",
+  "aim": 4.5,
+  "lo": 3.0,
+  "hi": 6.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "A panic lasts a season or two, as the historical ones did."
+ },
+ {
+  "metric": "mania_pct",
+  "who": "passive",
+  "aim": 7.0,
+  "lo": 5.0,
+  "hi": 10.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "Manias are part of the century: about seven months in each ten years without a hand on the levers."
+ },
+ {
+  "metric": "mania_to_panic_pct",
+  "who": "passive",
+  "aim": 35.0,
+  "lo": 25.0,
+  "hi": 50.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "Many Manias end in a panic, as 1825, 1837, 1847, 1857, 1873 and 1890 did; the rest cool off."
+ },
+ {
+  "metric": "bad_spell",
+  "who": "passive",
+  "aim": 18.0,
+  "lo": 9.0,
+  "hi": 30.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "Left alone, Bad Debts clear in a year or two."
+ },
+ {
+  "metric": "frozen_spell_p90",
+  "who": "passive",
+  "aim": 24.0,
+  "lo": 6.0,
+  "hi": 36.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "Even the long freezes of bank lending end within three years."
+ },
+ {
+  "metric": "late_panic_pct",
+  "who": "passive",
+  "aim": 3.5,
+  "lo": 1.0,
+  "hi": 6.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "More advanced finance brings more crashes late in the century, but never a world in constant crisis."
+ },
+ {
+  "metric": "panic_output_loss",
+  "who": "passive",
+  "aim": 17.0,
+  "lo": 10.0,
+  "hi": 25.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "A hands-off country pays for the leverage it let build, as the long slump after 1873 did."
+ },
+ {
+  "metric": "trust_top_pct",
+  "who": "passive",
+  "aim": 75.0,
+  "lo": 50.0,
+  "hi": 90.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "The Exchange is usually Respected or Trusted, and losing that means something."
+ },
+ {
+  "metric": "neg_pct",
+  "who": "passive",
+  "aim": 20.0,
+  "lo": 10.0,
+  "hi": 30.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "Doing nothing is a gamble: in a fifth of worlds the country ends worse off than with no market."
+ },
+ {
+  "metric": "panic_band_pct",
+  "who": "passive",
+  "aim": 2.5,
+  "lo": 1.0,
+  "hi": 5.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "Confidence under 20 is rare but real: a few months in each bad decade."
+ },
+ {
+  "metric": "wary_band_pct",
+  "who": "passive",
+  "aim": 12.0,
+  "lo": 8.0,
+  "hi": 18.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "After a crash confidence stays Wary for a while: the Wary band is part of the cycle."
+ },
+ {
+  "metric": "steady_band_pct",
+  "who": "passive",
+  "aim": 40.0,
+  "lo": 30.0,
+  "hi": 50.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "Steady is the most common state, not the only one."
+ },
+ {
+  "metric": "buoyant_band_pct",
+  "who": "passive",
+  "aim": 37.0,
+  "lo": 30.0,
+  "hi": 45.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "Good times are common: about a third of months are Buoyant."
+ },
+ {
+  "metric": "mania_band_pct",
+  "who": "passive",
+  "aim": 7.0,
+  "lo": 5.0,
+  "hi": 10.0,
+  "weight": 1.0,
+  "group": "World",
+  "why": "Manias come about once a decade and last a few months."
+ },
+ {
+  "metric": "growth_core",
+  "who": "careful-passive",
+  "aim": 0.1,
+  "lo": 0.03,
+  "hi": 0.2,
+  "weight": 2.0,
+  "group": "Careful",
+  "why": "Prudent play beats doing nothing."
+ },
+ {
+  "metric": "panics_per_century",
+  "who": "careful",
+  "aim": 2.0,
+  "lo": 1.0,
+  "hi": 3.5,
+  "weight": 1.0,
+  "group": "Careful",
+  "why": "Even Prudent play meets a panic or two a century."
+ },
+ {
+  "metric": "trust_top_pct",
+  "who": "careful",
+  "aim": 97.0,
+  "lo": 92.0,
+  "hi": 100.0,
+  "weight": 1.0,
+  "group": "Careful",
+  "why": "Prudent play keeps the Exchange Respected or better almost all the time."
+ },
+ {
+  "metric": "growth_core",
+  "who": "careful",
+  "aim": 0.06,
+  "lo": 0.0,
+  "hi": 0.12,
+  "weight": 1.0,
+  "group": "Careful",
+  "why": "Borrowing little brings little reward: Prudent play gains a little growth, not much. Since 2026-11-26 the ladder runs from no risk (about no effect) to extreme."
+ },
+ {
+  "metric": "growth_core",
+  "who": "hold6-careful",
+  "aim": 0.1,
+  "lo": 0.05,
+  "hi": 0.15,
+  "weight": 2.0,
+  "group": "Ladder",
+  "why": "Moderate leverage usually pays: Balanced (6 months) earns a step over Prudent play."
+ },
+ {
+  "metric": "loses_pct",
+  "who": "hold6-careful",
+  "aim": 25.0,
+  "lo": 15.0,
+  "hi": 35.0,
+  "weight": 2.0,
+  "group": "Ladder",
+  "why": "Balanced (6 months) comes out ahead of Prudent play in two worlds of three or more."
+ },
+ {
+  "metric": "gap_p10",
+  "who": "hold6-careful",
+  "aim": -0.05,
+  "lo": -0.12,
+  "hi": 0.0,
+  "weight": 1.0,
+  "group": "Ladder",
+  "why": "Moderate risk, moderate downside: in the worst tenth of worlds Balanced (6 months) trails Prudent play by a little."
+ },
+ {
+  "metric": "growth_core",
+  "who": "cut4-careful",
+  "aim": 0.04,
+  "lo": 0.02,
+  "hi": 0.08,
+  "weight": 1.0,
+  "group": "Ladder",
+  "why": "Steady (about 4 months) earns a little more than Prudent."
+ },
+ {
+  "metric": "loses_pct",
+  "who": "cut4-careful",
+  "aim": 35.0,
+  "lo": 25.0,
+  "hi": 45.0,
+  "weight": 1.0,
+  "group": "Ladder",
+  "why": "Steady comes out ahead of Prudent in most worlds."
+ },
+ {
+  "metric": "gap_p10",
+  "who": "cut4-careful",
+  "aim": -0.02,
+  "lo": -0.06,
+  "hi": 0.0,
+  "weight": 1.0,
+  "group": "Ladder",
+  "why": "Steady's downside is small."
+ },
+ {
+  "metric": "growth_core",
+  "who": "hold6-cut4",
+  "aim": 0.05,
+  "lo": 0.02,
+  "hi": 0.1,
+  "weight": 1.0,
+  "group": "Ladder",
+  "why": "Balanced (6 months) earns a step over Steady."
+ },
+ {
+  "metric": "loses_pct",
+  "who": "hold6-cut4",
+  "aim": 35.0,
+  "lo": 25.0,
+  "hi": 45.0,
+  "weight": 1.0,
+  "group": "Ladder",
+  "why": "Balanced comes out ahead of Steady in most worlds."
+ },
+ {
+  "metric": "growth_core",
+  "who": "run10-hold6",
+  "aim": 0.01,
+  "lo": -0.02,
+  "hi": 0.05,
+  "weight": 2.0,
+  "group": "Ladder",
+  "why": "High leverage pays about what moderate does on average."
+ },
+ {
+  "metric": "loses_pct",
+  "who": "run10-hold6",
+  "aim": 57.0,
+  "lo": 50.0,
+  "hi": 65.0,
+  "weight": 2.0,
+  "group": "Ladder",
+  "why": "Bold (Bold (running to 10)) beats Balanced (6 months) in a little under half the worlds."
+ },
+ {
+  "metric": "gap_p90",
+  "who": "run10-hold6",
+  "aim": 0.2,
+  "lo": 0.1,
+  "hi": 0.4,
+  "weight": 1.0,
+  "group": "Ladder",
+  "why": "When high leverage pays, it pays well enough to feel worth it."
+ },
+ {
+  "metric": "gap_p10",
+  "who": "run10-hold6",
+  "aim": -0.2,
+  "lo": -0.4,
+  "hi": -0.1,
+  "weight": 1.0,
+  "group": "Ladder",
+  "why": "When high leverage fails, it costs."
+ },
+ {
+  "metric": "growth_core",
+  "who": "run12-hold6",
+  "aim": -0.08,
+  "lo": -0.2,
+  "hi": 0.0,
+  "weight": 2.0,
+  "group": "Ladder",
+  "why": "The Speculator's run to 12 is a gamble that loses on average: often a big loss, rarely an exceptional win (widened 2026-11-26 from -0.10..0: frequent big busts with rare big wins average well below Balanced)."
+ },
+ {
+  "metric": "loses_pct",
+  "who": "run12-hold6",
+  "aim": 78.0,
+  "lo": 70.0,
+  "hi": 85.0,
+  "weight": 2.0,
+  "group": "Ladder",
+  "why": "The Speculator's run to 12 beats Balanced (6 months) in only about one world in five."
+ },
+ {
+  "metric": "gap_p90",
+  "who": "run12-hold6",
+  "aim": 0.4,
+  "lo": 0.25,
+  "hi": 0.8,
+  "weight": 2.0,
+  "group": "Ladder",
+  "why": "When the Speculator's run to 12 wins, the reward is exceptional."
+ },
+ {
+  "metric": "gap_p10",
+  "who": "run12-hold6",
+  "aim": -0.4,
+  "lo": -0.8,
+  "hi": -0.25,
+  "weight": 2.0,
+  "group": "Ladder",
+  "why": "When the Speculator's run to 12 fails, it is an exceptional bust."
+ },
+ {
+  "metric": "loses_pct",
+  "who": "run12-run10",
+  "aim": 67.0,
+  "lo": 60.0,
+  "hi": 75.0,
+  "weight": 1.0,
+  "group": "Ladder",
+  "why": "Going to 12 beats stopping at 10 in a third of worlds or fewer."
+ },
+ {
+  "metric": "growth_core",
+  "who": "run12-blind12",
+  "aim": 0.12,
+  "lo": 0.05,
+  "hi": 0.25,
+  "weight": 2.0,
+  "group": "Ladder",
+  "why": "Watching the Panic Threshold is the skill: it pays."
+ },
+ {
+  "metric": "growth_core",
+  "who": "blind12-hold6",
+  "aim": -0.15,
+  "lo": -0.3,
+  "hi": -0.08,
+  "weight": 1.0,
+  "group": "Ladder",
+  "why": "Running to 12 blind does clearly worse than Balanced (6 months)."
+ },
+ {
+  "metric": "runs10_per_century",
+  "who": "run12",
+  "aim": 3.0,
+  "lo": 1.5,
+  "hi": 5.0,
+  "weight": 1.0,
+  "group": "Risk",
+  "why": "A player who goes for it reaches 12 months from time to time."
+ },
+ {
+  "metric": "lev8_pct",
+  "who": "run12",
+  "aim": 8.0,
+  "lo": 4.0,
+  "hi": 20.0,
+  "weight": 1.0,
+  "group": "Risk",
+  "why": "High leverage is somewhere a player spends time."
+ },
+ {
+  "metric": "beaten_pct",
+  "who": "run12",
+  "aim": 57.0,
+  "lo": 45.0,
+  "hi": 70.0,
+  "weight": 2.0,
+  "group": "Risk",
+  "why": "Extreme leverage loses to Prudent play in about half of worlds or more."
+ },
+ {
+  "metric": "panics_per_century",
+  "who": "run12/hold6",
+  "aim": 2.0,
+  "lo": 1.5,
+  "hi": 3.0,
+  "weight": 2.0,
+  "group": "Risk",
+  "why": "Risk rises with the rung: the Speculator's run to 12 panics about twice as often as Balanced (6 months)."
+ },
+ {
+  "metric": "panics_per_century",
+  "who": "run10/hold6",
+  "aim": 1.5,
+  "lo": 1.2,
+  "hi": 2.0,
+  "weight": 1.0,
+  "group": "Risk",
+  "why": "Bold (Bold (running to 10)) panics more often than Balanced (6 months)."
+ },
+ {
+  "metric": "panics_per_century",
+  "who": "run12",
+  "aim": 6.5,
+  "lo": 5.0,
+  "hi": 9.0,
+  "weight": 1.0,
+  "group": "Risk",
+  "why": "The Speculator's run to 12 is the riskiest way to play."
+ },
+ {
+  "metric": "runs10_out_pct",
+  "who": "run12",
+  "aim": 50.0,
+  "lo": 35.0,
+  "hi": 70.0,
+  "weight": 1.0,
+  "group": "Risk",
+  "why": "Run-ups to 10 months get out about half the time."
+ },
+ {
+  "metric": "mania_band_pct",
+  "who": "careful",
+  "aim": 1.0,
+  "lo": 0.0,
+  "hi": 2.0,
+  "weight": 1.0,
+  "group": "Risk",
+  "why": "Prudent play rarely sees its own market reach Mania."
+ },
+ {
+  "metric": "mania_band_pct",
+  "who": "run12",
+  "aim": 6.0,
+  "lo": 4.0,
+  "hi": 10.0,
+  "weight": 1.0,
+  "group": "Risk",
+  "why": "The Speculator rides Manias."
+ },
+ {
+  "metric": "wary_band_pct",
+  "who": "run12/hold6",
+  "aim": 1.6,
+  "lo": 1.2,
+  "hi": 2.5,
+  "weight": 1.0,
+  "group": "Risk",
+  "why": "Busts leave the Speculator's market Wary longer than Balanced play's."
+ },
+ {
+  "metric": "loses_pct",
+  "who": "reckless-careful",
+  "aim": 75.0,
+  "lo": 65.0,
+  "hi": 90.0,
+  "weight": 2.0,
+  "group": "Reckless",
+  "why": "Reckless play loses to careful play in most worlds."
+ },
+ {
+  "metric": "growth_core",
+  "who": "reckless-passive",
+  "aim": -0.12,
+  "lo": -0.3,
+  "hi": -0.03,
+  "weight": 1.0,
+  "group": "Reckless",
+  "why": "Reckless play does worse than doing nothing."
+ },
+ {
+  "metric": "trust_top_pct",
+  "who": "reckless",
+  "aim": 65.0,
+  "lo": 40.0,
+  "hi": 75.0,
+  "weight": 1.0,
+  "group": "Reckless",
+  "why": "Recklessness costs the Exchange its name."
+ },
+ {
+  "metric": "growth_core",
+  "who": "ai_prudent-carefult",
+  "aim": -0.02,
+  "lo": -0.1,
+  "hi": 0.05,
+  "weight": 1.0,
+  "group": "AI",
+  "why": "A Prudent AI plays its risk level about as well as a competent player at that level using the same tools (levers, reforms, Lures), and does not out-earn one (per-persona yardstick since 2026-11-26)."
+ },
+ {
+  "metric": "growth_core",
+  "who": "ai_steady-cut4t",
+  "aim": -0.02,
+  "lo": -0.1,
+  "hi": 0.05,
+  "weight": 1.0,
+  "group": "AI",
+  "why": "A Steady AI plays its risk level about as well as a competent player at that level using the same tools (levers, reforms, Lures), and does not out-earn one (per-persona yardstick since 2026-11-26)."
+ },
+ {
+  "metric": "growth_core",
+  "who": "ai_balanced-hold6t",
+  "aim": -0.02,
+  "lo": -0.1,
+  "hi": 0.05,
+  "weight": 1.0,
+  "group": "AI",
+  "why": "A Balanced AI plays its risk level about as well as a competent player at that level using the same tools (levers, reforms, Lures), and does not out-earn one (per-persona yardstick since 2026-11-26)."
+ },
+ {
+  "metric": "growth_core",
+  "who": "ai_bold-run10t",
+  "aim": -0.02,
+  "lo": -0.1,
+  "hi": 0.05,
+  "weight": 1.0,
+  "group": "AI",
+  "why": "A Bold AI plays its risk level about as well as a competent player at that level using the same tools (levers, reforms, Lures), and does not out-earn one (per-persona yardstick since 2026-11-26)."
+ },
+ {
+  "metric": "growth_core",
+  "who": "ai_speculator-run12t",
+  "aim": -0.02,
+  "lo": -0.1,
+  "hi": 0.05,
+  "weight": 1.0,
+  "group": "AI",
+  "why": "A Speculator AI plays its risk level about as well as a competent player at that level using the same tools (levers, reforms, Lures), and does not out-earn one (per-persona yardstick since 2026-11-26)."
+ },
+ {
+  "metric": "panics_per_century",
+  "who": "ai",
+  "aim": 4.0,
+  "lo": 3.0,
+  "hi": 6.0,
+  "weight": 1.0,
+  "group": "AI",
+  "why": "AI countries panic about as history did, so Great Powers meet crises and the Long Depression can start."
+ },
+ {
+  "metric": "mania_pct",
+  "who": "ai",
+  "aim": 3.5,
+  "lo": 2.0,
+  "hi": 6.0,
+  "weight": 1.0,
+  "group": "AI",
+  "why": "AI countries have Manias too."
+ },
+ {
+  "metric": "trust_top_pct",
+  "who": "ai",
+  "aim": 92.0,
+  "lo": 85.0,
+  "hi": 99.0,
+  "weight": 1.0,
+  "group": "AI",
+  "why": "AI Exchanges are usually Respected or Trusted."
+ },
+ {
+  "metric": "panics_per_century",
+  "who": "passive@hv/passive",
+  "aim": 1.4,
+  "lo": 1.25,
+  "hi": 1.6,
+  "weight": 1.0,
+  "group": "High volatility",
+  "why": "The High volatility rule is felt: a quarter to a half more panics."
+ },
+ {
+  "metric": "growth_core",
+  "who": "hold6@hv-careful@hv",
+  "aim": 0.1,
+  "lo": 0.05,
+  "hi": 0.15,
+  "weight": 1.0,
+  "group": "High volatility",
+  "why": "Under High volatility moderate leverage still pays over Prudent play."
+ },
+ {
+  "metric": "growth_core",
+  "who": "run10@hv-hold6@hv",
+  "aim": 0.01,
+  "lo": -0.03,
+  "hi": 0.06,
+  "weight": 1.0,
+  "group": "High volatility",
+  "why": "Under High volatility high leverage pays about what moderate does."
+ },
+ {
+  "metric": "growth_core",
+  "who": "run12@hv-hold6@hv",
+  "aim": -0.08,
+  "lo": -0.22,
+  "hi": 0.0,
+  "weight": 1.0,
+  "group": "High volatility",
+  "why": "Under High volatility the Speculator's run to 12 is still a long shot."
+ },
+ {
+  "metric": "loses_pct",
+  "who": "run12@hv-hold6@hv",
+  "aim": 78.0,
+  "lo": 65.0,
+  "hi": 88.0,
+  "weight": 1.0,
+  "group": "High volatility",
+  "why": "Under High volatility the Speculator's run to 12 beats Balanced (6 months) in few worlds."
+ },
+ {
+  "metric": "panics_per_century",
+  "who": "run12@hv/hold6@hv",
+  "aim": 2.0,
+  "lo": 1.5,
+  "hi": 3.0,
+  "weight": 1.0,
+  "group": "High volatility",
+  "why": "Under High volatility risk still rises with the rung."
+ },
+ {
+  "metric": "growth_core",
+  "who": "run12-run12_norescue",
+  "aim": 0.05,
+  "lo": 0.02,
+  "hi": 0.1,
+  "weight": 0.0,
+  "group": "Checks",
+  "why": "Lend to the Banks is worth paying for."
+ },
+ {
+  "metric": "growth_core",
+  "who": "reckless-nobuy",
+  "aim": 0.08,
+  "lo": 0.03,
+  "hi": 0.15,
+  "weight": 0.0,
+  "group": "Checks",
+  "why": "Buy Up Bad Loans helps without being a button that is always right."
+ },
+ {
+  "metric": "rescue_share",
+  "who": "ai",
+  "aim": 35.0,
+  "lo": 20.0,
+  "hi": 60.0,
+  "weight": 0.0,
+  "group": "Checks",
+  "why": "Some AI governments rescue their banks and some let the panic run. Since 2026-11-26 the AI borrows for a rescue as a player does; its will follows its economic system."
+ },
+ {
+  "metric": "growth_core",
+  "who": "hold6@strong-careful@strong",
+  "aim": 0.12,
+  "lo": 0.05,
+  "hi": 0.3,
+  "weight": 0.0,
+  "group": "Checks",
+  "why": "Market Impact Strong keeps moderate leverage paying."
+ },
+ {
+  "metric": "growth_core",
+  "who": "hold6@flavor-careful@flavor",
+  "aim": 0.04,
+  "lo": 0.01,
+  "hi": 0.1,
+  "weight": 0.0,
+  "group": "Checks",
+  "why": "Market Impact Flavor keeps moderate leverage paying, a little."
+ },
+ {
+  "metric": "reckless_pct",
+  "who": "passive",
+  "aim": 20.0,
+  "lo": 12.0,
+  "hi": 30.0,
+  "weight": 0.0,
+  "group": "Checks",
+  "why": "Lending Standards swing around Sound; the real game shows about 19-21% Reckless months in 1836-65."
+ }
 ]

@@ -13,6 +13,9 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from game_path import WORKSHOP  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -104,7 +107,7 @@ def build(parent, mr, out, version='0.1.0-test'):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--parent', type=Path, default=ROOT / 'beta/mod')
-    parser.add_argument('--morgenroete', type=Path, default=Path('G:/SteamLibrary/steamapps/workshop/content/529340/2889925770'))
+    parser.add_argument('--morgenroete', type=Path, default=WORKSHOP / '2889925770')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--version', default='0.1.0-test')
     args = parser.parse_args()

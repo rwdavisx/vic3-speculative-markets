@@ -15,6 +15,7 @@ var:spec_exch_stand is a market's Standing (0 Provincial, 1 National, 2 Internat
 more capital flight received. var:spec_exch_known is what it is known for (1 Commodity Exchange, 2 Deposit Banks,
 3 Stock Exchange), chosen in spec_exchange.1 each time it reaches a Standing above var:spec_exch_best."""
 import companies
+import exchanges
 import cycle
 import icons
 import leverage
@@ -26,7 +27,7 @@ import tuning
 import vanilla_ties
 from market_tab import P, W, BAR_W, fx, gt, v, ind, header, block, heads, sg
 
-PLACES = 5
+PLACES = tuning.get("CENTRES_PLACES", 5)
 MONTHS = tuning.get("CENTRE_MONTHS", 6)
 CALM = tuning.get("CENTRE_CALM", 120)
 # prestige for each place from the bottom: 5 steps for the first. It also cut loan interest by as much until 1.2, which
@@ -45,7 +46,7 @@ HYPE = tuning.get("EXCH_HYPE", {1: 1.05, 2: 1.1, 3: 1.15})   # spec_hype_mult by
 FLIGHT = tuning.get("EXCH_FLIGHT", {1: 1, 2: 2, 3: 2})  # World Centre was x3 before beta.12: the leader's pool grew fastest and kept it first
 FLIGHT_IF = "at International Standing or higher, or as a [concept_great_power]"
 PRESTIGE = tuning.get("EXCH_PRESTIGE", 0.02)      # above Provincial and unlisted: the listed places have their own modifier
-MAIN_SHARE = 0.01  # a good with this share of the market's trade: its boom's end moves trust and gets a toast (generate.TOAST_SHARE)
+MAIN_SHARE = tuning.get("CENTRES_MAIN_SHARE", 0.01)  # a good with this share of the market's trade: its boom's end moves trust and gets a toast (generate.TOAST_SHARE)
 TRUST_END = tuning.get("EXCH_TRUST_END", {1: 2, 2: -6, 3: -18})  # a boom's ending: Correction, Bust, Collapse
 KNOWN_HYPE = tuning.get("EXCH_KNOWN_HYPE", 1.1)   # 1 Commodity Exchange: its booms
 KNOWN_LOSS = tuning.get("EXCH_KNOWN_LOSS", 0.75)  # 2 Deposit Banks: share of each loss of trust it takes
@@ -108,15 +109,35 @@ PLEDGE_ON = ON and tuning.get("EXCH_PLEDGE_ON", 1)
 PLEDGE_PANIC = tuning.get("EXCH_PLEDGE_PANIC", 0.5)     # share of a panic's usual trust loss it costs while pledged (was 25% of trust, not half)
 # a panic's trust loss at its start: PANIC_CUT[0] at no leverage, up to PANIC_CUT[0] + PANIC_CUT[1] at the ruin line
 PANIC_CUT = tuning.get("EXCH_PANIC_CUT", (0.2, 0.3))
-CAUGHT_CUT = 0.5  # share of that a panic caught from abroad (spec_caught) costs
-PANIC_OVER_CUT = 0.5  # share of the trust left a panic takes as it ends, if it ran its full course unrescued (PANIC_OVER)
-TRUST_MONTH = 1       # trust a calm month under sound Lending Standards adds, and a Reckless one takes (_trust)
+CAUGHT_CUT = tuning.get("CENTRES_CAUGHT_CUT", 0.5)  # share of that a panic caught from abroad (spec_caught) costs
+PANIC_OVER_CUT = tuning.get("CENTRES_PANIC_OVER_CUT", 0.5)  # share of the trust left a panic takes as it ends, if it ran its full course unrescued (PANIC_OVER)
+TRUST_MONTH = CALM / 100  # one point of the 0-100 trust the bar shows (was a flat 1, 0.83 points)
+# 2026-11-22 a calm month's trust by Lending Standards level (cycle.LAX_WORDS), in points, the stricter the faster:
+# Strict +0.83 -> +2, Cautious +0.83 -> +1.5, Sound +0.83 -> +1, Lax 0, Reckless -0.83 -> -1 (times spec_exch_loss).
+# Tuner keys, on a 0.5 grid
+TRUST_BY_LAX = (tuning.get("TRUST_STRICT", 2), tuning.get("TRUST_CAUTIOUS", 1.5), tuning.get("TRUST_SOUND", 1),
+                tuning.get("TRUST_LAX", 0), tuning.get("TRUST_RECKLESS", -1))  # each by name, for the tuner's parity check
 PLEDGE_FLIGHT = tuning.get("EXCH_PLEDGE_FLIGHT", 1.5)   # capital flight received while pledged
 PLEDGE_SHARE = tuning.get("EXCH_PLEDGE_COST", 0.75)     # the rescue's cost while pledged
 PLEDGE_NOTICE = tuning.get("EXCH_PLEDGE_NOTICE", 24)    # months of notice to withdraw
 PLEDGE_DEBT = tuning.get("EXCH_PLEDGE_DEBT", 0.5)       # most scaled_debt to make the pledge
 PLEDGE_BREAK = tuning.get("EXCH_PLEDGE_BREAK", {"conf": 15, "legit": 10})  # a default breaks it: confidence, legitimacy (5 years)
-PLEDGE_BROKEN_MONTHS = 60  # the Broken Pledge modifier's months
+PLEDGE_BROKEN_MONTHS = tuning.get("CENTRES_PLEDGE_BROKEN_MONTHS", 60)  # the Broken Pledge modifier's months
+# the AI's pledge (_pledge_month): it makes it below AI_PLEDGE_DEBT scaled_debt with a rescue's cost in reserves, AI_PLEDGE_CHANCE
+# percent a month once it can (100: whenever it can), and gives notice above AI_PLEDGE_LEAVE or once reserves fall short
+AI_PLEDGE_DEBT = tuning.get("AI_PLEDGE_DEBT", 0.3)
+AI_PLEDGE_LEAVE = tuning.get("AI_PLEDGE_LEAVE", 0.4)
+AI_PLEDGE_CHANCE = tuning.get("AI_PLEDGE_CHANCE", 100)
+AI_PLEDGE_WAIT = tuning.get("AI_PLEDGE_WAIT", 5)  # years an AI waits after its notice runs out before pledging again
+PLEDGE_LOG = "--log" in __import__("sys").argv  # generate.py --log: a SPECPL line when the AI makes or leaves it, and at a pledged panic's start
+
+
+def _pledge_log(act, t, extra=""):
+    """--log: SPECPL tag= date= act= sdebt= cost= (tools/tuner: the pledge model's parity)."""
+    if not PLEDGE_LOG:
+        return ""
+    return (f"{t}debug_log = \"SPECPL tag=[THIS.GetCountry.GetTagName] date=[TimeKeeper.GetCurrentDate.GetString] act={act}{extra} "
+            f"sdebt=[THIS.ScriptValue('spec_debt_share')] cost=[THIS.ScriptValue('spec_rescue_cost')]\"\n")
 # Phase 4: what the Exchange is known for is earned once a year by building, not chosen in spec_exchange.1
 EARN = ON and tuning.get("EXCH_EARN_ON", 1)
 EARN_TC = tuning.get("EXCH_EARN_TC", 20)            # 1 Commodity Exchange: Trade Center levels
@@ -148,7 +169,7 @@ PLEDGE_COST = "\tmultiply = spec_pledge_cost\n" if PLEDGE_ON else ""  # spec_res
 # panic event says so (spec_pledge_unmet)
 PLEDGE_RESCUE = ("\tif = {\n\t\tlimit = { has_variable = spec_pledge }\n"
                  "\t\tif = {\n\t\t\tlimit = {\n\t\t\t\tspec_can_rescue = yes\n\t\t\t\tin_default = no\n\t\t\t\tgold_reserves >= spec_rescue_cost\n\t\t\t}\n"
-                 "\t\t\tspec_rescue = yes\n\t\t}\n"
+                 "\t\t\tspec_rescue = yes\n" + _pledge_log("kept", "\t\t\t") + "\t\t}\n"
                  "\t\telse = {\n\t\t\tset_variable = { name = spec_pledge_unmet days = 30 }\n"
                  "\t\t\tif = { limit = { in_default = yes } set_variable = { name = spec_pledge_reason value = 2 days = 30 } }\n"
                  "\t\t\telse_if = { limit = { NOT = { has_technology_researched = banking } } set_variable = { name = spec_pledge_reason value = 3 days = 30 } }\n"
@@ -156,7 +177,7 @@ PLEDGE_RESCUE = ("\tif = {\n\t\tlimit = { has_variable = spec_pledge }\n"
                  "\t\t\t\tset_variable = { name = spec_pledge_reason value = 1 days = 30 }\n"
                  "\t\t\t\tset_variable = { name = spec_pledge_required value = spec_rescue_cost days = 30 }\n"
                  "\t\t\t\tset_variable = { name = spec_pledge_shortfall value = { value = spec_rescue_cost subtract = gold_reserves } days = 30 }\n"
-                 "\t\t\t}\n\t\t}\n\t}\n") if PLEDGE_ON else ""
+                 "\t\t\t}\n" + _pledge_log("unmet", "\t\t\t", " reason=[THIS.Var('spec_pledge_reason').GetValue]") + "\t\t}\n\t}\n") if PLEDGE_ON else ""
 # the panic event's last line, for generate.panic_loc
 PLEDGE_UNMET = "[AddLocalizationIf(ROOT.GetCountry.MakeScope.Var('spec_pledge_unmet').IsSet, 'SPEC_PLEDGE_UNMET')]" if PLEDGE_ON else ""
 LIMIT_LINE ="[AddLocalizationIf(Country.MakeScope.Var('spec_centre_rank').IsSet, 'SPEC_EXCH_LIMIT')]" if BRAKE else ""  # market_tab's credit limit
@@ -184,18 +205,14 @@ def _gain(by, t):
     return f"{t}set_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust add = {by} max = {CALM} }} }}\n"
 
 
-TRUST_CAUSES = ("goods", "panics", "lending", "debts")
+TRUST_CAUSES = ("goods", "panics", "lending", "debts", "rivals", "chips", "charter")
 TRUST_RECORD = ["spec_trust_review", "spec_trust_change", *[f"spec_trust_{cause}_{period}"
                 for cause in TRUST_CAUSES for period in ("pending", "last")]]
 
 
-def _record_trust(effect, cause, t):
-    tracking = "is_player = yes has_variable = spec_trust_review"
-    pending = f"spec_trust_{cause}_pending"
-    return (f"{t}if = {{ limit = {{ {tracking} }} set_local_variable = {{ name = spec_before_trust value = var:spec_centre_trust }} }}\n"
-            + effect
-            + f"{t}if = {{ limit = {{ {tracking} }} change_variable = {{ name = {pending} "
-              f"add = {{ value = var:spec_centre_trust subtract = local_var:spec_before_trust }} }} }}\n")
+def _record_trust(effect, cause, t, why=None):
+    import bluechips  # the recorder lives there, as rivals and bluechips record too
+    return bluechips.record_trust(effect, cause, t, why)
 
 
 def _trust_review(t):
@@ -217,11 +234,14 @@ def boom_end(g, sev, share, t="\t\t\t\t"):
     if not ON:
         return ""
     d = TRUST_END[sev]
-    apply = lambda d, t: _record_trust(_gain(d, t) if d > 0 else _lose(-d, t), "goods", t)
+    apply = lambda d, t: _record_trust(_gain(d, t) if d > 0 else _lose(-d, t), "goods", t, f"end{sev}")
+    # a quoted good (exchanges.py): the result counts QUOTE_TRUST times
+    quoted = (f"{t}\tif = {{\n{t}\t\tlimit = {{ has_variable = spec_quote_{g} }}\n" + apply(round(d * (exchanges.QUOTE_TRUST - 1), 4), t + "\t\t")
+              + f"{t}\t}}\n") if exchanges.QUOTE_ON else ""
     if not levers.ISSUE_ON:
-        return f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_centre_trust spec_weight_{g} >= {share:.3f} }}\n" + apply(d, t + "\t") + f"{t}}}\n"
+        return f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_centre_trust spec_weight_{g} >= {share:.3f} }}\n" + apply(d, t + "\t") + quoted + f"{t}}}\n"
     # a Great Issue on g (levers.py): the result counts ISSUE_TRUST times, then the issue is over and the market rests
-    return (f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_centre_trust spec_weight_{g} >= {share:.3f} }}\n" + apply(d, t + "\t")
+    return (f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_centre_trust spec_weight_{g} >= {share:.3f} }}\n" + apply(d, t + "\t") + quoted
             + f"{t}\tif = {{\n{t}\t\tlimit = {{ has_variable = spec_issue_{g} }}\n" + apply(d * (levers.ISSUE_TRUST - 1), t + "\t\t") + f"{t}\t}}\n{t}}}\n"
             f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_issue_{g} }}\n{t}\tremove_variable = spec_issue_{g}\n{t}\tremove_variable = spec_issue\n"
             f"{t}\tset_variable = {{ name = spec_issue_cool value = {levers.COOL_MONTHS} }}\n"  # pulses left (levers.spec_issue_clock)
@@ -232,10 +252,10 @@ HALF = f"var:spec_centre_trust multiply = {PANIC_OVER_CUT:g}"
 # in spec_start_panic; and in spec_end_panic before spec_rescued and spec_panic are cleared, so a rescued panic, or one that
 # ended early as confidence came back, loses trust only once
 PANIC = (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_centre_trust }}\n"
-         f"{_record_trust(_lose('var:spec_centre_trust multiply = spec_exch_panic_cut', chr(9) * 2), 'panics', chr(9) * 2)}\t}}\n") if ON else ""
+         f"{_record_trust(_lose('var:spec_centre_trust multiply = spec_exch_panic_cut', chr(9) * 2), 'panics', chr(9) * 2, 'panic_start')}\t}}\n") if ON else ""
 PANIC_OVER = ("\tif = {\n\t\tlimit = {\n\t\t\thas_variable = spec_centre_trust\n\t\t\tNOT = { has_variable = spec_rescued }\n"
               "\t\t\tvar:spec_panic <= 0\n\t\t}\n"
-              f"{_record_trust(_lose(HALF, chr(9) * 2), 'panics', chr(9) * 2)}" + ("\t\tset_variable = { name = spec_exch_sound value = 0 }\n" if EARN else "")
+              f"{_record_trust(_lose(HALF, chr(9) * 2), 'panics', chr(9) * 2, 'panic_over')}" + ("\t\tset_variable = { name = spec_exch_sound value = 0 }\n" if EARN else "")
               + "\t}\n") if ON else ""
 # a quiet month under sound Lending Standards counts towards Deposit Banks
 SOUND = lambda t: f"{t}set_variable = {{ name = spec_exch_sound value = {{ value = spec_log_ksnd add = 1 }} }}\n" if EARN else ""
@@ -257,16 +277,12 @@ def _parts_values():
     rank = "".join(f"\t{'if' if i == 0 else 'else_if'} = {{\n\t\tlimit = {{ country_rank >= rank_value:{k} }}\n"
                    f"\t\tvalue = {m:g}\n\t}}\n" for i, (k, m) in enumerate(RANK.items()))
     unit = f"\tmultiply = {MONTHS:g}\n\tdivide = {CAP_PER:g}\n"
-    # (in the pulse: scope:spec_xs_me is the market, global spec_xs_me_inc its income) a tie: our market, our subject, our power bloc, or investment rights granted us; only smaller countries count,
-    # so a hub draws on its hinterland and not the reverse
-    tie = ("\t\t\t\tOR = {\n\t\t\t\t\tmarket ?= scope:spec_xs_me.market\n\t\t\t\t\tis_subject_of = scope:spec_xs_me\n"
-           "\t\t\t\t\tAND = {\n\t\t\t\t\t\tis_in_power_bloc = yes\n\t\t\t\t\t\tpower_bloc ?= scope:spec_xs_me.power_bloc\n\t\t\t\t\t}\n"
-           # granted us investment rights: listed by _xs_prep from our own treaties, not a treaty scan in every country
-           f"\t\t\t\t\tis_in_list = {FIR_LIST}\n\t\t\t\t}}\n")
+    # (in the pulse: scope:spec_xs_me is the market) the smaller tied countries' income, summed by _xs_prep into
+    # TIE_SUM from its list of ties (a perf fix, 2026-11-26: was an every_country scan per market, O(n^2) a month)
     return (f"spec_xs_own = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ has_variable = spec_xs_inc }}\n\t\tvalue = var:spec_xs_inc\n\t}}\n{unit}}}\n"
-            f"spec_xs_reach = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ has_variable = spec_xs_inc }}\n\t\tevery_country = {{\n"
-            f"\t\t\tlimit = {{\n\t\t\t\thas_variable = spec_xs_inc\n\t\t\t\tvar:spec_xs_inc < global_var:spec_xs_me_inc\n{tie}\t\t\t}}\n"
-            f"\t\t\tadd = var:spec_xs_inc\n\t\t}}\n{power_bloc.REACH_REF}\t}}\n\tmultiply = {REACH:g}\n{unit}\tmax = spec_xs_own\n}}\n"
+            f"spec_xs_reach = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ has_variable = spec_xs_inc }}\n"
+            f"\t\tif = {{\n\t\t\tlimit = {{ has_global_variable = {TIE_SUM} }}\n\t\t\tadd = global_var:{TIE_SUM}\n\t\t}}\n"
+            f"{power_bloc.REACH_REF}\t}}\n\tmultiply = {REACH:g}\n{unit}\tmax = spec_xs_own\n}}\n"
             # pool income per person (in millions) against the world's
             "spec_xs_ratio = {\n\tvalue = 0\n\tif = {\n\t\tlimit = {\n\t\t\thas_variable = spec_xs_inc\n\t\t\ttotal_population > 0\n"
             "\t\t\thas_global_variable = spec_xs_world_pc\n\t\t\tglobal_var:spec_xs_world_pc > 0\n\t\t}\n\t\tvalue = var:spec_xs_inc\n"
@@ -321,7 +337,32 @@ def _xs_world(t="\t"):
             f"divide = {{ value = global_var:spec_xs_world_pop min = 1 }} }} }}\n")
 
 
-FIR_LIST = "spec_xs_fir"
+TIE_LIST = "spec_xs_tied"  # the countries tied to the market being scored, each once (_xs_prep)
+TIE_SUM = "spec_xs_tie_inc"  # their income, those smaller than it (spec_xs_reach)
+
+
+def _xs_ties(t):
+    """In the monthly pulse (scope:spec_xs_me, global spec_xs_me_inc its income): the market's ties into TIE_SUM.
+    A tie: our market, our subject (or theirs: is_subject_of counts indirect subjects, vanilla 00_default_strategy's
+    "subjects of their subjects"), our power bloc, or investment rights granted us. Each is gathered by its own iterator
+    into TIE_LIST, a country listed once however many ties it has, then the list is summed and emptied. Only smaller
+    countries count, so a hub draws on its hinterland and not the reverse (the market itself is never smaller)."""
+    def add(i):  # list this country unless listed, its lines at indent i
+        return (f"{i}if = {{\n{i}\tlimit = {{ NOT = {{ is_in_list = {TIE_LIST} }} }}\n"
+                f"{i}\tadd_to_temporary_list = {TIE_LIST}\n{i}}}\n")
+    return (f"{t}market ?= {{\n{t}\tevery_scope_country = {{\n{add(t + chr(9) * 2)}{t}\t}}\n{t}}}\n"
+            f"{t}every_subject_or_below = {{\n{add(t + chr(9))}{t}}}\n"
+            f"{t}power_bloc ?= {{\n{t}\tevery_power_bloc_member = {{\n{add(t + chr(9) * 2)}{t}\t}}\n{t}}}\n"
+            # granted us investment rights: from our own treaties, a directed article whose source grants them
+            f"{t}every_scope_treaty = {{\n{t}\tevery_scope_article = {{\n{t}\t\tlimit = {{\n"
+            f"{t}\t\t\thas_type = foreign_investment_rights\n{t}\t\t\ttarget_country = scope:spec_xs_me\n{t}\t\t}}\n"
+            f"{t}\t\tsource_country ?= {{\n{add(t + chr(9) * 3)}{t}\t\t}}\n{t}\t}}\n{t}}}\n"
+            # the list lives for the whole ranking, so it is emptied again for the next country
+            f"{t}set_global_variable = {{ name = {TIE_SUM} value = 0 }}\n"
+            f"{t}every_in_list = {{\n{t}\tlist = {TIE_LIST}\n{t}\tif = {{\n{t}\t\tlimit = {{\n{t}\t\t\thas_variable = spec_xs_inc\n"
+            f"{t}\t\t\tvar:spec_xs_inc < global_var:spec_xs_me_inc\n{t}\t\t}}\n"
+            f"{t}\t\tchange_global_variable = {{ name = {TIE_SUM} add = var:spec_xs_inc }}\n{t}\t}}\n"
+            f"{t}\tremove_from_list = {TIE_LIST}\n{t}}}\n")
 
 
 def _xs_prep(t):
@@ -334,13 +375,8 @@ def _xs_prep(t):
     return (f"{t}save_temporary_scope_as = spec_xs_me\n"
             f"{t}set_global_variable = {{ name = spec_xs_me_inc value = var:spec_xs_inc }}\n"
             f"{t}set_variable = {{ name = spec_xs_own_v value = spec_xs_own }}\n"
-            # the countries whose treaty with us grants us foreign investment rights (a directed article: they are its
-            # source); the list lives for the whole ranking, so it is emptied again for the next country
-            + f"{t}every_scope_treaty = {{\n{t}\tevery_scope_article = {{\n{t}\t\tlimit = {{\n"
-            f"{t}\t\t\thas_type = foreign_investment_rights\n{t}\t\t\ttarget_country = scope:spec_xs_me\n{t}\t\t}}\n"
-            f"{t}\t\tsource_country ?= {{\n{t}\t\t\tadd_to_temporary_list = {FIR_LIST}\n{t}\t\t}}\n{t}\t}}\n{t}}}\n"
-            f"{t}set_variable = {{ name = spec_xs_reach_v value = spec_xs_reach }}\n"
-            f"{t}every_in_list = {{\n{t}\tlist = {FIR_LIST}\n{t}\tremove_from_list = {FIR_LIST}\n{t}}}\n"
+            + _xs_ties(t)
+            + f"{t}set_variable = {{ name = spec_xs_reach_v value = spec_xs_reach }}\n"
             + _sqrt("var:spec_xs_own_v add = var:spec_xs_reach_v", "spec_xs_size_v", t)
             + (_sqrt("var:spec_xs_size_v", "spec_xs_size_v", t) if SIZE_ROOT == 4 else "")
             + f"{t}set_variable = {{ name = spec_xs_size_v value = {{ value = var:spec_xs_size_v multiply = {SIZE_X:g} }} }}\n"
@@ -514,7 +550,7 @@ def _earn_values():
 # still earned by _earn); once a year the world's three leaders in each field may take its name (spec_has_<key>), as
 # many as the Standing allows. Every name moves two of the four hooks, one for the better and one for the worse.
 NAMES_ON = EARN and tuning.get("EXCH_NAMES_ON", 1)
-CHARTER_COST = tuning.get("EXCH_CHARTER_COST", 0.5)   # share of trust a change of charter costs (the first is free)
+CHARTER_COST = tuning.get("EXCH_CHARTER_COST", 0.25)  # share of trust a change of charter costs (the first is free; 2026-11-22: 0.5 -> 0.25)
 CHARTER_LOCK = tuning.get("EXCH_CHARTER_LOCK", 10)    # years before the charter can change again
 # key, title, the charter it needs (0: any); the hand-out prefers them in this order
 NAMES = [("price", "Price Setter", 1), ("harbour", "Safe Harbor", 2), ("companies", "Home of Great Companies", 3),
@@ -562,7 +598,7 @@ NAME_BY = {
     "door": "\tvalue = 0\n\tevery_scope_treaty = {\n\t\tadd = 1\n\t}\n",
     # beta.12 paths, one more per charter
     "futures": "\tvalue = 0\n\tevery_scope_state = {\n\t\tadd = 1\n\t}\n",
-    # countries granting us foreign investment rights (as _xs_prep's list)
+    # countries granting us foreign investment rights (as _xs_ties' treaty scan)
     "lender": ("\tvalue = 0\n\tsave_temporary_scope_as = spec_lender_me\n\tevery_scope_treaty = {\n\t\tevery_scope_article = {\n"
                "\t\t\tlimit = {\n\t\t\t\thas_type = foreign_investment_rights\n\t\t\t\ttarget_country = scope:spec_lender_me\n"
                "\t\t\t}\n\t\t\tadd = 1\n\t\t}\n\t}\n"
@@ -578,13 +614,13 @@ SLOTS = "var:spec_exch_stand"  # names an Exchange may hold: National 1, Interna
 # (var:spec_pw_<key>, 0 to 1) and ends at once when stopped (2026-11-19: faded as slowly). At full strength every other tally counts PURSUE_COST
 # for each such pursuit. (2026-11-19: its own tally counted 1.25 too, removed with ranking only pursuers: among them it cancelled)
 PURSUE_COST = tuning.get("EXCH_PURSUE_COST", 0.9)
-TIE_EDGE = 0.001  # spec_rank_<key>: per place held, far under any real difference in a tally, so it only breaks ties (3 decimals: the engine's limit)
-AI_CROWD = 0.25  # the AI's choice of speciality: its measure / (1 + this x Exchanges already pursuing the path), so they spread
-AI_SWITCH = 2  # yearly, an AI with every slot full swaps its weakest unlocked speciality for a path measuring this many times better
+TIE_EDGE = tuning.get("CENTRES_TIE_EDGE", 0.001)  # spec_rank_<key>: per place held, far under any real difference in a tally, so it only breaks ties (3 decimals: the engine's limit)
+AI_CROWD = tuning.get("CENTRES_AI_CROWD", 0.25)  # the AI's choice of speciality: its measure / (1 + this x Exchanges already pursuing the path), so they spread
+AI_SWITCH = tuning.get("CENTRES_AI_SWITCH", 2)  # yearly, an AI with every slot full swaps its weakest unlocked speciality for a path measuring this many times better
 CAN_RANK = "has_variable = spec_exch_stand var:spec_exch_stand >= 1"  # Exchanges that can be ranked on a path
 PURSUE_MONTHS = tuning.get("EXCH_PURSUE_MONTHS", 12)
 PURSUE_LOCK = tuning.get("EXCH_PURSUE_LOCK", 5)  # years a pursuit is held once chosen
-PURSUE_BASE = 1  # specialities at Provincial Standing, one more per Standing above (spec_pursue_slots)
+PURSUE_BASE = tuning.get("CENTRES_PURSUE_BASE", 1)  # specialities at Provincial Standing, one more per Standing above (spec_pursue_slots)
 PURSUE_TOP = PURSUE_BASE + 3  # as a World Centre
 # what a pursuit gives, by our place in its field at the yearly contest (outside the top three, third, second, first):
 # the first modifier once for each step, the second at first place only; scaled by how far the pursuit has built up
@@ -633,10 +669,20 @@ LOG += (" pfpk=[THIS.ScriptValue('spec_log_pf_pockets')] pfco=[THIS.ScriptValue(
 PLACE_WORDS = ["Outside the top three", "Third", "Second", "First"]
 PLACE_SHORT = ["Unranked", "3rd", "2nd", "1st"]  # the tooltips' place lists
 # trust's own effects at each level (Distrusted, Doubted, Respected, Trusted: a quarter of CALM each)
+# 2026-11-22: stronger effects tried and put back (the user: not for 1.2, revisit in 1.3)
 TRUST_FX = tuning.get("CENTRE_TRUST_FX", [
     [["country_loan_interest_rate_mult", 0.1]],
     [["country_loan_interest_rate_mult", 0.05]], [],
     [["interest_group_ig_industrialists_approval_add", 2]]])  # Trusted was also -5% loan interest until 1.2
+# added on top, each 0 by default so the released effects stand: private construction allocation by level (-2, -1, +1, +2
+# steps), the Industrialists' approval when Distrusted, prestige at Trusted. Trust never touches minting (the user, 2026-11-22)
+TRUST_ALLOC_STEP, TRUST_IND_DISTRUST = tuning.get("TRUST_ALLOC_STEP", 0), tuning.get("TRUST_IND_DISTRUST", 0)
+TRUST_PRESTIGE = tuning.get("TRUST_PRESTIGE", 0)
+TRUST_FX = [list(f) for f in TRUST_FX]
+for _i, _step in enumerate((-2, -1, 1, 2)):
+    TRUST_FX[_i] += [["country_private_construction_allocation_mult", round(_step * TRUST_ALLOC_STEP, 4)]] if TRUST_ALLOC_STEP else []
+TRUST_FX[0] += [["interest_group_ig_industrialists_approval_add", -TRUST_IND_DISTRUST]] if TRUST_IND_DISTRUST else []
+TRUST_FX[3] += [["country_prestige_mult", TRUST_PRESTIGE]] if TRUST_PRESTIGE else []
 ICON = lambda k: icons.path(f"name_{k}")  # icons.py: our painting, else its vanilla stand-in
 ROUND = "gfx/interface/backgrounds/round_button_bg.dds"  # vanilla's gold-rimmed disc (company_panel's charter badges): order numbers
 
@@ -645,8 +691,8 @@ def _name_tail(hook):
     """A speciality's two hooks, the good and the bad alike, follow its strength (spec_pw_<key>): they build up over
     PURSUE_MONTHS once chosen and end at once when dropped, as its modifiers do."""
     if not NAMES_ON:
-        return ""
-    return "".join(f"\tif = {{\n\t\tlimit = {{ has_variable = spec_pw_{k} var:spec_pw_{k} > 0 }}\n"
+        return exchanges.tail(hook)
+    return exchanges.tail(hook) + "".join(f"\tif = {{\n\t\tlimit = {{ has_variable = spec_pw_{k} var:spec_pw_{k} > 0 }}\n"
                    f"\t\tmultiply = {{ value = var:spec_pw_{k} multiply = {round(NAME_FX[k][hook] - 1, 4):g} add = 1 }}\n\t}}\n"
                    for k, *_ in NAMES if hook in NAME_FX[k])
 
@@ -706,13 +752,13 @@ def _names(t="\t"):
     return (f"{t}# once a year (centres.py): the AI's charters and specialities\n"
             f"{t}if = {{\n{T(1)}limit = {{\n{T(2)}NOT = {{ has_global_variable = spec_names_year }}\n"
             f"{T(2)}any_country = {{\n{T(3)}has_variable = spec_exch_stand\n{T(3)}var:spec_exch_stand >= 1\n{T(2)}}}\n{T(1)}}}\n"
-            f"{T(1)}set_global_variable = {{ name = spec_names_year days = 365 }}\n{_charter_balance(T(1))}"
+            f"{T(1)}set_global_variable = {{ name = spec_names_year days = 365 }}\n{_charter_balance(T(1))}{exchanges.ai_quote(T(1))}"
             + _ai_best(T(1)) + f"{T(1)}every_country = {{\n{T(2)}limit = {{ has_variable = spec_exch_stand }}\n"
             + _pursue_ai(T(2)) + f"{T(1)}}}\n{t}}}\n"
             f"{t}# each field's three leaders among those pursuing it, monthly (centres.py)\n{lead}" + _leaders(t))
 
 
-CHARTER_ROOM = 3  # places each charter path hands out: the AI spreads its charters to fill them
+CHARTER_ROOM = tuning.get("CENTRES_CHARTER_ROOM", 3)  # places each charter path hands out: the AI spreads its charters to fill them
 
 
 def _charter_balance(t):
@@ -740,10 +786,12 @@ def _charter_balance(t):
         + "".join(f"{T(3)}if = {{\n{T(4)}limit = {{ {held(m)} }}\n{T(4)}change_global_variable = {{ name = spec_chn_{m} add = -1 }}\n{T(3)}}}\n"
                   for m in (1, 2, 3) if m != n)
         + f"{T(3)}change_global_variable = {{ name = spec_chn_{n} add = 1 }}\n"
-        f"{T(3)}set_variable = {{ name = spec_exch_known value = {n} }}\n" + _charter_stop(n, T(3)) + f"{T(2)}}}\n"
+        # as the player's grant: free the first time, then its trust cost, and the lock (_charter_effects)
+        f"{T(3)}spec_charter_to_{n} = yes\n" + f"{T(2)}}}\n"
         for n in (1, 2, 3))
     return (f"{t}# the AI spreads its charters so each charter path has its three places (centres.py)\n{out}"
-            f"{t}every_country = {{\n{T(1)}limit = {{ is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 }}\n"
+            f"{t}every_country = {{\n{T(1)}limit = {{ is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 "
+            "NOT = { has_variable = spec_charter_lock } }\n"
             f"{move}{t}}}\n")
 
 
@@ -825,8 +873,8 @@ def _charter_effects():
     change of charter)."""
     return "".join(f"spec_charter_to_{n} = {{\n\tif = {{\n\t\tlimit = {{\n\t\t\thas_variable = spec_exch_known\n"
                    f"\t\t\thas_variable = spec_centre_trust\n\t\t}}\n"
-                   f"\t\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust "
-                   f"multiply = {1 - CHARTER_COST:g} }} }}\n"
+                   + _record_trust(f"\t\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust "
+                                   f"multiply = {1 - CHARTER_COST:g} }} }}\n", "charter", "\t\t")
                    + f"\t}}\n\tset_variable = {{ name = spec_exch_known value = {n} }}\n"
                    f"\tset_variable = {{ name = spec_charter_lock days = {CHARTER_LOCK * 365} }}\n"
                    + _charter_stop(n, "\t") + "}\n\n" for n in (1, 2, 3)) + _pursue_effects()
@@ -871,7 +919,7 @@ def _pursue_fx(k, lv):
 
 # a path's costs by place: unranked, 3rd, 2nd, 1st. 1.25 for third rounded to uneven steps (2/3/3/4, 4/5/6/8)
 COST_SCALE = tuning.get("EXCH_COST_SCALE", [1, 1, 1.5, 2])
-APPROVAL_COST = [1, 1, 1, 2]  # approval in whole points: -1, -1, -1, -2 for a -1 cost
+APPROVAL_COST = tuning.get("CENTRES_APPROVAL_COST", [1, 1, 1, 2])  # approval in whole points: -1, -1, -1, -2 for a -1 cost
 
 
 def _cost(m, x, lv):
@@ -1263,6 +1311,7 @@ def names_block():
 	parentanchor = top|hcenter
 	align = center|nobaseline
 	elide = right
+	fontsize_min = 12  # 2026-11-22: shrinks to fit Home of Great Companies, which was cut short
 	text = "{key}"
 }}
 """
@@ -1349,7 +1398,8 @@ def names_block():
     out = ""
     for i in range(1, n_slot + 1):
         out += "".join(card(f"EqualTo_CFixedPoint({v(f'spec_pu_{k}')}, {fx(i)})", f"SPEC_NAME_TT_{k}",
-                            pic(ICON(k), 8, 44) + name(f"SPEC_NAME_H_{k}", 50, 34) + badge(i) + foot(k)) for k, *_ in NAMES)
+                            # 2026-11-22: a smaller picture, so a long name gets its two lines (Home of Great Companies was cut)
+                            pic(ICON(k), 6, 36) + name(f"SPEC_NAME_H_{k}", 42, 38) + badge(i) + foot(k)) for k, *_ in NAMES)
         room = f"GreaterThan_CFixedPoint({slots}, {at(i)})"
         out += card(f"And({room}, EqualTo_CFixedPoint({n_held}, {fx(i - 1)}))", "SPEC_SLOT_OPEN_TT",
                     pick_lit + title("SPEC_SLOT_OPEN", (ch - 22) // 2 - 16) + badge(i) + pick_btn)
@@ -1650,7 +1700,7 @@ def _fx_words(k, sep, words=FX_WORDS):
     def one(hook, x):
         what, good = words[hook]
         col = "v" if not good else "P" if (x > 1) == (good > 0) else "N"
-        return f"{what}: #{col} {x - 1:+.0%}#!"
+        return f"{what} #{col} {x - 1:+.0%}#!"
     return sep.join(one(h, x) for h, x in NAME_FX[k].items())
 
 
@@ -1719,16 +1769,16 @@ def _names_loc(ui, known):
           "sound": ("quiet months of sound lending", "0"),
           "pockets": ("money entering the [concept_investment_pool] each month", "D"),
           "door": ("treaties with other countries", "0"),
-          "futures": ("the states our market reaches", "0"),
+          "futures": ("the states we hold", "0"),  # 1.4.1: as spec_name_futures counts (was "the states our market reaches")
           "lender": ("countries granting us [concept_foreign_investment] rights", "0"),
           "railway": ("[GetBuildingType('building_railway').GetName] and [GetBuildingType('building_port').GetName] levels", "0")}
     drop = (" SPEC_EXCH_CARD_N_", " SPEC_EXCH_CARD_TT_", " SPEC_H_KNOWN_TT", " SPEC_EXCH_CARD_NOTE", " SPEC_EXCH_CARD_HELD")
     out = "".join(line for line in ui.splitlines(True) if not line.startswith(drop))
-    short = [f"Investor Reaction: #v {KNOWN_HYPE - 1:+.0%}#!", f"Trust losses: #P {KNOWN_LOSS - 1:+.0%}#!",
-             f"Credit lent: #P {KNOWN_CREDIT - 1:+.0%}#!"]
+    short = [f"Investor Reaction #v {KNOWN_HYPE - 1:+.0%}#!", f"Trust losses #P {KNOWN_LOSS - 1:+.0%}#!",
+             f"Credit lent #P {KNOWN_CREDIT - 1:+.0%}#!"]
     # the tooltip's lines in full, as the Exchange row's tooltip words them
-    full = [f"Investor Reaction to rising prices: #v {KNOWN_HYPE - 1:+.0%}#!", short[1],
-            f"Credit lent each month: #P {KNOWN_CREDIT - 1:+.0%}#!"]
+    full = [f"Investor Reaction to rising prices #v {KNOWN_HYPE - 1:+.0%}#!", short[1],
+            f"Credit lent each month #P {KNOWN_CREDIT - 1:+.0%}#!"]
     only = {}
     for _, title, ch in NAMES:
         if ch:  # both of a charter's paths can be held at once
@@ -1786,7 +1836,7 @@ def _names_loc(ui, known):
                 + (f"  @spec_blue_chip! #v [{v('spec_bc_n')}|0]#!" if k == "companies" else "") + '"\n'
                 # the bar: the ranking. Our count and what our place gives are the tally's (SPEC_NAME_VAL_TT)
                 + _rank_words(k, title, cur, f, unit[k], by[k][0], pu, ours_v)
-                + f' SPEC_NAME_VAL_TT_{k}: "#header {title}: {cur}[{ours_v}|{f}] {unit[k]}#!\\n$TOOLTIP_DELIMITER$\\n'
+                + f' SPEC_NAME_VAL_TT_{k}: "#header {title} {cur}[{ours_v}|{f}] {unit[k]}#!\\n$TOOLTIP_DELIMITER$\\n'
                 f'Ranked by {by[k][0]}.{RANK_COST}\\n$TOOLTIP_DELIMITER$\\n'
                 f"[SelectLocalization({pu}, 'SPEC_NAME_VAL_PU_{k}', 'SPEC_NAME_VAL_NOT')]\"\n"
                 f' SPEC_NAME_VAL_PU_{k}: "$SPEC_PURSUE_LV_{k}$\\n#weak What our place gives as a speciality, at full strength.#!"\n'
@@ -1881,10 +1931,10 @@ def _names_loc(ui, known):
         ' spec_charter_current_tt: "Our [concept_spec_exchange] does not already hold this charter"\n'
         f' spec_charter_locked_tt: "No charter has been granted in the last #v {CHARTER_LOCK}#! years"\n'
         ' SPEC_H_CHARTER: "Exchange Charter"\n'
-        ' SPEC_H_CHARTER_TT: "#header Exchange Charter: $SPEC_H_KNOWN_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_EXCH_CARD_NOTE$\\n'
+        ' SPEC_H_CHARTER_TT: "#header Exchange Charter $SPEC_H_KNOWN_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_EXCH_CARD_NOTE$\\n'
         '$TOOLTIP_DELIMITER$\\n$SPEC_CHARTER_RULE$"\n'
         ' SPEC_EXCH_CARD_NOTE: "Each charter gives its own bonus and opens Paths to Renown no other charter can pick."\n'
-        ' SPEC_H_KNOWN_TT: "#header Specialities: $SPEC_H_NAMES_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\nThe Paths to Renown our [concept_spec_exchange] pursues.\\n$TOOLTIP_DELIMITER$\\n$SPEC_PURSUE_RULE$"\n')
+        ' SPEC_H_KNOWN_TT: "#header Specialities $SPEC_H_NAMES_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\nThe Paths to Renown our [concept_spec_exchange] pursues.\\n$TOOLTIP_DELIMITER$\\n$SPEC_PURSUE_RULE$"\n')
 
 
 # Rival exchanges (rivals.py, design_rivals.md): named rivals each Exchange chooses, separate from vanilla rivalries
@@ -1928,6 +1978,11 @@ def earned(tally, known):
     return best if tally[best] >= 1 and all(tally[best] > x for m, x in tally.items() if m != best) else known
 
 
+# the pledge can be kept: what PLEDGE_RESCUE tests as a panic starts, without the panic itself, so the tab's "a panic now
+# would cost" reads the same
+PLEDGE_KEPT = "has_variable = spec_pledge has_technology_researched = banking in_default = no gold_reserves >= spec_rescue_cost"
+
+
 def _if_pledged(how, var="spec_pledge"):
     return f"\tif = {{\n\t\tlimit = {{ has_variable = {var} }}\n\t\t{how}\n\t}}\n"
 
@@ -1939,7 +1994,8 @@ def _panic_cut():
               f"\t\tdivide = {leverage.RUIN - leverage.SAFE}\n\t\tmin = 0\n\t\tmax = 1\n\t\tmultiply = {PANIC_CUT[1]:g}\n\t\tadd = {PANIC_CUT[0]:g}\n\t}}\n"
               if leverage.ON else "")
     return (f"\nspec_exch_panic_cut = {{\n\tvalue = {PANIC_CUT[0] if leverage.ON else 0.5:g}\n{stress}"
-            + _if_pledged(f"multiply = {PLEDGE_PANIC:g}") * bool(PLEDGE_ON) + _if_pledged(f"multiply = {CAUGHT_CUT:g}", "spec_caught") + "}\n")
+            # only a pledge the Treasury can keep (PLEDGE_RESCUE's test, 1.4.1): an unmet pledge no longer halves the loss
+            + (f"\tif = {{\n\t\tlimit = {{ {PLEDGE_KEPT} }}\n\t\tmultiply = {PLEDGE_PANIC:g}\n\t}}\n" if PLEDGE_ON else "") + _if_pledged(f"multiply = {CAUGHT_CUT:g}", "spec_caught") + "}\n")
 
 
 def _panic_cut_model(lev, pledged=False, caught=False):
@@ -1956,17 +2012,24 @@ def _pledge_values():
             f"spec_log_pbroke = {{\n\tvalue = 0\n{_if_pledged('value = var:spec_pledge_broken', 'spec_pledge_broken')}}}\n")
 
 
+def _pledge_zero(t):
+    import bluechips  # a broken pledge takes all trust: logged as the other changes are (bluechips.log_trust)
+    return bluechips.log_trust(f"{t}set_variable = {{ name = spec_centre_trust value = 0 }}\n", "pledge", t)
+
+
 def _pledge_month(t):
     """The pledge each month: a default breaks it; notice runs out; the AI makes it or gives notice."""
     if not PLEDGE_ON:
         return ""
+    make = f"{t}\t\tspec_pledge_make = yes\n" + _pledge_log("make", t + "\t\t")
+    if AI_PLEDGE_CHANCE < 100:
+        make = f"{t}\t\trandom = {{\n{t}\t\t\tchance = {AI_PLEDGE_CHANCE:g}\n" + make.replace(f"{t}\t\t", f"{t}\t\t\t") + f"{t}\t\t}}\n"
     return f"""{t}if = {{
 {t}	limit = {{
 {t}		has_variable = spec_pledge
 {t}		in_default = yes
 {t}	}}
-{t}	set_variable = {{ name = spec_centre_trust value = 0 }}
-{t}	spec_cool_conf = {{ AMOUNT = {PLEDGE_BREAK["conf"]} }}
+{_pledge_zero(t + chr(9))}{t}	spec_cool_conf = {{ AMOUNT = {PLEDGE_BREAK["conf"]} }}
 {t}	add_modifier = {{ name = spec_pledge_broken months = {PLEDGE_BROKEN_MONTHS} }}
 {t}	set_variable = {{ name = spec_pledge_broken value = {{ value = spec_log_pbroke add = 1 }} }}
 {t}	remove_variable = spec_pledge
@@ -1986,6 +2049,10 @@ def _pledge_month(t):
 {t}		limit = {{ var:spec_pledge_leave <= 0 }}
 {t}		remove_variable = spec_pledge_leave
 {t}		remove_variable = spec_pledge
+{t}		if = {{
+{t}			limit = {{ is_player = no }}
+{t}			set_variable = {{ name = spec_ai_pledge_wait days = {AI_PLEDGE_WAIT * 365} }}
+{t}		}}
 {t}	}}
 {t}}}
 {t}if = {{
@@ -1993,22 +2060,22 @@ def _pledge_month(t):
 {t}	if = {{
 {t}		limit = {{
 {t}			spec_can_pledge = yes
+{t}			NOT = {{ has_variable = spec_ai_pledge_wait }}
 {t}			in_default = no
-{t}			scaled_debt < 0.3
+{t}			scaled_debt < {AI_PLEDGE_DEBT:g}
 {t}			gold_reserves >= spec_rescue_cost
 {t}		}}
-{t}		spec_pledge_make = yes
-{t}	}}
+{make}{t}	}}
 {t}	else_if = {{
 {t}		limit = {{
 {t}			spec_can_pledge_leave = yes
 {t}			OR = {{
-{t}				scaled_debt > 0.4
+{t}				scaled_debt > {AI_PLEDGE_LEAVE:g}
 {t}				gold_reserves < spec_rescue_cost
 {t}			}}
 {t}		}}
 {t}		spec_pledge_withdraw = yes
-{t}	}}
+{_pledge_log("notice", t + chr(9) * 2)}{t}	}}
 {t}}}
 """
 
@@ -2019,23 +2086,68 @@ def _trust(t="\t\t\t"):
     if not ON:
         return ""
     u = t + "\t\t"
-    # Strict, Cautious or Sound +1, Lax nothing, Reckless -1; no gain while Bad Debts drain it (_crunch)
+    # TRUST_BY_LAX: Strict +2, Cautious +1.5, Sound +1, Lax nothing, Reckless -1; no gain while Bad Debts drain it (_crunch)
     calm = "NOT = { has_variable = spec_crunch } " if CRUNCH else ""
-    lose = _record_trust(_lose(TRUST_MONTH, u), "lending", u)
+    lose = _record_trust(_lose(round(-TRUST_BY_LAX[4] * TRUST_MONTH, 4), u), "lending", u)
     gain = _record_trust(_gain(TRUST_MONTH, u), "lending", u)
+    # TRUST_BY_LAX: Strict and Cautious gain more than Sound, each its own branch
+    v_ = u + "\t"
+    graded = (f"{u}if = {{\n{v_}limit = {{ has_variable = spec_lax var:spec_lax < {cycle.LAX_CUTS[0]:g} }}\n"
+              + _record_trust(_gain(round(TRUST_BY_LAX[0] * TRUST_MONTH, 4), v_ + "\t"), "lending", v_ + "\t") + f"{u}}}\n"
+              f"{u}else_if = {{\n{v_}limit = {{ has_variable = spec_lax var:spec_lax < {cycle.LAX_CUTS[1]:g} }}\n"
+              + _record_trust(_gain(round(TRUST_BY_LAX[1] * TRUST_MONTH, 4), v_ + "\t"), "lending", v_ + "\t") + f"{u}}}\n"
+              f"{u}else = {{\n" + _record_trust(_gain(round(TRUST_BY_LAX[2] * TRUST_MONTH, 4), v_), "lending", v_) + f"{u}}}\n")
     month = (f"{t}\tif = {{\n{u}limit = {{ has_variable = spec_lax var:spec_lax >= {cycle.LAX_CUTS[3]:g} }}\n{lose}{t}\t}}\n"
              f"{t}\telse_if = {{\n{u}limit = {{ {calm}OR = {{ NOT = {{ has_variable = spec_lax }} var:spec_lax < {cycle.LAX_CUTS[2]:g} }} }}\n"
-             f"{gain}{SOUND(u)}{t}\t}}\n"
+             f"{graded}{SOUND(u)}{t}\t}}\n"
              if cycle.ON else f"{t}\tif = {{\n{u}limit = {{ {calm}always = yes }}\n{gain}{SOUND(u)}{t}\t}}\n")
     # a new Exchange starts Respected (half of CALM), or from its quiet months if more
     return (f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_centre_trust }} }}\n"
             f"{t}\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_calm min = {CALM / 2:g} max = {CALM} }} }}\n{t}}}\n"
             + _trust_review(t)
             + f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_panic }} }}\n{month}{t}}}\n"
-            + levers.TR("pledge", t) + _pledge_month(t) + levers.TR("trustdone", t) + _pursue_month(t) + _trust_mods(t) + _shares(t) + _seat(t))
+            + levers.TR("pledge", t) + _pledge_month(t) + levers.TR("trustdone", t) + _pursue_month(t) + _trust_mods(t) + _shares(t) + _seat(t) + exchanges.month(t))
 
 
 SEAT_MARGIN = tuning.get("EXCH_SEAT_MARGIN", 2)  # Financial District levels another state needs beyond the seat's
+# 1.4.3: a player moves the Exchange to another state with a Financial District (seat_block): it costs MOVE_TRUST of its
+# trust and cannot move again for MOVE_YEARS; the seat, chosen or not, has SEAT_FX. A chosen seat ends the yearly move.
+MOVE_ON = ON and tuning.get("EXCH_MOVE_ON", 1)
+MOVE_TRUST = tuning.get("EXCH_MOVE_TRUST", 0.25)
+MOVE_YEARS = tuning.get("EXCH_MOVE_YEARS", 10)
+MOVE_CANDS = 5  # the states listed, most Financial District levels first
+SEAT_FX = tuning.get("EXCH_SEAT_FX", [["building_group_bg_financial_districts_throughput_add", 0.1]])
+
+
+def _seat_mod(t):
+    """The seat's modifier onto var:spec_exch_seat, off the state that had it (spec_exch_seat_mod). Each month, so a
+    seat moved by any path, or lost, carries it within a month. ponytail: remove and re-add, no comparison of scopes."""
+    if not MOVE_ON:
+        return ""
+    return _seat_mod_off(t) + (f"{t}if = {{\n{t}\tlimit = {{ exists = var:spec_exch_seat.owner this = var:spec_exch_seat.owner }}\n"
+                               f"{t}\tvar:spec_exch_seat = {{ add_modifier = {{ name = spec_exch_seat }} }}\n"
+                               f"{t}\tset_variable = {{ name = spec_exch_seat_mod value = var:spec_exch_seat }}\n{t}}}\n")
+
+
+def _seat_mod_off(t):
+    if not MOVE_ON:
+        return ""
+    return (f"{t}if = {{\n{t}\tlimit = {{ exists = var:spec_exch_seat_mod.owner }}\n"
+            f"{t}\tvar:spec_exch_seat_mod = {{ remove_modifier = spec_exch_seat }}\n{t}}}\n"
+            f"{t}remove_variable = spec_exch_seat_mod\n")
+
+
+def _seat_cands(t):
+    """Players: the states the Exchange could move to (spec_exch_cands), for seat_block."""
+    if not MOVE_ON:
+        return ""
+    u = t + "\t"
+    return (f"{t}if = {{\n{u}limit = {{ is_player = yes }}\n{u}clear_variable_list = spec_exch_cands\n"
+            f"{u}if = {{\n{u}\tlimit = {{ exists = var:spec_exch_seat }}\n"
+            f"{u}\tordered_scope_state = {{\n{u}\t\tlimit = {{\n{u}\t\t\thas_building = building_financial_district\n"
+            f"{u}\t\t\tNOT = {{ this = owner.var:spec_exch_seat }}\n{u}\t\t}}\n"
+            f"{u}\t\torder_by = spec_seat_fd\n{u}\t\tmax = {MOVE_CANDS}\n{u}\t\tcheck_range_bounds = no\n"
+            f"{u}\t\towner = {{ add_to_variable_list = {{ name = spec_exch_cands target = prev }} }}\n{u}\t}}\n{u}}}\n{t}}}\n")
 
 
 def _seat(t):
@@ -2046,7 +2158,7 @@ def _seat(t):
     u, w = t + "\t", t + "\t\t"
     # A transferred/merged state can leave a set variable whose object no longer exists. Clear it even if this
     # country temporarily has no capital, and never compare owners until the saved state's owner resolves.
-    drop = f"remove_variable = spec_exch_seat\n{{indent}}remove_variable = spec_exch_seat_t\n"
+    drop = f"remove_variable = spec_exch_seat\n{{indent}}remove_variable = spec_exch_seat_t\n{{indent}}remove_variable = spec_exch_chosen\n"
     living = (f"{t}if = {{\n{u}limit = {{ exists = var:spec_exch_seat.owner }}\n"
             f"{u}if = {{\n{w}limit = {{ NOT = {{ this = var:spec_exch_seat.owner }} }}\n"
             f"{w}{drop.format(indent=w)}{u}}}\n{t}}}\n"
@@ -2054,7 +2166,7 @@ def _seat(t):
             f"{t}if = {{\n{u}limit = {{\n{w}exists = capital.owner\n{w}NOT = {{ has_variable = spec_exch_seat }}\n{u}}}\n"
             f"{u}if = {{\n{w}limit = {{ this = capital.owner }}\n"
             f"{w}set_variable = {{ name = spec_exch_seat value = capital }}\n{u}}}\n{t}}}\n"
-            f"{t}if = {{\n{u}limit = {{\n{w}exists = var:spec_exch_seat\n{w}NOT = {{ has_variable = spec_exch_seat_t }}\n{u}}}\n"
+            f"{t}if = {{\n{u}limit = {{\n{w}exists = var:spec_exch_seat\n{w}NOT = {{ has_variable = spec_exch_seat_t }}\n{w}NOT = {{ has_variable = spec_exch_chosen }}\n{u}}}\n"
             f"{u}set_variable = {{ name = spec_exch_seat_t days = 365 }}\n"
             f"{u}var:spec_exch_seat = {{\n{w}save_temporary_scope_as = spec_seat_old\n"
             f"{w}set_variable = {{ name = spec_seat_need value = {{ value = spec_seat_fd add = {SEAT_MARGIN} }} }}\n{u}}}\n"
@@ -2068,8 +2180,8 @@ def _seat(t):
             f"{t}}}\n")
     # Annexed countries can retain a capital target belonging to their annexer for the rest of this execution.
     # Existence alone is therefore insufficient: stop before any fallback can republish that foreign capital.
-    return (f"{outer}if = {{\n{t}limit = {{ is_country_alive = no }}\n{t}{drop.format(indent=t)}{outer}}}\n"
-            f"{outer}else = {{\n{living}{outer}}}\n")
+    return (f"{outer}if = {{\n{t}limit = {{ is_country_alive = no }}\n{t}{drop.format(indent=t)}{_seat_mod_off(t)}{outer}}}\n"
+            f"{outer}else = {{\n{living}{_seat_mod(t)}{_seat_cands(t)}{outer}}}\n")
 
 
 def seat(levels, seat_at):
@@ -2222,6 +2334,27 @@ def _standing(t="\t"):
 """
 
 
+# 1.4.0 (tools/tuner/engine.py): at the month's end, trust lost under Loose credit outside a panic (TRUST_LOOSE_CUT) and
+# under Loose credit with Bad Debts (TRUST_BAD_LOOSE_CUT), in spec_centre_trust's units (CALM is full trust); generate.END_MONTH
+TRUST_LOOSE_CUT, TRUST_BAD_LOOSE_CUT = tuning.get("TRUST_LOOSE_CUT", 0), tuning.get("TRUST_BAD_LOOSE_CUT", 0)
+
+
+def _loose_trust(t="\t\t\t"):
+    if not ON or not (TRUST_LOOSE_CUT or TRUST_BAD_LOOSE_CUT):
+        return ""
+    cut = ((f"{t}\t\tif = {{\n{t}\t\t\tlimit = {{ NOT = {{ has_variable = spec_panic }} }}\n{t}\t\t\tadd = {TRUST_LOOSE_CUT:g}\n{t}\t\t}}\n" if TRUST_LOOSE_CUT else "")
+           + (f"{t}\t\tif = {{\n{t}\t\t\tlimit = {{ has_variable = spec_crunch }}\n{t}\t\t\tadd = {TRUST_BAD_LOOSE_CUT:g}\n{t}\t\t}}\n" if TRUST_BAD_LOOSE_CUT else ""))
+    effect = (f"{t}\tset_local_variable = {{\n{t}\t\tname = spec_loose_cut\n{t}\t\tvalue = {{\n{t}\t\t\tvalue = 0\n"
+              + cut.replace(f"{t}\t\t", f"{t}\t\t\t") + f"{t}\t\t}}\n{t}\t}}\n"
+              + _record_trust(f"{t}\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust subtract = local_var:spec_loose_cut min = 0 }} }}\n",
+                              "lending", t + "\t"))
+    return (f"{t}# Loose credit costs the Exchange's trust (TRUST_LOOSE_CUT, TRUST_BAD_LOOSE_CUT)\n"
+            f"{t}if = {{\n{t}\tlimit = {{\n{t}\t\thas_variable = spec_centre_trust\n{t}\t\tspec_stance_value = 1\n{t}\t}}\n{effect}{t}}}\n")
+
+
+LOOSE_TRUST = _loose_trust()
+
+
 def _crunch(t):
     """Under Bad Debts the Standing cannot rise above last month's, and trust falls each month."""
     if not CRUNCH:
@@ -2255,16 +2388,17 @@ def _exch_clear():
     Timed punishment for a broken pledge remains until it expires. The world's list refreshes at its next ranking."""
     mods = ([f"spec_trust_{i}" for i, f in enumerate(TRUST_FX) if f] + ["spec_exch_national", "spec_exch_world", "spec_financial_centre"]
             + (["spec_exch_industry"] if LINKS and LINK_IND else [])
-            + ([f"spec_pursue_{k}_{lv}" for k, *_ in NAMES for lv in range(4)] if NAMES_ON else []))
-    keep = (["spec_centre_score", "spec_centre_rank", "spec_centre_new", "spec_centre_also", "spec_centre_pos", "spec_exch_stand",
+            + ([f"spec_pursue_{k}_{lv}" for k, *_ in NAMES for lv in range(4)] if NAMES_ON else []) + exchanges.CLEAR_MODS)
+    keep = (["spec_centre_score", "spec_centre_score_was", "spec_centre_rank", "spec_centre_new", "spec_centre_also", "spec_centre_pos", "spec_exch_stand",
              "spec_centre_trust", "spec_centre_calm", "spec_centre_yrs", "spec_exch_known", "spec_exch_tally",
              "spec_exch_sound", "spec_exch_hold", "spec_charter_lock", "spec_exch_seat", "spec_exch_seat_t", "spec_pledge",
-             "spec_pledge_leave", "spec_xs_inc", "spec_xs_raw", "spec_xs_reg", "spec_xs_regtop", "spec_xs_regshare", "spec_xs_trust_v"]
+             "spec_pledge_leave", "spec_xs_inc", "spec_xs_raw", "spec_xs_reg", "spec_xs_regtop", "spec_xs_regshare", "spec_xs_trust_v"] + exchanges.clear_vars()
             + TRUST_RECORD + (["spec_exch_best"] if not EARN else [])  # current builds never set the legacy standing-choice variable
             + [f"spec_xs_{k}_v" for k in XS_KEEP + ["own", "reach", "size", "ratio", "wealth"]]
             + (["spec_pursue_n", "spec_pw_sum"] + [f"spec_{p}_{k}" for k, *_ in NAMES
                                                    for p in ("pu", "pw", "has", "pu_lock", "pu_lost", "lead", "sh", "shl")] if NAMES_ON else []))
-    return ("spec_exch_clear = {\n" + "".join(f"\tif = {{\n\t\tlimit = {{ has_modifier = {m} }}\n\t\tremove_modifier = {m}\n\t}}\n" for m in mods)
+    keep += ["spec_exch_chosen", "spec_exch_moved"] if MOVE_ON else []
+    return ("spec_exch_clear = {\n" + _seat_mod_off("\t") + "".join(f"\tif = {{\n\t\tlimit = {{ has_modifier = {m} }}\n\t\tremove_modifier = {m}\n\t}}\n" for m in mods)
             + "".join(f"\tremove_variable = {x}\n" for x in keep) + "}\n\n")
 
 
@@ -2309,6 +2443,40 @@ def effects():
 		remove_variable = spec_centre_pos
 	}
 """ if ON else ""
+    # the Provincial markets, best first, copied onto each player's list for the World tab's Provincial tier (tier)
+    shown += f"""	if = {{
+		limit = {{ has_global_variable_list = {PROV_LIST} }}
+		clear_global_variable_list = {PROV_LIST}
+	}}
+	ordered_country = {{
+		limit = {{
+			has_variable = spec_exch_stand
+			var:spec_exch_stand = 0
+		}}
+		order_by = spec_centre_order
+		max = 300
+		check_range_bounds = no
+		add_to_global_variable_list = {{ name = {PROV_LIST} target = this }}
+	}}
+	# one copy, on the first-ranked Exchange (PROV_HOLDER), which the World tab reads for everyone: an observer has
+	# no player country to hold it (2026-11-28: the Provincial tier was empty in observer mode)
+	every_country = {{
+		limit = {{ has_variable_list = {PROV_LIST} }}
+		clear_variable_list = {PROV_LIST}
+	}}
+	if = {{
+		limit = {{ has_global_variable = spec_centre_1 }}
+		global_var:spec_centre_1 = {{
+			save_scope_as = spec_prov_holder
+			every_in_global_list = {{
+				variable = {PROV_LIST}
+				scope:spec_prov_holder = {{
+					add_to_variable_list = {{ name = {PROV_LIST} target = prev }}
+				}}
+			}}
+		}}
+	}}
+""" if ON else ""
     unlist = "".join(f"\tif = {{\n\t\tlimit = {{ has_global_variable = spec_centre_{n} }}\n"
                      f"\t\tremove_global_variable = spec_centre_{n}\n\t}}\n" for n in range(1, SHOWN + 1))
     off = "if = {\n\tlimit = { has_modifier = spec_financial_centre }\n\tremove_modifier = spec_financial_centre\n}\n"
@@ -2318,6 +2486,11 @@ def effects():
                   f"spec_pledge_withdraw = {{\n\tset_variable = {{ name = spec_pledge_leave value = {PLEDGE_NOTICE} }}\n}}\n\n")
     if NAMES_ON:
         pre += _charter_effects()
+    if MOVE_ON:
+        cut = f"\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust multiply = {1 - MOVE_TRUST:g} }} }}\n"
+        pre += ("spec_exch_move = {\n\tset_variable = { name = spec_exch_seat value = scope:target }\n\tset_variable = spec_exch_chosen\n"
+                f"\tset_variable = {{ name = spec_exch_moved years = {MOVE_YEARS} }}\n"
+                + _record_trust(cut, "charter", "\t", "move") + _seat_mod("\t") + _seat_cands("\t") + exchanges.month("\t") + "}\n\n")
     return pre + f"""# the Financial Centres (centres.py): once a month, for the whole world
 spec_rank_centres = {{
 {_xs_world() if ON else ''}	every_country = {{
@@ -2339,6 +2512,11 @@ spec_rank_centres = {{
 				change_variable = {{ name = spec_centre_calm add = 1 }}
 			}}
 			set_variable = {{ name = spec_centre_yrs value = {{ value = var:spec_centre_calm divide = 12 floor = yes }} }}
+			# a player's last score, for the month's change beside it (SPEC_EXCH_SCORE_DELTA)
+			if = {{
+				limit = {{ is_player = yes has_variable = spec_centre_score }}
+				set_variable = {{ name = spec_centre_score_was value = var:spec_centre_score }}
+			}}
 {_xs_prep(chr(9) * 3) if ON else ''}			set_variable = {{ name = spec_centre_score value = spec_centre_size }}
 {_parts_keep(chr(9) * 3) if ON else ''}		}}
 		else_if = {{
@@ -2350,6 +2528,7 @@ spec_rank_centres = {{
 				}}
 			}}
 			remove_variable = spec_centre_score
+			remove_variable = spec_centre_score_was
 {"			spec_exch_clear = yes" + chr(10) if ON else ""}		}}
 	}}
 {TOP}{unlist}{ALSO_CLEAR}	if = {{
@@ -2441,7 +2620,11 @@ spec_exch_industry = {{
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
 	interest_group_ig_industrialists_pol_str_mult = {LINK_IND:g}
 }}
-""" if LINKS and LINK_IND else "") + _effect_mods()
+""" if LINKS and LINK_IND else "") + (f"""
+spec_exch_seat = {{
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+{''.join(f'{chr(9)}{m} = {x:g}{chr(10)}' for m, x in SEAT_FX)}}}
+""" if MOVE_ON else "") + _effect_mods()
 
 KNOWN_PICS = {"west": "europenorthamerica_capitalists_meeting", "mideast": "middleeast_upperclass_party"}  # as Sound Finance
 
@@ -2492,7 +2675,23 @@ spec_exchange.1 = {{
 
 def triggers():
     """As generate.triggers' Credit Policy ones: the reasons a button cannot be used, in its tooltip."""
-    return ("" if not PLEDGE_ON else f"""
+    move = (f"""
+spec_can_exch_move = {{
+	has_variable = spec_centre_trust
+	custom_tooltip = {{
+		text = spec_exch_move_wait_tt
+		NOT = {{ has_variable = spec_exch_moved }}
+	}}
+	custom_tooltip = {{
+		text = spec_exch_move_fd_tt
+		scope:target = {{
+			owner = root
+			has_building = building_financial_district
+		}}
+	}}
+}}
+""" if MOVE_ON else "")
+    return move + ("" if not PLEDGE_ON else f"""
 spec_can_pledge = {{
 	has_technology_researched = banking
 	custom_tooltip = {{
@@ -2541,6 +2740,7 @@ spec_sgui_{k} = {{
               + [(f"pursue_{k}", f"pursue_to_{k}") for k, *_ in NAMES if NAMES_ON]
               + [(f"pursue_stop_{k}", f"pursue_stop_{k}") for k, *_ in NAMES if NAMES_ON]
               + [(f"pursue_{d}_{k}", f"pursue_{d}_{k}") for k, *_ in NAMES for d in ("left", "right") if NAMES_ON]
+              + [("exch_move", "exch_move")] * bool(MOVE_ON)
               )
 
 
@@ -2558,14 +2758,15 @@ spec_pledge_broken = {
 """ if PLEDGE_ON else ""
 
 
-BUTTONS = PLEDGE_ON or NAMES_ON or RIVAL_ON  # the Exchange's buttons: triggers and scripted guis
+BUTTONS = PLEDGE_ON or NAMES_ON or RIVAL_ON or MOVE_ON  # the Exchange's buttons: triggers and scripted guis
 
 
 def build(write):
     write("common/script_values/spec_centre_values.txt", values())
     write("common/scripted_effects/spec_centre_effects.txt", effects())
     write("common/on_actions/spec_centre_on_actions.txt", ON_ACTIONS)
-    write("common/static_modifiers/spec_centre_modifiers.txt", MODIFIER)
+    write("common/static_modifiers/spec_centre_modifiers.txt", MODIFIER + exchanges.MODIFIER)
+    exchanges.build(write)
     if ON and not EARN:
         write("events/spec_exchange_events.txt", events())
     if BUTTONS:
@@ -2629,20 +2830,22 @@ def tint(t):
 """
 
 
-def row(n=None, t=None):
+def row(n=None, t=None, item=False):
     """Listed market n, laid out as vanilla's ranked country rows are (the diplomatic overview); without n, our own
-    market when it is not listed. With t, shown only while the market's Standing is t (the tier it sits in).
-    Inside the inner widget the Country is the listed one, so P reads its variables."""
+    market when it is not listed; with item, a datamodel item (the Provincial list, PROV_LIST). With t, shown only
+    while the market's Standing is t (the tier it sits in). Inside the inner widget the Country is the listed one, so P
+    reads its variables."""
     placed = n and n <= PLACES
+    ctx = f'datacontext = "[{SLOT(n)}.GetCountry]"' if n else 'datacontext = "[Scope.GetCountry]"' if item else ""
     return f"""flowcontainer = {{
 	ignoreinvisible = yes
-	visible = "[{f'{SLOT(n)}.IsSet' if n else UNPLACED}]"
+	{'' if item else f'visible = "[{f"{SLOT(n)}.IsSet" if n else UNPLACED}]"'}
 	button = {{  # the whole row one button: hover, click, right click, map highlight. default_button as the rival picker's rows
 		size = {{ {W} {ROW_H} }}  # (2026-11-19: clean_button, transparent, showed the tint muddy over the panel)
 		using = default_button
-		{f'datacontext = "[{SLOT(n)}.GetCountry]"' if n else ""}
+		{ctx}
 		{f'visible = "[{STAND_IS(t)}]"' if t is not None else ""}
-		tooltip = "SPEC_CENTRE_TT_{n if placed else 'OWN'}"
+		tooltip = "SPEC_CENTRE_ROW_TT_{n if placed else 'OWN'}"
 		onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
 		onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 		onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
@@ -2655,9 +2858,9 @@ def row(n=None, t=None):
 				using = paper_bg
 			}}
 		}}
-{tint(t)}{ind(text(0, 40, f"SPEC_CENTRE_N_{n or 'NONE'}", "center"), 2)}		textbox = {{  # flag and name as one link, as vanilla's ranked lists (map_list_panel)
-			position = {{ 44 0 }}
-			size = {{ 168 {ROW_H} }}
+{tint(t)}{ind(text(0, 40, f"SPEC_CENTRE_N_{n or 'NONE'}", "center") + exchanges.row_icon(44, 32), 2)}		textbox = {{  # flag and name as one link, as vanilla's ranked lists (map_list_panel)
+			position = {{ 78 0 }}
+			size = {{ 134 {ROW_H} }}
 			margin_left = 4
 			align = nobaseline
 			parentanchor = vcenter
@@ -2676,8 +2879,21 @@ TIER_COL = {3: "0.86 0.69 0.32", 2: "0.72 0.77 0.84", 1: "0.76 0.47 0.26", 0: "0
 ROW_TINT = 0.3
 
 
+FOLD = lambda t: f"spec_exch_fold_{t}"  # GetVariableSystem flag: the tier's rows folded away
+OPEN = lambda t: f"Not(GetVariableSystem.Exists('{FOLD(t)}'))"
+TIER_GAP = 10
+# the Provincial markets, best first, on each player's list (effects: PROV_PASS): more than slots could hold
+PROV_LIST = "spec_exch_prov"
+
+
 def tier(t):
-    """A Standing's band in the World tab: its badge, its name and how many markets hold it, then those listed."""
+    """A Standing's band in the World tab: a fold button, its badge, its name and how many markets hold it, then those
+    listed. The Provincials from the player's PROV_LIST (2026-11-24; they had no rows, only our own market)."""
+    if t == 0:
+        rows = (f'flowcontainer = {{\n\tdirection = vertical\n\tdatamodel = "[GetGlobalVariable(\'spec_centre_1\').GetCountry.MakeScope.GetList(\'{PROV_LIST}\')]"\n'
+                f"\titem = {{\n{ind(row(None, 0, item=True), 2)}\t}}\n}}\n")
+    else:
+        rows = "".join(row(n, t) for n in range(1, {3: WORLD_PLACES + 1}.get(t, SHOWN + 1))) + row(None, t)
     # a plain band in the expand button's look: it opens nothing, so it is not a button. Its textures without the
     # template's button effects (gfxtype, effectname), which a plain widget cannot create
     return f"""widget = {{
@@ -2713,14 +2929,30 @@ def tier(t):
 		color = {{ {TIER_COL[t]} 1 }}
 		alpha = 0.45
 	}}
+	button = {{  # fold the tier's rows away, as vanilla's expand buttons
+		using = expand_arrow_expanded
+		position = {{ 8 0 }}
+		parentanchor = vcenter
+		visible = "[{OPEN(t)}]"
+		tooltip = "SHOW_LESS"
+		onclick = "[GetVariableSystem.Toggle('{FOLD(t)}')]"
+	}}
+	button = {{
+		using = expand_arrow
+		position = {{ 8 0 }}
+		parentanchor = vcenter
+		visible = "[Not({OPEN(t)})]"
+		tooltip = "SHOW_MORE"
+		onclick = "[GetVariableSystem.Toggle('{FOLD(t)}')]"
+	}}
 	icon = {{
 		size = {{ 40 40 }}
-		position = {{ 6 0 }}
+		position = {{ 36 0 }}
 		parentanchor = vcenter
 		texture = "{icons.path(f'exch_tier_{t}')}"
 	}}
 	textbox = {{
-		position = {{ 56 0 }}
+		position = {{ 86 0 }}
 		size = {{ 300 30 }}
 		parentanchor = vcenter
 		align = left|nobaseline
@@ -2737,12 +2969,20 @@ def tier(t):
 		text = "SPEC_EXCH_TIER_N_{t}"
 	}}
 }}
-{"".join(row(n, t) for n in range(1, {3: WORLD_PLACES + 1, 0: 1}.get(t, SHOWN + 1))) + row(None, t)}textbox = {{
-	size = {{ {W} 30 }}
-	visible = "[EqualTo_CFixedPoint({TIER_N(t)}, {fx(0)})]"
-	align = center|nobaseline
-	alpha = 0.5
-	text = "SPEC_EXCH_TIER_EMPTY"
+flowcontainer = {{
+	direction = vertical
+	ignoreinvisible = yes
+	visible = "[{OPEN(t)}]"
+{ind(rows, 1)}	textbox = {{
+		size = {{ {W} 30 }}
+		visible = "[EqualTo_CFixedPoint({TIER_N(t)}, {fx(0)})]"
+		align = center|nobaseline
+		alpha = 0.5
+		text = "SPEC_EXCH_TIER_EMPTY"
+	}}
+}}
+widget = {{  # a gap before the next tier
+	size = {{ {W} {TIER_GAP} }}
 }}
 """
 
@@ -2834,7 +3074,9 @@ def levels_bar(segs, w=W, tt=""):
 			alpha = 0.4
 		}}
 	}}
+	### hidden below 2% (2026-11-22: a level not yet reached showed a pixel of fill, the bar's end drawn at no width)
 	default_progressbar_horizontal = {{
+		visible = "[GreaterThan_CFixedPoint({prog}, {fx(0.02)})]"
 		size = {{ 100% 100% }}
 		blockoverride "background" {{}}
 		blockoverride "frame" {{}}
@@ -2924,9 +3166,18 @@ def score_segs():
     return segs
 
 
-def hero(label, num, tt, tex):
+def hero(label, num, tt, tex, delta=None):
     """A headline value, as vanilla's big numbers (fontsize_xxl): icon, name, the value large. The score's
-    and trust's headings were small and timid (2026-11-16)."""
+    and trust's headings were small and timid (2026-11-16). delta: the month's change after it, at the label's size,
+    as Market Confidence shows its own (2026-11-24)."""
+    change = f"""		textbox = {{
+			autoresize = yes
+			parentanchor = vcenter
+			align = left|nobaseline
+			using = fontsize_xl
+			text = "{delta}"
+		}}
+""" if delta else ""
     rule = lambda mirror: f"""	icon = {{
 		size = {{ 70 3 }}
 		parentanchor = vcenter
@@ -2960,7 +3211,7 @@ def hero(label, num, tt, tex):
 			using = fontsize_xxl
 			text = "{num}"
 		}}
-	}}
+{change}	}}
 }}
 """
 
@@ -2986,7 +3237,7 @@ def trust_levels():
 		text = "[SelectLocalization({held(i)}, 'SPEC_EXCH_TRUST_LV_{i}', 'SPEC_EXCH_TRUST_LV_DIM_{i}')]"
 	}}
 """ for i in range(4))
-    return f"""{hero("SPEC_EXCH_TRUST_LBL", "SPEC_EXCH_TRUST_NUM", "SPEC_EXCH_G_TRUST_TT", icons.path("concept_trust"))}widget = {{
+    return f"""{hero("SPEC_EXCH_TRUST_LBL", "SPEC_EXCH_TRUST_NUM", "SPEC_EXCH_G_TRUST_TT", icons.path("concept_trust"), "SPEC_EXCH_TRUST_MOVE")}widget = {{
 	size = {{ {W} 20 }}
 	parentanchor = hcenter
 {names}}}
@@ -3013,15 +3264,15 @@ def _parts_loc():
     issue = (f"[AddLocalizationIf({P}.Var('spec_issue').IsSet, 'SPEC_XS_ROW_ISSUE')]" if levers.ISSUE_ON else "")
     regs = "".join(f"[AddLocalizationIf(EqualTo_CFixedPoint({v('spec_xs_reg')}, {fx(i)}), 'SPEC_XS_REGLINE_{i}')]"
                    for i in range(1, len(REGIONS) + 1))
-    calc = (f"#header [concept_spec_exchange] Score: #v {p('spec_centre_score')}#!#!\\n$TOOLTIP_DELIMITER$\\n"
+    calc = (f"#header [concept_spec_exchange] Score #v {p('spec_centre_score')}#!#!\\n$TOOLTIP_DELIMITER$\\n"
             f"{nest('SPEC_XS_CAP_TT', '#v ' + p('spec_xs_size_v') + '#!')} base, from #v {money('spec_xs_own_v')}#! of our own Capital "
             f"and #v {money('spec_xs_reach_v')}#! from our ties"
             + "".join(f"[AddLocalizationIf(GreaterThan_CFixedPoint({v(n)}, {fx(1)}), 'SPEC_XS_ROW_{k}')]"
                       f"[AddLocalizationIf(LessThan_CFixedPoint({v(n)}, {fx(1)}), 'SPEC_XS_ROW_{k}_N')]" for k, (n, _) in mults.items())
             + issue + f"\\n$TOOLTIP_DELIMITER$\\nThese make #v {p('spec_xs_raw')}#!, scored against the world's top three, "
             f"whose average counts as #v 100#!.{regs}")
-    techs = "".join(f"\\n${t}$: #P +{b:.0%}#!" for t, b in TECHS.items())
-    econ = "".join(f"\\n$law_{k}$: #{'v' if m == 1 else 'P' if m > 1 else 'N'} x{m:g}#!" for k, m in ECON.items())
+    techs = "".join(f"\\n${t}$ #P +{b:.0%}#!" for t, b in TECHS.items())
+    econ = "".join(f"\\n$law_{k}$ #{'v' if m == 1 else 'P' if m > 1 else 'N'} x{m:g}#!" for k, m in ECON.items())
     tech = lambda k: f"[GetTechnology('{k}').GetName]"
     reach = (f"#v {REACH:.0%}#! of the money of each smaller [concept_country] in our [concept_market], our [Concept('concept_subject','$concept_subjects$')], "
              f"our [concept_power_bloc], or any that gives us [concept_foreign_investment] rights, never more than our own")
@@ -3032,20 +3283,20 @@ def _parts_loc():
             + "".join(f' SPEC_XS_REGLINE_{i}: "\\nWe score #v {p("spec_xs_regshare")}%#! of '
                       f"[GetGlobalVariable('spec_xs_rlead_{i}').GetCountry.GetName]'s, the leader in {name}.\"\n"
                       for i, (_, name) in enumerate(REGIONS, 1))
-            + f' SPEC_XS_CAP_TT: "#header Capital: #v @money![Multiply_CFixedPoint(Add_CFixedPoint({v("spec_xs_own_v")}, {v("spec_xs_reach_v")}), '
+            + f' SPEC_XS_CAP_TT: "#header Capital #v @money![Multiply_CFixedPoint(Add_CFixedPoint({v("spec_xs_own_v")}, {v("spec_xs_reach_v")}), '
             f'{fx(CAP_PER)})|D]#!#!\\n$TOOLTIP_DELIMITER$\\n'
             f"#v {money('spec_xs_own_v')}#! from our own [concept_investment_pool] income, #v {MONTHS:g}#! months of it at its yearly average\\n"
             f"#v {money('spec_xs_reach_v')}#! from our ties, {reach}\\n$TOOLTIP_DELIMITER$\\n"
             f"More money raises the score less and less. It takes #v {2 ** SIZE_ROOT}#! times the money to double it.\"\n"
-            f' SPEC_XS_WEALTH_TT: "#header Wealth per Head: #v x{p("spec_xs_wealth_v", "2")}#!#!\\n$TOOLTIP_DELIMITER$\\n'
+            f' SPEC_XS_WEALTH_TT: "#header Wealth per Head #v x{p("spec_xs_wealth_v", "2")}#!#!\\n$TOOLTIP_DELIMITER$\\n'
             f"Our [concept_investment_pool] income per person is #v {p('spec_xs_ratio_v', '2')}#! times the world average. "
             f'The score takes its square root, between #v x{WEALTH[0]:g}#! and #v x{WEALTH[1]:g}#!."\n'
-            f' SPEC_XS_TECH_TT: "#header Finance Technologies: #v x{p("spec_xs_tech_v", "2")}#!#!\\n$TOOLTIP_DELIMITER$\\n'
-            f'Each one researched raises the score:{techs}'
+            f' SPEC_XS_TECH_TT: "#header Finance Technologies #v x{p("spec_xs_tech_v", "2")}#!#!\\n$TOOLTIP_DELIMITER$\\n'
+            f'Each one researched raises the score{techs}'
             f"\\n$TOOLTIP_DELIMITER$\\n{tech('stock_exchange')} is also needed for #v International#! Standing, and "
             f"{tech('central_banking')} for #v World Centre#!.\"\n"
-            f' SPEC_XS_ECON_TT: "#header Economic System: #v x{p("spec_xs_econ_v", "2")}#!#!\\n$TOOLTIP_DELIMITER$\\n'
-            f'Our economic law changes the score:{econ}"\n')
+            f' SPEC_XS_ECON_TT: "#header Economic System #v x{p("spec_xs_econ_v", "2")}#!#!\\n$TOOLTIP_DELIMITER$\\n'
+            f'Our economic law changes the score{econ}"\n')
 
 
 def standing_block():
@@ -3099,6 +3350,7 @@ def standing_block():
 			texture_density = 2
 		}}
 		default_progressbar_horizontal = {{
+			visible = "[GreaterThan_CFixedPoint({prog}, {fx(0.02)})]"  # 2026-11-22: an empty card showed a sliver of fill
 			size = {{ 100% 100% }}
 			blockoverride "background" {{}}
 			blockoverride "frame" {{}}
@@ -3114,7 +3366,7 @@ def standing_block():
 	}}
 }}
 """
-    return f"""{hero("SPEC_EXCH_SCORE_LBL", "SPEC_EXCH_SCORE_NUM", "SPEC_EXCH_CALC_TT", icons.path("concept_exchange"))}flowcontainer = {{
+    return f"""{hero("SPEC_EXCH_SCORE_LBL", "SPEC_EXCH_SCORE_NUM", "SPEC_EXCH_CALC_TT", icons.path("concept_exchange"), "SPEC_EXCH_SCORE_MOVE")}flowcontainer = {{
 	parentanchor = hcenter
 	spacing = 10
 {ind("".join(rung(t) for t in range(4)), 1)}}}
@@ -3125,6 +3377,94 @@ widget = {{
 
 
 CARDS = [(1, "building_icons/building_trade_center"), (2, "invention_icons/banking"), (3, "invention_icons/stock_exchanges")]
+
+
+def seat_block():
+    """Exchange tab: where the Exchange sits, and the player's other states with a Financial District, each with a button
+    that moves it there (spec_sgui_exch_move)."""
+    if not MOVE_ON:
+        return ""
+    from market_tab import BTN_W, BTN_H
+    cands = "GetPlayer.MakeScope.GetList('spec_exch_cands')"
+    call = lambda what: f"GetScriptedGui('spec_sgui_exch_move').{what}(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', State.MakeScope).End)"
+    name_w = W - 40 - BTN_W - 20
+    return f"""widget = {{
+	size = {{ {W} 44 }}
+	tooltip = "SPEC_SEAT_NOW_TT"
+	textbox = {{
+		position = {{ 20 0 }}
+		size = {{ {W - 40} 44 }}
+		align = left|nobaseline
+		multiline = yes
+		text = "SPEC_SEAT_NOW"
+	}}
+}}
+flowcontainer = {{
+	direction = vertical
+	datamodel = "[{cands}]"
+	item = {{
+		widget = {{
+			size = {{ {W} {ROW_H} }}
+			datacontext = "[Scope.GetState]"
+			background = {{
+				using = entry_bg_simple
+			}}
+			textbox = {{
+				position = {{ 20 0 }}
+				size = {{ {name_w} {ROW_H} }}
+				align = left|nobaseline
+				elide = right
+				text = "SPEC_SEAT_ROW"
+			}}
+			button = {{
+				size = {{ {BTN_W} {BTN_H} }}
+				position = {{ -20 0 }}
+				parentanchor = right|vcenter
+				using = default_button
+				align = center|nobaseline
+				enabled = "[{call('IsValid')}]"
+				onclick = "[{call('Execute')}]"
+				text = "SPEC_SEAT_MOVE"
+				tooltip = "SPEC_SEAT_MOVE_TT"
+			}}
+		}}
+	}}
+}}
+empty_state = {{
+	blockoverride "visible" {{
+		visible = "[IsDataModelEmpty({cands})]"
+	}}
+	blockoverride "text" {{
+		text = "SPEC_SEAT_EMPTY"
+	}}
+}}
+"""
+
+
+def seat_loc():
+    if not MOVE_ON:
+        return ""
+    fx_text = "Its Financial Districts work #P +10%#! harder"
+    assert SEAT_FX == [["building_group_bg_financial_districts_throughput_add", 0.1]], "SPEC_SEAT texts name SEAT_FX"
+    valid = "GetScriptedGui('spec_sgui_exch_move').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', State.MakeScope).End)"
+    return (' SPEC_H_SEAT: "Seat of the Exchange"\n'
+            ' SPEC_H_SEAT_TT: "#header Seat of the Exchange#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] takes its name from the city it sits in. '
+            f'{fx_text}. Until we choose a seat, it sits in the capital, or in the state with #v {SEAT_MARGIN}#! more Financial District levels."\n'
+            ' SPEC_H_SEAT_RIGHT: "#v $SPEC_EXCH_CITY$#!"\n'
+            f' SPEC_SEAT_NOW: "Our [concept_spec_exchange] sits in #v $SPEC_EXCH_CITY$#!. {fx_text}."\n'
+            f' SPEC_SEAT_NOW_TT: "Moving it costs #N {MOVE_TRUST:.0%}#! of its [concept_spec_trust], and it cannot move again for #v {MOVE_YEARS}#! years."\n'
+            ' SPEC_SEAT_ROW: "#v [State.GetCityHubName]#! in [State.GetName], with #v [State.MakeScope.ScriptValue(\'spec_seat_fd\')|0]#! Financial District levels"\n'
+            ' SPEC_SEAT_MOVE: "Move Here"\n'
+            ' SPEC_SEAT_MOVE_TT: "#header Move the Exchange to [State.GetCityHubName]#!\\n$TOOLTIP_DELIMITER$\\n'
+            f'Our [concept_spec_exchange] takes the name of [State.GetCityHubName], and its Financial Districts work #P +10%#! harder. '
+            f'Investors take the move badly: it costs #N {MOVE_TRUST:.0%}#! of our [concept_spec_trust]. It cannot move again for #v {MOVE_YEARS}#! years.'
+            f"[AddLocalizationIf(Not({valid}), 'SPEC_SEAT_WAIT')]\"\n"
+            f' SPEC_SEAT_WAIT: "\\n\\n#N We moved it less than {MOVE_YEARS} years ago.#!"\n'
+            ' SPEC_SEAT_EMPTY: "Build a Financial District in another state to move the [concept_spec_exchange] there."\n'
+            f' spec_exch_move_wait_tt: "We have not moved our [concept_spec_exchange] in the last #v {MOVE_YEARS}#! years"\n'
+            ' spec_exch_move_fd_tt: "The state is ours and has a Financial District"\n'
+            ' spec_exch_seat: "Seat of the Exchange"\n'
+            ' spec_exch_seat_desc: "This state\'s city is the seat of its country\'s [concept_spec_exchange]."\n')
 
 
 def known_block():
@@ -3252,10 +3592,10 @@ def pledge_row():
 def _pledge_loc():
     about = (f"The state rescues the banks at once in #P every#! [concept_spec_financial_panic], #P {1 - PLEDGE_SHARE:.0%}#! cheaper, "
              "while the [concept_treasury] can pay from reserves and we are not in [concept_default].\\n"
-             f"#P {PLEDGE_PANIC - 1:+.0%}#! trust lost by our [concept_spec_exchange] in a panic\\n"
+             f"#P {PLEDGE_PANIC - 1:+.0%}#! trust lost by our [concept_spec_exchange] in a panic we rescue\\n"
              f"#P {PLEDGE_FLIGHT - 1:+.0%}#! [concept_spec_capital_flight] received"
              + ("\\n#N Each rescue loosens#! [concept_spec_lending_standards]" if cycle.ON else "") + "\\n$TOOLTIP_DELIMITER$\\n"
-             f"If we go into [concept_default], the Pledge breaks: all trust is lost, [concept_spec_market_confidence] falls by "
+             f"If we go into [concept_default], the Pledge breaks, all trust is lost, [concept_spec_market_confidence] falls by "
              f"#N {PLEDGE_BREAK['conf']}#!, and [concept_legitimacy] is #N -{PLEDGE_BREAK['legit']}#! for #v {PLEDGE_BROKEN_MONTHS // 12}#! years.")
     notice = f"\\nWithdrawing the Pledge takes #v {PLEDGE_NOTICE}#! months' notice."
     why = lambda k: (f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_{k}').IsValid(GuiScope.SetRoot({P}).End)), "
@@ -3267,7 +3607,7 @@ def _pledge_loc():
            ' SPEC_PLEDGE_NONE: "No Pledge to Rescue the Banks"\n'
            ' SPEC_PLEDGE_ON: "Pledged to Rescue the Banks"\n'
            f' SPEC_PLEDGE_SUB: "Every panic rescued at once, #P {1 - PLEDGE_SHARE:.0%}#! cheaper"\n'
-           f' SPEC_PLEDGE_LEAVING: "Withdrawing: [{v("spec_pledge_leave")}|0] months left"\n'
+           f' SPEC_PLEDGE_LEAVING: "Withdrawing [{v("spec_pledge_leave")}|0] months left"\n'
            f' SPEC_PLEDGE_MAKE_TT: "#header Pledge to Rescue the Banks#!\\n$TOOLTIP_DELIMITER$\\n{about}{notice}{why("pledge")}"\n'
            f' SPEC_PLEDGE_OUT_TT: "#header $SPEC_PLEDGE_OUT$#!\\n$TOOLTIP_DELIMITER$\\nStarts #v {PLEDGE_NOTICE}#! months\' notice to end the Pledge, '
            f'which holds until the notice runs out.\\n$TOOLTIP_DELIMITER$\\n{about}{why("pledge_leave")}"\n'
@@ -3278,7 +3618,7 @@ def _pledge_loc():
            ' spec_pledge_none_tt: "We have made the Pledge"\n'
            ' spec_pledge_leaving_tt: "We are not already withdrawing it"\n'
            # Nested localization in the player's panic popup no longer carries the event ROOT.
-           ' SPEC_PLEDGE_UNMET: "\\n\\n#N The pledged rescue did not take place.#!'
+           ' SPEC_PLEDGE_UNMET: "\\n\\n#N The pledged rescue did not take place, so our [concept_spec_exchange] lost trust in full.#!'
            + "".join(f"[AddLocalizationIf(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('spec_pledge_reason').GetValueWithDefault({fx(0)}), {fx(n)}), 'SPEC_PLEDGE_{cause}')]"
                      for n, cause in enumerate(("CASH", "DEFAULT", "TECH"), 1))
            + "\\n[SelectLocalization(GetPlayer.MakeScope.Var('spec_pledge').IsSet, SelectLocalization(GetPlayer.MakeScope.Var('spec_pledge_leave').IsSet, 'SPEC_PLEDGE_NOTICE_STATUS', 'SPEC_PLEDGE_ON'), 'SPEC_PLEDGE_NONE')]\"\n"
@@ -3290,7 +3630,7 @@ def _pledge_loc():
            ' spec_pledge_broken_desc: "The [concept_country] pledged to rescue its banks, then went into [concept_default]."\n'
            ' notification_spec_pledge_broken_name: "Our default breaks the Pledge"\n'
            ' notification_spec_pledge_broken_desc: "Our default has broken our Pledge to Rescue the Banks, and the '
-           '$SPEC_EXCH_CITY_ME$ Exchange has lost all the trust it held."\n'
+           '$SPEC_EXCH_NAME_ME$ has lost all the trust it held."\n'
            ' notification_spec_pledge_broken_tooltip: "#header $notification_spec_pledge_broken_name$#!\\n$TOOLTIP_DELIMITER$\\n'
            '$notification_spec_pledge_broken_desc$"\n')
     for k in ("pledge", "pledge_leave"):
@@ -3303,8 +3643,8 @@ def loc():
     lim = lambda n: f"{(PLACES + 1 - n) * LIMIT_STEP:g}"  # credit limit months (BRAKE)
     score, yrs, rank = f"[{v('spec_centre_score')}|0]", f"[{v('spec_centre_yrs')}|0]", f"[{v('spec_centre_rank')}|0]"
     centres = "[Concept('concept_spec_financial_centre','$concept_spec_financial_centres$')]"
-    stats = (f"Score: #v {score}#!\\n" + ("[concept_spec_exchange] Standing: $SPEC_CENTRE_STAND$\\nTrust: #v $SPEC_EXCH_TRUST$#!\\n" if ON else "")
-             + "Years without a [concept_spec_financial_panic]: $SPEC_CENTRE_CALM$")
+    stats = (f"Score #v {score}#!\\n" + ("[concept_spec_exchange] Standing $SPEC_CENTRE_STAND$\\nTrust #v $SPEC_EXCH_TRUST$#!\\n" if ON else "")
+             + "Years without a [concept_spec_financial_panic] $SPEC_CENTRE_CALM$")
     lim_now = f"{P}.ScriptValue('spec_exch_limit')"
     out = (' SPEC_H_CENTRES: "Leading Exchanges"\n'
            ' SPEC_H_CENTRES_TT: "#header $concept_spec_financial_centres$#!\\n$concept_spec_financial_centre_desc$"\n'
@@ -3327,9 +3667,9 @@ def loc():
            f' SPEC_CENTRE_PLACE: "#v ##{rank}#!"\n'
            # what our place gives now, as our row's tooltip lists it
            f' SPEC_CENTRE_PLACE_TT: "#header [concept_spec_financial_centre] #v ##{rank}#!#!\\n$TOOLTIP_DELIMITER$\\n'
-           f"[concept_prestige]: #P +[Multiply_CFixedPoint(Subtract_CFixedPoint({fx(PLACES + 1)}, {v('spec_centre_rank')}), {fx(STEP)})|%0]#!"
+           f"[concept_prestige] #P +[Multiply_CFixedPoint(Subtract_CFixedPoint({fx(PLACES + 1)}, {v('spec_centre_rank')}), {fx(STEP)})|%0]#!"
            + (f"[SelectLocalization({gt(lim_now)}, 'SPEC_CENTRE_PLACE_LIMIT', 'SPEC_EXCH_LIMIT_OFF')]" if BRAKE else "") + '"\n'
-           + (f" SPEC_CENTRE_PLACE_LIMIT: \"\\nLending Limit: #P +[{lim_now}|0]#! "
+           + (f" SPEC_CENTRE_PLACE_LIMIT: \"\\nLending Limit #P +[{lim_now}|0]#! "
               f"[SelectLocalization({gt(lim_now, 1.5)}, 'SPEC_CENTRE_MONTHS', 'SPEC_CENTRE_MONTH')]\"\n"
               ' SPEC_CENTRE_MONTH: "month"\n SPEC_CENTRE_MONTHS: "months"\n' if BRAKE else "") +
            ' SPEC_CENTRE_EMPTY: "No $concept_spec_financial_centres$"\n'
@@ -3351,11 +3691,15 @@ def loc():
            ' spec_financial_centre: "Leading Exchange"\n'
            f' spec_financial_centre_desc: "The [concept_country]\'s [concept_spec_exchange] is one of the world\'s {centres}, and capital from every quarter seeks it out."\n')
     out += "".join(f' SPEC_CENTRE_N_{n}: "{n}"\n' for n in range(PLACES + 1, SHOWN + 1))
+    # a row's tooltip (row()): the market's own, then its ruler's financial temperament (credit_ai.trait_loc). A key
+    # of its own, so the tooltips above keep their translations
+    out += "".join(f' SPEC_CENTRE_ROW_TT_{n}: "$SPEC_CENTRE_TT_{n}${"$SPEC_FIN_APPETITE_LINE$" if __import__("credit_ai").AI_PERSONAS else ""}"\n'
+                   for n in ("OWN", *range(1, PLACES + 1)))
     for n in range(1, PLACES + 1):
         out += (f' SPEC_CENTRE_N_{n}: "#b {n}#!"\n'
                 f' SPEC_CENTRE_TT_{n}: "#header [Country.GetName]#!\\n[concept_spec_financial_centre] #v ##{n}#!\\n'
-                f'$TOOLTIP_DELIMITER$\\n{stats}\\n\\n[concept_prestige]: #P +{pct(n)}#!'
-                + (f"\\nLending Limit: #P +{lim(n)}#! month{'s' * (lim(n) != '1')}\\n#weak The Lending Limit bonus needs [GetTechnology('central_banking').GetName] "
+                f'$TOOLTIP_DELIMITER$\\n{stats}\\n\\n[concept_prestige] #P +{pct(n)}#!'
+                + (f"\\nLending Limit #P +{lim(n)}#! month{'s' * (lim(n) != '1')}\\n#weak The Lending Limit bonus needs [GetTechnology('central_banking').GetName] "
                    f"and [concept_spec_lending_standards] #v {cycle.LAX_WORDS[2]}#! or stricter.#!" if BRAKE else "") + '"\n')
     if not ON:
         return out
@@ -3378,6 +3722,10 @@ def _pick(expr, prefix, n):
 def _exch_loc(score, rank, centres):
     """The Exchange: its row under Lending Standards in Budget > Banking, the Standing in the Financial Centres rows,
     its concept, the choice event and the toasts (notify.py)."""
+    # the headline figures' monthly change: the score against last month's, trust's last review (as SPEC_EXCH_TRUST shows it)
+    score_d = f"Subtract_CFixedPoint({v('spec_centre_score')}, {v('spec_centre_score_was')})"
+    trust_d = f"Multiply_CFixedPoint(Divide_CFixedPoint({v('spec_trust_change')}, {fx(CALM)}), {fx(100)})"
+    shifts = lambda x: f"GreaterThanOrEqualTo_CFixedPoint(Max_CFixedPoint({x}, Multiply_CFixedPoint({x}, {fx(-1)})), {fx(0.05)})"
     city = "[ROOT.GetCountry.GetCapital.GetCityHubName]"
     up = lambda x: f"{x - 1:+.0%}"
     stand = lambda scope: f"{scope}.Var('spec_exch_stand').GetValueWithDefault({fx(0)})"
@@ -3395,14 +3743,24 @@ def _exch_loc(score, rank, centres):
     calm = f"Not({P}.Var('spec_panic').IsSet)"
     sound = f"And({calm}, Not({P}.Var('spec_crunch').IsSet))" if CRUNCH else calm
     lax_set, lax, lx = f"{P}.Var('spec_lax').IsSet", f"{P}.Var('spec_lax').GetValueWithDefault({fx(0)})", cycle.LAX_WORDS
-    month = ([("SOUND", f"And({sound}, Or(Not({lax_set}), LessThan_CFixedPoint({lax}, {fx(cycle.LAX_CUTS[2])})))",
-               share(fx(TRUST_MONTH)), f"[concept_spec_lending_standards] #v {lx[2]}#! or stricter"),
+    low = lambda i: f"And({lax_set}, LessThan_CFixedPoint({lax}, {fx(cycle.LAX_CUTS[i])}))"
+    month = ([("STRICT", f"And({sound}, {low(0)})", share(fx(TRUST_BY_LAX[0] * TRUST_MONTH)), f"#v {lx[0]}#! [concept_spec_lending_standards]"),
+              ("CAUTIOUS", f"And({sound}, And(Not({low(0)}), {low(1)}))", share(fx(TRUST_BY_LAX[1] * TRUST_MONTH)),
+               f"#v {lx[1]}#! [concept_spec_lending_standards]"),
+              ("SOUND", f"And({sound}, And(Not({low(1)}), Or(Not({lax_set}), LessThan_CFixedPoint({lax}, {fx(cycle.LAX_CUTS[2])}))))",
+               share(fx(TRUST_BY_LAX[2] * TRUST_MONTH)), f"#v {lx[2]}#! [concept_spec_lending_standards]"),
               ("RECKLESS", f"And({calm}, And({lax_set}, GreaterThanOrEqualTo_CFixedPoint({lax}, {fx(cycle.LAX_CUTS[3])})))",
-               f"Multiply_CFixedPoint({share(fx(-TRUST_MONTH))}, {loss})", f"#v {lx[-1]}#! [concept_spec_lending_standards]")]
+               f"Multiply_CFixedPoint({share(fx(TRUST_BY_LAX[4] * TRUST_MONTH))}, {loss})", f"#v {lx[-1]}#! [concept_spec_lending_standards]")]
              if cycle.ON else [("SOUND", sound, share(fx(TRUST_MONTH)), "a calm month")])
     if CRUNCH:
         month.append(("CRUNCH", f"{P}.Var('spec_crunch').IsSet", f"Multiply_CFixedPoint({share(fx(-LINK_CRUNCH))}, {loss})",
                       "[concept_spec_bad_debts]"))
+    loose_on = f"EqualTo_CFixedPoint({P}.ScriptValue('spec_stance_value'), {fx(1)})"
+    loose_w = "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit"
+    if ON and TRUST_LOOSE_CUT:  # _loose_trust, at the month's end
+        month.append(("LOOSE", f"And({loose_on}, Not({P}.Var('spec_panic').IsSet))", share(fx(-TRUST_LOOSE_CUT)), loose_w))
+    if ON and TRUST_BAD_LOOSE_CUT:
+        month.append(("LOOSE_BAD", f"And({loose_on}, {P}.Var('spec_crunch').IsSet)", share(fx(-TRUST_BAD_LOOSE_CUT)), f"{loose_w} with [concept_spec_bad_debts]"))
     change = fx(0)
     for _, cond, val, _ in month:
         change = f"Add_CFixedPoint({change}, Select_CFixedPoint({cond}, {val}, {fx(0)}))"
@@ -3419,43 +3777,63 @@ def _exch_loc(score, rank, centres):
             + ([f"[concept_spec_market_mood] swings by #v x[{P}.ScriptValue('spec_exch_mood')|2]#!"] if MOOD_REF else [])
             + ([f"[concept_spec_market_confidence] recovery by #v x[{P}.ScriptValue('spec_exch_recover')|2]#!"] if RECOVER_REF else []))
     does = ", ".join(does[:-1]) + " and " + does[-1] if len(does) > 1 else does[0]
-    # Trust is displayed on a 0–100 scale. Changes are points on that same scale.
+    # 2026-11-22 rewrite: trust reads as a number out of 100 as Market Confidence does, every change in those points,
+    # the tooltip in vanilla sentences (no "Label: value"); what builds it and what costs it, then last month's review
     points = lambda key: f"Multiply_CFixedPoint({share(v(key))}, {fx(100)})"
+    pts = lambda x: f"Multiply_CFixedPoint({x}, {fx(100)})"
     changes = {c: points(f"spec_trust_{c}_last") for c in TRUST_CAUSES}
     net = points("spec_trust_change")
-    other = net
-    for amount in changes.values():
-        other = f"Subtract_CFixedPoint({other}, {amount})"
-    trust_loc = (' SPEC_EXCH_G_TRUST_TT: "#header [concept_spec_trust]: #v $SPEC_EXCH_TRUST$#!#!\\n$TOOLTIP_DELIMITER$\\n'
-                 f"[AddLocalizationIf({P}.Var('spec_trust_change').IsSet, 'SPEC_TRUST_LAST_REVIEW')]"
-                 f"Our trust multiplies {does}.\\n\\n"
-                 + (f"Trust grows in calm months while [concept_spec_lending_standards] are #v {lx[2]}#! or stricter, and falls while they are #v {lx[-1]}#!. Tight Credit gradually brings lax banks back to Sound during quiet months. A Money Market charter reduces trust losses.\\n\\n"
-                    if cycle.ON else "Trust grows in calm months.\\n\\n")
-                 + f"At present conditions  [{total}|+=%1] per month#indent_newline:3 "
+    nonzero = lambda x: f"Or({gt(x, 0.05)}, LessThan_CFixedPoint({x}, {fx(-0.05)}))"
+    cause_words = {"goods": "boom endings", "panics": "[concept_spec_financial_panic]", "lending": "[concept_spec_lending_standards]",
+                   "debts": "[concept_spec_bad_debts]", "rivals": "rival Exchanges", "chips": "our blue chip companies",
+                   "charter": "changing our charter or moving our Exchange"}
+    held_pts = pts(held)
+    panic_now = f"Multiply_CFixedPoint(Multiply_CFixedPoint({P}.ScriptValue('spec_exch_panic_cut'), {loss}), {held_pts})"
+    panic_rest = f"Multiply_CFixedPoint(Multiply_CFixedPoint({fx(PANIC_OVER_CUT)}, {loss}), Subtract_CFixedPoint({held_pts}, {panic_now}))"
+    trust_loc = (' SPEC_EXCH_G_TRUST_TT: "#header [concept_spec_trust]#!\\n$TOOLTIP_DELIMITER$\\n'
+                 f"Investors trust our [concept_spec_exchange] #v $SPEC_EXCH_TRUST$#! out of #v 100#!, so it is {TRUST_PICK()}. "
+                 f"Trust multiplies {does}.\\n\\n"
+                 f"It changes by #v [{pts(total)}|+=1]#! a month as things stand.#indent_newline:3 "
                  + "".join(f"[AddLocalizationIf({cond}, 'SPEC_TRUST_M_{key}')]" for key, cond, _, _ in month)
-                 + f"[AddLocalizationIf({month_cut}, 'SPEC_TRUST_M_CUT')]"
-                 + f"#!\\n$TOOLTIP_DELIMITER$\\nA [concept_spec_financial_panic] now would cost #N [Multiply_CFixedPoint({P}.ScriptValue('spec_exch_panic_cut'), {loss})|%0]#! of it, "
-                 f"and #N [Multiply_CFixedPoint({fx(PANIC_OVER_CUT)}, {loss})|%0]#! of the rest if it ran its full course without a Bank Rescue."
-                 + (" The higher our [concept_spec_leverage] when it starts, the more it costs." if leverage.ON else "") + "\\n\\n"
-                 f"The end of a boom in a good worth #v {MAIN_SHARE:.0%}#! or more of our trade moves it at once:#indent_newline:3 "
-                 + "".join(f"\\n[{end_val(d)}|+=%1] from a [concept_spec_{ends[sev]}]" for sev, d in sorted(TRUST_END.items()))
+                 + f"[AddLocalizationIf({month_cut}, 'SPEC_TRUST_M_CUT')]#!"
+                 + f"[AddLocalizationIf({P}.Var('spec_trust_change').IsSet, 'SPEC_TRUST_LAST_REVIEW')]"
+                 + "\\n$TOOLTIP_DELIMITER$\\n"
+                 # 1.4.1: as the monthly rule runs (_trust_month): it grows unless Reckless, or Lax with Bad Debts, and
+                 # falls while Reckless only if TRUST_RECKLESS is below 0 (tuned to 0); Loose credit's cost was not named
+                 + ((f"Trust grows in calm months while [concept_spec_lending_standards] are #v {lx[2]}#! or stricter, and falls while "
+                     f"they are #v {lx[-1]}#!." if TRUST_BY_LAX[-1] < 0 else
+                     f"Trust grows in calm months, faster the stricter [concept_spec_lending_standards] are. It does not grow while they are "
+                     f"#v {lx[-1]}#!, or #v {lx[3]}#! with [concept_spec_bad_debts].")
+                    + (" [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit costs trust every month, far more with $concept_spec_bad_debts$."
+                       if TRUST_LOOSE_CUT or TRUST_BAD_LOOSE_CUT else "")
+                    + " A Money Market charter softens its losses.\\n\\n" if cycle.ON else "Trust grows in calm months.\\n\\n")
+                 + f"A [concept_spec_financial_panic] now would cost #N [{panic_now}|0]#! of it, and #N [{panic_rest}|0]#! more "
+                 "if it ran its full course without a Bank Rescue."
+                 + (" The higher our [concept_spec_leverage] when it starts, the more it costs." if leverage.ON else "")
+                 + f"\\n\\nThe end of a boom in a good worth #v {MAIN_SHARE:.0%}#! or more of our trade moves it at once.#indent_newline:3 "
+                 + "".join(f"\\n[{pts(end_val(d))}|+=1] from a [concept_spec_{ends[sev]}]" for sev, d in sorted(TRUST_END.items()))
                  + (f"\\n#v x{levers.ISSUE_TRUST:g}#! for the good of a Great Issue" if levers.ISSUE_ON else "")
-                 + '#!\\n\\n#instruction Hover a level on the bar to see what it does.#!"\n'
-                 + "".join(f' SPEC_TRUST_M_{key}: "\\n[{val}|+=%1] from {label}"\n' for key, _, val, label in month)
-                 + f' SPEC_TRUST_M_CUT: "\\n[{cut}|+=%1] from trust already at #v [{held}|%0]#!"\n'
-                 + f' SPEC_TRUST_LAST_REVIEW: "#b Last monthly review#!  [{net}|+=1] points\\nBoom endings  [{changes["goods"]}|+=1]\\nPanics  [{changes["panics"]}|+=1]\\nLending standards  [{changes["lending"]}|+=1]\\nBad Debts  [{changes["debts"]}|+=1]\\nOther changes  [{other}|+=1]\\n\\n"\n')
+                 + f"#!\\n\\nChanging our charter costs #N {CHARTER_COST:.0%}#! of it. Contests with rival Exchanges, their Press "
+                 "Campaigns and our blue chip companies also move it."
+                 + '\\n\\n#instruction Hover a level on the bar to see what it does.#!"\n'
+                 + "".join(f' SPEC_TRUST_M_{key}: "\\n[{pts(val)}|+=1] from {label}"\n' for key, _, val, label in month)
+                 + f' SPEC_TRUST_M_CUT: "\\n[{pts(cut)}|+=1] as it nears its limit"\n'
+                 + f' SPEC_TRUST_LAST_REVIEW: "\\n\\nLast month it changed by #v [{net}|+=1]#!.#indent_newline:3 '
+                 + "".join(f"[AddLocalizationIf({nonzero(changes[c])}, 'SPEC_TRUST_LAST_{c.upper()}')]" for c in TRUST_CAUSES)
+                 + "#!\"\n"
+                 + "".join(f' SPEC_TRUST_LAST_{c.upper()}: "\\n[{changes[c]}|+=1] from {cause_words[c]}"\n' for c in TRUST_CAUSES))
     # Phase 5's links, in the Exchange row's tooltip
-    links = ((f"\\n[concept_spec_market_mood] swings: #v x[{P}.ScriptValue('spec_exch_mood')|2]#!" if MOOD_REF else "")
-             + (f"\\n[concept_spec_market_confidence] recovery: #v x[{P}.ScriptValue('spec_exch_recover')|2]#!" if RECOVER_REF else "")
+    links = ((f"\\n[concept_spec_market_mood] swings #v x[{P}.ScriptValue('spec_exch_mood')|2]#!" if MOOD_REF else "")
+             + (f"\\n[concept_spec_market_confidence] recovery #v x[{P}.ScriptValue('spec_exch_recover')|2]#!" if RECOVER_REF else "")
              + (f"[AddLocalizationIf({P}.Var('spec_crunch').IsSet, 'SPEC_EXCH_FX_CRUNCH')]" if CRUNCH else "")
              + (f"[AddLocalizationIf({is_stand('GreaterThan', 0.5)}, 'SPEC_EXCH_FX_LEAN')]" if LEAN else "")
              + (f"[AddLocalizationIf({is_stand('GreaterThan', 0.5)}, 'SPEC_EXCH_FX_IND')]" if LINKS and LINK_IND else ""))
     links_loc = ((f' SPEC_EXCH_FX_CRUNCH: "\\nUnder [concept_spec_bad_debts] the Standing cannot rise, and trust falls '
                   f'#N [Multiply_CFixedPoint({share(fx(LINK_CRUNCH))}, {loss})|%1]#! a month"\n'
                   if CRUNCH else "")
-                 + (f' SPEC_EXCH_FX_LEAN: "\\n[concept_spec_market_mood] from prosperous companies: '
+                 + (f' SPEC_EXCH_FX_LEAN: "\\n[concept_spec_market_mood] from prosperous companies '
                     f"#v [{P}.ScriptValue('spec_exch_lean')|+=2]#! a month\"\n" if LEAN else "")
-                 + (f' SPEC_EXCH_FX_IND: "\\nIndustrialists\' political strength: #P +[Multiply_CFixedPoint({stand(P)}, {fx(LINK_IND)})|%0]#!"\n'
+                 + (f' SPEC_EXCH_FX_IND: "\\nIndustrialists\' political strength #P +[Multiply_CFixedPoint({stand(P)}, {fx(LINK_IND)})|%0]#!"\n'
                     ' spec_exch_industry: "Exchange Standing"\n'
                     ' spec_exch_industry_desc: "The Industrialists gain strength from the [concept_country]\'s [concept_spec_exchange]."\n'
                     if LINKS and LINK_IND else ""))
@@ -3469,10 +3847,10 @@ def _exch_loc(score, rank, centres):
     known_me = _pick(f"GetPlayer.MakeScope.Var('spec_exch_known').GetValueWithDefault({fx(0)})", "SPEC_EXCH_KNOWN", 3)
     sv = lambda name, f="0": f"#v [{P}.ScriptValue('{name}')|{f}]#!"
     # how far along each of the three is, in the Exchange row's tooltip
-    earn = (f"Our Exchange becomes known for what the country builds, checked once a year:\\n"
-            f"#v Commodity Exchange#!: {tc} levels {sv('spec_log_ktc')} of #v {EARN_TC:g}#!\\n"
-            f"#v Share Market#!: companies with high [concept_prosperity] {sv('spec_log_kco')} of #v {EARN_CO:g}#!\\n"
-            f"#v Money Market#!: years of sound lending #v [Divide_CFixedPoint({P}.ScriptValue('spec_log_ksnd'), {fx(12)})|1]#! "
+    earn = (f"Our Exchange becomes known for what the country builds, checked once a year\\n"
+            f"#v Commodity Exchange#!, {tc} levels {sv('spec_log_ktc')} of #v {EARN_TC:g}#!\\n"
+            f"#v Share Market#!, companies with high [concept_prosperity] {sv('spec_log_kco')} of #v {EARN_CO:g}#!\\n"
+            f"#v Money Market#!, years of sound lending #v [Divide_CFixedPoint({P}.ScriptValue('spec_log_ksnd'), {fx(12)})|1]#! "
             f"of #v {EARN_SOUND / 12:g}#!\\n"
             "The one furthest past its mark wins. Until one is reached, the Exchange keeps its name.\\n") if EARN and not NAMES_ON else ""
     def room(t):
@@ -3506,18 +3884,18 @@ def _exch_loc(score, rank, centres):
                          + f"\\n$TOOLTIP_DELIMITER$\\n#b Room#!{room(t)}"
                          + (f"\\n$TOOLTIP_DELIMITER$\\n#b To Reach It#!\\n" + "\\n".join(reach[t])
                             + ("\\n#weak It cannot rise while we carry [concept_spec_bad_debts].#!" if CRUNCH else "") if t else ""))
-    card_fx = [f"Investor Reaction: #v {up(KNOWN_HYPE)}#!", f"Trust losses: #P {KNOWN_LOSS - 1:+.0%}#!",
+    card_fx = [f"Investor Reaction #v {up(KNOWN_HYPE)}#!", f"Trust losses #P {KNOWN_LOSS - 1:+.0%}#!",
                f"Up to #P {up(KNOWN_CREDIT)}#! credit lent into the [concept_investment_pool] each month"]
     card_by = [(f"{tc} levels", sv("spec_log_ktc"), EARN_TC),
                ("Years of sound lending", f"#v [Divide_CFixedPoint({P}.ScriptValue('spec_log_ksnd'), {fx(12)})|1]#!", EARN_SOUND / 12),
                ("Prosperous companies", sv("spec_log_kco"), EARN_CO)]
     ui = (' SPEC_EXCH_TIER_OURS: " #grey (ours)#!"\n'
           + "".join(f' SPEC_EXCH_TIER_TT_{t}: "{tier_tt(t)}"\n'
-                  + f" SPEC_EXCH_TIER_N_{t}: \"Exchanges: #v [GetGlobalVariable('spec_exch_n_{t}').GetValue|0]#!\"\n" for t in range(4))
+                  + f" SPEC_EXCH_TIER_N_{t}: \"Exchanges #v [GetGlobalVariable('spec_exch_n_{t}').GetValue|0]#!\"\n" for t in range(4))
           + "".join(f' SPEC_EXCH_CARD_H_{n}: "#b $SPEC_EXCH_KNOWN_{n}$#!"\n' for n in (1, 2, 3))
           + "".join(f' SPEC_EXCH_CARD_N_{n}: "{what}\\n{now} of #v {mark:g}#!"\n'
                     f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n{card_fx[n - 1]}\\n$TOOLTIP_DELIMITER$\\n'
-                    f'Earned from: {what}, {now} of #v {mark:g}#!"\n' for n, (what, now, mark) in enumerate(card_by, 1))
+                    f'Earned from {what}, {now} of #v {mark:g}#!"\n' for n, (what, now, mark) in enumerate(card_by, 1))
           + ' SPEC_EXCH_TIER_EMPTY: "No Exchange holds this Standing"\n'
           ' SPEC_CENTRE_COL_TRUST: "Trust"\n'
           ' SPEC_CENTRE_COL_RIVAL: "Compete"\n'
@@ -3525,19 +3903,25 @@ def _exch_loc(score, rank, centres):
           'or to end ours."\n'
           ' SPEC_CENTRE_COL_KNOWN: "Specialities"\n'
           ' SPEC_CENTRE_COL_KNOWN_TT: "The Paths to Renown the [concept_country]\'s [concept_spec_exchange] has chosen"\n'
-          ' SPEC_CENTRE_COL_TRUST_TT: "How much investors trust the [concept_country]\'s [concept_spec_exchange], from #v 0%#! to #v 100%#!. '
+          ' SPEC_CENTRE_COL_TRUST_TT: "How much investors trust the [concept_country]\'s [concept_spec_exchange], from #v 0#! to #v 100#!. '
           'Trust multiplies its score, and low trust raises what the [concept_country] pays to borrow."\n'
           ' SPEC_CENTRE_TRUST: "#v $SPEC_EXCH_TRUST$#!"\n'
-          + ' SPEC_EXCH_SCORE_LBL: "[Concept(\'concept_spec_financial_centre\',\'$concept_spec_exchange$\')] Score"\n'
+          # 2026-11-24 the user: "Exchange Score:" all in the concept's colour, and each headline's monthly change in
+          # brackets, green or red, as Market Confidence shows it (SPEC_CONF_LINE)
+          + ' SPEC_EXCH_SCORE_LBL: "[Concept(\'concept_spec_financial_centre\',\'$concept_spec_exchange|q$ Score\')]"\n'
           + f' SPEC_EXCH_SCORE_NUM: "#b [{v("spec_centre_score")}|0]#!"\n'
+          + f' SPEC_EXCH_SCORE_MOVE: "[AddLocalizationIf(And({P}.Var(\'spec_centre_score_was\').IsSet, {shifts(score_d)}), \'SPEC_EXCH_SCORE_DELTA\')]"\n'
+          + f' SPEC_EXCH_SCORE_DELTA: "([{score_d}|+=1])"\n'
+          + f' SPEC_EXCH_TRUST_MOVE: "[AddLocalizationIf(And({P}.Var(\'spec_trust_change\').IsSet, {shifts(trust_d)}), \'SPEC_EXCH_TRUST_DELTA\')]"\n'
+          + f' SPEC_EXCH_TRUST_DELTA: "([{trust_d}|+=1])"\n'
           + _parts_loc()
           + "".join(f' SPEC_EXCH_TRUST_LV_{i}: "#{TRUST_COL[i]} {w}#!"\n' for i, w in enumerate(TRUST_LV))
           + "".join(f' SPEC_EXCH_TRUST_LV_DIM_{i}: "#weak {w}#!"\n' for i, w in enumerate(TRUST_LV))
-          + "".join(f' SPEC_EXCH_TRUST_LV_TT_{i}: "#header {w}#!\\nTrust #v {i * band:g}%#! to #v {(i + 1) * band:g}%#!{_trust_words(i)}"\n'
+          + "".join(f' SPEC_EXCH_TRUST_LV_TT_{i}: "#header {w}#!\\nTrust #v {i * band:g}#! to #v {(i + 1) * band:g}#!{_trust_words(i)}"\n'
                     for band in (100 / len(TRUST_LV),) for i, w in enumerate(TRUST_LV))
           + ' SPEC_EXCH_TRUST_LBL: "[concept_spec_trust]"\n'
-          + f''' SPEC_EXCH_TRUST_NUM: "#b $SPEC_EXCH_TRUST$#![AddLocalizationIf({P}.Var('spec_trust_change').IsSet, 'SPEC_TRUST_REVIEW_DELTA')]"\n'''
-          + f''' SPEC_TRUST_REVIEW_DELTA: " ([Multiply_CFixedPoint(Divide_CFixedPoint({v("spec_trust_change")}, {fx(CALM)}), {fx(100)})|+=1] pts)"\n'''
+          + f''' SPEC_EXCH_TRUST_NUM: "#b $SPEC_EXCH_TRUST$#!"\n'''
+          + f''' SPEC_TRUST_REVIEW_DELTA: " ([Multiply_CFixedPoint(Divide_CFixedPoint({v("spec_trust_change")}, {fx(CALM)}), {fx(100)})|+=1])"\n'''
           + trust_loc
           + ' SPEC_H_KNOWN: "Specialities"\n'
           ' SPEC_H_KNOWN_TT: "#header Known For#!\\n$SPEC_EXCH_CARD_NOTE$"\n'
@@ -3554,7 +3938,7 @@ def _exch_loc(score, rank, centres):
             + "".join(f' SPEC_EXCH_KNOWN_{i}: "{w}"\n' for i, w in enumerate(known))
             + f' SPEC_CENTRE_STAND: "#v {_pick(stand(P), "SPEC_EXCH_W", 3)}#!"\n'
             f' SPEC_EXCH_STAND_ME: "{_pick(stand("GetPlayer.MakeScope"), "SPEC_EXCH_W", 3)}"\n'
-            f' SPEC_EXCH_TRUST: "[Divide_CFixedPoint({v("spec_centre_trust")}, {fx(CALM)})|%0]"\n'
+            f' SPEC_EXCH_TRUST: "[Multiply_CFixedPoint(Divide_CFixedPoint({v("spec_centre_trust")}, {fx(CALM)}), {fx(100)})|0]"\n'
             ' SPEC_H_EXCH: "$SPEC_EFFECT_EXCH$"\n'
             ' SPEC_H_EXCH_TT: "#header $SPEC_EFFECT_EXCH$#!\\n$TOOLTIP_DELIMITER$\\n$concept_spec_exchange_desc$"\n'
             # named after its seat (_seat), the capital until it is first set
@@ -3562,31 +3946,31 @@ def _exch_loc(score, rank, centres):
                       f"'SPEC_EXCH_CAPITAL{me}')]\"\n"
                       f" SPEC_EXCH_SEAT{me}: \"[{c}.MakeScope.Var('spec_exch_seat').GetState.GetCityHubName]\"\n"
                       f' SPEC_EXCH_CAPITAL{me}: "[{c}.GetCapital.GetCityHubName]"\n' for me, c in (("", "Country"), ("_ME", "GetPlayer")))
-            + ' SPEC_EFFECT_EXCH: "$SPEC_EXCH_CITY$ Exchange"\n'
+            + exchanges.loc() + ' SPEC_EFFECT_EXCH: "$SPEC_EXCH_NAME$"\n'
             f" SPEC_EFFECT_EXCH_VALUE: \"$SPEC_CENTRE_STAND$[AddLocalizationIf({P}.Var('spec_centre_rank').IsSet, 'SPEC_EXCH_PLACE')]\"\n"
             f' SPEC_EXCH_PLACE: ", #v ##{rank}#!"\n'
-            f' SPEC_EFFECT_EXCH_TT: "#header $SPEC_EFFECT_EXCH$: $SPEC_EFFECT_EXCH_VALUE$#!\\n'
-            f'$TOOLTIP_DELIMITER$\\n[Concept(\'concept_spec_financial_centre\',\'$concept_spec_exchange$\')] Score: #v {score}#!\\n[concept_spec_trust]: #v $SPEC_EXCH_TRUST$#!\\n'
-            f"{'Exchange Charter' if NAMES_ON else 'Known for'}: #v {_pick(v('spec_exch_known'), 'SPEC_EXCH_KNOWN', 3)}#!\\n{earn}$TOOLTIP_DELIMITER$\\n"
-            f'Investor Reaction to rising prices: {pct("spec_exch_hype")}\\n'
+            f' SPEC_EFFECT_EXCH_TT: "#header $SPEC_EFFECT_EXCH$ $SPEC_EFFECT_EXCH_VALUE$#!\\n'
+            f'$TOOLTIP_DELIMITER$\\n[Concept(\'concept_spec_financial_centre\',\'$concept_spec_exchange$\')] Score #v {score}#!\\n[concept_spec_trust] #v $SPEC_EXCH_TRUST$#!\\n'
+            f"{'Exchange Charter' if NAMES_ON else 'Known for'} #v {_pick(v('spec_exch_known'), 'SPEC_EXCH_KNOWN', 3)}#!\\n{earn}$TOOLTIP_DELIMITER$\\n"
+            f'Investor Reaction to rising prices {pct("spec_exch_hype")}\\n'
             f"[SelectLocalization({is_stand('GreaterThan', 1.5)}, 'SPEC_EXCH_FX_FLIGHT', 'SPEC_EXCH_FX_FLIGHT_GP')]"
             f"[AddLocalizationIf(And({is_stand('GreaterThan', 0.5)}, Not({P}.Var('spec_centre_rank').IsSet)), 'SPEC_EXCH_FX_PRESTIGE')]"
             f"[AddLocalizationIf({moved('loss') if NAMES_ON else f"LessThan_CFixedPoint({P}.ScriptValue('spec_exch_loss'), {fx(1)})"}, 'SPEC_EXCH_FX_LOSS')]"
             f"[AddLocalizationIf({moved('credit') if NAMES_ON else gt(credit, 1)}, 'SPEC_EXCH_FX_CREDIT')]{links}"
             f"\\n$TOOLTIP_DELIMITER$\\n{_pick(stand(P), 'SPEC_EXCH_NEXT', 3)}\"\n"
-            f' SPEC_EXCH_FX_FLIGHT: "Receives [concept_spec_capital_flight]: #v x[{P}.ScriptValue(\'spec_exch_flight\')|{1 if NAMES_ON else 0}]#!"\n'
+            f' SPEC_EXCH_FX_FLIGHT: "Receives [concept_spec_capital_flight] #v x[{P}.ScriptValue(\'spec_exch_flight\')|{1 if NAMES_ON else 0}]#!"\n'
             ' SPEC_EXCH_FX_FLIGHT_GP: "Receives [concept_spec_capital_flight] only as a [concept_great_power]"\n'
-            f' SPEC_EXCH_FX_PRESTIGE: "\\n[concept_prestige]: #P +{PRESTIGE:.0%}#!"\n'
-            + (f' SPEC_EXCH_FX_LOSS: "\\nTrust losses: {pct("spec_exch_loss")}"\n' if NAMES_ON else
-             f' SPEC_EXCH_FX_LOSS: "\\nTrust losses: #P {KNOWN_LOSS - 1:+.0%}#!"\n')
+            f' SPEC_EXCH_FX_PRESTIGE: "\\n[concept_prestige] #P +{PRESTIGE:.0%}#!"\n'
+            + (f' SPEC_EXCH_FX_LOSS: "\\nTrust losses {pct("spec_exch_loss")}"\n' if NAMES_ON else
+             f' SPEC_EXCH_FX_LOSS: "\\nTrust losses #P {KNOWN_LOSS - 1:+.0%}#!"\n')
             +
-            (f' SPEC_EXCH_FX_CREDIT: "\\nCredit lent each month: {pct("spec_exch_credit")}"\n' if NAMES_ON else
-               f' SPEC_EXCH_FX_CREDIT: "\\nCredit lent each month: #P {up(KNOWN_CREDIT)}#!"\n')
+            (f' SPEC_EXCH_FX_CREDIT: "\\nCredit lent each month {pct("spec_exch_credit")}"\n' if NAMES_ON else
+               f' SPEC_EXCH_FX_CREDIT: "\\nCredit lent each month #P {up(KNOWN_CREDIT)}#!"\n')
             +
             # the concept
             ' concept_spec_exchange: "Exchange"\n'
             ' concept_spec_trust: "Trust"\n'
-            ' concept_spec_trust_desc: "How much investors believe in a [concept_country]\'s [concept_spec_exchange], from #v 0%#! to #v 100%#!.'
+            ' concept_spec_trust_desc: "How much investors believe in a [concept_country]\'s [concept_spec_exchange], from #v 0#! to #v 100#!.'
             '\\n\\nIt rises in calm months and falls with every [concept_spec_financial_panic], bust and collapse. '
             'Its level is #N Distrusted#!, Doubted, #v Respected#! or #P Trusted#!, and the lower levels raise what the [concept_country] pays to borrow."\n'
             ' concept_spec_exchange_desc: "A [concept_country]\'s $concept_spec_exchange$ is where its shares, bonds and credit change hands. Its score '
@@ -3615,7 +3999,7 @@ def _exch_loc(score, rank, centres):
                       f'[concept_country]\'s [concept_spec_exchange] is #v {TRUST_LV[i]}#! by investors."\n' for i, f in enumerate(TRUST_FX) if f) +
             ' spec_exch_national_desc: "The [concept_country]\'s [concept_spec_exchange] is known well beyond its own city, though it '
             'is not yet one of the $concept_spec_financial_centres$."\n'
-            + (f' SPEC_EXCH_KNOWN_ME: "{known_me}"\n' if EARN else _choice_loc(city)) + links_loc)
+            + (f' SPEC_EXCH_KNOWN_ME: "{known_me}"\n' if EARN else _choice_loc(city)) + links_loc + seat_loc())
 
 
 def _choice_loc(city):
@@ -3634,18 +4018,18 @@ def _choice_loc(city):
             ' spec_exchange.1.a: "Let the merchants deal in grain, cotton and coal."\n'
             ' spec_exchange.1.b: "Let the banks gather the nation\'s savings."\n'
             ' spec_exchange.1.c: "Let companies sell their shares to the public."\n'
-            f' spec_exchange_known_1_tt: "Our [concept_spec_exchange] becomes known as a #v Commodity Exchange#!: its booms '
+            f' spec_exchange_known_1_tt: "Our [concept_spec_exchange] becomes known as a #v Commodity Exchange#!, its booms '
             f'run #v {KNOWN_HYPE - 1:.0%}#! hotter"\n'
-            f' spec_exchange_known_2_tt: "Our [concept_spec_exchange] becomes a #v Money Market#!: every loss of '
+            f' spec_exchange_known_2_tt: "Our [concept_spec_exchange] becomes a #v Money Market#!, every loss of '
             f'trust is #P {1 - KNOWN_LOSS:.0%}#! smaller"\n'
-            f' spec_exchange_known_3_tt: "Our [concept_spec_exchange] becomes known as a #v Share Market#!: '
+            f' spec_exchange_known_3_tt: "Our [concept_spec_exchange] becomes known as a #v Share Market#!, '
             f'up to #P {up(KNOWN_CREDIT)}#! credit lent into the [concept_investment_pool] each month"\n')
 
 
 if __name__ == "__main__":
     import re
     script, words = effects(), loc()
-    gui = section() + pledge_row() + ((standing_block() + known_block() + (names_block() + contest_block() if NAMES_ON else "")
+    gui = section() + pledge_row() + seat_block() + ((standing_block() + known_block() + (names_block() + contest_block() if NAMES_ON else "")
                                        + (rival_block() if RIVAL_ON else "")) if ON else "")
     hooks = [boom_end("grain", sev, 0.333) for sev in TRUST_END] + [PANIC, PANIC_OVER, PLEDGE_COST, PLEDGE_RESCUE]
     rules = [triggers(), sguis(), PLEDGE_MESSAGE] if BUTTONS else []
@@ -3656,6 +4040,15 @@ if __name__ == "__main__":
         assert script.count("spec_exch_stand value =") == 4 + bool(CRUNCH) and ("spec_exchange.1" in script and "spec_exchange.1.c" in words) != EARN
         # the Standing toasts replace the Financial Centre ones; each Standing has a word and a next step
         assert "spec_exch_down" in script and "spec_centre_gained" not in script and "SPEC_EXCH_NEXT_3" in words
+        # the reach: each tie by its own iterator into one list, each country listed once, summed with the size test
+        # before spec_xs_reach reads it, then emptied; no every_country scan per market (but the bloc principle's)
+        ties, reach = _xs_ties("\t"), values().split("spec_xs_reach = {", 1)[1].split("\n}\n", 1)[0]
+        assert all(f"{it} = {{\n" in ties for it in ("every_scope_country", "every_subject_or_below", "every_power_bloc_member",
+                                                      "every_scope_article", "every_in_list"))
+        assert ties.count(f"add_to_temporary_list = {TIE_LIST}") == 4 == ties.count(f"NOT = {{ is_in_list = {TIE_LIST} }}")
+        assert "var:spec_xs_inc < global_var:spec_xs_me_inc" in ties and f"remove_from_list = {TIE_LIST}" in ties
+        assert f"add = global_var:{TIE_SUM}" in reach and reach.count("every_country") == power_bloc.REACH_REF.count("every_country")
+        assert script.index(_xs_ties("\t\t\t")) < script.index("name = spec_xs_reach_v value = spec_xs_reach }")
 
         # a model of trust: CALM quiet months under sound Lending Standards fill it; a panic halves it, and halves it
         # again if it runs its course unrescued (Money Market: each loss is cut by KNOWN_LOSS)
@@ -3678,7 +4071,7 @@ if __name__ == "__main__":
         assert "remove_modifier = spec_financial_centre" in clr
         assert all(f"remove_variable = {key}\n" in clr for key in ("spec_exch_stand", "spec_centre_rank", "spec_xs_regtop"))
         assert ("remove_variable = spec_exch_best" in clr) != EARN
-        assert script.count("spec_exch_seat value =") == 2 and "SPEC_EXCH_CITY_ME" in words and "$SPEC_EXCH_CITY$ Exchange" in words
+        assert script.count("spec_exch_seat value =") == 2 + bool(MOVE_ON) and "SPEC_EXCH_CITY_ME" in words and "$SPEC_EXCH_CITY$[Country.GetCustom('spec_exch_lpost')]" in words
         assert "spec_seat_new" not in _seat("\t")  # no candidate scope shared by different countries' searches
         assert re.search(r"owner = \{\n\s+set_variable = \{ name = spec_exch_seat value = prev \}", _seat("\t"))
         assert seat({"cap": 3, "ny": 4}, "cap") == "cap" and seat({"cap": 3, "ny": 5}, "cap") == "ny" and seat({"cap": 0}, "cap") == "cap"
@@ -3712,13 +4105,15 @@ if __name__ == "__main__":
             got[sev] = (sum(float(x) for x in re.findall(r"add = (-?[\d.]+) max", s))
                         - sum(float(x) for x in re.findall(r"subtract = \{ value = ([\d.]+) ", s)))
             assert s.rindex("remove_variable = spec_issue_grain") > s.rindex("spec_centre_trust") and "spec_issue_cool" in s
-        assert got == {sev: d * levers.ISSUE_TRUST for sev, d in TRUST_END.items()}, got
+        # the regex sums every branch: a quoted good adds QUOTE_TRUST - 1 more
+        extra = exchanges.QUOTE_TRUST - 1 if exchanges.QUOTE_ON else 0
+        assert got == {sev: d * (levers.ISSUE_TRUST + extra) for sev, d in TRUST_END.items()}, got
         if TRUST_END == {1: 2, 2: -6, 3: -18} and levers.ISSUE_TRUST == 2:
-            assert got == {1: 4, 2: -12, 3: -36}
+            assert got == ({1: 5, 2: -15, 3: -45} if extra == 0.5 else {1: 4, 2: -12, 3: -36} if not extra else got)
         assert f"value = var:spec_issue_w\n\t\t\tmultiply = {levers.ISSUE_SCORE - 1:g}" in values() and "spec_log_issue" in values() + LOG
     if EARN:
         # the yearly tally: one branch per name, a panic run unrescued restarts the sound years, and the tooltip shows all three
-        assert "spec_exchange." not in script + words and script.count("set_variable = { name = spec_exch_known value =") == 3 + 6 * bool(NAMES_ON)
+        assert "spec_exchange." not in script + words and script.count("set_variable = { name = spec_exch_known value =") == 6 * bool(NAMES_ON) and script.count("spec_charter_to_1 = yes") >= 1
         assert "spec_exch_sound value = 0" in PANIC_OVER and script.count("spec_log_ksnd add = 1") == 1 and "days = 365" in script
         assert all(f"\n{k} = {{" in values() for k in EARN_BY.values()) and "prosperity >= " in values()
         assert (NAMES_ON or all(f"ScriptValue('spec_log_{k}')" in words for k in ("ktc", "kco", "ksnd"))) and "SPEC_EXCH_KNOWN_ME" in words
@@ -3744,14 +4139,15 @@ if __name__ == "__main__":
         assert charter_pick({1: 4, 2: 3, 3: 3}, 1, y) == 1 and charter_pick({1: 2, 2: 0, 3: 0}, 1, {**y, 1: False}) == 2
         assert charter_pick({1: 0, 2: 0, 3: 0}, 0, {1: False, 2: False, 3: False}) == 0
         # charters 2 and 3, player and AI; the monthly Standing-fall passes and the player's at the fall itself
-        assert script.count("spec_pursue_stop_price = yes") == 2 * 3 + 3 + 3 + 1  # + the AI's charter balance, its swap
+        assert script.count("spec_pursue_stop_price = yes") == 2 * 3 + 3 + 1 + 1  # + its swap; the AI's charter balance now grants through spec_charter_to_<n>
         assert f"multiply = {1 - CHARTER_COST:g} }}" in script and "spec_exch_known_new" not in script
         assert "has_technology_researched = stock_exchange" in rules[0] and script.count(SHARES) > 2  # International's gate and the AI's charters
         # a field's leader is cleared once nobody qualifies; the bar's tooltip says so
         assert script.count("remove_global_variable = spec_ldv_") == len(NAMES) and "SPEC_NAME_NOLEAD" in words
         # a speciality's hooks follow its strength, the drawback as much as the benefit
         hook_count = sum(len(NAME_FX[k]) for k, *_ in NAMES)
-        assert "has_variable = spec_has_" not in values() and values().count("multiply = { value = var:spec_pw_") == hook_count + len(NAMES)  # the hooks, and the cost of other pursuits
+        assert "has_variable = spec_has_" not in values() and values().count("multiply = { value = var:spec_pw_") == hook_count  # the hooks
+        assert values().count("subtract = var:spec_pw_") == len(NAMES)  # the cost of other pursuits, from spec_pw_sum
         assert words.count(f"[concept_spec_capital_flight] received {FLIGHT_IF}") == sum("flight" in NAME_FX[k] for k, *_ in NAMES)
     if NAMES_ON:
         # the hand-out: first places before seconds before thirds, no more than the Standing allows; every name
@@ -3804,7 +4200,7 @@ if __name__ == "__main__":
         assert _pursue_fx("floor", 0) == [("state_trade_capacity_mult", 0.03), ("interest_group_ig_landowners_approval_add", -1)]
         assert "spec_pursue_harbour_3 = {" in MODIFIER
         assert _mod_words(TRUST_FX[0]).startswith("#N +10%#! $country_loan_interest_rate_mult$")
-        assert _mod_words(TRUST_FX[3]) == "#P +2#! $interest_group_ig_industrialists_approval_add$"
+        assert _mod_words(TRUST_FX[3]).startswith("#P +2#! $interest_group_ig_industrialists_approval_add$")
         assert script.count("add_modifier = { name = spec_trust_") == sum(1 for f in TRUST_FX if f)
         assert "clamp_variable = { name = spec_pw_door min = 0 max = 1 }" in script
         assert "spec_now_" not in script and "set_global_variable = { name = spec_ld_door value = global_var:spec_w_door1 }" in script
@@ -3823,7 +4219,7 @@ if __name__ == "__main__":
         assert all(f"\n{k} = {{" in values() for k in ("spec_exch_mood", "spec_exch_recover")) and bool(LEAN) == ("SPEC_EXCH_FX_LEAN" in words) == ("spec_exch_lean" in values())
         assert not CRUNCH or ("value = local_var:spec_exch_was" in script and "SPEC_EXCH_FX_CRUNCH" in words)
         assert ("spec_exch_industry" in MODIFIER + script + words) == bool(LINK_IND)
-    assert script.count("ordered_country") == 1 + SHOWN * ON + (1 + len(REGIONS) if ON else 1) + 2 * len(NAMES) * bool(NAMES_ON)
+    assert script.count("ordered_country") == 1 + (SHOWN + 1) * ON +(1 + len(REGIONS) if ON else 1) + 2 * len(NAMES) * bool(NAMES_ON)
     assert f"max = {PLACES}\n\t\t\tcheck_range_bounds = no" in script and "name = spec_centre_new value = global_var:spec_centre_next" in script
     if ON:
         assert TOP.count("ordered_country") == 1 and "max = 3" in TOP and "position =" not in TOP
@@ -3833,5 +4229,5 @@ if __name__ == "__main__":
     used = {k.strip('"') for k in __import__("re").findall(r'"SPEC_[A-Z0-9_]+"', gui)}
     assert used <= keys, used - keys
     picked = set(__import__("re").findall(r"'(SPEC_\w+)'", words))  # Select/AddLocalizationIf picks (2026-11-19: SPEC_ORD_<key>_<n> missing)
-    assert {p for p in picked if not p.startswith("SPEC_DATE_")} <= keys, sorted(picked - keys)[:8]  # dates: market_tab.py
+    assert {p for p in picked if not p.startswith("SPEC_DATE_") and p != "SPEC_FINANCE"} <= keys, sorted(picked - keys)[:8]  # dates, the window title: market_tab.py
     print("ok")

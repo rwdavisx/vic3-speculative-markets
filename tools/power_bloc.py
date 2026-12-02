@@ -8,13 +8,14 @@ The modifiers named country_spec_bloc_* are display only, as tech_ties': the scr
 ponytail: a cross-border Lend to the Banks was left out (a second rescue path, a target picker and its GUI).
 The loan cuts (members -10%, leader -5%) went in 1.2: they stacked past -100% with vanilla's (centres.WORLD_FX).
 """
+import tuning
 import icons
 import leverage
 
 GROUP = "principle_group_spec_financial_integration"
 LEVELS = [f"principle_spec_financial_integration_{n}" for n in (1, 2, 3)]
-SHELTER = 0.75     # share of a bloc member's panic hit a participant takes
-SHARE = 0.5        # share of the leader's Lending Limit lead a member gains, whole months
+SHELTER = tuning.get("POWER_BLOC_SHELTER", 0.75)     # share of a bloc member's panic hit a participant takes
+SHARE = tuning.get("POWER_BLOC_SHARE", 0.5)        # share of the leader's Lending Limit lead a member gains, whole months
 ICON = "principle_financial_integration"
 
 # hooks: generate's spec_credit_limit and centres.spec_xs_reach (scope:spec_xs_me is the market); generate's

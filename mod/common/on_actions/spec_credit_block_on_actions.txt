@@ -1,0 +1,13 @@
+﻿# the Credit Network bar's mark (credit_block.script): only an on_actions list on vanilla's on_action
+on_monthly_pulse_country = {
+	on_actions = { spec_net_rest_month }
+}
+
+spec_net_rest_month = {
+	trigger = {
+		has_variable = spec_credit_net
+	}
+	effect = {
+		spec_net_rest_update = yes
+	}
+}

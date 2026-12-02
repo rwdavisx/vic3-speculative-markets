@@ -21,9 +21,9 @@ import tuning
 # NPolitics DEFAULT_GOODS_TAX_COST): LEVER_TAX_SHARE of it, from LEVER_FLOOR of that for a good with no share of the
 # market's trade up to all of it at generate.EXPOSURE_FULL (spec_weight_<g>). A staple's high consumption-tax
 # price measures the political cost of taxing households. Intervening in its producers uses the ordinary base instead.
-DEFAULT_TAX_COST = 100
+DEFAULT_TAX_COST = tuning.get("LEVERS_DEFAULT_TAX_COST", 100)
 LEVER_TAX_SHARE = tuning.get("LEVER_TAX_SHARE", 0.5)
-LEVER_FLOOR = 0.5
+LEVER_FLOOR = tuning.get("LEVERS_LEVER_FLOOR", 0.5)
 COST_STEP = 10          # the cost rounds to this, reading 30 or 120 rather than 37 or 123; the cheapest is 25, so never 0
 LEVER_THROUGHPUT = tuning.get("LEVER_THROUGHPUT", 0.1)  # throughput of the good's producers: Encourage adds it, Restrain takes it away
 # money a week, as a share of the country's weekly output of the good at base price: Encourage's subsidy, and
@@ -33,9 +33,9 @@ LEVY_SHARE = tuning.get("LEVY_SHARE", 0.10)
 AI_FUNDS = tuning.get("AI_FUNDS", 2)            # AI encourages only with a weekly surplus this many times the subsidy, and lifts it in deficit
 AI_CONF = tuning.get("AI_CONF", 60)          # AI restrains its riskiest boom at this Market Confidence or above
 AI_RISK = tuning.get("AI_RISK", 5)            # and only when its end would cost this much confidence (in practice a Collapse or a large Bust)
-CALM_WORD = 3          # generate's interest word for Calm; the AI encourages only a Calm good
+CALM_WORD = tuning.get("LEVERS_CALM_WORD", 3)          # generate's interest word for Calm; the AI encourages only a Calm good
 LEVER_EASE = tuning.get("LEVER_EASE", 0.35)  # a lever's push closes this share of the gap to its full size each month
-RESTRAIN_TO = 1        # restrained interest never falls below this (Calm, above every unwind's end, so no boom ends while restrained)
+RESTRAIN_TO = tuning.get("LEVERS_RESTRAIN_TO", 1)        # restrained interest never falls below this (Calm, above every unwind's end, so no boom ends while restrained)
 # 1.2: each lever multiplies what the market makes of the good's interest, rather than setting it. PUSH is its size at
 # Market Confidence PUSH_CONF (a flat market, 1, lands at Keen as the old target did); with m = confidence / PUSH_CONF
 # (push_full), a confident market runs with Encourage, x(1 + 1.2m): 2.2 at 55, 2.9 at 85, 1.3 at 15, and shrugs off
@@ -56,7 +56,7 @@ ISSUE_EXPO = tuning.get("EXCH_ISSUE_EXPO", 1.5)     # weight of the banks' loans
 ISSUE_TRUST = tuning.get("EXCH_ISSUE_TRUST", 2)     # times the boom end's trust result (centres.TRUST_END)
 # months on plain counters, not `days =` timers: after a save reload the engine sometimes kept spec_issue and
 # spec_issue_cool past their timers while spec_issue_<g>, set with them, lapsed (runs/release_gate/pool_perf_106b7_r1)
-ISSUE_MONTHS, COOL_MONTHS = 24, 12
+ISSUE_MONTHS, COOL_MONTHS = tuning.get("LEVERS_ISSUE_MONTHS", 24), tuning.get("LEVERS_COOL_MONTHS", 12)
 # the Great Issue's paragraph in the Intervention concept (loc)
 ISSUE_CONCEPT = (f"\\n\\n#b Float a Great Issue#! sells shares in a hot $concept_good$ on our [concept_spec_exchange] for #v {ISSUE_MONTHS // 12}#! years. "
                  f"Our [concept_spec_exchange] score rises by up to #P {ISSUE_SCORE - 1:.0%}#! for a $concept_good$ that makes up much of our trade, "
@@ -64,11 +64,11 @@ ISSUE_CONCEPT = (f"\\n\\n#b Float a Great Issue#! sells shares in a hot $concept
 # as vanilla's tariff levels (NDefines TARIFF_LEVEL_COOLDOWN_MONTHS, TARIFF_LEVEL_COOLDOWN_GRACE_PERIOD_DAYS): once the
 # player switches a good's lever on or off, its levers wait WAIT_MONTHS monthly pulses (counters, as the issue's) to
 # change again, save for GRACE_DAYS to change their mind. ponytail: players only, the AI's monthly rules already pace it
-WAIT_MONTHS, GRACE_DAYS = 3, 7
+WAIT_MONTHS, GRACE_DAYS = tuning.get("LEVERS_WAIT_MONTHS", 3), tuning.get("LEVERS_GRACE_DAYS", 7)
 # generate.monthly, for every country, after the AI floats
 MONTHLY = ("\t\t\tspec_issue_clock = yes\n" if ISSUE_ON else "") + "\t\t\tspec_lever_clock = yes\n"
-ISSUE_WORD = 5         # Eager or hotter, as cycle._hot
-ISSUE_AI_CONF = 40
+ISSUE_WORD = tuning.get("LEVERS_ISSUE_WORD", 5)         # Eager or hotter, as cycle._hot
+ISSUE_AI_CONF = tuning.get("LEVERS_ISSUE_AI_CONF", 40)
 MODIFIERS = [  # name, script value giving its multiplier, icon, effects at a multiplier of 1
     ("spec_lever_restrain", "spec_lever_levy", "lever_restrain", {"country_tax_income_add": 1}),
     ("spec_lever_encourage", "spec_lever_spend", "lever_encourage", {"country_expenses_add": 1}),
@@ -122,8 +122,11 @@ def push_values(g):
 
 def hype_push(g, lo, hi):
     """Lines for the end of spec_hype_next_<g>: what the market makes of it times the lever's push, within the market's
-    own bounds (lo, hi); restrained, never below RESTRAIN_TO."""
-    return (f"\tmultiply = spec_push_next_{g}\n\tmin = {lo:g}\n\tmax = {hi:g}\n"
+    own bounds (lo, hi); restrained, never below RESTRAIN_TO. Without a lever spec_push_next_<g> is 1 for certain
+    (spec_push_sv_<g> is 1, and 1 - 1 x LEVER_EASE + 1 is 1), so it is not worked out (2026-11-26, monthly cost)."""
+    assert set(PUSH) == {"encourage", "restrain"}, "push_values' levers are the ones tested here"
+    return (f"\tif = {{\n\t\tlimit = {{ OR = {{ has_variable = spec_encourage_{g} has_variable = spec_restrain_{g} }} }}\n"
+            f"\t\tmultiply = spec_push_next_{g}\n\t}}\n\tmin = {lo:g}\n\tmax = {hi:g}\n"
             f"\tif = {{\n\t\tlimit = {{ has_variable = spec_restrain_{g} }}\n\t\tmin = {RESTRAIN_TO}\n\t}}\n")
 
 
@@ -230,17 +233,34 @@ def script(goods, made, tax, cost):
                "spec_lever_authority = {\n\tvalue = 0\n" + "".join(
                    f"\tif = {{\n\t\tlimit = {{ {on(g)} }}\n\t\tadd = spec_lever_cost_{g}\n\t}}\n" for g in goods) + "}"]
     # each sum worked out once, into a local variable, not once for the test and again for the multiplier
-    update = "".join(f"\tif = {{\n\t\tlimit = {{ has_modifier = {m} }}\n\t\tremove_modifier = {m}\n\t}}\n"
-                     f"\tset_local_variable = {{ name = spec_lever_n value = {n} }}\n"
-                     f"\tif = {{\n\t\tlimit = {{ local_var:spec_lever_n > 0 }}\n\t\tadd_modifier = {{\n\t\t\tname = {m}\n\t\t\tmultiplier = local_var:spec_lever_n\n\t\t}}\n\t}}\n"
+    # and only when it changed: removing and adding a modifier makes the game recalculate the country's modifiers.
+    # spec_lm_<m> holds the multiplier last applied; a modifier taken off elsewhere (spec_update_companies at a shut
+    # down) or one missing is put right whatever the record says
+    update = "".join(f"\tset_local_variable = {{ name = spec_lever_n value = {n} }}\n"
+                     f"\tif = {{\n\t\tlimit = {{\n\t\t\tOR = {{\n"
+                     f"\t\t\t\tAND = {{ local_var:spec_lever_n > 0 NOT = {{ has_modifier = {m} }} }}\n"
+                     f"\t\t\t\tAND = {{ local_var:spec_lever_n <= 0 has_modifier = {m} }}\n"
+                     f"\t\t\t\tNOT = {{ has_variable = spec_lm_{m} }}\n"
+                     f"\t\t\t\tNOT = {{ var:spec_lm_{m} = local_var:spec_lever_n }}\n\t\t\t}}\n\t\t}}\n"
+                     f"\t\tif = {{\n\t\t\tlimit = {{ has_modifier = {m} }}\n\t\t\tremove_modifier = {m}\n\t\t}}\n"
+                     f"\t\tif = {{\n\t\t\tlimit = {{ local_var:spec_lever_n > 0 }}\n\t\t\tadd_modifier = {{\n\t\t\t\tname = {m}\n\t\t\t\tmultiplier = local_var:spec_lever_n\n\t\t\t}}\n\t\t}}\n"
+                     f"\t\tset_variable = {{ name = spec_lm_{m} value = local_var:spec_lever_n }}\n\t}}\n"
                      for m, n, *_ in MODIFIERS)
     update += "".join(f"\tif = {{\n\t\tlimit = {{ has_modifier = {m} }}\n\t\tremove_modifier = {m}\n\t}}\n" for m in LEGACY)
-    update += "".join(f"\tif = {{\n\t\tlimit = {{\n\t\t\thas_variable = spec_{k}_{g}\n\t\t\tNOT = {{ has_modifier = spec_lever_{k}_{g} }}\n\t\t}}\n"
-                      f"\t\tadd_modifier = {{ name = spec_lever_{k}_{g} }}\n\t}}\n"
-                      f"\telse_if = {{\n\t\tlimit = {{\n\t\t\tNOT = {{ has_variable = spec_{k}_{g} }}\n\t\t\thas_modifier = spec_lever_{k}_{g}\n\t\t}}\n"
-                      f"\t\tremove_modifier = spec_lever_{k}_{g}\n\t}}\n" for g in sorted(made) for k, *_ in KINDS)
-    # the tab's lever and company figures, only where the tab can show them (generate.monthly's gate)
-    update += ("\tif = {\n\t\tlimit = {\n\t\t\tOR = {\n\t\t\t\tis_player = yes\n\t\t\t\tmarket ?= { owner ?= root }\n\t\t\t}\n\t\t}\n"
+    # the lever's throughput, on its good's buildings now (on shut down spec_update_companies takes them off)
+    assert set(GROUPS) == companies.TP_VIA_GROUP
+    # not when nothing the totals read changed since they were recorded (companies.CLEAN, set by spec_update_companies
+    # earlier in the monthly pulse, gone with bp_dirty): spec_bp_values would give every good its recorded total, so
+    # spec_bp_direct would touch no building and spec_bp_record rewrite the same values. Every other caller runs
+    # outside that pulse, or before spec_update_companies in it, without the local variable: it refreshes as before.
+    # After a refresh the totals are as of the confidence now
+    clean = companies.CLEAN
+    update += ("\tif = {\n\t\tlimit = {\n\t\t\thas_variable = spec_conf\n"
+               f"\t\t\tNOT = {{ AND = {{ has_local_variable = {clean} local_var:{clean} = var:spec_conf }} }}\n\t\t}}\n"
+               "\t\tspec_bp_refresh = yes\n"
+               f"\t\tif = {{ limit = {{ has_local_variable = {clean} }} set_local_variable = {{ name = {clean} value = var:spec_conf }} }}\n\t}}\n")
+    # the tab's lever and company figures, only where the tab can be seen (generate.TAB_SHOWN)
+    update += ("\tif = {\n\t\tlimit = { spec_tab_shown = yes }\n"
                + "".join(f"\t\tspec_lever_ui = {{ G = {g} }}\n" for g in goods)
                # the tab's header figures, stored: as script values the header read them every frame (a chain over
                # every good each); the monthly pulse reaches here after the month's Excess is in
@@ -265,7 +285,7 @@ spec_lever_flip = {{
 	}}
 	# either way the good's levers wait (WAIT_MONTHS), after a few days to change our mind
 	set_variable = {{ name = spec_lever_wait_$G$ value = {WAIT_MONTHS} }}
-}}
+{bp_dirty(chr(9))}}}
 
 # from the scripted GUIs: switch lever KIND on or off for scope:spec_good
 spec_lever_toggle = {{
@@ -445,14 +465,21 @@ spec_sgui_issue = {{
 """
     mods = "".join(f"{m} = {{\n\ticon = {icons.path(icon)}\n" + "".join(f"\t{k} = {v:g}\n" for k, v in fx.items())
                    + "}\n\n" for m, _, icon, fx in MODIFIERS)
-    mods += "".join(f"spec_lever_{k}_{g} = {{\n\ticon = {icons.path(icon)}\n" + "".join(f"\t{t} = {v:g}\n" for t in made[g])
-                    + "}\n\n" for g in sorted(made) for k, v, icon in KINDS)
+    # older saves' country modifiers, now empty: the lever's throughput is in the good's building modifier (companies.bp_script)
+    mods += "".join(f"spec_lever_{k}_{g} = {{\n\ticon = {icons.path(icon)}\n}}\n\n" for g in sorted(made) for k, v, icon in KINDS)
     mods += "".join(f"{m} = {{\n\ticon = {icons.path('lever_encourage')}\n}}\n\n" for m in LEGACY)
     return {"common/script_values/spec_values_levers.txt": "\n\n".join(values) + "\n",
             "common/scripted_effects/spec_lever_effects.txt": effects,
             "common/scripted_triggers/spec_lever_triggers.txt": triggers,
             "common/scripted_guis/spec_lever_sguis.txt": sguis,
             "common/static_modifiers/spec_lever_modifiers.txt": "# applied by spec_update_levers: the money and Authority ones multiplied by their amount, then each lever's throughput\n" + mods}
+
+
+def bp_dirty(t):
+    """After a write of spec_encourage_<g> or spec_restrain_<g>: the goods' recorded totals no longer stand for the
+    levers now (companies.CLEAN), so the next spec_update_levers refreshes them."""
+    c = companies.CLEAN
+    return f"{t}if = {{ limit = {{ has_local_variable = {c} }} remove_local_variable = {c} }}\n"
 
 
 def ai_block(goods, hot, rising, cooling):
@@ -464,13 +491,15 @@ def ai_block(goods, hot, rising, cooling):
                    f"{t}\t\t\tvar:spec_peak_{g} < {rising}\n"
                    f"{t}\t\t\tAND = {{\n{t}\t\t\t\tspec_hype_raw_{g} < {hot}\n{t}\t\t\t\tspec_hype_raw_{g} >= {cooling}\n{t}\t\t\t}}\n"
                    f"{t}\t\t}}\n{t}\t}}\n"
-                   f"{t}\tremove_variable = spec_restrain_{g}\n{t}}}\n" for g in goods)
+                   f"{t}\tremove_variable = spec_restrain_{g}\n{bp_dirty(t + chr(9))}{t}}}\n" for g in goods)
     free = lambda g: (f"NOT = {{ has_variable = spec_restrain_{g} }} NOT = {{ has_variable = spec_encourage_{g} }} "
                       + (f"NOT = {{ has_variable = spec_issue_{g} }} " if ISSUE_ON else "") + afford(g))
-    best = "".join(f"{t}\tif = {{\n{t}\t\tlimit = {{ {free(g)} var:spec_risk_{g} > var:spec_ai_risk }}\n"
+    # the cheap risk test first: most goods have no boom to end (spec_risk_<g> 0), and afford() works out the lever's
+    # cost (2026-11-26, monthly cost; the same conditions, only their order)
+    best = "".join(f"{t}\tif = {{\n{t}\t\tlimit = {{ var:spec_risk_{g} > var:spec_ai_risk {free(g)} }}\n"
                    f"{t}\t\tset_variable = {{ name = spec_ai_risk value = var:spec_risk_{g} }}\n{t}\t}}\n" for g in goods)
     pick = "".join(f"{t}\t\t{'if' if i == 0 else 'else_if'} = {{\n{t}\t\t\tlimit = {{ {free(g)} var:spec_risk_{g} = var:spec_ai_risk }}\n"
-                   f"{t}\t\t\tset_variable = {{ name = spec_restrain_{g} value = 1 }}\n"
+                   f"{t}\t\t\tset_variable = {{ name = spec_restrain_{g} value = 1 }}\n{bp_dirty(t + chr(9) * 3)}"
                    f"{t}\t\t\tspec_igs_lever_restrain = {{ G = {g} }}\n{t}\t\t}}\n" for i, g in enumerate(goods))
     return (f"{t}# speculation levers: restrain the riskiest boom, lift it once the boom has passed\n{lift}"
             # or, with the banks lent past the safe line, at any confidence: the booms they financed end harder (exposure.py)
@@ -518,17 +547,18 @@ def encourage(goods):
     the subsidy AI_FUNDS times; lift it once confidence is back, a panic starts or the budget is in deficit.
     The confidence thresholds are the AI's credit ones (credit_ai.py), so temperament moves both."""
     t = "\t\t\t\t"
-    free = lambda g: (f"NOT = {{ has_variable = spec_restrain_{g} }} {afford(g)} in_default = no "
+    # the player's own test (no glut, no Bust ahead) as well: lift_risky lifts an encouraged good once one threatens
+    free = lambda g: (f"NOT = {{ has_variable = spec_restrain_{g} }} spec_lever_fits_encourage = {{ G = {g} }} {afford(g)} in_default = no "
                       + (f"NOT = {{ has_variable = spec_issue_{g} }} " if ISSUE_ON else "") +
                       f"net_total_income > {{ value = spec_lever_subsidy_{g} multiply = {AI_FUNDS} }}")
     lift = "".join(f"{t}\tif = {{\n{t}\t\tlimit = {{ has_variable = spec_encourage_{g} }}\n"
-                   f"{t}\t\tremove_variable = spec_encourage_{g}\n{t}\t}}\n" for g in goods)
+                   f"{t}\t\tremove_variable = spec_encourage_{g}\n{bp_dirty(t + chr(9) * 2)}{t}\t}}\n" for g in goods)
     # the cheap word test first: free() sums the good's output over every state
     best = "".join(f"{t}\tif = {{\n{t}\t\tlimit = {{ var:spec_word_{g} = {CALM_WORD} var:spec_hype_{g} > var:spec_ai_risk {free(g)} }}\n"
                    f"{t}\t\tset_variable = {{ name = spec_ai_risk value = var:spec_hype_{g} }}\n{t}\t}}\n" for g in goods)
     pick = "".join(f"{t}\t\t{'if' if i == 0 else 'else_if'} = {{\n{t}\t\t\tlimit = {{ var:spec_word_{g} = {CALM_WORD} "
                    f"var:spec_hype_{g} = var:spec_ai_risk {free(g)} }}\n"
-                   f"{t}\t\t\tset_variable = {{ name = spec_encourage_{g} value = 1 }}\n"
+                   f"{t}\t\t\tset_variable = {{ name = spec_encourage_{g} value = 1 }}\n{bp_dirty(t + chr(9) * 3)}"
                    f"{t}\t\t\tspec_igs_lever_encourage = {{ G = {g} }}\n{t}\t\t}}\n" for i, g in enumerate(goods))
     return (f"{t}# and encourage the most favored Calm good while Wary, lifting it once confidence is back\n"
             f"{t}if = {{\n{t}\tlimit = {{\n{t}\t\tOR = {{\n{t}\t\t\tvar:spec_conf >= spec_ai_unloose_at\n"
@@ -618,6 +648,8 @@ def strip():
         # an issue can't be lifted, so its selected icon is a passive marker
         items += _item("SPEC_LEVER_ISSUE_TT", icons.path("lever_issue"), can,
                        _sg("issue", "Execute"), active("issue"), "increase_button_sound", lift=False)
+    if __import__("exchanges").QUOTE_ON:
+        items += __import__("exchanges").quote_item()
     return "flowcontainer = {\n\tusing = set_level_bar_background\n\tignoreinvisible = yes\n" + "\n".join(
         "\t" + line if line.strip() else line for line in items.splitlines()) + "\n}\n"
 
@@ -640,7 +672,8 @@ def loc():
     n = stored("spec_c_lev_n")
     gt_used = f"GreaterThan_CFixedPoint({n}, '(CFixedPoint)0')"
     one_used = f"EqualTo_CFixedPoint({n}, '(CFixedPoint)1')"
-    names = "".join(f' spec_lever_restrain_{g}: "${g}$ Levy"\n spec_lever_encourage_{g}: "${g}$ Subsidy"\n' for g in sorted(_MADE))
+    names = "".join(f' spec_lever_restrain_{g}: "${g}$ Levy"\n spec_lever_encourage_{g}: "${g}$ Subsidy"\n'
+                    f' spec_term_up_{g}: "$SPEC_JE_FAVOURED$ ${g}$"\n spec_term_down_{g}: "$SPEC_JE_SHUNNED$ ${g}$"\n' for g in sorted(_MADE))
     return names + f""" spec_lever_restrain: "Speculation Levies"
  spec_lever_encourage: "Investment Subsidies"
  spec_lever_market_tt: "Our $ECONOMIC_SYSTEM_GC_LINK$ lets investors chase prices"
@@ -659,8 +692,8 @@ def loc():
  SPEC_LEVER_LIFT: "\\n\\nIn effect, multiplying [concept_spec_investor_interest] by #v [{gsv('spec_push_sv')}|2]#! so far\\n#instruction Click to lift it#!"
  SPEC_LEVER_NONE: ""
  SPEC_LEVERS_RIGHT: "[SelectLocalization({gt_used}, SelectLocalization({one_used}, 'SPEC_LEVERS_ONE', 'SPEC_LEVERS_MANY'), 'SPEC_LEVER_NONE')]"
- SPEC_LEVERS_ONE: "1 Intervention: #N -{cost}#! @aut!"
- SPEC_LEVERS_MANY: "{used} Interventions: #N -{cost}#! @aut!"
+ SPEC_LEVERS_ONE: "1 Intervention #N -{cost}#! @aut!"
+ SPEC_LEVERS_MANY: "{used} Interventions #N -{cost}#! @aut!"
  concept_spec_intervention: "Intervention"
  concept_spec_intervention_desc: "The government stepping into the market for one [concept_good]. A good can have only one at a time, and once one is switched on or off it cannot change again for #v {WAIT_MONTHS}#! months.\\n\\n#b Restrain Speculation#! pushes [concept_spec_investor_interest] down, never below #v Calm#!, so its boom winds down as a [concept_spec_correction] instead of crashing. Its makers lose #N {LEVER_THROUGHPUT:.0%}#! [concept_throughput] and pay a levy of #v {LEVY_SHARE:.0%}#! of their output a week.\\n\\n#b Encourage Investment#! pushes $concept_spec_investor_interest$ up until it reaches #v Eager#!, then ends by itself. Its makers gain #P {LEVER_THROUGHPUT:.0%}#! $concept_throughput$ and are paid a subsidy of #v {SUBSIDY_SHARE:.0%}#! of their output a week.\\n\\nBoth build up over a few months and tie up [concept_authority] while in effect, up to #v {LEVER_TAX_SHARE * DEFAULT_TAX_COST:g}#! per good. Widely traded $concept_goods$ cost more to manage. The higher our [concept_spec_market_confidence], the further the market follows Encourage and the less it listens to Restrain. At #v {PUSH_CONF}#! confidence, Restrain multiplies $concept_spec_investor_interest$ by #N {PUSH['restrain']:.2f}#! and Encourage by #P {PUSH['encourage']:g}#!.{ISSUE_CONCEPT}"
 {issue_loc(head)} SPEC_LEVERS_TT: "#header Market Interventions#!\\n$TOOLTIP_DELIMITER$\\nWe restrain speculation in #v [{P}.ScriptValue('spec_n_restrain')|0]#! goods and encourage investment in #v [{P}.ScriptValue('spec_n_encourage')|0]#!.\\n\\nThey tie up #N {cost}#! [concept_authority]. Levies bring in #P @money![{P}.ScriptValue('spec_lever_levy')|D]#! a week as [concept_budget_additional_income], and subsidies cost #N @money![{P}.ScriptValue('spec_lever_spend')|D]#! a week as [concept_budget_additional_expenses]."
@@ -691,7 +724,7 @@ if __name__ == "__main__":
     assert made["wood"] == ["building_group_bg_logging_throughput_add"] and "fruit" not in made
     assert made["steel"] == ["building_steel_mill_throughput_add"] and made["tools"] == made["steel"]
     out = script(["fruit", "grain", "steel", "wine"], made, {"grain": 500}, {"fruit": 30, "grain": 20, "steel": 50, "wine": 50})
-    v, m = out["common/script_values/spec_values_levers.txt"], out["common/static_modifiers/spec_lever_modifiers.txt"]
+    v, m = (tuning.plain(out[k]) for k in ("common/script_values/spec_values_levers.txt", "common/static_modifiers/spec_lever_modifiers.txt"))
     # costs in tens: the share of the tax in steps, rounded, then back up
     assert "multiply = 25\n\tround = yes\n\tmultiply = 10\n" in v and "multiply = 5\n\tround = yes\n\tmultiply = 10\n" in v
     assert "add = spec_lever_cost_wine" in v
@@ -705,15 +738,25 @@ if __name__ == "__main__":
     assert f"{LEVY_SHARE:.0%}" in loc() and f"{SUBSIDY_SHARE:.0%}" in loc()
     # approval is the interest groups' (ig_stances.py), not the levers' own modifiers
     assert "approval" not in m and "country_authority_add = -1\n" in m
-    assert "spec_lever_encourage_steel = {" in m and "building_steel_mill_throughput_add = -0.1" in m and "spec_lever_restrain_fruit" not in m
+    assert "spec_lever_encourage_steel = {" in m and "throughput_add" not in m and "spec_lever_restrain_fruit" not in m
     assert "country_expenses_add = 1\n" in m and "country_tax_income_add = 1\n" in m
     assert "interest_rate" not in m and "investment_pool" not in m
     e = out["common/scripted_effects/spec_lever_effects.txt"]
-    assert "value = spec_lever_spend }" in e and "add_modifier = { name = spec_lever_restrain_grain }" in e
+    assert "value = spec_lever_spend }" in e and "spec_bp_refresh = yes" in e and "spec_lever_restrain_grain" not in e
     assert "authority >= spec_lever_cost_$G$" in out["common/scripted_triggers/spec_lever_triggers.txt"]
     ai = ai_block(["grain", "steel"], 3, 2, 0.5)
     assert ai.count("authority >= { value = spec_lever_cost_steel multiply = 2 }") == 4 and "spec_update_levers" not in ai
     assert ai.count(f"net_total_income > {{ value = spec_lever_subsidy_steel multiply = {AI_FUNDS} }}") == 2
+    # the monthly refresh is skipped only while companies.CLEAN stands: each lever write here, and every flip, ends it
+    clean = companies.CLEAN
+    lines = ai.split("\n")
+    writes = [lines[i + 1] for i, l in enumerate(lines) if l.strip().startswith(tuple(
+        f"{w}spec_{k}_" for w in ("set_variable = { name = ", "remove_variable = ") for k in ("encourage", "restrain")))]
+    assert len(writes) == 8 and all(f"remove_local_variable = {clean} }}" in nxt for nxt in writes), writes
+    assert bp_dirty("").strip() in e.split("spec_lever_flip = {")[1].split("\n}\n")[0]
+    refresh = e.split("spec_update_levers = {")[1].split("spec_bp_refresh = yes")[0]
+    assert f"NOT = {{ AND = {{ has_local_variable = {clean} local_var:{clean} = var:spec_conf }} }}" in refresh
+    assert e.count("spec_bp_refresh = yes") == 1 and f"name = {clean} value = var:spec_conf" in e.split("spec_bp_refresh = yes")[1].split("spec_tab_shown")[0]
     # the tab's figures: refreshed on every update, the GUI reads them instead of running the scripted GUIs' triggers
     assert e.index("spec_lever_ui = {") < e.index("spec_update_levers = {") and "\t\tspec_lever_ui = { G = wine }\n" in e
     assert "spec_lever_free = { KIND = restrain OTHER = encourage G = $G$ }" in e and "set_variable = { name = spec_ui_co_$G$ value = -10 }" in e

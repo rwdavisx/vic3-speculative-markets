@@ -1,18 +1,18 @@
 """Vanilla diplomacy in the confidence model: diplomatic plays, embargoes and capital flight to Great Powers."""
 import tuning
 
-PLAY_TURMOIL = 0.5          # confidence lost a month in an active diplomatic play while not at war
+PLAY_TURMOIL = tuning.get("DIPLOMACY_PLAY_TURMOIL", 0.5)          # confidence lost a month in an active diplomatic play while not at war
 WAR_COST = 0.6              # what an average war should cost a month: the target for WAR_ROWS, and War Risk's estimate
-WAR_BASE = 0.35             # confidence any war costs a month, however it is going
-WAR_ALL_MIN, WAR_ALL_MAX = -4, 0.5  # all of a country's wars together, a month
+WAR_BASE = tuning.get("DIPLOMACY_WAR_BASE", 0.35)             # confidence any war costs a month, however it is going
+WAR_ALL_MIN, WAR_ALL_MAX = tuning.get("DIPLOMACY_WAR_ALL_MIN", -4), tuning.get("DIPLOMACY_WAR_ALL_MAX", 0.5)  # all of a country's wars together, a month
 # War Risk's estimate of a play's war, a month: WAR_BASE plus each weight times the enemy side's share of both sides'
 # armies (navies), squared, so an even fight is the average war and an overwhelming foe costs up to 1.35. Armies weigh
 # most, as casualties, battles, occupation and devastation do in WAR_ROWS; navies blockade (1.2; was WAR_COST a play)
-WAR_RISK_ARMY, WAR_RISK_NAVY = 0.75, 0.25
+WAR_RISK_ARMY, WAR_RISK_NAVY = tuning.get("DIPLOMACY_WAR_RISK_ARMY", 0.75), tuning.get("DIPLOMACY_WAR_RISK_NAVY", 0.25)
 assert abs(WAR_BASE + (WAR_RISK_ARMY + WAR_RISK_NAVY) * 0.25 - WAR_COST) < 1e-9, "an even fight must read as the average war"
 
-WAR_GRACE_MONTHS, WAR_GDP_FREE = 12, 0.1  # a war's length costs nothing before this, nor a GDP drop up to this
-WAR_STAKES_FULL = 0.25      # a war end counts in full once this share of our forces was lost
+WAR_GRACE_MONTHS, WAR_GDP_FREE = tuning.get("DIPLOMACY_WAR_GRACE_MONTHS", 12), tuning.get("DIPLOMACY_WAR_GDP_FREE", 0.1)  # a war's length costs nothing before this, nor a GDP drop up to this
+WAR_STAKES_FULL = tuning.get("DIPLOMACY_WAR_STAKES_FULL", 0.25)      # a war end counts in full once this share of our forces was lost
 
 # A war's monthly change in confidence, row by row, on the country with scope:war set: key -> (name in the calculator,
 # reading, script turning the reading into points, the row's worst, the row's best). Each row is capped by itself, so
@@ -39,9 +39,9 @@ WAR_ROWS = {
 WAR_WORST = round(sum(row[3] for row in WAR_ROWS.values()) - WAR_BASE, 2)
 WAR_BEST = round(sum(row[4] for row in WAR_ROWS.values()) - WAR_BASE, 2)
 WAR_SLOTS = (1, 2, 3)       # wars named in the tooltip; the rest are summed
-WAR_END = {"won": (4, 1), "lost": (-8, -2), "drawn": (-1, -1)}  # at full stakes: with a war goal enforced, without
+WAR_END = tuning.get("DIPLOMACY_WAR_END", {"won": (4, 1), "lost": (-8, -2), "drawn": (-1, -1)})  # at full stakes: with a war goal enforced, without
 WAR_END_SCOPES = {"won": "benefitted_from_wargoal", "lost": "victim_of_wargoal"}
-WAR_STAKES_MIN = 0.25       # a war end's share of WAR_END when almost nobody died; a quarter of our forces lost is all of it
+WAR_STAKES_MIN = tuning.get("DIPLOMACY_WAR_STAKES_MIN", 0.25)       # a war end's share of WAR_END when almost nobody died; a quarter of our forces lost is all of it
 WAR_ON_ACTIONS = {"won": "on_won_war", "lost": "on_lost_war", "drawn": "on_inconclusive_war"}
 SOURCES = 3                 # foreign panics named in the Abroad chip's tooltip in a month
 # on a country catching root's panic: note root among the month's sources (spec_fp1 to 3, moved to spec_fs1 to 3
@@ -58,8 +58,8 @@ NOTE_SRC = "".join(f"""		{'if' if n == 1 else 'else_if'} = {{
 		}}
 """
                    for n in range(1, SOURCES + 1))
-FLIGHT_GAIN = 2             # confidence a safe Great Power gains when a panic starts, before scaling by the two GDPs
-FLIGHT_FROM = 40            # only at Steady or better
+FLIGHT_GAIN = tuning.get("DIPLOMACY_FLIGHT_GAIN", 2)             # confidence a safe Great Power gains when a panic starts, before scaling by the two GDPs
+FLIGHT_FROM = tuning.get("DIPLOMACY_FLIGHT_FROM", 40)            # only at Steady or better
 # the Exchange (centres.py, which imports market_tab and so cannot be imported here): an International or World
 # Centre Exchange receives flight without being a Great Power
 SAFE = ("OR = {\n\t\t\t\tcountry_rank = rank_value:great_power\n\t\t\t\tAND = {\n\t\t\t\t\thas_variable = spec_exch_stand\n"

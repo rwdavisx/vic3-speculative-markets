@@ -56,7 +56,7 @@ spec_story_track = {
 			NOT = { has_variable = spec_story_mania_seen }
 		}
 		set_variable = spec_story_mania_seen
-		set_variable = { name = spec_story_hush value = yes days = 120 }
+		set_variable = { name = spec_story_hush value = yes days = spec_cfg_stories_hush }
 	}
 	else_if = {
 		limit = {
@@ -71,7 +71,7 @@ spec_story_track = {
 			NOT = { has_variable = spec_story_panic_seen }
 		}
 		set_variable = spec_story_panic_seen
-		set_variable = { name = spec_story_hush value = yes days = 120 }
+		set_variable = { name = spec_story_hush value = yes days = spec_cfg_stories_hush }
 	}
 	else_if = {
 		limit = {
@@ -84,17 +84,17 @@ spec_story_track = {
 	if = {
 		limit = {
 			has_variable = spec_crashed
-			var:spec_c_crash <= -3
+			var:spec_c_crash <= spec_cfg_stories_crash_seen
 		}
 		set_variable = { name = spec_story_crashed value = var:spec_crashed }
-		set_variable = { name = spec_story_crash value = yes days = 90 }
+		set_variable = { name = spec_story_crash value = yes days = spec_cfg_stories_remember }
 	}
 	if = {
 		limit = {
 			has_variable = spec_foreign_src
-			var:spec_c_foreign <= -2
+			var:spec_c_foreign <= spec_cfg_stories_foreign_seen
 		}
 		set_variable = { name = spec_story_src value = var:spec_foreign_src }
-		set_variable = { name = spec_story_foreign value = yes days = 90 }
+		set_variable = { name = spec_story_foreign value = yes days = spec_cfg_stories_remember }
 	}
 }
