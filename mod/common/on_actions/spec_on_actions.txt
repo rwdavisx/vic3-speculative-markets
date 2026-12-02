@@ -1164,7 +1164,7 @@ spec_monthly = {
 						set_variable = { name = spec_crash_top value = local_var:spec_rr days = 28 }
 					}
 					if = {
-						limit = { any_company = { OR = { is_company_type = company_type:company_armstrong_whitworth is_company_type = company_type:company_basic_munitions is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_manfred_weiss is_company_type = company_type:company_rheinmetall is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_zastava } } }
+						limit = { any_company = { OR = { is_company_type = company_type:company_armstrong_whitworth is_company_type = company_type:company_basic_munitions is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_krupp is_company_type = company_type:company_manfred_weiss is_company_type = company_type:company_rheinmetall is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_zastava } } }
 						set_variable = {
 							name = spec_bust_ammunition
 							value = spec_company_tie
@@ -1306,7 +1306,7 @@ spec_monthly = {
 					}
 					if = {
 						limit = {
-							any_company = { OR = { is_company_type = company_type:company_armstrong_whitworth is_company_type = company_type:company_basic_munitions is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_manfred_weiss is_company_type = company_type:company_rheinmetall is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_zastava } }
+							any_company = { OR = { is_company_type = company_type:company_armstrong_whitworth is_company_type = company_type:company_basic_munitions is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_krupp is_company_type = company_type:company_manfred_weiss is_company_type = company_type:company_rheinmetall is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_zastava } }
 							NOT = { has_variable = spec_bust_ammunition }
 						}
 						set_variable = {
@@ -1453,7 +1453,7 @@ spec_monthly = {
 					}
 					if = {
 						limit = {
-							any_company = { OR = { is_company_type = company_type:company_armstrong_whitworth is_company_type = company_type:company_basic_munitions is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_manfred_weiss is_company_type = company_type:company_rheinmetall is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_zastava } }
+							any_company = { OR = { is_company_type = company_type:company_armstrong_whitworth is_company_type = company_type:company_basic_munitions is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_krupp is_company_type = company_type:company_manfred_weiss is_company_type = company_type:company_rheinmetall is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_zastava } }
 							NOT = { has_variable = spec_bust_ammunition }
 						}
 						set_variable = {
@@ -15594,7 +15594,7 @@ spec_monthly = {
 						set_variable = { name = spec_crash_top value = local_var:spec_rr days = 28 }
 					}
 					if = {
-						limit = { any_company = { OR = { is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_douro_wine_company is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } } }
+						limit = { any_company = { OR = { is_company_type = company_type:company_allatini_mills is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } } }
 						set_variable = {
 							name = spec_bust_groceries
 							value = spec_company_tie
@@ -15736,7 +15736,7 @@ spec_monthly = {
 					}
 					if = {
 						limit = {
-							any_company = { OR = { is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_douro_wine_company is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } }
+							any_company = { OR = { is_company_type = company_type:company_allatini_mills is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } }
 							NOT = { has_variable = spec_bust_groceries }
 						}
 						set_variable = {
@@ -15883,7 +15883,7 @@ spec_monthly = {
 					}
 					if = {
 						limit = {
-							any_company = { OR = { is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_douro_wine_company is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } }
+							any_company = { OR = { is_company_type = company_type:company_allatini_mills is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } }
 							NOT = { has_variable = spec_bust_groceries }
 						}
 						set_variable = {
@@ -18456,7 +18456,7 @@ spec_monthly = {
 						set_variable = { name = spec_crash_top value = local_var:spec_rr days = 28 }
 					}
 					if = {
-						limit = { any_company = { OR = { is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_douro_wine_company is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } } }
+						limit = { any_company = { OR = { is_company_type = company_type:company_allatini_mills is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } } }
 						set_variable = {
 							name = spec_bust_liquor
 							value = spec_company_tie
@@ -18598,7 +18598,7 @@ spec_monthly = {
 					}
 					if = {
 						limit = {
-							any_company = { OR = { is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_douro_wine_company is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } }
+							any_company = { OR = { is_company_type = company_type:company_allatini_mills is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } }
 							NOT = { has_variable = spec_bust_liquor }
 						}
 						set_variable = {
@@ -18745,7 +18745,7 @@ spec_monthly = {
 					}
 					if = {
 						limit = {
-							any_company = { OR = { is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_douro_wine_company is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } }
+							any_company = { OR = { is_company_type = company_type:company_allatini_mills is_company_type = company_type:company_bacardi is_company_type = company_type:company_basic_food is_company_type = company_type:company_bunge_born is_company_type = company_type:company_chr_hansens is_company_type = company_type:company_compania_sansinena_de_carnes_congeladas is_company_type = company_type:company_elso_budapesti_gozmalom is_company_type = company_type:company_guinness is_company_type = company_type:company_klanicko_drustvo is_company_type = company_type:company_maslosoyuz is_company_type = company_type:company_mate_gavrilovic is_company_type = company_type:company_noda_shoyu is_company_type = company_type:company_pedro_domecq is_company_type = company_type:company_ramirez is_company_type = company_type:company_san_miguel is_company_type = company_type:company_vodka_monopoly is_company_type = company_type:company_ynchausti_y_compania } }
 							NOT = { has_variable = spec_bust_liquor }
 						}
 						set_variable = {
@@ -21348,7 +21348,7 @@ spec_monthly = {
 						set_variable = { name = spec_crash_top value = local_var:spec_rr days = 28 }
 					}
 					if = {
-						limit = { any_company = { OR = { is_company_type = company_type:company_a_markwald_and_company is_company_type = company_type:company_john_holt is_company_type = company_type:company_lanfang_kongsi is_company_type = company_type:company_panama_company is_company_type = company_type:company_russian_american_company is_company_type = company_type:company_suez_company is_company_type = company_type:company_white_star_line is_company_type = company_type:company_yasuda is_company_type = company_type:company_ynchausti_y_compania } } }
+						limit = { any_company = { OR = { is_company_type = company_type:company_a_markwald_and_company is_company_type = company_type:company_douro_wine_company is_company_type = company_type:company_john_holt is_company_type = company_type:company_lanfang_kongsi is_company_type = company_type:company_panama_company is_company_type = company_type:company_russian_american_company is_company_type = company_type:company_suez_company is_company_type = company_type:company_white_star_line is_company_type = company_type:company_yasuda is_company_type = company_type:company_ynchausti_y_compania } } }
 						set_variable = {
 							name = spec_bust_merchant_marine
 							value = spec_company_tie
@@ -21490,7 +21490,7 @@ spec_monthly = {
 					}
 					if = {
 						limit = {
-							any_company = { OR = { is_company_type = company_type:company_a_markwald_and_company is_company_type = company_type:company_john_holt is_company_type = company_type:company_lanfang_kongsi is_company_type = company_type:company_panama_company is_company_type = company_type:company_russian_american_company is_company_type = company_type:company_suez_company is_company_type = company_type:company_white_star_line is_company_type = company_type:company_yasuda is_company_type = company_type:company_ynchausti_y_compania } }
+							any_company = { OR = { is_company_type = company_type:company_a_markwald_and_company is_company_type = company_type:company_douro_wine_company is_company_type = company_type:company_john_holt is_company_type = company_type:company_lanfang_kongsi is_company_type = company_type:company_panama_company is_company_type = company_type:company_russian_american_company is_company_type = company_type:company_suez_company is_company_type = company_type:company_white_star_line is_company_type = company_type:company_yasuda is_company_type = company_type:company_ynchausti_y_compania } }
 							NOT = { has_variable = spec_bust_merchant_marine }
 						}
 						set_variable = {
@@ -21637,7 +21637,7 @@ spec_monthly = {
 					}
 					if = {
 						limit = {
-							any_company = { OR = { is_company_type = company_type:company_a_markwald_and_company is_company_type = company_type:company_john_holt is_company_type = company_type:company_lanfang_kongsi is_company_type = company_type:company_panama_company is_company_type = company_type:company_russian_american_company is_company_type = company_type:company_suez_company is_company_type = company_type:company_white_star_line is_company_type = company_type:company_yasuda is_company_type = company_type:company_ynchausti_y_compania } }
+							any_company = { OR = { is_company_type = company_type:company_a_markwald_and_company is_company_type = company_type:company_douro_wine_company is_company_type = company_type:company_john_holt is_company_type = company_type:company_lanfang_kongsi is_company_type = company_type:company_panama_company is_company_type = company_type:company_russian_american_company is_company_type = company_type:company_suez_company is_company_type = company_type:company_white_star_line is_company_type = company_type:company_yasuda is_company_type = company_type:company_ynchausti_y_compania } }
 							NOT = { has_variable = spec_bust_merchant_marine }
 						}
 						set_variable = {
@@ -27132,7 +27132,7 @@ spec_monthly = {
 						set_variable = { name = spec_crash_top value = local_var:spec_rr days = 28 }
 					}
 					if = {
-						limit = { any_company = { OR = { is_company_type = company_type:company_basic_weapons is_company_type = company_type:company_colt_firearms is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_krupp is_company_type = company_type:company_la_rosada is_company_type = company_type:company_oevg is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_trubia is_company_type = company_type:company_zastava } } }
+						limit = { any_company = { OR = { is_company_type = company_type:company_basic_weapons is_company_type = company_type:company_colt_firearms is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_la_rosada is_company_type = company_type:company_oevg is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_trubia is_company_type = company_type:company_zastava } } }
 						set_variable = {
 							name = spec_bust_small_arms
 							value = spec_company_tie
@@ -27274,7 +27274,7 @@ spec_monthly = {
 					}
 					if = {
 						limit = {
-							any_company = { OR = { is_company_type = company_type:company_basic_weapons is_company_type = company_type:company_colt_firearms is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_krupp is_company_type = company_type:company_la_rosada is_company_type = company_type:company_oevg is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_trubia is_company_type = company_type:company_zastava } }
+							any_company = { OR = { is_company_type = company_type:company_basic_weapons is_company_type = company_type:company_colt_firearms is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_la_rosada is_company_type = company_type:company_oevg is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_trubia is_company_type = company_type:company_zastava } }
 							NOT = { has_variable = spec_bust_small_arms }
 						}
 						set_variable = {
@@ -27421,7 +27421,7 @@ spec_monthly = {
 					}
 					if = {
 						limit = {
-							any_company = { OR = { is_company_type = company_type:company_basic_weapons is_company_type = company_type:company_colt_firearms is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_krupp is_company_type = company_type:company_la_rosada is_company_type = company_type:company_oevg is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_trubia is_company_type = company_type:company_zastava } }
+							any_company = { OR = { is_company_type = company_type:company_basic_weapons is_company_type = company_type:company_colt_firearms is_company_type = company_type:company_famae is_company_type = company_type:company_hanyang_arsenal is_company_type = company_type:company_izhevsk_arms_plant is_company_type = company_type:company_la_rosada is_company_type = company_type:company_oevg is_company_type = company_type:company_rossi is_company_type = company_type:company_saint_etienne is_company_type = company_type:company_trubia is_company_type = company_type:company_zastava } }
 							NOT = { has_variable = spec_bust_small_arms }
 						}
 						set_variable = {
