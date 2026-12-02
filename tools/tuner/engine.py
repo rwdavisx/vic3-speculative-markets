@@ -1940,6 +1940,7 @@ class Economies:
         if not _off(K, "NORMAL_SHARE"):  # proposal: Normal (and Tight) lends only to its share of the Lending Limit; Loose to all of it
             room = np.where(self.stance == 1, room, np.maximum(self.lev_income(pm) * climit * K["NORMAL_SHARE"] - self.debt, 0))
         credit = np.maximum(np.minimum(np.minimum(credit, ceiling), room), 0)
+        credit *= np.where(ld == 2, depression.HALF_CREDIT, 1)  # depression.LESS_CREDIT
         lends = (self.conf > K["CREDIT_FROM"]) & ~self.in_panic & (self.stance != -1) & (crunch_lend > 0) & (self.conf >= p_at)
         lent = np.where(lends, credit, 0)
         # exposure.lend: where the new credit goes, before it is added

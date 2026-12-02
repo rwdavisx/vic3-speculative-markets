@@ -7578,7 +7578,7 @@
    "as": "",
    "line": 43,
    "value": "12",
-   "source": "tuning.get(\"DEPRESSION_RECOVERY_MONTHS\", 12)",
+   "source": "tuning.get(\"DEPRESSION_RECOVERY_MONTHS\", 24)",
    "doc": "",
    "derived": false,
    "lines": {

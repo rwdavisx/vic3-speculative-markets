@@ -40,7 +40,7 @@ CRASH_MONTHS = tuning.get("DEPRESSION_CRASH_MONTHS", 4)
 # always, investment 0.6 always, trade 0.4 only under free trade (0.6); protectionism 0.28 and isolationism 0.04 never
 SPREAD_MIN = tuning.get("SPREAD_MIN", 0.5)
 DEPRESSION_MAX = tuning.get("DEPRESSION_MAX", 60)     # a backstop: WORLD_DRIFT alone takes 50 months
-RECOVERY_MONTHS = tuning.get("DEPRESSION_RECOVERY_MONTHS", 12)
+RECOVERY_MONTHS = tuning.get("DEPRESSION_RECOVERY_MONTHS", 24)    # 12 until 1.3: the Recovery's bounce erased the Depression's GDP loss within the year
 PHASES = {1: "World Crash", 2: "Depression", 3: "Recovery"}
 # confidence a month by phase, against the drift back to 55.
 # At -5 and -1 a 20 year run had half its panics come from the Long Depression; at -3 and -0.5 (0.9) confidence only
@@ -64,18 +64,26 @@ EVENT_GAP = tuning.get("DEPRESSION_EVENT_GAP", 300)         # days after one bef
 # ponytail: numbers untested in a run; calibrate how often it fires and how long the Depression lasts from a --log run
 
 E = "gfx/interface/icons/event_icons"
+# 1.3: the phase modifiers only slowed new investment, so GDP kept growing (6 logged games: affected Great Powers 3.0%
+# a year before, 2.0% in the Crash and Depression, 6.3% in the Recovery). Output now falls while it lasts
+OUTPUT = {"building_group_bg_manufacturing_throughput_add": -0.1, "building_group_bg_extraction_throughput_add": -0.1}
+HALF_CREDIT = 0.5       # the mod's new lending in the Depression phase, against normal
 MODS = {  # phase modifier -> vanilla icon, modifier lines
     "spec_ld_crash": ("coins_negative", {
         "state_capitalists_investment_pool_efficiency_mult": -0.3, "state_aristocrats_investment_pool_efficiency_mult": -0.3,
-        "state_shopkeepers_investment_pool_efficiency_mult": -0.3, "country_loan_interest_rate_mult": 0.35,
-        "state_construction_mult": -0.1, companies.FD_SOL: -2}),
+        "state_shopkeepers_investment_pool_efficiency_mult": -0.3, "country_loan_interest_rate_mult": 0.5,
+        "state_construction_mult": -0.1, companies.FD_SOL: -2, **OUTPUT}),
     "spec_ld_depression": ("gear_negative", {
-        "state_capitalists_investment_pool_efficiency_mult": -0.15, "state_aristocrats_investment_pool_efficiency_mult": -0.15,
-        "state_shopkeepers_investment_pool_efficiency_mult": -0.15, "country_loan_interest_rate_mult": 0.2,
+        "state_capitalists_investment_pool_efficiency_mult": -0.25, "state_aristocrats_investment_pool_efficiency_mult": -0.25,
+        "state_shopkeepers_investment_pool_efficiency_mult": -0.25, "country_loan_interest_rate_mult": 0.5,
         "state_construction_mult": -0.15, "state_trade_quantity_mult": -0.15,
-        "state_radicals_and_loyalists_from_sol_change_mult": 0.35, companies.FD_SOL: -1}),
+        "state_radicals_and_loyalists_from_sol_change_mult": 0.35, companies.FD_SOL: -1,
+        **OUTPUT, "building_group_bg_agriculture_throughput_add": -0.05}),
+    "spec_ld_recovery": ("gear_negative", {
+        "building_group_bg_manufacturing_throughput_add": -0.05, "building_group_bg_extraction_throughput_add": -0.05,
+        "country_loan_interest_rate_mult": 0.2}),
 }
-MOD_NAMES = {"spec_ld_crash": "World Crash", "spec_ld_depression": "$SPEC_LD_NAME$"}
+MOD_NAMES = {"spec_ld_crash": "World Crash", "spec_ld_depression": "$SPEC_LD_NAME$", "spec_ld_recovery": "Slow Recovery"}
 # timed interest group modifiers: key, icon, approval, name
 IG_MODS = [
     ("spec_ld_austerity", "coins_negative", -2, "Austerity"),
@@ -116,7 +124,7 @@ NOTES = {
                         "The World Crash has become the [concept_spec_long_depression]. Investment, construction and trade will stay weak until "
                         "the world recovers."),
     "spec_ld_lifts": ("rank_up", "good", "The depression lifts",
-                      "The world has recovered from the [concept_spec_long_depression], and [concept_spec_market_confidence] will return over the coming year."),
+                      "The world has recovered from the [concept_spec_long_depression], and [concept_spec_market_confidence] will return over the coming two years."),
     "spec_ld_over": ("rank_up", "neutral", "The world economy recovers",
                      "The world's recovery from the [concept_spec_long_depression] is complete."),
     "spec_ld_recovered": ("rank_up", "good", "Our economy recovers",
@@ -131,6 +139,9 @@ ON_PANIC = (f"\tset_variable = {{ name = spec_ld_recent value = yes days = {WIND
             "\tif = {\n\t\tlimit = {\n\t\t\thas_variable = spec_ld\n\t\t\thas_global_variable = spec_ld_phase\n\t\t}\n"
             "\t\tspec_ld_apply = yes\n\t}\n")
 NO_CREDIT = "\t\t\t\t\tNOT = { has_modifier = spec_ld_crash }\n"
+# right after this month's credit is set: less of it in the Depression phase
+LESS_CREDIT = (f"\t\t\t\tif = {{\n\t\t\t\t\tlimit = {{ var:spec_ld ?= 2 }}\n"
+               f"\t\t\t\t\tchange_variable = {{ name = spec_credit_given multiply = {HALF_CREDIT:g} }}\n\t\t\t\t}}\n")
 # set while the country has the World Crash's modifier, for the GUI, which cannot read modifiers. ponytail: an older
 # save's crash gets it at its next spec_ld_apply (a panic starting or ending, or the next phase)
 CRASH_FLAG = "spec_world_crash"
@@ -196,7 +207,7 @@ def effects():
     phase_mods += "".join(f"\t{'if' if p == 1 else 'else_if'} = {{\n\t\tlimit = {{ var:spec_ld = {p} }}\n"
                           f"\t\tadd_modifier = {{\n\t\t\tname = {m}\n\t\t\tmultiplier = spec_ld_strength\n\t\t}}\n"
                           + (f"\t\tset_variable = {CRASH_FLAG}\n" if m == "spec_ld_crash" else "") + "\t}\n"
-                          for p, m in ((1, "spec_ld_crash"), (2, "spec_ld_depression")))
+                          for p, m in ((1, "spec_ld_crash"), (2, "spec_ld_depression"), (3, "spec_ld_recovery")))
     unmod = "".join(f"\tif = {{\n\t\tlimit = {{ has_modifier = {m} }}\n\t\tremove_modifier = {m}\n\t}}\n" for m in MODS)
     # Keep the historical origin and event cooldown: reopening the market economy must not let the same
     # country start the world's second depression or immediately replay its paid events.
@@ -213,6 +224,7 @@ spec_ld_tick = {{
 				has_variable = spec_ld
 				has_modifier = spec_ld_crash
 				has_modifier = spec_ld_depression
+				has_modifier = spec_ld_recovery
 			}}
 			OR = {{
 				NOT = {{ has_variable = spec_conf }}
@@ -547,7 +559,7 @@ def modifiers():
 
 def journal():
     status = "".join(f"\t\t\ttriggered_desc = {{\n\t\t\t\tdesc = spec_ld_status_{p}\n\t\t\t\ttrigger = {{ global_var:spec_ld_phase ?= {p} }}\n\t\t\t}}\n"
-                     for p in (1, 2))
+                     for p in (1, 2, 3))
     return f"""je_spec_depression = {{
 	icon = "{icons.path('event_panic')}"
 	group = je_group_internal_affairs
@@ -854,7 +866,7 @@ TEXT = {  # event -> title, desc, flavor, options
 }
 
 
-EFFECT_LABELS = [("Investment", "state_capitalists_investment_pool_efficiency_mult"),
+EFFECT_LABELS = [("Industry [concept_throughput]", "building_group_bg_manufacturing_throughput_add"), ("Investment","state_capitalists_investment_pool_efficiency_mult"),
                  ("Construction", "state_construction_mult"), ("Trade", "state_trade_quantity_mult"),
                  ("[concept_loans] interest rate", "country_loan_interest_rate_mult")]
 BAD_UP = {"country_loan_interest_rate_mult"}
@@ -884,8 +896,10 @@ def loc():
         "already in a panic and spreads along close ties such as a shared [concept_market], subjects and overlords, investment "
         "rights, heavy trade and foreign ownership.\\n\\n"
         f"It opens with a {PHASES[1]} of {span(CRASH_MONTHS)}, in which credit freezes and [concept_spec_market_confidence] drains away. "
-        f"The {PHASES[2]} follows for up to {span(DEPRESSION_MAX)}, slowing investment, construction and trade and turning some pops "
-        f"[Concept('concept_radical','$concept_radicals$')]. In the {PHASES[3]}, which lasts {span(RECOVERY_MONTHS)}, $concept_spec_market_confidence$ returns.\\n\\n"
+        f"The {PHASES[2]} follows for up to {span(DEPRESSION_MAX)}, cutting output, slowing investment, construction and trade, "
+        "raising [concept_loans] interest, halving new credit and turning some pops "
+        f"[Concept('concept_radical','$concept_radicals$')]. In the {PHASES[3]}, which lasts {span(RECOVERY_MONTHS)}, $concept_spec_market_confidence$ returns "
+        "while industry slowly recovers.\\n\\n"
         "A country's choices speed up its own recovery and the world's, and a $concept_great_power$'s count the most.\"",
         ' je_spec_depression: "The $SPEC_LD_NAME$"',
         ' SPEC_LD_LONG: "Long Depression"',
@@ -898,6 +912,7 @@ def loc():
         'returns elsewhere."',
         f' spec_ld_status_1: "The #n {PHASES[1]}#! ends in #v [{gv("spec_ld_months")}|0]#! months.\\n{phase_effects("spec_ld_crash")}"',
         f' spec_ld_status_2: "The #n {PHASES[2]}#! ends within #v [{gv("spec_ld_months")}|0]#! months.\\n{phase_effects("spec_ld_depression")}"',
+        f' spec_ld_status_3: "The #n {PHASES[3]}#! ends in #v [{gv("spec_ld_months")}|0]#! months.\\n{phase_effects("spec_ld_recovery")}"',
         ' spec_ld_world_bar: "World Recovery"',
         ' spec_ld_world_bar_desc: "The world has recovered #v [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|0]#! of #v 100#!."',
         f' spec_ld_complete_tt: "World Recovery reaches #v 100#!, or {span(DEPRESSION_MAX)} pass"',
@@ -922,6 +937,7 @@ def loc():
         out += [f' spec_depression.{eid}.{chr(97 + i)}: "{o}"' for i, o in enumerate(opts)]
     out += [f' {key}: "{name}"' for key, name in MOD_NAMES.items()]
     out += [' spec_ld_crash_desc: "Credit has frozen across the world as the [concept_spec_long_depression] begins."',
-            ' spec_ld_depression_desc: "The [concept_spec_long_depression] weighs on investment, construction and trade."']
+            ' spec_ld_depression_desc: "The [concept_spec_long_depression] weighs on output, investment, construction and trade, and lenders ask more."',
+            ' spec_ld_recovery_desc: "Industry is slow to recover from the [concept_spec_long_depression], and lenders are still cautious."']
     out += [f' {key}: "{name}"' for key, *_, name in IG_MODS + COUNTRY_MODS]
     return "\n".join(out) + "\n"

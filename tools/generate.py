@@ -1552,7 +1552,7 @@ spec_monthly = {{
 					NOT = {{ spec_stance_value = -1 }}
 {depression.NO_CREDIT}{leverage.NO_CREDIT}				}}
 				set_variable = {{ name = spec_credit_given value = spec_credit }}
-				set_local_variable = {{ name = spec_lent value = var:spec_credit_given }}
+{depression.LESS_CREDIT}				set_local_variable = {{ name = spec_lent value = var:spec_credit_given }}
 				add_investment_pool = var:spec_credit_given
 {light_wrap(exposure.lend(GOODS), chr(9) * 4)}				change_variable = {{ name = spec_debt add = var:spec_credit_given }}
 			}}

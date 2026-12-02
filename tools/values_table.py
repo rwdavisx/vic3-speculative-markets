@@ -233,6 +233,8 @@ GROUPS = [
         ("World gauge choices", pairs(dp.WORLD, lambda n: f"{n[0]:+g} / {n[1]:+g}"), "What an event choice adds. Great Power / other.", "dp.WORLD"),
         ("Crash modifier", ld("spec_ld_crash"), "On countries in the crash phase.", "dp.MODS"),
         ("Depression modifier", ld("spec_ld_depression"), "On countries in the depression phase.", "dp.MODS"),
+        ("Recovery modifier", ld("spec_ld_recovery"), "On countries in the recovery phase.", "dp.MODS"),
+        ("Depression credit", f"x{dp.HALF_CREDIT:g}", "New lending in the depression phase.", "dp.HALF_CREDIT"),
     ]),
     ("Market interventions", "Restrain Speculation and Encourage Investment.", [
         ("Throughput", f"±{pct(v.LEVER_THROUGHPUT)}", "For the good's producers.", "v.LEVER_THROUGHPUT"),
