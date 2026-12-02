@@ -188,8 +188,7 @@ def custom_loc():
                            for r in range(1, len(GENERIC)))
             out += f"\ttext = {{\n\t\tlocalization_key = {generic(len(GENERIC))}\n\t}}\n"
         return out + "}\n"
-    return (one("icon", lambda k: f"SPEC_HOUSE_ICON_{k}", lambda r: f"SPEC_HOUSE_ICON_G{r}")
-            + one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", lambda r: "SPEC_HOUSE_LORE_G")
+    return (one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", lambda r: "SPEC_HOUSE_LORE_G")
             + one("instr", lambda k: f"SPEC_HOUSE_INSTR_{k}") + one("instr_tt", lambda k: f"SPEC_HOUSE_INSTR_TT_{k}"))
 
 
@@ -216,8 +215,6 @@ def name_keys():
 def loc():
     import icons
     out = name_keys()
-    out += "".join(f' SPEC_HOUSE_ICON_{k}: "{icon(k)}"\n' for k in KEYS)
-    out += "".join(f' SPEC_HOUSE_ICON_G{r}: "{icons.path(f"house_generic_{r}")}"\n' for r in range(1, len(GENERIC) + 1))
     out += ' SPEC_HOUSE_LORE_G: "A market of local renown, where the merchants of the province meet to settle their bills."\n'
     for k, _, name, instr, fx, lore, _, need in HOUSES:
         cond = " while the country is on the #v Gold Standard#!" if need else ""
@@ -236,38 +233,43 @@ def loc():
     return out
 
 
+def emblem(c, size, x=0, tooltip=""):
+    """The Exchange's emblem for the scope c (GetPlayer, Country): one icon per house and region, the matching one shown.
+    ponytail: 43 stacked icons, as a texture cannot come from localization (2026-12-01, blank in game)."""
+    def val(n):
+        return f"'(CFixedPoint){n}'"
+    house = f"{c}.MakeScope.Var('spec_exch_house')"
+    reg = f"{c}.MakeScope.Var('spec_xs_reg').GetValueWithDefault({val(len(GENERIC))})"
+    tt = f'\ttooltip = "{tooltip}"\n' if tooltip else ""
+    one = lambda vis, tex: (f"icon = {{\n\tsize = {{ {size} {size} }}\n\tposition = {{ {x} 0 }}\n\tparentanchor = vcenter\n"
+                            f'\tvisible = "[{vis}]"\n\ttexture = "{tex}"\n{tt}}}\n')
+    out = "".join(one(f"EqualTo_CFixedPoint({house}.GetValueWithDefault({val(0)}), {val(N[k])})", icon(k)) for k in KEYS)
+    import icons
+    return out + "".join(one(f"And(Not({house}.IsSet), EqualTo_CFixedPoint({reg}, {val(r)}))", icons.path(f"house_generic_{r}"))
+                         for r in range(1, len(GENERIC) + 1))
+
+
 def block(w):
     """Exchange tab, above the Standings: the house's emblem, its lore line and its Famous Instrument."""
     has = "GetPlayer.MakeScope.Var('spec_exch_house').IsSet"
+    tw = w - 136
     return f"""widget = {{
 	size = {{ {w} 100 }}
-	icon = {{
-		size = {{ 88 88 }}
-		position = {{ 16 0 }}
-		parentanchor = vcenter
-		texture = "[GetPlayer.GetCustom('spec_exch_icon')]"
+{emblem("GetPlayer", 88, 16)}	textbox = {{
+		position = {{ 116 8 }}
+		size = {{ {tw} 50 }}
+		multiline = yes
+		align = left|top
+		text = "SPEC_HOUSE_LORE"
 	}}
-	flowcontainer = {{
-		direction = vertical
-		position = {{ 116 0 }}
-		parentanchor = vcenter
-		spacing = 6
-		textbox = {{
-			size = {{ {w - 136} 0 }}
-			autoresize = yes
-			multiline = yes
-			align = left|nobaseline
-			text = "SPEC_HOUSE_LORE"
-		}}
-		textbox = {{
-			visible = "[{has}]"
-			size = {{ {w - 136} 0 }}
-			autoresize = yes
-			multiline = yes
-			align = left|nobaseline
-			text = "SPEC_HOUSE_INSTR_LINE"
-			tooltip = "SPEC_HOUSE_INSTR_TT"
-		}}
+	textbox = {{
+		visible = "[{has}]"
+		position = {{ 116 62 }}
+		size = {{ {tw} 34 }}
+		multiline = yes
+		align = left|top
+		text = "SPEC_HOUSE_INSTR_LINE"
+		tooltip = "SPEC_HOUSE_INSTR_TT"
 	}}
 }}
 """
@@ -275,8 +277,7 @@ def block(w):
 
 def row_icon(x, size):
     """A ranked row's emblem (the row's Country)."""
-    return (f"icon = {{\n\tsize = {{ {size} {size} }}\n\tposition = {{ {x} 0 }}\n\tparentanchor = vcenter\n"
-            f"\ttexture = \"[Country.GetCustom('spec_exch_icon')]\"\n\ttooltip = \"SPEC_EXCH_NAME\"\n}}\n")
+    return emblem("Country", size, x, "SPEC_EXCH_NAME")
 
 
 if __name__ == "__main__":
