@@ -1,0 +1,47 @@
+[b]Speculative Markets 1.5.0-beta.2[/b]
+
+The tuning numbers are now round. Each value moved to the nearest round step that kept the simulated century on target, so confidence sits a little higher, fewer manias end in a panic, and riding high leverage is punished harder. Saves carry on.
+
+[b]Market Confidence (balance, old to new)[/b]
+[list]
+[*]Resting confidence: 41 to 40.
+[*]Drift back a month: 0.36 to 0.4.
+[*]Confidence per booming good: +6.8 to +6.5.
+[*]Most a boom can push confidence in a month: 4.4 to 4.5.
+[*]Confidence lost a month at a full bite of Bad Debts: 1.3 to 1.5.
+[*]Euphoria starts at 77 to 75. Booms in euphoria lift confidence x1.15 to x1 as much; the drift back down runs at x0.88 to x0.85.
+[*]The climb back after a panic runs at 0.33 to 0.35 of its usual rate.
+[/list]
+
+[b]Booms and panics (balance, old to new)[/b]
+[list]
+[*]A good counts as booming at hype 2.7 to 2.5.
+[*]Boom size before finance technologies: 2.6 to 3.
+[*]Confidence cost of a Bust: x2.2 to x2.
+[*]Panic line: 23.5 to 25.
+[*]Panic investment: -49% to -50%. Panic construction: -33% to -35%, and -16% to -18% when rescued.
+[*]A burst takes 44% to 45% of the bubble. A boom's ending takes x1.05 to x1 as much confidence.
+[*]Construction from an all-Eager industry: 36% to 40%.
+[/list]
+
+[b]Credit and leverage (balance, old to new)[/b]
+[list]
+[*]Normal credit lends up to 71% to 70% of the Lending Limit.
+[*]Buy Up Bad Loans cuts Bad Debts by 19% to 15%.
+[*]The credit crunch fades 0.33 to 0.3 a month.
+[*]Panic Threshold rise with stress: power 0.91 to 0.9, and 5.9 to 6 near the ruin line.
+[*]Share lost at a panic's start: 26% to 25%. Share lost at a burst at full stress: 98% to 95%, rising with stress to the power 1.1 to 1.5.
+[*]Monthly compounding in calm markets: 0.0302% to 0.035% at 2 months, 0.0481% to 0.05% at 4 months.
+[*]Credit rate weights: confidence 0.29 to 0.25, lax lending 0.66 to 0.65, panic 0.83 to 0.8, high Trust 0.46 to 0.5.
+[/list]
+
+[b]AI (balance, old to new)[/b]
+[list]
+[*]AI goes Loose when confidence is 17.7 to 15 above its Panic Threshold.
+[*]AI leverage limit scale: 0.92 to 0.9 (a Cautious AI stops at 7 instead of 7.5 months).
+[/list]
+
+[b]Fixes[/b]
+[list]
+[*]The euphoria lines in the confidence tooltip and concept no longer mention a boom lift when there is none.
+[/list]

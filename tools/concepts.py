@@ -166,7 +166,9 @@ def loc(k):
     buildings = "[Concept('concept_building','$concept_buildings$')]"
     mc = "concept_spec_market_confidence"
     # the refit: euphoria from EUPHORIA_FROM up, and the slow climb out of a slump under CONF_RECOVER_LOW_BELOW (generate.py)
-    euphoria = ((f"\\n\\nAbove #v {k['EUPHORIA_FROM']:g}#! euphoria takes hold, so booms lift it #P x{k['EUPHORIA_BOOM']:g}#! as much and it drifts back down more slowly."
+    euph_parts = ([f"booms lift it #P x{k['EUPHORIA_BOOM']:g}#! as much"] if k.get("EUPHORIA_BOOM", 1) != 1 else []) + \
+        (["it drifts back down " + ("more slowly" if k["EUPHORIA_DRIFT"] < 1 else "faster")] if k.get("EUPHORIA_DRIFT", 1) != 1 else [])
+    euphoria = ((f"\\n\\nAbove #v {k['EUPHORIA_FROM']:g}#! euphoria takes hold, so {' and '.join(euph_parts)}."
                  if k.get("EUPHORIA_BOOM", 1) != 1 or k.get("EUPHORIA_DRIFT", 1) != 1 else "")
                 + (f"{'' if k.get('EUPHORIA_BOOM', 1) != 1 or k.get('EUPHORIA_DRIFT', 1) != 1 else chr(92) + 'n' + chr(92) + 'n'}"
                    f"{' ' if k.get('EUPHORIA_BOOM', 1) != 1 or k.get('EUPHORIA_DRIFT', 1) != 1 else ''}Below #v {k['CONF_RECOVER_LOW_BELOW']:g}#! a slump sets in, and it climbs back more slowly."

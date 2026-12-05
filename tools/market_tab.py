@@ -2325,8 +2325,9 @@ def loc(k):
     # euphoria (generate.EUPHORIA_*): the gauge's line while it is on
     euph = k["EUPHORIA_BOOM"] != 1 or k["EUPHORIA_DRIFT"] != 1
     euphoria_on = f"[AddLocalizationIf({gt(sv('spec_euphoria'))}, 'SPEC_EUPHORIA_LINE')]" if euph else ""
-    euphoria_loc = (f' SPEC_EUPHORIA_LINE: "\\nIn the euphoria above #v {k["EUPHORIA_FROM"]:g}#!, booms lift it '
-                    f'#P x{k["EUPHORIA_BOOM"]:g}#! as much and it drifts back down more slowly."\n') if euph else ""
+    euph_parts = ([f'booms lift it #P x{k["EUPHORIA_BOOM"]:g}#! as much'] if k["EUPHORIA_BOOM"] != 1 else []) + \
+        (["it drifts back down more slowly" if k["EUPHORIA_DRIFT"] < 1 else "it drifts back down faster"] if k["EUPHORIA_DRIFT"] != 1 else [])
+    euphoria_loc = (f' SPEC_EUPHORIA_LINE: "\\nIn the euphoria above #v {k["EUPHORIA_FROM"]:g}#!, {" and ".join(euph_parts)}."\n') if euph else ""
     claw_note = (f"The most a panic can take is #v {k['CLAW_FLOOR']:.0%}#! of the pool at low [concept_spec_leverage], "
                  f"rising to all of it at #v {leverage.DANGER}#! months. " if leverage.ON else "")
     tight = f"EqualTo_CFixedPoint({STANCE}, {fx(-1)})"
