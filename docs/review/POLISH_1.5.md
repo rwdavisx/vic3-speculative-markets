@@ -202,7 +202,7 @@ Left for later:
 
 ## Balance, not applied
 
-- foreign_loans.py:936 AI accepts loans it does not need when relations are Amicable. DIPLOMATIC_ACCEPTANCE_BASE in _action: -10 -> -25. Amicable alone then gives -5. Need (+50) or a safe lender (+40) still carries acceptance.
+- foreign_loans.py:936 AI accepts loans it does not need when relations are Amicable. DIPLOMATIC_ACCEPTANCE_BASE in _action: -10 -> -25. Amicable alone then gives -5. Need (+50) or a safe lender (+40) still carries acceptance. Declined by the owner 2026-12-05 (D-030).
 
 ## Refuted by the skeptics
 

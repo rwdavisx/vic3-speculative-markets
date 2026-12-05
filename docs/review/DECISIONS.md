@@ -141,3 +141,13 @@ Each entry: What / Why (owner's words) / Source item / Kind (tune, change, remov
 - What: every borrower looks for a lender on the same half-yearly pulse; a player now receives at most one request a round (spec_sd_asked, 30 days). AI lenders are unchanged, and the AI branch no longer admits players.
 - Why: "i get spammed with loan events all at once".
 - Source: owner request 2026-12-03. Kind: change. Status: implemented 2026-12-03 (foreign_loans spec_sd_look_for_lender); not seen in game.
+
+## D-029 The AI quotes goods from 8% of its trade
+- What: the 1.5 polish pass fixed a unit slip that set the AI's bar for quoting a good at about 3% of its trade; it is now the intended 8% (EXCH_AI_QUOTE_W 0.08), so AI Exchanges quote fewer goods.
+- Why: asked to keep the intended 8% or restore 3%, the owner said "Yes" to keeping it.
+- Source: POLISH_1.5.md (exchanges.py fix 3), owner 2026-12-05. Kind: change. Status: implemented 2026-12-05 (2079396); not measured in AI games.
+
+## D-030 AI loan acceptance left as it is
+- What: the polish pass proposed DIPLOMATIC_ACCEPTANCE_BASE -10 -> -25 in foreign_loans._action, so an AI on Amicable terms stops taking loans it does not need. Not applied.
+- Why: "don't loan fix".
+- Source: POLISH_1.5.md (balance, foreign_loans.py:936), owner 2026-12-05. Kind: declined. Status: closed.
