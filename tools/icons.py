@@ -150,6 +150,17 @@ SLOTS["charter_commodity"] = (256, f"{V}/building_icons/building_trade_center.dd
                               "burlap sack of grain and the other a tied bale of white cotton, a little wooden crate and "
                               "a few gold coins at its foot; a single free-standing object seen from slightly above, no "
                               "building, no frame, no square tile")
+# the two charters of the five (centres.CARDS 4 and 5), objects in the same family
+SLOTS["charter_curb"] = (256, f"{V}/invention_icons/mutual_funds.dds",
+                         "a street broker's polished brass hand bell with a turned wooden handle standing beside a "
+                         "worn black top hat, a few folded share slips tucked in the hat band, a handful of gold "
+                         "coins on the cobblestone at their foot; a single free-standing group of objects seen from "
+                         "slightly above, no building, no frame, no square tile")
+SLOTS["charter_freeport"] = (256, f"{V}/invention_icons/international_trade.dds",
+                             "a small brass-bound wooden sea chest with its lid open showing gold and silver coins of "
+                             "many nations, a brass ship's lantern and a coil of rope beside it, a broken red wax "
+                             "customs seal on the lid; a single free-standing group of objects seen from slightly "
+                             "above, no building, no frame, no square tile")
 SLOTS["blue_chip"] = (64, f"{V}/company_charter_icons/investment_charter.dds",
                       "a round deep blue enamel medal with a polished gold rim and a small gold five-pointed star in its "
                       "centre, hanging from a short deep blue silk ribbon" + _OUTLINE)
@@ -218,7 +229,17 @@ PICTURES = {"picture_rival": "two rival stockbrokers in top hats and frock coats
                                  "neoclassical temple front with a carved pediment over tall Corinthian columns and wide "
                                  "steps crowded with brokers waving papers, newsboys selling share lists, stone statues "
                                  "on the roof, crowds and cabs in the square in bright morning light, no flags, banners "
-                                 "or national emblems anywhere"}
+                                 "or national emblems anywhere",
+            "picture_charter_4": "a 19th century curb market in full cry: brokers trading in the open street outside a "
+                                 "row of tall brick offices, men in top hats and bowlers shouting and signalling with "
+                                 "their hands to clerks leaning from the upper windows, messenger boys running, an "
+                                 "iron lamp post, rain-wet cobbles under a low grey sky, no flags, banners or national "
+                                 "emblems anywhere",
+            "picture_charter_5": "the exterior of a 19th century free port exchange on a busy quay in bright sea light: "
+                                 "a long arcaded hall of pale stone beside the water, tall sailing ships and a steamer "
+                                 "moored close, dockers unloading crates and barrels, merchants of many nations "
+                                 "bargaining under the arcade, cranes and warehouses behind, no flags, banners or "
+                                 "national emblems anywhere"}
 # the Exchange's backdrop (exchanges.hero banner), chosen in the "Our Exchange" popup: one exchange building each,
 # painted wide (3:2) and kept only as the banner crop (2026-12-02, owner: "12 options to let players and AI choose")
 BACKDROPS = {f"backdrop_{i}": d for i, d in enumerate([

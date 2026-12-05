@@ -50,9 +50,14 @@ FLIGHT_IF = "at International Standing or higher, or as a [concept_great_power]"
 PRESTIGE = tuning.get("EXCH_PRESTIGE", 0.02)      # above Provincial and unlisted: the listed places have their own modifier
 MAIN_SHARE = tuning.get("CENTRES_MAIN_SHARE", 0.01)  # a good with this share of the market's trade: its boom's end moves trust and gets a toast (generate.TOAST_SHARE)
 TRUST_END = tuning.get("EXCH_TRUST_END", {1: 2, 2: -6, 3: -18})  # a boom's ending: Correction, Bust, Collapse
-KNOWN_HYPE = tuning.get("EXCH_KNOWN_HYPE", 1.1)   # 1 Commodity Exchange: its booms
-KNOWN_LOSS = tuning.get("EXCH_KNOWN_LOSS", 0.75)  # 2 Deposit Banks: share of each loss of trust it takes
-KNOWN_CREDIT = tuning.get("EXCH_KNOWN_CREDIT", 1.1)  # 3 Stock Exchange: credit lent each month
+# the three old charter effects (Investor Reaction x1.1, Trust losses x0.75, credit lent x1.1) went with the five
+# charters (owner 2026-12-05); the tuner's engine still multiplies by these
+KNOWN_HYPE = KNOWN_LOSS = KNOWN_CREDIT = 1
+# what each of the five charters does (CHARTERS): a multiplier on a hook as NAME_FX's, whatever the specialities held
+CHARTER_FX = tuning.get("EXCH_CHARTER_FX", {2: {"ceiling": 1.1}, 3: {"blue": 1.25, "burst": 1.25},
+                                            4: {"raid": 1.25, "press": 1.25}, 5: {"flight": 1.25}})
+CHARTER_FX = {int(n): fx_ for n, fx_ in CHARTER_FX.items()}  # tuning.json's keys are text
+CHARTER_QUOTE = tuning.get("EXCH_CHARTER_QUOTE", 2)  # a Merchants' Bourse: times a quoted good's boom-end trust result (exchanges.QUOTE_TRUST otherwise)
 WORLD_PLACES = tuning.get("EXCH_WORLD_PLACES", 3)  # beta.12: the top three are World Centres (was the first alone)
 # 1.2: only the monetary standard (monetary.GOLD_LOAN) and Converted Debt (journal.CONVERT_RATE) make loans cheaper,
 # -20% at most: with vanilla's -50% for a Great Power and Laissez-Faire's -25% that tops out at -95%, as vanilla's own
@@ -129,6 +134,8 @@ REST_LAX = (tuning.get("TRUST_REST_STRICT", 25), tuning.get("TRUST_REST_CAUTIOUS
             tuning.get("TRUST_REST_LAX", -10), tuning.get("TRUST_REST_RECKLESS", -25))  # each by name, for the tuner's parity check
 REST_LEV, REST_LEV_FROM = tuning.get("TRUST_REST_LEV", 4), tuning.get("TRUST_REST_LEV_FROM", 6)
 REST_BAD = tuning.get("TRUST_REST_BAD", 3)
+REST_BAD_BANKERS = tuning.get("TRUST_REST_BAD_BANKERS", 4.5)  # a Bankers' Exchange (charter 2): each point of Bad Debts
+REST_LEV_CURB = tuning.get("TRUST_REST_LEV_CURB", 6)          # a Curb Market (charter 4): each month of leverage above REST_LEV_FROM
 REST_REFORM = tuning.get("TRUST_REST_REFORM", 6)
 REST_PLEDGE = tuning.get("TRUST_REST_PLEDGE", 10)
 REST_CALM, REST_CALM_MAX = tuning.get("TRUST_REST_CALM", 1), tuning.get("TRUST_REST_CALM_MAX", 15)
@@ -148,6 +155,10 @@ def rest_parts():
     if leverage.ON:
         out += [("lev", f"spec_lev_risk > {REST_LEV_FROM:g}", f"value = spec_lev_risk subtract = {REST_LEV_FROM:g} multiply = {-REST_LEV:g}"),
                 ("bad", "has_variable = spec_crunch", f"value = var:spec_crunch multiply = {-REST_BAD:g}")]
+        if NAMES_ON:  # the charters that make one count for more: the difference, added
+            out += [("lev", f"spec_lev_risk > {REST_LEV_FROM:g} var:spec_exch_known ?= 4",
+                     f"value = spec_lev_risk subtract = {REST_LEV_FROM:g} multiply = {REST_LEV - REST_LEV_CURB:g}"),
+                    ("bad", "has_variable = spec_crunch var:spec_exch_known ?= 2", f"value = var:spec_crunch multiply = {REST_BAD - REST_BAD_BANKERS:g}")]
     out += [("reform", "spec_reform_count > 0", f"value = spec_reform_count multiply = {REST_REFORM:g}")]
     if PLEDGE_ON:
         out += [("pledge", "has_variable = spec_pledge", f"value = {REST_PLEDGE:g}")]
@@ -290,6 +301,9 @@ def boom_end(g, sev, share, t="\t\t\t\t"):
     apply = lambda d, t: _record_trust(_gain(d, t) if d > 0 else _lose(-d, t), "goods", t, f"end{sev}")
     # a quoted good (exchanges.py): the result counts QUOTE_TRUST times
     quoted = (f"{t}\tif = {{\n{t}\t\tlimit = {{ has_variable = spec_quote_{g} }}\n" + apply(round(d * (exchanges.QUOTE_TRUST - 1), 4), t + "\t\t")
+              # a Merchants' Bourse: CHARTER_QUOTE times instead
+              + (f"{t}\t\tif = {{\n{t}\t\t\tlimit = {{ var:spec_exch_known ?= 1 }}\n"
+                 + apply(round(d * (CHARTER_QUOTE - exchanges.QUOTE_TRUST), 4), t + "\t\t\t") + f"{t}\t\t}}\n" if NAMES_ON else "")
               + renown.add({1: renown.QUOTE_GOOD, 3: renown.QUOTE_BAD}.get(sev, 0), t + "\t\t")
               + f"{t}\t}}\n") if exchanges.QUOTE_ON else ""
     if not levers.ISSUE_ON:
@@ -554,10 +568,10 @@ def _nx_values():
 
 def _exch_values():
     return ("\n# the Exchange (centres.py): its Standing and what it is known for\n"
-            + _by_stand("spec_exch_hype", HYPE, _known(1, f"multiply = {KNOWN_HYPE:g}") + _name_tail("hype"))
+            + _by_stand("spec_exch_hype", HYPE, _name_tail("hype"))
             + "\n" + _by_stand("spec_exch_flight", FLIGHT, (_if_pledged(f"multiply = {PLEDGE_FLIGHT:g}") if PLEDGE_ON else "") + _name_tail("flight"))
-            + "\n" + _by_stand("spec_exch_loss", {}, _known(2, f"value = {KNOWN_LOSS:g}") + _name_tail("loss") + monetary.tail("loss"))
-            + "\n" + _by_stand("spec_exch_credit", {}, _known(3, f"value = {KNOWN_CREDIT:g}") + _name_tail("credit"))
+            + "\n" + _by_stand("spec_exch_loss", {}, _name_tail("loss") + monetary.tail("loss"))
+            + "\n" + _by_stand("spec_exch_credit", {}, _name_tail("credit"))
             + (_limit_values() if BRAKE else "") + _panic_cut() + (_pledge_values() if PLEDGE_ON else "")
             + (_earn_values() if EARN or LEAN else "") + (_links_values() if LINKS else "")
             + (_name_values() if NAMES_ON else "")
@@ -610,9 +624,20 @@ NAMES_ON = EARN and tuning.get("EXCH_NAMES_ON", 1)
 CHARTER_COST = tuning.get("EXCH_CHARTER_COST", 0.25)  # share of trust a change of charter costs (the first is free; 2026-11-22: 0.5 -> 0.25)
 CHARTER_LOCK = tuning.get("EXCH_CHARTER_LOCK", 10)    # years before the charter can change again
 # key, title, the charter it needs (0: any); the hand-out prefers them in this order
-NAMES = [("price", "Price Setter", 1), ("harbour", "Safe Harbor", 2), ("companies", "Home of Great Companies", 3),
-         ("futures", "Futures Pit", 1), ("lender", "Lender to Nations", 2), ("railway", "Railway Mania", 3),
+# the third field was the one charter a speciality needed; with the five charters every one is open (0), and a charter
+# names two that can reach level III and bars one (CHARTERS)
+NAMES = [("price", "Price Setter", 0), ("harbour", "Safe Harbor", 0), ("companies", "Home of Great Companies", 0),
+         ("futures", "Futures Pit", 0), ("lender", "Lender to Nations", 0), ("railway", "Railway Mania", 0),
          ("floor", "Busy Floor", 0), ("sound", "Sound Lending", 0), ("pockets", "Deep Pockets", 0), ("door", "Open Door", 0)]
+# the five charters (replan 2.1, var:spec_exch_known): its name, its two signature specialities, the one it bars
+CHARTERS = {1: ("Merchants' Bourse", ("price", "futures"), "lender"), 2: ("Bankers' Exchange", ("lender", "sound"), "railway"),
+            3: ("Share Market", ("companies", "railway"), "sound"), 4: ("Curb Market", ("floor", "pockets"), "harbour"),
+            5: ("Free Port Exchange", ("door", "harbour"), "pockets")}
+CH = tuple(CHARTERS)
+SIGNED = lambda k: [n for n in CH if k in CHARTERS[n][1]]   # the charters under which k reaches level III
+BARRED = lambda k: [n for n in CH if CHARTERS[n][2] == k]   # the charters that bar k
+KNOWN_IS = lambda ns: "always = no" if not ns else ("OR = { " + " ".join(f"var:spec_exch_known ?= {n}" for n in ns) + " }") if len(ns) > 1 else f"var:spec_exch_known ?= {ns[0]}"
+TITLE = {k: title for k, title, _ in NAMES}
 # each path's flavour, the last line of its tooltip in vanilla's #lore style: one sentence, of the period
 FLAVOR = {
     "price": "When our brokers call a price, merchants half a world away write it down.",
@@ -680,12 +705,11 @@ PURSUE_LOCK = tuning.get("EXCH_PURSUE_LOCK", 5)  # years a pursuit is held once 
 PURSUE_BASE = tuning.get("CENTRES_PURSUE_BASE", 1)  # specialities at Provincial Standing, one more per Standing above (spec_pursue_slots)
 # Speciality levels I to III (replan 2.4): var:spec_plv_<key>. A speciality's strength (spec_pw) builds to LEVEL_STEP x its
 # level, so its gains and costs grow together (II is the strength before levels), and each level adds LEVEL_SCORE to its
-# tally. A speciality only one charter allows reaches III, the others II. One taken starts at I; one held from before
+# tally. A charter's two signature specialities reach III, the others II. One taken starts at I; one held from before
 # levels is II. Raising one costs renown.COST_LEVEL.
 LEVELS_ON = NAMES_ON and renown.ON and tuning.get("EXCH_LEVELS_ON", 1)
 LEVEL_STEP = tuning.get("EXCH_LEVEL_STEP", 0.5)
 LEVEL_SCORE = tuning.get("EXCH_LEVEL_SCORE", 0.1)
-LEVEL_TOP = lambda ch: 3 if ch else 2
 PURSUE_TOP = PURSUE_BASE + 3  # as a World Centre
 # what a pursuit gives, by our place in its field at the yearly contest (outside the top three, third, second, first):
 # the first modifier once for each step, the second at first place only; scaled by how far the pursuit has built up
@@ -759,7 +783,8 @@ def _name_tail(hook):
         return exchanges.tail(hook)
     return exchanges.tail(hook) + "".join(f"\tif = {{\n\t\tlimit = {{ has_variable = spec_pw_{k} var:spec_pw_{k} > 0 }}\n"
                    f"\t\tmultiply = {{ value = var:spec_pw_{k} multiply = {round(NAME_FX[k][hook] - 1, 4):g} add = 1 }}\n\t}}\n"
-                   for k, *_ in NAMES if hook in NAME_FX[k])
+                   for k, *_ in NAMES if hook in NAME_FX[k]) + "".join(
+        _known(n, f"multiply = {fx_[hook]:g}") for n, fx_ in CHARTER_FX.items() if hook in fx_)
 
 
 def _name_values():
@@ -835,27 +860,27 @@ def _charter_balance(t):
     (spec_chn_<n>, holders that can place) move as it goes, so the AI fills every charter path's three places."""
     # every path of the charter (two each since beta.12): a dict of one path each kept only the last, so a Money Market
     # counted as placeable only on Lender to Nations' treaties and the AI almost never took it (no Safe Harbor either)
-    paths = {c: [k for k, _, d in NAMES if d == c] for c in (1, 2, 3)}
+    paths = {c: list(CHARTERS[c][1]) for c in CH}
     can = lambda n: (f"{SHARES} " if n == 3 else "") + "OR = { " + " ".join(f"spec_name_{k} > 0" for k in paths[n]) + " }"
     c = lambda n: f"global_var:spec_chn_{n}"
     held = lambda n: f"var:spec_exch_known ?= {n} {can(n)}"
-    fewest = lambda n: can(n) + "".join(f" OR = {{ NOT = {{ AND = {{ {can(m)} }} }} {c(n)} <= {c(m)} }}" for m in (1, 2, 3) if m != n)
+    fewest = lambda n: can(n) + "".join(f" OR = {{ NOT = {{ AND = {{ {can(m)} }} }} {c(n)} <= {c(m)} }}" for m in CH if m != n)
     T = lambda n: t + "\t" * n
-    out = "".join(f"{t}set_global_variable = {{ name = spec_chn_{n} value = 0 }}\n" for n in (1, 2, 3))
+    out = "".join(f"{t}set_global_variable = {{ name = spec_chn_{n} value = 0 }}\n" for n in CH)
     out += "".join(f"{t}every_country = {{\n{T(1)}limit = {{ has_variable = spec_exch_stand var:spec_exch_stand >= 1 {held(n)} }}\n"
-                   f"{T(1)}change_global_variable = {{ name = spec_chn_{n} add = 1 }}\n{t}}}\n" for n in (1, 2, 3))
+                   f"{T(1)}change_global_variable = {{ name = spec_chn_{n} add = 1 }}\n{t}}}\n" for n in CH)
     move = "".join(
         f"{T(2)}{'if' if n == 1 else 'else_if'} = {{\n{T(3)}limit = {{\n{T(4)}{fewest(n)}\n{T(4)}OR = {{\n"
-        f"{T(5)}NOR = {{ var:spec_exch_known ?= 1 var:spec_exch_known ?= 2 var:spec_exch_known ?= 3 }}\n"
+        f"{T(5)}NOT = {{ {KNOWN_IS(CH)} }}\n"
         + "".join(f"{T(5)}AND = {{ var:spec_exch_known ?= {m} NOT = {{ AND = {{ {can(m)} }} }} }}\n"
-                  f"{T(5)}AND = {{ {held(m)} {c(m)} > {CHARTER_ROOM} {c(n)} < {CHARTER_ROOM} }}\n" for m in (1, 2, 3) if m != n)
+                  f"{T(5)}AND = {{ {held(m)} {c(m)} > {CHARTER_ROOM} {c(n)} < {CHARTER_ROOM} }}\n" for m in CH if m != n)
         + f"{T(4)}}}\n{T(3)}}}\n"
         + "".join(f"{T(3)}if = {{\n{T(4)}limit = {{ {held(m)} }}\n{T(4)}change_global_variable = {{ name = spec_chn_{m} add = -1 }}\n{T(3)}}}\n"
-                  for m in (1, 2, 3) if m != n)
+                  for m in CH if m != n)
         + f"{T(3)}change_global_variable = {{ name = spec_chn_{n} add = 1 }}\n"
         # as the player's grant: free the first time, then its trust cost, and the lock (_charter_effects)
         f"{T(3)}spec_charter_to_{n} = yes\n" + f"{T(2)}}}\n"
-        for n in (1, 2, 3))
+        for n in CH)
     return (f"{t}# the AI spreads its charters so each charter path has its three places (centres.py)\n{out}"
             f"{t}every_country = {{\n{T(1)}limit = {{ is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 "
             "NOT = { has_variable = spec_charter_lock } }\n"
@@ -865,11 +890,11 @@ def _charter_balance(t):
 def charter_pick(counts, known, can):
     """Python model of _charter_balance for one AI: counts {n: holders that can place}, known (0: none), can {n: bool}.
     The counts include us if we hold `known` and can place on it."""
-    ok = [n for n in (1, 2, 3) if can[n]]
+    ok = [n for n in CH if can.get(n)]
     if not ok:
         return known
     n = min(ok, key=lambda m: (counts[m], m))
-    stuck = known not in (1, 2, 3) or not can[known]
+    stuck = known not in CH or not can.get(known)
     return n if stuck or (counts[known] > CHARTER_ROOM and counts[n] < CHARTER_ROOM) else known
 
 
@@ -877,7 +902,7 @@ def _eligible(k, ch, t, pursued=True):
     """An Exchange in the running for name k: National Standing or better, the charter if the name needs one, and
     (2026-11-19) pursuing it, since only a pursuit gets a place's effects. pursued=False: any that could pursue it."""
     return (f"{t}is_country_alive = yes\n{t}has_variable = spec_exch_stand\n{t}var:spec_exch_stand >= 1\n"
-            + (f"{t}var:spec_exch_known ?= {ch}\n" if ch else "") + (f"{t}has_variable = spec_pu_{k}\n" if pursued else "")
+            + f"{t}NOT = {{ {KNOWN_IS(BARRED(k))} }}\n" + (f"{t}has_variable = spec_pu_{k}\n" if pursued else "")
             + f"{t}spec_name_{k} > 0\n")
 
 
@@ -944,13 +969,16 @@ def _charter_effects():
                                    f"multiply = {1 - CHARTER_COST:g} }} }}\n", "charter", "\t\t")
                    + f"\t}}\n\tset_variable = {{ name = spec_exch_known value = {n} }}\n"
                    f"\tset_variable = {{ name = spec_charter_lock days = {CHARTER_LOCK * 365} }}\n"
-                   + _charter_stop(n, "\t") + "}\n\n" for n in (1, 2, 3)) + _pursue_effects()
+                   + _charter_stop(n, "\t") + "}\n\n" for n in CH) + _pursue_effects()
 
 
 def _charter_stop(n, t):
-    """Stop the specialities that need a charter other than n."""
-    return "".join(f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_pu_{k} }}\n{t}\tspec_pursue_stop_{k} = yes\n{t}}}\n"
-                   for k, _, c in NAMES if c and c != n)
+    """Charter n takes effect: the speciality it bars is stopped, and those it does not sign fall to level II."""
+    k = CHARTERS[n][2]
+    return (f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_pu_{k} }}\n{t}\tspec_pursue_stop_{k} = yes\n{t}}}\n"
+            + ("".join(f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_plv_{j} var:spec_plv_{j} > 2 }}\n"
+                       f"{t}\tset_variable = {{ name = spec_plv_{j} value = 2 }}\n{t}}}\n"
+                       for j, *_ in NAMES if j not in CHARTERS[n][1]) if LEVELS_ON else ""))
 
 
 SHARES = "has_technology_researched = stock_exchange"  # a Share Market needs the technology, for the player and the AI
@@ -969,7 +997,7 @@ spec_can_charter_{n} = {{
 		NOT = {{ has_variable = spec_charter_lock }}
 	}}
 {renown.need(renown.COST_CHARTER, free="NOT = { has_variable = spec_exch_known }")}}}
-""" for n in (1, 2, 3)) + _pursue_triggers()
+""" for n in CH) + _pursue_triggers()
 
 
 def _pursue_values():
@@ -1106,7 +1134,11 @@ spec_can_pursue_{k} = {{
 			spec_pursue_slots > var:spec_pursue_n
 		}}
 	}}
-{renown.need(renown.COST_SPECIALITY)}""" + (f"""	custom_tooltip = {{
+{renown.need(renown.COST_SPECIALITY)}	custom_tooltip = {{
+		text = spec_pursue_barred_tt
+		NOT = {{ {KNOWN_IS(BARRED(k))} }}
+	}}
+""" + (f"""	custom_tooltip = {{
 		text = spec_pursue_charter_tt_{ch}
 		var:spec_exch_known ?= {ch}
 	}}
@@ -1125,8 +1157,14 @@ spec_can_pursue_stop_{k} = {{
 	trigger_if = {{
 		limit = {{ has_variable = spec_plv_{k} }}
 		custom_tooltip = {{
-			text = spec_pursue_top_tt_{LEVEL_TOP(ch)}
-			var:spec_plv_{k} < {LEVEL_TOP(ch)}
+			text = spec_pursue_top_tt
+			OR = {{
+				var:spec_plv_{k} < 2
+				AND = {{
+					var:spec_plv_{k} < 3
+					{KNOWN_IS(SIGNED(k))}
+				}}
+			}}
 		}}
 	}}
 	trigger_else = {{ always = no }}
@@ -1222,6 +1260,10 @@ def _pursue_month(t):
     # Saves from before a path existed have spec_pw_sum but not that path's strength: start it at 0.
     each = "".join(f"{u}if = {{\n{u}\tlimit = {{ NOT = {{ has_variable = spec_pw_{k} }} }}\n"
                    f"{u}\tset_variable = {{ name = spec_pw_{k} value = 0 }}\n{u}}}\n" for k, *_ in NAMES) + each
+    # one our charter bars is stopped: a save from before the five charters can hold it (Sound Lending on a Share Market)
+    # ponytail: no toast for it; the charter's card names what it bars
+    each = "".join(f"{u}if = {{\n{u}\tlimit = {{ has_variable = spec_pu_{k} {KNOWN_IS(BARRED(k))} }}\n{u}\tspec_pursue_stop_{k} = yes\n{u}}}\n"
+                   for k, *_ in NAMES if BARRED(k)) + each
     total = " ".join(f"add = var:spec_pw_{k}" for k, *_ in NAMES)
     # an AI Exchange with no slot to fill raises a speciality when it holds the Renown, one a month
     if LEVELS_ON:
@@ -1293,7 +1335,7 @@ def _pursue_ai(t):
         f"{measure(k, 'spec_ai_m', w, held=True)}{w}if = {{\n{w}\tlimit = {{ local_var:spec_ai_m < local_var:spec_ai_worst }}\n"
         f"{w}\tset_local_variable = {{ name = spec_ai_worst value = local_var:spec_ai_m }}\n"
         f"{w}\tset_local_variable = {{ name = spec_ai_drop value = {i} }}\n{w}}}\n{u}}}\n"
-        f"{u}else_if = {{\n{w}limit = {{ NOT = {{ has_variable = spec_pu_{k} }}{f' var:spec_exch_known ?= {ch}' if ch else ''} }}\n"
+        f"{u}else_if = {{\n{w}limit = {{ NOT = {{ has_variable = spec_pu_{k} }} NOT = {{ {KNOWN_IS(BARRED(k))} }} }}\n"
         f"{measure(k, 'spec_ai_m', w)}{w}if = {{\n{w}\tlimit = {{ local_var:spec_ai_m > local_var:spec_ai_best }}\n"
         f"{w}\tset_local_variable = {{ name = spec_ai_best value = local_var:spec_ai_m }}\n{w}}}\n{u}}}\n"
         for i, (k, _, ch) in enumerate(NAMES))
@@ -1332,7 +1374,7 @@ def charter_popup_type():
     """The charters to choose from, as vanilla's power bloc identity selection: a tall card each, the round framed
     picture, the name, what it does and the specialities it opens, its button (the cost and reasons in its tooltip)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
-    cw, ch = 240, 400
+    cw, ch = 200, 430  # five cards (was 240 x 400 for three)
     card = lambda n, tex: f"""widget = {{
 	size = {{ {cw} {ch} }}
 	tooltip = "SPEC_EXCH_CARD_TT_{n}"
@@ -2209,24 +2251,28 @@ def _names_loc(ui, known):
           "railway": ("[GetBuildingType('building_railway').GetName] and [GetBuildingType('building_port').GetName] levels", "0")}
     drop = (" SPEC_EXCH_CARD_N_", " SPEC_EXCH_CARD_TT_", " SPEC_H_KNOWN_TT", " SPEC_EXCH_CARD_NOTE", " SPEC_EXCH_CARD_HELD")
     out = "".join(line for line in ui.splitlines(True) if not line.startswith(drop))
-    short = [f"Investor Reaction #v {KNOWN_HYPE - 1:+.0%}#!", f"Trust losses #P {KNOWN_LOSS - 1:+.0%}#!",
-             f"Credit lent #P {KNOWN_CREDIT - 1:+.0%}#!"]
-    # the tooltip's lines in full, as the Exchange row's tooltip words them
-    full = [f"Investor Reaction to rising prices #v {KNOWN_HYPE - 1:+.0%}#!", short[1],
-            f"Credit lent each month #P {KNOWN_CREDIT - 1:+.0%}#!"]
-    only = {}
-    for _, title, ch in NAMES:
-        if ch:  # both of a charter's paths can be held at once
-            only[ch] = f"{only[ch]}#! and #v {title}" if ch in only else title
+    # what each charter does, value-first lines as a speciality's (CHARTER_FX), then its own rules
+    def charter_lines(n):
+        def one(hook, x):
+            good = FX_WORDS[hook][1]
+            col = "v" if not good else "P" if (x > 1) == (good > 0) else "N"
+            return f"#{col} {x - 1:+.0%}#! {FX_LINE[hook]}"
+        own = {1: [f"A quoted good's boom moves [concept_spec_trust] #v x{CHARTER_QUOTE:g}#! when it ends, up from #v x{exchanges.QUOTE_TRUST:g}#!"],
+               2: [f"Each point of [concept_spec_bad_debts] takes #N {REST_BAD_BANKERS:g}#! from where [concept_spec_trust] rests, up from #v {REST_BAD:g}#!"] * bool(REST_ON),
+               4: [f"Each month of [concept_spec_leverage] above #v {REST_LEV_FROM:g}#! takes #N {REST_LEV_CURB:g}#! from where [concept_spec_trust] rests, up from #v {REST_LEV:g}#!"] * bool(REST_ON)}
+        return "\\n".join([one(h, x) for h, x in CHARTER_FX.get(n, {}).items()] + own.get(n, []))
+    full = [charter_lines(n) for n in CH]
+    short = full
+    only = {n: "#! and #v ".join(TITLE[k] for k in CHARTERS[n][1]) for n in CH}
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
-    for n in (1, 2, 3):
+    for n in CH:
         key = f"charter_{n}"
         switching = f"And({P}.Var('spec_exch_known').IsSet, Not({held(n)}))"
         losses = "".join(f"[AddLocalizationIf({P}.Var('spec_pu_{k}').IsSet, 'SPEC_CHARTER_LOSES_{k}')]"
-                         for k, _, charter in NAMES if charter and charter != n)
+                         for k in [CHARTERS[n][2]])
         out += (f' SPEC_EXCH_CARD_N_{n}: "{short[n - 1]}"\n'
                 f' SPEC_CHARTER_DESC_{n}: "{full[n - 1]}"\n'
-                f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n{full[n - 1]}\\nLets us choose #v {only[n]}#! as specialities'
+                f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n{full[n - 1]}\\n$SPEC_CHARTER_PATHS_{n}$'
                 f"[AddLocalizationIf({switching}, 'SPEC_CHARTER_CHANGE_{n}')]"
                 f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_{key}').IsValid(GuiScope.SetRoot({P}).End)), "
                 f"'SPEC_CHARTER_WHY_{n}')]\"\n"
@@ -2238,15 +2284,15 @@ def _names_loc(ui, known):
     trust = f"Divide_CFixedPoint({v('spec_centre_trust')}, {fx(CALM)})"
     out += (f' SPEC_CHARTER_TRUST_CHANGE: "Switching to this charter costs #N {-CHARTER_COST:.0%}#! [concept_spec_trust], '
             f'from #v [{trust}|%1]#! to #N [Multiply_CFixedPoint({trust}, {fx(1-CHARTER_COST)})|%1]#!."\n')
-    out += "".join(f' SPEC_CHARTER_LOSES_{k}: "\\nWe lose the #v {title}#! speciality."\n' for k, title, charter in NAMES if charter)
+    out += "".join(f' SPEC_CHARTER_LOSES_{k}: "\\nWe lose the #v {title}#! speciality."\n' for k, title, _ in NAMES if BARRED(k))
     out += (' SPEC_CHARTER_NONE: "No Charter"\n'
             ' SPEC_CHARTER_NONE_D: "Our [concept_spec_exchange] trades under no charter yet."\n'
             ' SPEC_CHARTER_PICK: "Change Charter"\n'
             ' SPEC_CHARTER_GRANT_ONE: "Grant a Charter"\n'
             ' SPEC_CHARTER_PICK_TT: "See the charters our [concept_spec_exchange] could trade under."\n'
             ' SPEC_CHARTER_POP_H: "Exchange Charters"\n'
-            ' SPEC_CHARTER_POP_INTRO: "A charter sets what our [concept_spec_exchange] is known for, and the specialities it may pursue. The first is granted free; changing it later costs [concept_spec_trust]."\n')
-    out += "".join(f' SPEC_CHARTER_PATHS_{n}: "Opens the #v {only[n]}#! specialities"\n' for n in (1, 2, 3))
+            ' SPEC_CHARTER_POP_INTRO: "A charter sets what our [concept_spec_exchange] is known for, the two specialities it can raise to level #v III#! and the one it bars. The first is granted free; changing it later costs [concept_spec_trust]."\n')
+    out += "".join(f' SPEC_CHARTER_PATHS_{n}: "#v {only[n]}#! can reach level #v III#!. #v {TITLE[CHARTERS[n][2]]}#! is barred."\n' for n in CH)
     assert COST_SCALE == [1, 1, 1.5, 2], "SPEC_PLACE_FRAME_TT words COST_SCALE"
     out += (' SPEC_PLACE_FRAME_TT_3: "We led this path last year. Its first effect counts #P four times#! over, its second applies, and its costs #N double#!."\n'
             ' SPEC_PLACE_FRAME_TT_2: "We came second on this path last year. Its first effect counts #P three times#! over, and its costs rise #N by half#!."\n'
@@ -2302,7 +2348,7 @@ def _names_loc(ui, known):
                 + (f" SPEC_PLV_{k}: \"#b [SelectLocalization({gt(v(f'spec_plv_{k}'), 2.5)}, 'SPEC_LV_3', "
                    f"SelectLocalization({gt(v(f'spec_plv_{k}'), 1.5)}, 'SPEC_LV_2', 'SPEC_LV_1'))]#!\"\n"
                    f' SPEC_PURSUE_UP_TT_{k}: "#header Raise {title}#!\\nIts effects, good and bad, grow with its level, to at most '
-                   f'level #v {"I" * LEVEL_TOP(ch)}#!. Raising it spends #v {renown.COST_LEVEL}#! Renown.'
+                   f'level #v II#!, or #v III#! as a signature of our charter. Raising it spends #v {renown.COST_LEVEL}#! Renown.'
                    f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"pursue_up_{k}", "BuildTooltip")}"\n' if LEVELS_ON else "") +
                 f' SPEC_PURSUE_LEFT_{k}: "\\n#N Locked for#! #v [{v(f"spec_pu_lock_{k}")}|0]#! #N more months#!"\n'
                 f' SPEC_PURSUE_LV_{k}: "{_pursue_lv(k)}"\n'
@@ -2328,8 +2374,9 @@ def _names_loc(ui, known):
         out += (' SPEC_LV_1: "I"\n SPEC_LV_2: "II"\n SPEC_LV_3: "III"\n'
                 f' SPEC_PLV_TT: "#header Level#!\\n$TOOLTIP_DELIMITER$\\nA speciality at level #v I#! has #v {LEVEL_STEP:.0%}#! of the '
                 f'effects listed, good and bad, at #v II#! all of them and at #v III#! #v {3 * LEVEL_STEP:.0%}#!. Each level adds '
-                f'#P +{LEVEL_SCORE:.0%}#! to our count on its path. A speciality only one charter allows can reach #v III#!, the others #v II#!."\n'
-                ' spec_pursue_top_tt_2: "It is below level #v II#!"\n spec_pursue_top_tt_3: "It is below level #v III#!"\n')
+                f'#P +{LEVEL_SCORE:.0%}#! to our count on its path. The two signature specialities of our charter can reach #v III#!, the others #v II#!."\n'
+                ' spec_pursue_top_tt: "It is below level #v II#!, or below #v III#! as a signature of our charter"\n'
+                ' spec_pursue_barred_tt: "Our charter does not bar it"\n')
     for ch in (1, 2, 3):
         out += f' spec_pursue_charter_tt_{ch}: "Our [concept_spec_exchange] is chartered as a #v {known[ch]}#!"\n'
     # value-first lines, as the calculator tooltips (2026-11-19: the sentences were too long)
@@ -3280,7 +3327,7 @@ spec_sgui_{k} = {{
 	}}
 }}
 """ for k, e in [x for x in (("pledge", "pledge_make"), ("pledge_leave", "pledge_withdraw")) if PLEDGE_ON]
-              + [(f"charter_{n}", f"charter_to_{n}") for n in (1, 2, 3) if NAMES_ON]
+              + [(f"charter_{n}", f"charter_to_{n}") for n in CH if NAMES_ON]
               + [(f"pursue_{k}", f"pursue_to_{k}") for k, *_ in NAMES if NAMES_ON]
               + [(f"pursue_stop_{k}", f"pursue_stop_{k}") for k, *_ in NAMES if NAMES_ON]
               + [(f"pursue_up_{k}", f"pursue_up_{k}") for k, *_ in NAMES if LEVELS_ON]
@@ -3971,7 +4018,8 @@ widget = {{
 
 # each charter's icon under gfx/interface/icons: Commodity Exchange our own once painted (icons charter_commodity)
 CARDS = [(1, icons.path("charter_commodity")[len(icons.V) + 1:-4]), (2, "invention_icons/banking"),
-         (3, "invention_icons/stock_exchanges")]
+         (3, "invention_icons/stock_exchanges"), (4, icons.path("charter_curb")[len(icons.V) + 1:-4]),
+         (5, icons.path("charter_freeport")[len(icons.V) + 1:-4])]
 
 
 def seat_block():
@@ -4461,9 +4509,9 @@ def _exch_loc(score, rank, centres):
            f"#instruction To reach International#!, we need a place among the #v {PLACES}#! {centres} or first place in our region, plus {stock}",
            f"#instruction To reach World Centre#!, we need a top #v {WORLD_PLACES}#! place among the {centres}, plus {bank}",
            f"#v World Centre#! is the top. We keep it while we hold a top #v {WORLD_PLACES}#! place"]
-    known = ["None yet", "Commodity Exchange", "Money Market", "Share Market"]  # not "Stock Exchange": that is a vanilla technology
+    known = ["None yet"] + [CHARTERS[n][0] for n in CH]  # not "Stock Exchange": that is a vanilla technology
     tc = "[GetBuildingType('building_trade_center').GetName]"
-    known_me = _pick(f"GetPlayer.MakeScope.Var('spec_exch_known').GetValueWithDefault({fx(0)})", "SPEC_EXCH_KNOWN", 3)
+    known_me = _pick(f"GetPlayer.MakeScope.Var('spec_exch_known').GetValueWithDefault({fx(0)})", "SPEC_EXCH_KNOWN", len(CH))
     sv = lambda name, f="0": f"#v [{P}.ScriptValue('{name}')|{f}]#!"
     # how far along each of the three is, in the Exchange row's tooltip
     earn = (f"Our Exchange becomes known for what the country builds, checked once a year\\n"
@@ -4511,7 +4559,7 @@ def _exch_loc(score, rank, centres):
     ui = (' SPEC_EXCH_TIER_OURS: " #grey (ours)#!"\n'
           + "".join(f' SPEC_EXCH_TIER_TT_{t}: "{tier_tt(t)}"\n'
                   + f" SPEC_EXCH_TIER_N_{t}: \"Exchanges #v [GetGlobalVariable('spec_exch_n_{t}').GetValue|0]#!\"\n" for t in range(4))
-          + "".join(f' SPEC_EXCH_CARD_H_{n}: "#b $SPEC_EXCH_KNOWN_{n}$#!"\n' for n in (1, 2, 3))
+          + "".join(f' SPEC_EXCH_CARD_H_{n}: "#b $SPEC_EXCH_KNOWN_{n}$#!"\n' for n in CH)
           + "".join(f' SPEC_EXCH_CARD_N_{n}: "{what}\\n{now} of #v {mark:g}#!"\n'
                     f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n{card_fx[n - 1]}\\n$TOOLTIP_DELIMITER$\\n'
                     f'Earned from {what}, {now} of #v {mark:g}#!"\n' for n, (what, now, mark) in enumerate(card_by, 1))
@@ -4546,7 +4594,7 @@ def _exch_loc(score, rank, centres):
           + trust_loc
           + ' SPEC_H_KNOWN: "Specialities"\n'
           ' SPEC_H_KNOWN_TT: "#header Known For#!\\n$SPEC_EXCH_CARD_NOTE$"\n'
-          f' SPEC_H_KNOWN_RIGHT: "#v {_pick(v("spec_exch_known"), "SPEC_EXCH_KNOWN", 3)}#!"\n'
+          f' SPEC_H_KNOWN_RIGHT: "#v {_pick(v("spec_exch_known"), "SPEC_EXCH_KNOWN", len(CH))}#!"\n'
           ' SPEC_EXCH_CARD_HELD: "#P Known for this#!"\n'
           ' SPEC_EXCH_CARD_NOTE: "An Exchange becomes known for what its country builds. Once a year, the one furthest past '
           'its mark gives the Exchange its name. Until one is reached, it keeps the name it has."\n')
@@ -4573,7 +4621,7 @@ def _exch_loc(score, rank, centres):
             f' SPEC_EXCH_PLACE: ", #v ##{rank}#!"\n'
             f' SPEC_EFFECT_EXCH_TT: "#header $SPEC_EFFECT_EXCH$ $SPEC_EFFECT_EXCH_VALUE$#!\\n'
             f'$TOOLTIP_DELIMITER$\\n[Concept(\'concept_spec_financial_centre\',\'$concept_spec_exchange$\')] Score #v {score}#!\\n[concept_spec_trust] #v $SPEC_EXCH_TRUST$#!\\n'
-            f"{'Exchange Charter' if NAMES_ON else 'Known for'} #v {_pick(v('spec_exch_known'), 'SPEC_EXCH_KNOWN', 3)}#!\\n{earn}$TOOLTIP_DELIMITER$\\n"
+            f"{'Exchange Charter' if NAMES_ON else 'Known for'} #v {_pick(v('spec_exch_known'), 'SPEC_EXCH_KNOWN', len(CH))}#!\\n{earn}$TOOLTIP_DELIMITER$\\n"
             f'Investor Reaction to rising prices {pct("spec_exch_hype")}\\n'
             f"[SelectLocalization({is_stand('GreaterThan', 1.5)}, 'SPEC_EXCH_FX_FLIGHT', 'SPEC_EXCH_FX_FLIGHT_GP')]"
             f"[AddLocalizationIf(And({is_stand('GreaterThan', 0.5)}, Not({P}.Var('spec_centre_rank').IsSet)), 'SPEC_EXCH_FX_PRESTIGE')]"
@@ -4728,14 +4776,14 @@ if __name__ == "__main__":
                         - sum(float(x) for x in re.findall(r"subtract = \{ value = ([\d.]+) ", s)))
             assert s.rindex("remove_variable = spec_issue_grain") > s.rindex("spec_centre_trust") and "spec_issue_cool" in s
         # the regex sums every branch: a quoted good adds QUOTE_TRUST - 1 more
-        extra = exchanges.QUOTE_TRUST - 1 if exchanges.QUOTE_ON else 0
+        extra = (CHARTER_QUOTE if NAMES_ON else exchanges.QUOTE_TRUST) - 1 if exchanges.QUOTE_ON else 0  # and a Merchants' Bourse the rest up to CHARTER_QUOTE
         assert got == {sev: d * (levers.ISSUE_TRUST + extra) for sev, d in TRUST_END.items()}, got
         if TRUST_END == {1: 2, 2: -6, 3: -18} and levers.ISSUE_TRUST == 2:
             assert got == ({1: 5, 2: -15, 3: -45} if extra == 0.5 else {1: 4, 2: -12, 3: -36} if not extra else got)
         assert f"value = var:spec_issue_w\n\t\t\tmultiply = {levers.ISSUE_SCORE - 1:g}" in values() and "spec_log_issue" in values() + LOG
     if EARN:
         # the yearly tally: one branch per name, a panic run unrescued restarts the sound years, and the tooltip shows all three
-        assert "spec_exchange." not in script + words and script.count("set_variable = { name = spec_exch_known value =") == 6 * bool(NAMES_ON) and script.count("spec_charter_to_1 = yes") >= 1
+        assert "spec_exchange." not in script + words and script.count("set_variable = { name = spec_exch_known value =") == (len(CH) + 3) * bool(NAMES_ON) and script.count("spec_charter_to_1 = yes") >= 1
         assert "spec_exch_sound value = 0" in PANIC_OVER and script.count("spec_log_ksnd add = 1") == 1 and "days = 365" in script
         assert all(f"\n{k} = {{" in values() for k in EARN_BY.values()) and "prosperity >= " in values()
         assert (NAMES_ON or all(f"ScriptValue('spec_log_{k}')" in words for k in ("ktc", "kco", "ksnd"))) and "SPEC_EXCH_KNOWN_ME" in words
@@ -4761,7 +4809,7 @@ if __name__ == "__main__":
         assert charter_pick({1: 4, 2: 3, 3: 3}, 1, y) == 1 and charter_pick({1: 2, 2: 0, 3: 0}, 1, {**y, 1: False}) == 2
         assert charter_pick({1: 0, 2: 0, 3: 0}, 0, {1: False, 2: False, 3: False}) == 0
         # charters 2 and 3, player and AI; the monthly Standing-fall passes and the player's at the fall itself
-        assert script.count("spec_pursue_stop_price = yes") == 2 * 3 + 3 + 1 + 1  # + its swap; the AI's charter balance now grants through spec_charter_to_<n>
+        assert script.count("spec_pursue_stop_price = yes") == 2 * 3 + 1 and script.count("spec_pursue_stop_lender = yes") == 2 * 3 + 1 + 2  # the drops, its swap; lender: barred by charter 1 (the grant, the yearly tally)
         assert f"multiply = {1 - CHARTER_COST:g} }}" in script and "spec_exch_known_new" not in script
         assert "has_technology_researched = stock_exchange" in rules[0] and script.count(SHARES) > 2  # International's gate and the AI's charters
         # a field's leader is cleared once nobody qualifies; the bar's tooltip says so
