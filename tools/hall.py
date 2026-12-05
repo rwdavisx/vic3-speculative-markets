@@ -1,7 +1,9 @@
 """The Hall (EXCHANGE_REPLAN 2.5): the Exchange's building, five levels. Each level above the first is a place on the
-Board (a quoted good) and raises where Trust rests. Raising it costs weeks of income, takes MONTHS, and needs Financial
-District levels in the seat and a Standing. Moving the seat drops it a level. Country variables: spec_hall (1 to 5),
-spec_hall_build (months left), spec_board_slots (the Board's places, read by exchanges.py).
+Board (a quoted good) and raises where Trust rests. Raising it costs weeks of income, takes MONTHS, and needs a Standing
+and, in the seat, a share of the Financial District levels of the world's largest (world(); owner 2026-12-05: districts
+grow on their own over the game and no one builds them, so a share of the largest, not a fixed count). Moving the seat
+drops it a level. Country variables: spec_hall (1 to 5), spec_hall_build (months left), spec_board_slots (the Board's
+places, read by exchanges.py). Global: spec_fd_top, spec_hall_fd_1..4 (the levels each raise calls for).
 Owner 2026-12-05: "Yes" to building the Hall next; the numbers are the replan's draft (5.1).
 An Exchange first seen without a Hall gets 1 + its Standing, so a save keeps its Board slots.
 The AI raises its Hall under the same rules and cost, once its savings cover it. ponytail: no toast when a Hall is
@@ -11,7 +13,9 @@ import tuning
 ON = tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_HALL_ON", 1)
 NAMES = ["Coffee House", "Exchange Hall", "Bourse", "Grand Bourse", "Palace of Commerce"]
 TOP = len(NAMES)
-NEED_FD = tuning.get("HALL_NEED_FD", (2, 5, 10, 20))        # Financial District levels in the seat, to raise from level 1, 2, 3, 4
+FD_SHARE = tuning.get("HALL_FD_SHARE", (0.1, 0.25, 0.5, 0.75))  # the seat's Financial Districts as a share of the world's largest, to raise from level 1, 2, 3, 4
+SHARE_WORDS = {0.1: "a tenth of", 0.25: "a quarter of", 0.5: "half", 0.75: "three quarters of"}
+NEED_FD = lambda i: f"[GetGlobalVariable('spec_hall_fd_{i}').GetValue|0]"  # the levels to raise from level i, for the loc
 NEED_STAND = tuning.get("HALL_NEED_STAND", (0, 1, 2, 3))    # the Standing each needs
 WEEKS = tuning.get("HALL_WEEKS", (8, 12, 16, 20))           # weeks of income each costs
 MONTHS = tuning.get("HALL_MONTHS", 12)
@@ -79,9 +83,10 @@ def triggers():
     by = "".join(f"""	{'trigger_if' if i == 0 else 'trigger_else_if'} = {{
 		limit = {{ spec_hall_lv = {i + 1} }}
 		custom_tooltip = {{
-			text = spec_hall_fd_{NEED_FD[i]}_tt
+			text = spec_hall_fd_{i + 1}_tt
 			exists = var:spec_exch_seat
-			var:spec_exch_seat = {{ spec_seat_fd >= {NEED_FD[i]} }}
+			has_global_variable = spec_hall_fd_{i + 1}
+			var:spec_exch_seat = {{ spec_seat_fd >= global_var:spec_hall_fd_{i + 1} }}
 		}}
 """ + (f"""		custom_tooltip = {{
 			text = spec_hall_stand_{NEED_STAND[i]}_tt
@@ -126,6 +131,20 @@ spec_hall_drop = {{
 }}
 
 """
+
+
+def world(t="\t"):
+    """In spec_rank_centres before the countries: the most Financial District levels in any state of the world, and
+    the levels each raise calls for in the seat, a share of those rounded up and never below 1."""
+    if not ON:
+        return ""
+    u = t + "\t"
+    return (f"{t}# the Hall (hall.py): the world's largest Financial District, and the share of it each Hall calls for\n"
+            f"{t}set_global_variable = {{ name = spec_fd_top value = 0 }}\n"
+            f"{t}ordered_state = {{\n{u}limit = {{ has_building = building_financial_district }}\n{u}order_by = spec_seat_fd\n"
+            f"{u}set_global_variable = {{ name = spec_fd_top value = spec_seat_fd }}\n{t}}}\n"
+            + "".join(f"{t}set_global_variable = {{ name = spec_hall_fd_{i} value = {{ value = global_var:spec_fd_top multiply = {s:g} ceiling = yes min = 1 }} }}\n"
+                      for i, s in enumerate(FD_SHARE, 1)))
 
 
 def month(t):
@@ -320,7 +339,8 @@ def loc():
     weeks = "[" + "".join(f"SelectLocalization(LessThan_CFixedPoint({lv}, '(CFixedPoint){i + 1.5:g}'), 'SPEC_HALL_W_{i}', " for i in range(TOP - 2)) \
             + f"'SPEC_HALL_W_{TOP - 2}'" + ")" * (TOP - 2) + "]"
     fd = "[GetBuildingType('building_financial_district').GetName]"
-    needs = lambda i: (f"#v {NEED_FD[i]}#! levels of {fd} in our seat"
+    share = lambda i: f"{SHARE_WORDS.get(FD_SHARE[i], f'{FD_SHARE[i] * 100:g} percent of')} the world's largest"
+    needs = lambda i: (f"#v {NEED_FD(i + 1)}#! levels of {fd} in our seat ({share(i)})"
                        + (f", #v {STAND_WORDS[NEED_STAND[i]]}#! Standing" if NEED_STAND[i] else "") + f" and #v {WEEKS[i]:g}#! weeks of our income")
     steps = "".join(f"\\n#v {NAMES[i + 1]}#! calls for {needs(i)}" for i in range(TOP - 1))
     goods = lambda n: f"#v {n}#! good{'s' * (n != 1)} quoted on our Board"
@@ -354,13 +374,15 @@ def loc():
             f" SPEC_HALL_RAISE_WHY: \"\\n$TOOLTIP_DELIMITER$\\n[GetScriptedGui('spec_sgui_hall_raise').IsValidTooltip(GuiScope.SetRoot({P}).End)]\"\n"
             ' spec_hall_idle_tt: "We are not already raising a Hall"\n'
             f' spec_hall_top_tt: "Our Hall is not yet a #v {NAMES[-1]}#!"\n'
-            + "".join(f' spec_hall_fd_{n}_tt: "Our seat has at least #v {n}#! levels of {fd}"\n' for n in sorted(set(NEED_FD)))
+            + "".join(f' spec_hall_fd_{i + 1}_tt: "Our seat has at least #v {NEED_FD(i + 1)}#! levels of {fd} ({share(i)})"\n' for i in range(TOP - 1))
             + "".join(f' spec_hall_stand_{s}_tt: "Our [concept_spec_exchange] holds #v {STAND_WORDS[s]}#! Standing or better"\n' for s in sorted(set(NEED_STAND)) if s))
 
 
 if __name__ == "__main__":
-    for s in (values(), triggers(), effects(), month("\t"), sgui(), track(70, 332), track(70, 332, False)):
+    for s in (values(), triggers(), effects(), world(), month("\t"), sgui(), track(70, 332), track(70, 332, False)):
         assert s.count("{") == s.count("}"), s
+    assert world().count("name = spec_hall_fd_") == TOP - 1 and triggers().count("global_var:spec_hall_fd_") == TOP - 1
+    assert "(half the world's largest)" in loc() and "spec_hall_fd_4_tt" in loc()
     assert triggers().count("trigger_else_if") == TOP - 2 and "spec_hall_stand_0_tt" not in triggers() + loc()
     assert values().count("multiply = ") == TOP + 1 and month("").count("value = spec_hall_lv add = 1") == 1
     assert loc().count("SPEC_HALL_N_") >= TOP and "[[" not in loc()

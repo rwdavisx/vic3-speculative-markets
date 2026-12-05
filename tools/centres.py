@@ -3096,7 +3096,7 @@ def effects():
                 + _record_trust(cut, "charter", "\t", "move") + ("\tspec_hall_drop = yes\n" if hall.ON else "") + _mc_move("\t") + _seat_mod("\t") + _seat_cands("\t") + exchanges.month("\t") + "}\n\n")
     return pre + renown.effects() + hall.effects() + founding.effects() + f"""# the Financial Centres (centres.py): once a month, for the whole world
 spec_rank_centres = {{
-{founding.migrate() if ON else ''}{_xs_world() if ON else ''}	every_country = {{
+{founding.migrate() if ON else ''}{_xs_world() if ON else ''}{hall.world()}	every_country = {{
 		if = {{
 			limit = {{ has_variable = spec_conf{founding.gate() if ON else ''} }}
 			if = {{
