@@ -63,13 +63,16 @@ def log_trust(effect, why, t):
 
 def record_trust(effect, cause, t, why=None):
     """effect, then the player's trust change it made added to spec_trust_<cause>_pending (centres._trust_review's
-    monthly breakdown). Here, not in centres, as this file imports nothing centres needs. why: the --log line's cause."""
+    monthly breakdown). Here, not in centres, as this file imports nothing centres needs. why: the --log line's cause.
+    The before value is a country variable, not a local: options call this, and a local written while an option's
+    tooltip is built stays in the open event on that machine only, a multiplayer desync (Workshop report 2026-12-05).
+    That pass skips set_variable, so it sets nothing here and the second if finds nothing to add."""
     tracking = "is_player = yes has_variable = spec_trust_review"
     pending = f"spec_trust_{cause}_pending"
-    return (f"{t}if = {{ limit = {{ {tracking} }} set_local_variable = {{ name = spec_before_trust value = var:spec_centre_trust }} }}\n"
+    return (f"{t}if = {{ limit = {{ {tracking} }} set_variable = {{ name = spec_before_trust value = var:spec_centre_trust }} }}\n"
             + log_trust(effect, why or cause, t)
-            + f"{t}if = {{ limit = {{ {tracking} }} change_variable = {{ name = {pending} "
-              f"add = {{ value = var:spec_centre_trust subtract = local_var:spec_before_trust }} }} }}\n")
+            + f"{t}if = {{ limit = {{ has_variable = spec_before_trust }} change_variable = {{ name = {pending} "
+              f"add = {{ value = var:spec_centre_trust subtract = var:spec_before_trust }} }} remove_variable = spec_before_trust }}\n")
 
 
 def _raw_gain(by, t):

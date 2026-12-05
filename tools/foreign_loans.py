@@ -389,7 +389,7 @@ def effects(log):
                  + record(centres._lose(centres.HALF, t2), "debts", t2) + "\t}\n") if centres.ON else ""
     bad = "" if not leverage.ON else f"""	if = {{
 		limit = {{ spec_lev_income > 1 }}
-		set_local_variable = {{
+		set_variable = {{  # not a local: an option's tooltip (spec_loans.3) would leave one in the open event, a multiplayer desync
 			name = spec_sd_debts
 			value = {{
 				value = root.var:spec_sd_lost
@@ -401,14 +401,15 @@ def effects(log):
 			}}
 		}}
 		if = {{
-			limit = {{ local_var:spec_sd_debts > spec_crunch_sv }}
+			limit = {{ has_variable = spec_sd_debts var:spec_sd_debts > spec_crunch_sv }}
 			remove_variable = spec_bailed
 			if = {{
 				limit = {{ NOT = {{ has_variable = spec_crunch }} }}
 				set_variable = {{ name = spec_crunch_bite value = 0 }}
 			}}
-			set_variable = {{ name = spec_crunch value = local_var:spec_sd_debts }}
+			set_variable = {{ name = spec_crunch value = var:spec_sd_debts }}
 		}}
+		remove_variable = spec_sd_debts
 	}}
 """
     loan_log = _log("SD_EVENT kind=loan date=[TimeKeeper.GetCurrentDate.GetString] borrower=[THIS.GetCountry.GetNameNoFormatting] "
@@ -884,7 +885,7 @@ JOURNAL = """je_spec_sd_foreign_loan = {
 """
 
 
-def _event(n, root, options):
+def _event(n, root, options, immediate=""):
     opts = "".join(f"""
 	option = {{
 		name = spec_loans.{n}.{key}
@@ -912,15 +913,22 @@ spec_loans.{n} = {{
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	duration = 3
-{opts}}}
+{immediate}{opts}}}
 """
 
 
+# root (the borrower) as the notes' {SRC}, saved by the event's immediate (SAVED)
 def _tell_lender(key, cond=""):
     return ("\t\tscope:spec_sd_lender = {\n\t\t\tif = {\n"
             f"\t\t\t\tlimit = {{ is_player = yes{cond} }}\n"
-            "\t\t\t\troot = { save_scope_as = spec_note_src }\n"
             f"\t\t\t\tpost_notification = {key}\n\t\t\t}}\n\t\t}}\n")
+
+
+# Building an option's tooltip runs its effect on the machine showing it, and a scope it saves stays in the open event
+# on that machine only: a multiplayer desync (Workshop report 2026-12-05). So the borrower's events save root in their
+# immediate, on every machine, and an option's own save of root (spec_sd_repudiate's, also used outside the event)
+# only writes what is already there.
+SAVED = "\timmediate = {\n\t\tsave_scope_as = spec_sd_borrower\n\t\tsave_scope_as = spec_note_src\n\t}\n"
 
 
 def events():
@@ -929,8 +937,7 @@ def events():
              "\t\t\ttrigger_event = { id = spec_loans.2 days = 0 popup = yes }\n\t\t}\n")
     refuse = "\t\tremove_variable = spec_sd_offer\n\t\tremove_variable = spec_sd_offer_week\n"
     # the lender may have spent, borrowed or gone to war while the offer sat open, and the borrower may have changed too
-    take = ("\t\tsave_scope_as = spec_sd_borrower\n"
-            "\t\tif = {\n\t\t\tlimit = {\n\t\t\t\tspec_sd_may_borrow = yes\n"
+    take = ("\t\tif = {\n\t\t\tlimit = {\n\t\t\t\tspec_sd_may_borrow = yes\n"
             "\t\t\t\tscope:spec_sd_lender = { spec_sd_can_lend = { BORROWER = root } }\n\t\t\t}\n"
             "\t\t\tspec_sd_make_loan = yes\n\t\t}\n"
             "\t\telse = {\n" + refuse.replace("\t\t", "\t\t\t") + "\t\t}\n")
@@ -938,10 +945,10 @@ def events():
             + _event(1, "The lender decides whether to make an offer. Root is the lender.", [("a", 80, offer), ("b", 20, "")])
             + _event(2, "The borrower accepts or refuses. Root is the borrower.",
                      [("a", 75, take + _tell_lender("spec_loan_taken", " root.var:spec_sd_lender ?= this")),
-                      ("b", 25, refuse + _tell_lender("spec_loan_declined"))])
+                      ("b", 25, refuse + _tell_lender("spec_loan_declined"))], SAVED)
             + _event(3, "After a default ends, the borrower chooses. Root is the borrower.",
                      [("a", 70, "\t\tcustom_tooltip = spec_loans_3a_tt\n\t\tspec_sd_keep_paying = yes\n"),
-                      ("b", 30, "\t\tcustom_tooltip = spec_loans_3b_tt\n\t\tspec_sd_repudiate = yes\n")]))
+                      ("b", 30, "\t\tcustom_tooltip = spec_loans_3b_tt\n\t\tspec_sd_repudiate = yes\n")], SAVED))
 
 
 def _action(key, icon, selectable, potential, possible, effect, accept):

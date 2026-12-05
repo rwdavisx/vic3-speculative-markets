@@ -688,8 +688,11 @@ def event(n, pics, icon, trigger, options, mid=True):
     """Events 2 to 7 come from the monthly pulse during the Depression, at most one per EVENT_GAP and each once
     in five years; 1 and 8 open and close it."""
     head = ("\tcooldown = { days = normal_modifier_time }\n\n" if mid else "")
-    imm = (f"\timmediate = {{\n\t\tset_variable = {{ name = spec_ld_event_cd value = yes days = {EVENT_GAP} }}\n\t}}\n\n"
-           if mid else "")
+    # spec_tie_src: root, as spec_every_tied saves it. An option's tooltip runs its effect on the machine showing it,
+    # and a scope saved there stays in the open event on that machine only, a multiplayer desync (Workshop report
+    # 2026-12-05). Saved here on every machine first, the option's own save only writes what is already there.
+    imm = (f"\timmediate = {{\n\t\tset_variable = {{ name = spec_ld_event_cd value = yes days = {EVENT_GAP} }}\n"
+           f"\t\tsave_scope_as = spec_tie_src\n\t}}\n\n" if mid else "")
     return f"""
 spec_depression.{n} = {{
 	type = country_event

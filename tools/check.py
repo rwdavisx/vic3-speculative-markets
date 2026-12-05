@@ -113,6 +113,51 @@ problems["numbers with 6+ decimals"] = [f"{p.relative_to(MOD)}: {m}" for p, t in
                                         for m in re.findall(r"[=<>] -?\d+\.\d{6,}\b", t)][:10]
 problems["comparisons with 5+ decimals"] = [f"{p.relative_to(MOD)}: {m}" for p, t in _script
                                             for m in re.findall(r"[<>]=? -?\d+\.\d{5,}\b", t)][:10]
+# Building an event option's tooltip runs its effect on the machine showing it, and a local variable or saved scope it
+# writes stays in the open event on that machine only: a multiplayer desync (Workshop report 2026-12-05). So no write
+# reachable from an option, through scripted effects, unless inside rivals' spec_rv_chosen guard, or a save_scope_as
+# of a name the event's immediate already saves (the same root on every machine)
+def _block(t, i):  # t[i] is "{": the index of its "}"
+    d = 0
+    for j in range(i, len(t)):
+        d += {"{": 1, "}": -1}.get(t[j], 0)
+        if d == 0:
+            return j
+    return len(t)
+def _tops(t):
+    out, i = {}, 0
+    while m := re.compile(r"^([\w.\-:]+)\s*=\s*\{", re.M).search(t, i):
+        j = _block(t, m.end() - 1)
+        out[m.group(1)], i = t[m.end():j], j + 1
+    return out
+_nocomment = lambda p: re.sub(r"#[^\n]*", "", p.read_text(encoding="utf-8-sig"))
+_fx = {k: v for p in (MOD / "common/scripted_effects").glob("*.txt") for k, v in _tops(_nocomment(p)).items()}
+_call = re.compile(r"\b(" + "|".join(map(re.escape, sorted(_fx, key=len, reverse=True))) + r")\s*=\s*(?:yes|\{)")
+_write = re.compile(r"\b(set_local_variable|change_local_variable|clamp_local_variable|remove_local_variable|save_scope_as|"
+                    r"save_scope_value_as|save_temporary_scope_as|save_temporary_scope_value_as)\s*=\s*(\{[^{}]*\}|\S+)")
+_guard = re.compile(r"\bif\s*=\s*\{\s*limit\s*=\s*\{\s*has_variable\s*=\s*spec_rv_chosen\s*\}")
+def _unguarded(t):
+    for m in reversed(list(_guard.finditer(t))):
+        i = t.index("{", m.start())
+        t = t[:i] + "{}" + t[_block(t, i) + 1:]
+    return t
+def _writes(t, seen):
+    out = [(w, v) for w, v in _write.findall(t)]
+    for n in _call.findall(_unguarded(t)) if _fx else []:
+        if n not in seen:
+            seen.add(n)
+            out += _writes(_unguarded(_fx[n]), seen)
+    return out
+opt_writes = []
+for p in (MOD / "events").glob("*.txt"):
+    for ev, body in _tops(_nocomment(p)).items():
+        pre = set(re.findall(r"(?<![.\w])save_scope_as\s*=\s*(\w+)", "".join(
+            body[m.end():_block(body, m.end() - 1)] for m in re.finditer(r"\bimmediate\s*=\s*\{", body))))
+        for m in re.finditer(r"\boption\s*=\s*\{", body):
+            opt_writes += [f"{ev}: {w} {v[:40]}" for w, v in _writes(_unguarded(body[m.end():_block(body, m.end() - 1)]), set())
+                           if not (w == "save_scope_as" and v in pre)]
+print("writes reachable from event options:", len(opt_writes))
+problems["local variables or saved scopes written from event options (multiplayer desync)"] = opt_writes[:10]
 versions = {"generate.py": re.search(r'^VERSION = "([^"]+)"', (ROOT / "tools/generate.py").read_text(encoding="utf-8"), re.M).group(1)}
 # ponytail: the 1.2 description dropped its "[b]x.y.z[/b]" line; compare it only when one is there
 _desc = re.search(r"^\[b\](\d+\.\d+\.\d+)\[/b\]", (ROOT / "workshop/description.bbcode").read_text(encoding="utf-8"), re.M)

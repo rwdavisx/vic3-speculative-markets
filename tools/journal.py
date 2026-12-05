@@ -114,14 +114,15 @@ TIGHT = "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tigh
 def conf_jump(driver, change, tabs=1):
     """Confidence moved at once by a one-off (a rescue, the mania event's cooling): the driver and this month's total
     take the change as it came out after the 0 to 100 limits, adding to any earlier jump this month rather than
-    replacing it, so the tab's rows still add up to the total."""
+    replacing it, so the tab's rows still add up to the total. The jump is worked out in place, before confidence moves:
+    options call this, and a local variable written while an option's tooltip is built stays in the open event on that
+    machine only, a multiplayer desync (Workshop report 2026-12-05)."""
     t = "\t" * tabs
-    return (f"{t}set_local_variable = {{ name = spec_jump_was value = var:spec_conf }}\n"
-            f"{t}set_variable = {{ name = spec_conf value = {{ value = var:spec_conf {change} }} }}\n"
-            f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = {driver} }} }}\n{t}\tset_variable = {{ name = {driver} value = 0 }}\n{t}}}\n"
-            f"{t}set_local_variable = {{ name = spec_jump value = {{ value = var:spec_conf subtract = local_var:spec_jump_was }} }}\n"
-            f"{t}change_variable = {{ name = {driver} add = local_var:spec_jump }}\n"
-            f"{t}change_variable = {{ name = spec_c_total add = local_var:spec_jump }}\n")
+    jump = f"{{ value = var:spec_conf {change} subtract = var:spec_conf }}"
+    return (f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = {driver} }} }}\n{t}\tset_variable = {{ name = {driver} value = 0 }}\n{t}}}\n"
+            f"{t}change_variable = {{ name = {driver} add = {jump} }}\n"
+            f"{t}change_variable = {{ name = spec_c_total add = {jump} }}\n"
+            f"{t}set_variable = {{ name = spec_conf value = {{ value = var:spec_conf {change} }} }}\n")
 
 
 def excess_calc(k):

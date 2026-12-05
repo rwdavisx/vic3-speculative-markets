@@ -2134,8 +2134,17 @@ def picture():
     return __import__("stories").pictures({"west": "europenorthamerica_capitalists_meeting", "mideast": "middleeast_upperclass_party"})
 
 
+def _chosen(effect, t):
+    """effect, run only when the option is taken. Building an option's tooltip runs its effect on the machine showing
+    it, and the local variables and saved scopes the actions write would stay in the open event on that machine only:
+    a multiplayer desync (Workshop report 2026-12-05). That pass skips set_variable, so it never finds the flag."""
+    return (f"{t}hidden_effect = {{ set_variable = {{ name = spec_rv_chosen value = 1 }} }}\n"
+            f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_rv_chosen }}\n{t}\t{effect}\n{t}}}\n"
+            f"{t}hidden_effect = {{ remove_variable = spec_rv_chosen }}\n")
+
+
 def events():
-    pick = lambda code, ok: f"var:spec_rv_hit ?= {code} var:spec_rv_hit_ok ?= {ok}"
+    pick =lambda code, ok: f"var:spec_rv_hit ?= {code} var:spec_rv_hit_ok ?= {ok}"
     descs = [(1, 1), (1, 0), (2, 1), (3, 1), (3, -1)]
     by = lambda part: "".join(f"\t\t\ttriggered_desc = {{\n\t\t\t\tdesc = spec_rival.1.{part}{c}{'n' if o < 0 else o}\n"
                               f"\t\t\t\ttrigger = {{ {pick(c, o)} }}\n\t\t\t}}\n" for c, o in descs)
@@ -2148,8 +2157,10 @@ def events():
                    f"\t\t\t\ttrigger = {{ {pick(c, o)} {cond} }}\n\t\t\t}}\n"
                    for c, o in descs for k, cond in (("big", big), ("small", small), ("even", "")))
     back = " ".join(f"AND = {{ var:spec_rv_hit = {i} spec_rv_pay_{a} = yes }}" for i, a in enumerate(ACTIONS, 1))
+    # an action's own tooltip shown here: the action runs only once chosen (_chosen)
     do = "".join(f"\t\tif = {{\n\t\t\tlimit = {{ var:spec_rv_hit = {i} }}\n\t\t\tcustom_tooltip = spec_rival.1.a_{i}\n"
-                 f"\t\t\tspec_rv_{a} = yes\n\t\t}}\n" for i, a in enumerate(ACTIONS, 1))
+                 f"\t\t\tcustom_tooltip = spec_rv_{a}_fx\n{_chosen(f'spec_rv_{a} = yes', chr(9) * 3)}\t\t}}\n"
+                 for i, a in enumerate(ACTIONS, 1))
     return f"""namespace = spec_rival
 
 # a rival has acted against us (rivals.py): answer in kind, shore up, or keep calm
@@ -2210,9 +2221,7 @@ spec_rival.1 = {{
 		name = spec_rival.1.b
 		trigger = {{ spec_can_rv_shore = yes }}
 		custom_tooltip = spec_rival.1.b_tt
-		hidden_effect = {{
-			spec_rv_shore = yes
-		}}
+{_chosen("spec_rv_shore = yes", chr(9) * 2)}
 		ai_chance = {{
 			base = 1
 		}}
@@ -2268,14 +2277,12 @@ spec_rival.1 = {{
 		default_option = yes
 		custom_tooltip = spec_rival.1.c_tt
 		hidden_effect = {{
-			if = {{
+			if = {{  # the gain in place, no local: one written here while the tooltip is built would desync multiplayer (_chosen)
+				limit = {{ has_variable = spec_centre_trust exists = scope:target scope:target = {{ has_variable = spec_exch_stand }} }}
+{_gain(f"{{ value = scope:target.var:spec_exch_stand multiply = {CALM_STAND:g} add = 1 multiply = {CALM_GAIN} }}", chr(9) * 4, "press_calm")}			}}
+			else_if = {{
 				limit = {{ has_variable = spec_centre_trust }}
-				set_local_variable = {{ name = spec_rv_calm value = 1 }}
-				if = {{
-					limit = {{ exists = scope:target scope:target = {{ has_variable = spec_exch_stand }} }}
-					set_local_variable = {{ name = spec_rv_calm value = {{ value = scope:target.var:spec_exch_stand multiply = {CALM_STAND:g} add = 1 }} }}
-				}}
-{_gain(f"{{ value = local_var:spec_rv_calm multiply = {CALM_GAIN} }}", chr(9) * 4, "press_calm")}			}}
+{_gain(CALM_GAIN, chr(9) * 4, "press_calm")}			}}
 		}}
 		ai_chance = {{
 			base = 1
