@@ -406,11 +406,23 @@ spec_sd_look_for_lender = {{
 			spec_sd_can_lend = {{ BORROWER = root }}
 			relations:root >= relations_threshold:neutral
 			OR = {{
-				is_player = yes
-				spec_sd_ai_will_lend = yes
+				# owner 2026-12-03 "i get spammed with loan events all at once": every borrower looks on the same
+				# half-yearly pulse, so a player is asked by one borrower a round (spec_sd_asked), AI lenders as before
+				AND = {{
+					is_player = yes
+					NOT = {{ has_variable = spec_sd_asked }}
+				}}
+				AND = {{
+					is_player = no
+					spec_sd_ai_will_lend = yes
+				}}
 			}}
 		}}
 		save_scope_as = spec_sd_lender
+		if = {{
+			limit = {{ is_player = yes }}
+			set_variable = {{ name = spec_sd_asked days = 30 }}
+		}}
 		root = {{
 			set_variable = {{ name = spec_sd_offer_pending days = 60 }}
 		}}
@@ -432,21 +444,30 @@ spec_sd_make_loan = {{
 	remove_variable = spec_sd_offer_week
 	remove_variable = spec_sd_offer_pending
 {loan_log}
-	scope:spec_sd_lender = {{
-		add_treasury = {{
-			value = scope:spec_sd_borrower.var:spec_sd_lender_cash
-			multiply = -1
+	# always true when a loan is made (we are scope:spec_sd_borrower and just set these); false when the game only
+	# describes this effect for a tooltip, where nothing above was set and the reads below found no value
+	if = {{
+		limit = {{
+			exists = scope:spec_sd_lender
+			exists = scope:spec_sd_borrower
+			scope:spec_sd_borrower = {{ has_variable = spec_sd_pool_cash }}
 		}}
-		add_investment_pool = {{
-			value = scope:spec_sd_borrower.var:spec_sd_pool_cash
-			multiply = -1
+		scope:spec_sd_lender = {{
+			add_treasury = {{
+				value = scope:spec_sd_borrower.var:spec_sd_lender_cash
+				multiply = -1
+			}}
+			add_investment_pool = {{
+				value = scope:spec_sd_borrower.var:spec_sd_pool_cash
+				multiply = -1
+			}}
+			set_variable = spec_sd_lends
+			if = {{
+				limit = {{ NOT = {{ has_variable = spec_sd_out }} }}
+				set_variable = {{ name = spec_sd_out value = 0 }}
+			}}
+			change_variable = {{ name = spec_sd_out add = scope:spec_sd_borrower.var:spec_sd_pool_cash }}
 		}}
-		set_variable = spec_sd_lends
-		if = {{
-			limit = {{ NOT = {{ has_variable = spec_sd_out }} }}
-			set_variable = {{ name = spec_sd_out value = 0 }}
-		}}
-		change_variable = {{ name = spec_sd_out add = scope:spec_sd_borrower.var:spec_sd_pool_cash }}
 	}}
 	add_treasury = var:spec_sd_lent
 

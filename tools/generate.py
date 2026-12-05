@@ -220,7 +220,7 @@ CREDIT_FROM = tuning.get("CREDIT_FROM", 55)            # credit flows above this
 # ponytail: credit was 0.05% of GDP a month, about 1% of the investment pool's income in a 1836-1842 run (runs/
 # 20261103_005410_credit_sev): flavour only. Now sized on the pool: at Mania (80) banks add about 15% of a month's
 # pool income, a long boom builds up about 5 months of it owed, and a panic recalls half of that at once
-VERSION = "1.4.3"
+VERSION = "1.5.0"
 CREDIT_SHARE = tuning.get("CREDIT_SHARE", 1.5)         # monthly credit at full confidence, as a share of a month's pool income
 CREDIT_FLOW_MAX = tuning.get("CREDIT_FLOW_MAX", 0.4)       # confidence's part of a month's credit is at most this share of a month's pool income
 CREDIT_CEILING = tuning.get("CREDIT_CEILING", 0.6)        # then times the lending rate (stance, laws, techs...), and never more than this share
@@ -1566,7 +1566,7 @@ spec_monthly = {{
 					}}
 				}}
 {charts.history_shift()}			}}
-{goods_panel.history(GOODS)}			if = {{
+			if = {{
 				limit = {{ spec_tab_shown = yes{NOT_LIGHT} }}
 {exposure.ui(GOODS, chr(9) * 4)}{charts.script(GOODS, chr(9) * 4)}			}}
 			# mania warning, once per boom
@@ -2733,7 +2733,18 @@ def information_panel_bar(k):
 				}
 			}
 		}
-		# the flag's pole and drape, then the rank badge, again over the Finance window, as vanilla's panels leave them
+""" + (f"""		# "Our Exchange", centred on the screen as vanilla's power bloc customization (exchanges.popup_type)
+		spec_exch_popup = {{
+			visible = "[And(GetVariableSystem.Exists('{market_tab.FIN}'), GetVariableSystem.Exists('{market_tab.DESIGN}'))]"
+		}}
+		# another Exchange, clicked in the Exchanges tab (exchanges.view_popup_type)
+		spec_exch_view_popup = {{
+			visible = "[And(GetVariableSystem.Exists('{market_tab.FIN}'), And(GetVariableSystem.Exists('spec_exch_viewing'), GetPlayer.MakeScope.Var('spec_exch_view').IsSet))]"
+		}}
+""" if centres.ON else "") + (f"""		spec_charter_popup = {{
+			visible = "[And(GetVariableSystem.Exists('{market_tab.FIN}'), GetVariableSystem.Exists('{centres.CHARTER_POP}'))]"
+		}}
+""" if centres.NAMES_ON else "") + """		# the flag's pole and drape, then the rank badge, again over the Finance window, as vanilla's panels leave them
 		# showing (flags.gui:353 fancy_flag, ingame_hud.gui:271); cut at the window's top so the 3D flag stays the top bar's
 		widget = {
 			position = { 0 78 }
@@ -2943,7 +2954,7 @@ def main(log=False):
     power_bloc.build(write)
     __import__("foreign_loans").build(write, k, log)  # Loans Between Powers
     english = (
-          loc() + journal.loc(k) + market_tab.loc(k) + hero.loc() + market_tab.item_loc(GOODS, k) + concepts.loc(k) + levers.loc() + stories.loc(k) + notify.loc(PANIC) + movements.loc() + vanilla_ties.loc(k) + companies.loc() + __import__("company_section").loc() + __import__("centres").loc() + market_visual.loc(k) + goods_panel.loc() + goods_panel.chart_loc([CRASH_BELOW, COOLING_HYPE, RISING_HYPE, EAGER_HYPE, PEAK_FOR_CRASH]) + depression.loc() + tech_ties.loc() + cycle.loc() + ig_stances.loc())
+          loc() + journal.loc(k) + market_tab.loc(k) + hero.loc() + market_tab.item_loc(GOODS, k) + concepts.loc(k) + levers.loc() + stories.loc(k) + notify.loc(PANIC) + movements.loc() + vanilla_ties.loc(k) + companies.loc() + __import__("company_section").loc() + __import__("centres").loc() + market_visual.loc(k) + goods_panel.loc() + depression.loc() + tech_ties.loc() + cycle.loc() + ig_stances.loc())
     english += power_bloc.loc()
     english += __import__("foreign_loans").loc()
     english += __import__("monetary").loc()
@@ -2979,10 +2990,15 @@ def main(log=False):
     write("gui/topbar.gui", topbar())
     write("gui/topfrontend.gui", alert_row())
     write("gui/journal_entry.gui", journal_entry_gui())
-    write("gui/goods_panel.gui", goods_panel.patch((GAME / "gui/goods_panel.gui").read_text(encoding="utf-8-sig"), [CRASH_BELOW, COOLING_HYPE, RISING_HYPE, EAGER_HYPE, PEAK_FOR_CRASH]))
+    write("gui/goods_panel.gui", goods_panel.patch((GAME / "gui/goods_panel.gui").read_text(encoding="utf-8-sig")))
     write("gui/spec_goods_panel.gui", goods_panel.block_type())
     write("gui/outliner_pinnable_types.gui", goods_panel.outliner((GAME / "gui/outliner_pinnable_types.gui").read_text(encoding="utf-8-sig")))
     write("gui/interest_group_panel.gui", ig_stances.panel_patch((GAME / "gui/interest_group_panel.gui").read_text(encoding="utf-8-sig")))
+    if centres.ON:  # D-011: the Exchanges on the speculation map, patched copies of two vanilla files
+        exch = __import__("exchanges")
+        write("gui/map_markers.gui", exch.map_markers((GAME / "gui/map_markers.gui").read_text(encoding="utf-8-sig")))
+        write("gfx/map/map_modes/map_modes.txt",
+              exch.map_modes((GAME / "gfx/map/map_modes/map_modes.txt").read_text(encoding="utf-8-sig")))
     if mod_sources.BPM:  # BPM's panel type loads first and wins over ours: the BPM patch ships it with the Goods section
         write("gui/BPM_interest_group_panel.gui", ig_stances.panel_patch((mod_sources.BPM / "gui/BPM_interest_group_panel.gui").read_text(encoding="utf-8-sig")))
     (MOD / tech_ties.VANILLA_FILE).unlink(missing_ok=True)  # was a copy of the vanilla file

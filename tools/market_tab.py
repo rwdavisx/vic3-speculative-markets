@@ -159,6 +159,18 @@ def header(key, right=None, right_tooltip=None, right_visible=None):
 """
 
 
+def vhead(key):
+    """vanilla's centred section header, as the power bloc overview's (power_bloc_panel.gui:1462); tooltip key_TT."""
+    return f"""default_header = {{
+	using = default_list_position
+	blockoverride "text" {{
+		text = "{key}"
+		tooltip = "{key}_TT"
+	}}
+}}
+"""
+
+
 # one spacing for every tab: a header's body starts GAP_TOP below it and ends GAP_END above the next header, and
 # separate components inside a body (cards, a chart and its key) stand GAP apart
 GAP_TOP, GAP_END, GAP = 6, 12, 6
@@ -1949,7 +1961,7 @@ JE_PANEL = "[InformationPanelBar.OpenJournalEntryPanel(JournalEntry.AccessSelf)]
 JE_CONTEXT = "datacontext = \"[GetPlayer.MakeScope.Var('spec_je').GetJournalEntry]\""  # on the widget whose onclick has JE_PANEL
 # only then: an empty panel, opened before the entry first saved itself, checked its triggers on no country every
 # frame (error.log, 2026-11-16)
-DESIGN = "spec_exch_design"  # exchanges.DESIGN: the window shows the Exchange designer instead of its tabs
+DESIGN = "spec_exch_design"  # exchanges.DESIGN: the "Our Exchange" popup is open (exchanges.popup_type)
 JE_OK = "GetPlayer.MakeScope.Var('spec_je').GetJournalEntry.IsValid"
 JE_PANEL_OPEN = "InformationPanelBar.IsPanelOpen('journal_entry')"
 JOURNAL_MAP = f"GetVariableSystem.HasValue('{FIN}', 'journal_map')"
@@ -1992,9 +2004,10 @@ def tabs(k):
 """
     out = []
     if exch.ON:
-        # the overview here; name, emblem, seat, charter and specialities on the designer page (exchanges.designer)
-        out.append(("exchange", block(header("SPEC_H_EXCH", "SPEC_CENTRE_STAND", "SPEC_EFFECT_EXCH_TT"), __import__("exchanges").hero(exch.W) + exch.standing_block())
-                       + __import__("company_section").section()))
+        # D-009: the Overview first (banner, Trust, charter, specialities, seat, a row per tab), as vanilla's power bloc
+        # overview; the Trading Floor keeps the Board, the Paths to Renown and the companies
+        xs = __import__("exchanges")
+        out += [("overview", xs.overview(exch.W)), ("exchange", xs.floor(exch.W) + __import__("company_section").section())]
     return out + [
         ("booms", block(header("SPEC_H_MOOD"), card) + __import__("hero").section() + block(header("SPEC_H_GOODS", "SPEC_LEVERS_RIGHT", "SPEC_LEVERS_TT"), goods_board(k))),
         # every tab the same way: large headers for its sections, folding ones only inside a section
@@ -2038,34 +2051,30 @@ blockoverride "{n}_button_selected" {{
     bodies = "".join(f"""flowcontainer = {{
 	direction = vertical
 	parentanchor = hcenter
-	visible = "[And({ACTIVE}, And({on(i)}, Not(GetVariableSystem.Exists('{DESIGN}'))))]"
+	visible = "[And({ACTIVE}, {on(i)})]"
 
 {ind(body, 1)}}}
 """ for i, (_, body) in enumerate(ts))
-    design = (f"flowcontainer = {{\n\tdirection = vertical\n\tparentanchor = hcenter\n\tvisible = \"[GetVariableSystem.Exists('{DESIGN}')]\"\n\n"
-              + ind(__import__("exchanges").designer(W), 1) + "}\n") if __import__("centres").ON else ""
     return f"""types spec_market_types {{
 {ind(interest_list.overlay_types(), 1)}
 {ind(navigation_guard(), 1)}
-	type spec_finance_window = default_block_window {{
+{ind(__import__("exchanges").popup_type(), 1) if __import__("centres").ON else ""}
+{ind(__import__("exchanges").view_popup_type(), 1) if __import__("centres").ON else ""}
+{ind(__import__("centres").charter_popup_type(), 1) if __import__("centres").NAMES_ON else ""}
+	type spec_finance_window = {"default_block_window_two_lines" if __import__("centres").ON else "default_block_window"} {{
 		visible = "[GetVariableSystem.Exists('{FIN}')]"
 		datacontext = "[GetPlayer]"
 
 		blockoverride "window_header_name" {{
 			text = "SPEC_FIN_HEAD"
 		}}
+		blockoverride "window_header_name_line_two" {{
+			text = "SPEC_FIN_HEAD2"
+		}}
 		blockoverride "entire_back_button" {{
 			back_button_large = {{
-				visible = "[Not(GetVariableSystem.Exists('{DESIGN}'))]"
 				position = {{ 8 30 }}
 				onclick = "{CLOSE}"
-				input_action = "back"
-			}}
-			back_button_large = {{
-				visible = "[GetVariableSystem.Exists('{DESIGN}')]"
-				position = {{ 8 30 }}
-				onclick = "[GetVariableSystem.Clear('{DESIGN}')]"
-				onclick = "[GetVariableSystem.Clear('{PICK}')]"
 				input_action = "back"
 			}}
 		}}
@@ -2074,7 +2083,6 @@ blockoverride "{n}_button_selected" {{
 		}}
 		blockoverride "fixed_top" {{
 			tab_buttons = {{
-				visible = "[Not(GetVariableSystem.Exists('{DESIGN}'))]"
 {ind(buttons, 4)}			}}
 		}}
 		blockoverride "scrollarea_content" {{
@@ -2086,7 +2094,7 @@ blockoverride "{n}_button_selected" {{
 				ignoreinvisible = yes
 
 {ind(off_notice(), 4)}
-{ind(bodies, 4)}{ind(design, 4)}			}}
+{ind(bodies, 4)}			}}
 		}}
 	}}
 }}
@@ -2586,7 +2594,7 @@ def loc(k):
  SPEC_FINANCE_BUTTON_TT: "#header $SPEC_FINANCE$#!\\nBooms and panics, the banks{', our [concept_spec_exchange] and the world rankings' if exch.ON else ''}"
  SPEC_FINANCE_BTN: "Finance"
  SPEC_FIN_TAB_EXCHANGE: "Trading Floor"
- SPEC_FIN_TAB_EXCHANGE_TT: "Our [concept_spec_exchange], with its Standing, its Exchange Charter and its specialities"
+ SPEC_FIN_TAB_EXCHANGE_TT: "Our Board of quoted goods, the Paths to Renown and our companies"
  SPEC_FIN_TAB_BOOMS: "Speculation"
  SPEC_FIN_TAB_BOOMS_TT: "[concept_spec_market_confidence] and [concept_spec_investor_interest] in each good"
  SPEC_FIN_TAB_BANKING: "Banking"

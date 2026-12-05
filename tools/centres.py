@@ -16,6 +16,7 @@ more capital flight received. var:spec_exch_known is what it is known for (1 Com
 3 Stock Exchange), chosen in spec_exchange.1 each time it reaches a Standing above var:spec_exch_best."""
 import companies
 import exchanges
+import founding
 import cycle
 import icons
 import leverage
@@ -1231,6 +1232,127 @@ def name_icons():
             + "\t\t\t}\n\t\t}\n")
 
 
+CHARTER_POP = "spec_charter_pick"  # GetVariableSystem: the charter popup is open (charter_popup_type)
+
+
+def charter_popup_type():
+    """The charters to choose from, as vanilla's power bloc identity selection: a tall card each, the round framed
+    picture, the name, what it does and the specialities it opens, its button (the cost and reasons in its tooltip)."""
+    held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
+    cw, ch = 240, 400
+    card = lambda n, tex: f"""widget = {{
+	size = {{ {cw} {ch} }}
+	tooltip = "SPEC_EXCH_CARD_TT_{n}"
+	using = entry_bg_fancy
+	background = {{
+		using = fade_top_entry_header_colored
+		color = "[GetPlayer.GetMapColor]"
+		alpha = 0.3
+	}}
+	icon = {{
+		visible = "[{held(n)}]"
+		size = {{ 100% 100% }}
+		using = highlighted_square_selection
+	}}
+	icon = {{
+		size = {{ 150 150 }}
+		position = {{ 0 18 }}
+		parentanchor = top|hcenter
+		texture = "gfx/interface/backgrounds/round_frame_dec.dds"
+		icon = {{
+			size = {{ 70% 70% }}
+			parentanchor = center
+			texture = "gfx/interface/icons/{tex}.dds"
+		}}
+	}}
+	flowcontainer = {{
+		position = {{ 0 178 }}
+		parentanchor = top|hcenter
+		direction = vertical
+		spacing = 8
+		textbox = {{
+			parentanchor = hcenter
+			size = {{ {cw - 20} 30 }}
+			align = center|nobaseline
+			elide = right
+			using = fontsize_large
+			default_format = "#header"
+			text = "SPEC_EXCH_CARD_H_{n}"
+		}}
+		icon = {{
+			parentanchor = hcenter
+			size = {{ {cw - 40} 3 }}
+			texture = "gfx/interface/dividers/divider_clean.dds"
+			alpha = 0.7
+		}}
+		textbox = {{
+			parentanchor = hcenter
+			size = {{ {cw - 24} 50 }}
+			align = center|nobaseline
+			multiline = yes
+			text = "SPEC_CHARTER_DESC_{n}"
+		}}
+		textbox = {{
+			parentanchor = hcenter
+			size = {{ {cw - 24} 60 }}
+			align = center|nobaseline
+			multiline = yes
+			using = fontsize_small
+			text = "SPEC_CHARTER_PATHS_{n}"
+		}}
+	}}
+	button = {{
+		position = {{ 0 -16 }}
+		size = {{ {cw - 40} 38 }}
+		parentanchor = bottom|hcenter
+		using = default_button
+		align = center|nobaseline
+		enabled = "{sg(f'charter_{n}', 'IsValid')}"
+		onclick = "{sg(f'charter_{n}', 'Execute')}"
+		onclick = "[GetVariableSystem.Clear('{CHARTER_POP}')]"
+		text = "SPEC_CHARTER_BTN_{n}"
+		tooltip = "SPEC_EXCH_CARD_TT_{n}"
+	}}
+}}
+"""
+    return f"""type spec_charter_popup = default_popup {{
+	datacontext = "[GetPlayer]"
+	blockoverride "window_header_name" {{
+		text = "SPEC_CHARTER_POP_H"
+	}}
+	blockoverride "header_close_button_visibility" {{
+		visible = yes
+	}}
+	blockoverride "header_close_button" {{
+		visible = yes
+		onclick = "[GetVariableSystem.Clear('{CHARTER_POP}')]"
+	}}
+	blockoverride "content" {{
+		flowcontainer = {{
+			direction = vertical
+			resizeparent = yes
+			margin_top = 90
+			margin_bottom = 30
+			margin_left = 24
+			margin_right = 24
+			spacing = 16
+			textbox = {{
+				parentanchor = hcenter
+				size = {{ {3 * cw + 24} 50 }}
+				align = center|nobaseline
+				multiline = yes
+				text = "SPEC_CHARTER_POP_INTRO"
+			}}
+			flowcontainer = {{
+				parentanchor = hcenter
+				spacing = 12
+{ind("".join(card(n, tex) for n, tex in CARDS), 4)}			}}
+		}}
+	}}
+}}
+"""
+
+
 def _charter_block():
     """Exchange tab: the three charters, the held one selected, each with its button."""
     cw = (W - 20) // 3
@@ -1417,6 +1539,212 @@ def names_block():
 """
 
 
+GEN = "gfx/interface/buttons/button_icons/"
+
+
+def charter_card():
+    """Exchange tab: the charter held, as vanilla's Central Identity Pillar (power_bloc_panel.gui:1470): the charter's
+    picture in the decorated round frame, its name and what it means beside. The three charter cards stay below it,
+    shown while none is held or the player opens them."""
+    held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
+    none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
+    tw = W - 150
+    face = lambda vis, name, desc, btn="SPEC_CHARTER_PICK": f"""	flowcontainer = {{
+		visible = "[{vis}]"
+		position = {{ 135 0 }}
+		parentanchor = vcenter
+		direction = vertical
+		margin = {{ 0 10 }}
+		spacing = 5
+		textbox = {{
+			text = "{name}"
+			default_format = "#header"
+			align = nobaseline
+			using = fontsize_xl
+			autoresize = yes
+			max_width = {tw}
+			elide = right
+			fontsize_min = 14
+		}}
+		textbox = {{
+			text = "{desc}"
+			align = nobaseline
+			autoresize = yes
+			multiline = yes
+			max_width = {tw}
+			fontsize_min = 14
+		}}
+		button = {{
+			size = {{ 170 30 }}
+			using = default_button
+			align = center|nobaseline
+			text = "{btn}"
+			tooltip = "SPEC_CHARTER_PICK_TT"
+			onclick = "[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
+		}}
+	}}
+"""
+    pics = "".join(f"""		icon = {{
+			visible = "[{held(n)}]"
+			size = {{ 70% 70% }}
+			parentanchor = center
+			texture = "gfx/interface/icons/{tex}.dds"
+			tooltip = "SPEC_EXCH_CARD_TT_{n}"
+		}}
+""" for n, tex in CARDS)
+    return f"""container = {{
+	parentanchor = hcenter
+	minimumsize = {{ {W} 130 }}
+	using = entry_bg_fancy
+	icon = {{
+		size = {{ 120 120 }}
+		position = {{ 10 5 }}
+		texture = "gfx/interface/backgrounds/round_frame_dec.dds"
+{pics}		icon = {{
+			visible = "[{none}]"
+			size = {{ 50% 50% }}
+			parentanchor = center
+			alpha = 0.5
+			texture = "{GEN}plus.dds"
+		}}
+	}}
+{"".join(face(held(n), f"SPEC_EXCH_CARD_H_{n}", f"SPEC_CHARTER_DESC_{n}") for n, _ in CARDS)}{face(none, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D", "SPEC_CHARTER_GRANT_ONE")}}}
+"""
+
+
+def names_ring():
+    """Overview, Specialities: the four slots in a row in the order they are held, each under the Standing that opens
+    it, as vanilla's principles (power_bloc_panel.gui:1520) with the icon over the name. The slot states are
+    names_block's: held (order arrows, drop), open next (pick), open later, locked."""
+    cw, ch = 128, 112
+    n_held = v("spec_pursue_n")
+    slots = f"{P}.ScriptValue('spec_pursue_slots')"
+    plain = "gfx/interface/backgrounds/round_button_bg.dds"
+    def card(vis, tt, inner, name, extra="", click="", dim=False, frames=None):
+        frames = frames or [("", plain, "")]
+        fr = "".join(f"""		icon = {{
+{chr(9) * 3 + 'visible = "[' + fv + ']"' + chr(10) if fv else ""}			size = {{ 100% 100% }}
+			texture = "{tex}"
+{chr(9) * 3 + 'tooltip = "' + ftt + '"' + chr(10) if ftt else ""}		}}
+""" for fv, tex, ftt in frames)
+        return f"""widget = {{
+	visible = "[{vis}]"
+	size = {{ {cw} {ch} }}
+	tooltip = "{tt}"
+{chr(9) + "alpha = 0.7" + chr(10) if dim else ""}	button = {{
+		using = default_button
+		size = {{ 100% 100% }}
+{click}	}}
+	widget = {{
+		size = {{ 56 56 }}
+		position = {{ 0 8 }}
+		parentanchor = top|hcenter
+{fr}		icon = {{
+			size = {{ 62% 62% }}
+			parentanchor = center
+			texture = "{inner}"
+		}}
+	}}
+	textbox = {{
+		position = {{ 0 -6 }}
+		size = {{ {cw - 12} 40 }}
+		parentanchor = bottom|hcenter
+		multiline = yes
+		fontsize = 14
+		fontsize_min = 11
+		elide = right
+		align = center|nobaseline
+		text = "{name}"
+	}}
+{extra}}}
+"""
+    ctl = lambda kind, sgk, tt, pos, anchor, k: f"""	{kind} = {{
+		visible = "[GetVariableSystem.HasValue('spec_slot_hover', '{k}')]"
+		position = {{ {pos} }}
+		parentanchor = {anchor}
+		size = {{ 20 20 }}
+		enabled = "{sg(sgk, 'IsValid')}"
+		onclick = "{sg(sgk, 'Execute')}"
+		tooltip = "{tt}"
+	}}
+"""
+    held_extra = lambda k: (f"\tonmousehierarchyenter = \"[GetVariableSystem.Set('spec_slot_hover', '{k}')]\"\n"
+                            "\tonmousehierarchyleave = \"[GetVariableSystem.Clear('spec_slot_hover')]\"\n"
+                            + ctl("close_button", f"pursue_stop_{k}", f"SPEC_PURSUE_STOP_TT_{k}", "-3 3", "right", k)
+                            + ctl("button_icon_move_left", f"pursue_left_{k}", f"SPEC_PURSUE_LEFT_TT_{k}", "3 30", "left", k)
+                            + ctl("button_icon_move_right", f"pursue_right_{k}", f"SPEC_PURSUE_RIGHT_TT_{k}", "-3 30", "right", k))
+    # D-008: a held speciality's frame is our place on its path last year (var:spec_lead_<k>), as its effects step
+    # by place (PURSUE_FX x1..x4): plain, then vanilla's principle tiers 1-3 for third, second, first
+    rank = lambda k, r: f"EqualTo_CFixedPoint({v(f'spec_lead_{k}')}, {fx(r)})"
+    place = lambda k: ([(rank(k, r), f"gfx/interface/icons/principles_icons/principle_tier_{4 - r}.dds", f"SPEC_PLACE_FRAME_TT_{4 - r}")
+                        for r in (1, 2, 3)]
+                       + [(f"Not(Or({rank(k, 1)}, Or({rank(k, 2)}, {rank(k, 3)})))", plain, "SPEC_PLACE_FRAME_TT_0")])
+    lit = "\ticon = {\n\t\tvisible = \"[GetVariableSystem.Exists('spec_pick_slot')]\"\n\t\tsize = { 100% 100% }\n\t\tusing = highlighted_square_selection\n\t}\n"
+    at = lambda i: fx(i - 0.5)
+    def slot(i):
+        out = "".join(card(f"EqualTo_CFixedPoint({v(f'spec_pu_{k}')}, {fx(i)})", f"SPEC_NAME_TT_{k}", ICON(k),
+                           f"SPEC_NAME_H_{k}", held_extra(k), frames=place(k)) for k, *_ in NAMES)
+        room = f"GreaterThan_CFixedPoint({slots}, {at(i)})"
+        out += card(f"And({room}, EqualTo_CFixedPoint({n_held}, {fx(i - 1)}))", "SPEC_SLOT_OPEN_TT", GEN + "plus.dds",
+                    "SPEC_SLOT_OPEN", lit, "\t\tonclick = \"[GetVariableSystem.Toggle('spec_pick_slot')]\"\n"
+                    # D-009: the Paths to Renown are on the Trading Floor tab
+                    "\t\tonclick = \"[GetVariableSystem.Set('spec_finance_tab', 'exchange')]\"\n")
+        if i > 1:
+            out += card(f"And({room}, LessThan_CFixedPoint({n_held}, {at(i - 1)}))", "SPEC_SLOT_LATER_TT", GEN + "plus.dds",
+                        "SPEC_SLOT_OPEN", dim=True)
+            out += card(f"And(LessThan_CFixedPoint({slots}, {at(i)}), LessThan_CFixedPoint({n_held}, {at(i)}))",
+                        f"SPEC_SLOT_LOCK_TT_{i - 1}", GEN + "lock.dds", f"SPEC_SLOT_LOCK_{i - 1}", dim=True)
+        return f"widget = {{\n\tsize = {{ {cw} {ch} }}\n{ind(out, 1)}}}\n"
+    # owner 2026-12-02: "the order of specialties matters.. if you lose exchange rank.. then you can lose your last
+    # added specialty": the slots in a row in their order, each under the Standing that opens it (as the Score's bar
+    # above), the last held marked as the one a fall takes first
+    def column(i):
+        lost = f"And(EqualTo_CFixedPoint({n_held}, {fx(i)}), {gt(n_held, 1.5)})" if i > 1 else ""
+        tag = (f"""	textbox = {{
+		visible = "[{lost}]"
+		parentanchor = hcenter
+		autoresize = yes
+		align = nobaseline
+		using = fontsize_small
+		text = "SPEC_SLOT_LOST_FIRST"
+		tooltip = "SPEC_SLOT_LOST_FIRST_TT_{i}"
+	}}
+""" if lost else "")
+        head_tt = "SPEC_SLOT_HEAD_TT_1" if i == 1 else f"SPEC_SLOT_LOCK_TT_{i - 1}"
+        return f"""flowcontainer = {{
+	direction = vertical
+	spacing = 4
+	widget = {{
+		size = {{ {cw} 20 }}
+		tooltip = "{head_tt}"
+		textbox = {{
+			parentanchor = center
+			autoresize = yes
+			align = nobaseline
+			text = "SPEC_SLOT_HEAD_{i}"
+		}}
+	}}
+{ind(slot(i), 1)}{tag}}}
+"""
+    return f"""flowcontainer = {{
+	direction = vertical
+	parentanchor = hcenter
+	spacing = 6
+	flowcontainer = {{
+		spacing = 8
+		parentanchor = hcenter
+{ind("".join(column(i) for i in range(1, 5)), 2)}	}}
+	textbox = {{
+		parentanchor = hcenter
+		autoresize = yes
+		align = nobaseline
+		using = fontsize_small
+		text = "SPEC_SLOT_ORDER_HINT"
+	}}
+}}
+"""
+
+
 def contest_block():
     """Exchange tab, Paths to Renown: a row a path with its icon, our tally beside its name, last year's three
     leaders under 1st, 2nd and 3rd, and what it gives. The paths any Exchange can follow come first, the charters'
@@ -1425,10 +1753,13 @@ def contest_block():
     order = [x for x in NAMES if not x[2]] + [x for x in NAMES if x[2]]
     rh = 66  # beta.12: name, then the bar across the column, then our tally under it, so nothing is squeezed
     # the columns; beta.12: name and flags narrowed so Effects (short lines, FX_COLUMN) fits without wrapping
-    NX, NW, FX0, GX, FS = 68, 186, 256, 368, 36  # FS: a flag's column, with room between the flags
+    # 2026-12-02 polish: no Effects column (the row's tooltip lists them all); the race bar takes its room
+    FS = 36  # a flag's column, with room between the flags
+    NX = 68
+    FX0 = W - 3 * FS - 12
+    NW = FX0 - NX - 12
     BAR_Y, BAR_H = 30, 12  # the bar's track, under the name
     BW = NW - 14  # the bar: the name column's width; our figure and its word sit under it
-    GW = W - GX - 8
 
     def flag(k, pos):
         g = f"GetGlobalVariable('spec_w_{k}{pos}')"
@@ -1636,19 +1967,11 @@ def contest_block():
 			text = "SPEC_NAME_TALLY_{k}"
 		}}
 	}}
-{ind(flag(k, 1) + flag(k, 2) + flag(k, 3), 1)}	textbox = {{
-		position = {{ {GX} 0 }}
-		size = {{ {GW} {rh} }}
-		multiline = yes
-		align = left|nobaseline
-		using = fontsize_small
-		text = "SPEC_NAME_STATUS_{k}"
-	}}
-{ind(pick, 1)}}}
+{ind(flag(k, 1) + flag(k, 2) + flag(k, 3), 1)}{ind(pick, 1)}}}
 """
     # the column heads as every other table's in the window (market_tab.heads); the places' cells are as narrow as
     # their flags, so their words sit without the usual margin
-    cols = heads([(0, FX0 - 2, "SPEC_CONTEST_COL_NAME", "left", False), (GX - 2, W - GX + 2, "SPEC_CONTEST_COL_GIVES", "left", False)]
+    cols = heads([(0, FX0 - 2, "SPEC_CONTEST_COL_NAME", "left", False)]
                  + [(FX0 - 2 + (p - 1) * FS, FS, f"SPEC_CONTEST_PLACE_{p}", "center", False) for p in (1, 2, 3)])
     cols = __import__("re").sub(r"\t*margin = \{ 10 0 \}\n(\t*align = center)", r"\1", cols)
     return f"""{cols}flowcontainer = {{
@@ -1790,6 +2113,7 @@ def _names_loc(ui, known):
         losses = "".join(f"[AddLocalizationIf({P}.Var('spec_pu_{k}').IsSet, 'SPEC_CHARTER_LOSES_{k}')]"
                          for k, _, charter in NAMES if charter and charter != n)
         out += (f' SPEC_EXCH_CARD_N_{n}: "{short[n - 1]}"\n'
+                f' SPEC_CHARTER_DESC_{n}: "{full[n - 1]}"\n'
                 f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n{full[n - 1]}\\nLets us choose #v {only[n]}#! as specialities'
                 f"[AddLocalizationIf({switching}, 'SPEC_CHARTER_CHANGE_{n}')]"
                 f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_{key}').IsValid(GuiScope.SetRoot({P}).End)), "
@@ -1803,6 +2127,19 @@ def _names_loc(ui, known):
     out += (f' SPEC_CHARTER_TRUST_CHANGE: "Switching to this charter costs #N {-CHARTER_COST:.0%}#! [concept_spec_trust], '
             f'from #v [{trust}|%1]#! to #N [Multiply_CFixedPoint({trust}, {fx(1-CHARTER_COST)})|%1]#!."\n')
     out += "".join(f' SPEC_CHARTER_LOSES_{k}: "\\nWe lose the #v {title}#! speciality."\n' for k, title, charter in NAMES if charter)
+    out += (' SPEC_CHARTER_NONE: "No Charter"\n'
+            ' SPEC_CHARTER_NONE_D: "Our [concept_spec_exchange] trades under no charter yet."\n'
+            ' SPEC_CHARTER_PICK: "Change Charter"\n'
+            ' SPEC_CHARTER_GRANT_ONE: "Grant a Charter"\n'
+            ' SPEC_CHARTER_PICK_TT: "See the charters our [concept_spec_exchange] could trade under."\n'
+            ' SPEC_CHARTER_POP_H: "Exchange Charters"\n'
+            ' SPEC_CHARTER_POP_INTRO: "A charter sets what our [concept_spec_exchange] is known for, and the specialities it may pursue. The first is granted free; changing it later costs [concept_spec_trust]."\n')
+    out += "".join(f' SPEC_CHARTER_PATHS_{n}: "Opens the #v {only[n]}#! specialities"\n' for n in (1, 2, 3))
+    assert COST_SCALE == [1, 1, 1.5, 2], "SPEC_PLACE_FRAME_TT words COST_SCALE"
+    out += (' SPEC_PLACE_FRAME_TT_3: "We led this path last year. Its first effect counts #P four times#! over, its second applies, and its costs #N double#!."\n'
+            ' SPEC_PLACE_FRAME_TT_2: "We came second on this path last year. Its first effect counts #P three times#! over, and its costs rise #N by half#!."\n'
+            ' SPEC_PLACE_FRAME_TT_1: "We came third on this path last year. Its first effect counts #P twice#! over."\n'
+            ' SPEC_PLACE_FRAME_TT_0: "We were outside the top three on this path last year. Its first effect counts once."\n')
     unit = {"price": "traded", "harbour": "trust", "companies": "strength", "floor": "levels", "sound": "months",
             "pockets": "income", "door": "treaties",
             "futures": "states", "lender": "countries", "railway": "levels"}
@@ -1892,12 +2229,22 @@ def _names_loc(ui, known):
             ' SPEC_H_CONTEST_TT: "#header Paths to Renown#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_NAME_RULE$ $SPEC_CONTEST_NOTE$\\n$SPEC_NAME_BAR_RULE$"\n'
             ' SPEC_CONTEST_PLACE_1: "#grey 1st#!"\n SPEC_CONTEST_PLACE_2: "#grey 2nd#!"\n SPEC_CONTEST_PLACE_3: "#grey 3rd#!"\n'            ' SPEC_CONTEST_NOTE: "The flags are this month\'s top three."\n'
             ' SPEC_CONTEST_COL_NAME: "#grey Path#!"\n'
-            ' SPEC_CONTEST_COL_GIVES: "#grey Effects#!"\n'
             ' SPEC_SLOT_OPEN: "#grey Open#!"\n'
-            ' SPEC_SLOT_OPEN_TT: "#header Open Speciality#!\\n$SPEC_PURSUE_RULE$\\n\\n#instruction Click Choose, then a Path to Renown in the list below#!"\n'
+            ' SPEC_SLOT_OPEN_TT: "#header Open Speciality#!\\n$SPEC_PURSUE_RULE$\\n\\n#instruction Click, then choose a Path to Renown on the $SPEC_FIN_TAB_EXCHANGE$ tab#!"\n'
             + "".join(f' SPEC_SLOT_NUM_{i}: "#v {i}#!"\n' for i in (1, 2, 3, 4))
+            # the ladder (names_ring): each slot's place and the Standing that opens it, the last held marked
+            + "".join(f' SPEC_SLOT_HEAD_{i}: "#v {i}#! $SPEC_EXCH_W_{i - 1}$"\n' for i in (1, 2, 3, 4))
+            + ' SPEC_SLOT_HEAD_TT_1: "#header First Speciality#!\\nEvery [concept_spec_exchange] holds one, whatever its Standing.$SPEC_SLOT_COST_1$"\n'
+            # founding.SPEC_COST: what holding each place costs (owner 2026-12-03)
+            + "".join(f' SPEC_SLOT_COST_{i}: "\\nHolding it costs #N -{c:g}#! [concept_bureaucracy]."\n' if founding.ON
+                      else f' SPEC_SLOT_COST_{i}: ""\n' for i, c in enumerate(founding.SPEC_COST, 1))
+            + ' SPEC_SLOT_LOST_FIRST: "#N Lost first#!"\n'
+            + "".join(f' SPEC_SLOT_LOST_FIRST_TT_{i}: "#header Lost First#!\\nOur last speciality. If our [concept_spec_exchange] '
+                      f'falls below #v {st}#! Standing, it is dropped before the others. Move it earlier to keep it longer."\n'
+                      for i, st in ((2, "National"), (3, "International"), (4, "World Centre")))
+            + ' SPEC_SLOT_ORDER_HINT: "#weak Held in the order chosen. If our Standing falls, the last goes first.#!"\n'
             # the card: two short lines that fit its width; the tooltip says it in full
-            + "".join(f' SPEC_SLOT_LOCK_TT_{i}: "#header Locked Speciality#!\\nOpens when our [concept_spec_exchange] reaches #v {st}#! Standing."\n'
+            + "".join(f' SPEC_SLOT_LOCK_TT_{i}: "#header Locked Speciality#!\\nOpens when our [concept_spec_exchange] reaches #v {st}#! Standing.$SPEC_SLOT_COST_{i + 1}$"\n'
                       for i, st in ((1, "National"), (2, "International"), (3, "World Centre"))) +
             ' SPEC_SLOT_LOCK_1: "#grey Opens at#!\\n#v National#!"\n'
             ' SPEC_SLOT_LOCK_2: "#grey Opens at#!\\n#v International#!"\n'
@@ -2106,7 +2453,7 @@ def _trust(t="\t\t\t"):
             f"{t}\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_calm min = {CALM / 2:g} max = {CALM} }} }}\n{t}}}\n"
             + _trust_review(t)
             + f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_panic }} }}\n{month}{t}}}\n"
-            + levers.TR("pledge", t) + _pledge_month(t) + levers.TR("trustdone", t) + _pursue_month(t) + _trust_mods(t) + _shares(t) + _seat(t) + exchanges.month(t))
+            + levers.TR("pledge", t) + _pledge_month(t) + levers.TR("trustdone", t) + _pursue_month(t) + _trust_mods(t) + _shares(t) + _seat(t) + exchanges.month(t) + founding.month(t))
 
 
 SEAT_MARGIN = tuning.get("EXCH_SEAT_MARGIN", 2)  # Financial District levels another state needs beyond the seat's
@@ -2115,7 +2462,7 @@ SEAT_MARGIN = tuning.get("EXCH_SEAT_MARGIN", 2)  # Financial District levels ano
 MOVE_ON = ON and tuning.get("EXCH_MOVE_ON", 1)
 MOVE_TRUST = tuning.get("EXCH_MOVE_TRUST", 0.25)
 MOVE_YEARS = tuning.get("EXCH_MOVE_YEARS", 10)
-MOVE_CANDS = 5  # the states listed, most Financial District levels first
+MOVE_CANDS = 12  # the states listed, most Financial District levels first
 # 2026-12-02: was +10% Financial District throughput, which the game has no modifier for (they make no goods)
 SEAT_FX = tuning.get("EXCH_SEAT_FX", [["building_group_bg_financial_districts_standard_of_living_add", 1]])
 
@@ -2151,6 +2498,43 @@ def _seat_cands(t):
             f"{u}\t\towner = {{ add_to_variable_list = {{ name = spec_exch_cands target = prev }} }}\n{u}\t}}\n{u}}}\n{t}}}\n")
 
 
+MC_YEARS = 5  # vanilla's MOVE_MARKET_CAPITAL_COOLDOWN_YEARS: moved_market_capital_recently lasts as long
+OWN_MC = "exists = market_capital.owner this = market_capital.owner"  # we hold our market's capital: the seat is it (D-007)
+MC_GUI = "ObjectsEqual(GetPlayer.GetMarket.GetMarketCapital.GetOwner.Self, GetPlayer.Self)"  # OWN_MC, for the GUI
+
+
+def _mc_move(t):
+    """The seat moved by us (spec_exch_move) takes the market capital with it, at vanilla's price on top of ours."""
+    return (f"{t}if = {{\n{t}\tlimit = {{ {OWN_MC} }}\n{t}\tscope:target = {{ spec_exch_set_mc = yes }}\n"
+            f"{t}\tadd_modifier = {{ name = moved_market_capital_recently years = {MC_YEARS} }}\n{t}}}\n")
+
+
+def _mc_switch():
+    """spec_exch_set_mc, in a state: its owner's market capital moves there. set_market_capital takes only a state
+    region's key ('Invalid database object' for a scope, error.log 2026-12-02), so the region picks the key.
+    ponytail: one case per vanilla state region; a region another mod adds cannot take it from our popup."""
+    import re
+    from game_path import GAME
+    keys = sorted({k for f in (GAME / "map_data/state_regions").glob("*.txt")
+                   for k in re.findall(r"^(STATE_\w+)\s*=", f.read_text(encoding="utf-8-sig"), re.M)})
+    assert len(keys) > 500, len(keys)
+    cases = "".join(f"\t\ts:{k} = {{ owner = {{ set_market_capital = {k} }} }}\n" for k in keys)
+    return f"spec_exch_set_mc = {{\n\tswitch = {{\n\t\ttrigger = state_region\n{cases}\t}}\n}}\n\n"
+
+
+def _seat_mc(t, rest):
+    """Monthly, before the old rule (rest): a country holding its market's capital seats the Exchange there. A capital
+    moved some other way (vanilla's map) while the old seat is still ours costs what our own move costs."""
+    u, w = t + "\t", t + "\t\t"
+    cut = f"{w}set_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust multiply = {1 - MOVE_TRUST:g} }} }}\n"
+    charge = (f"{u}if = {{\n{w}limit = {{\n{w}\thas_variable = spec_centre_trust\n{w}\texists = var:spec_exch_seat.owner\n"
+              f"{w}\tthis = var:spec_exch_seat.owner\n{w}\tmarket_capital = {{ NOT = {{ this = prev.var:spec_exch_seat }} }}\n{w}}}\n"
+              + _record_trust(cut, "charter", w, "move") + f"{w}set_variable = {{ name = spec_exch_moved years = {MOVE_YEARS} }}\n{u}}}\n")
+    return (f"{t}if = {{\n{u}limit = {{ {OWN_MC} }}\n{charge}"
+            f"{u}set_variable = {{ name = spec_exch_seat value = market_capital }}\n{u}set_variable = spec_exch_chosen\n{t}}}\n"
+            f"{t}else = {{\n" + "".join("\t" + l + "\n" for l in rest.rstrip("\n").split("\n")) + f"{t}}}\n")
+
+
 def _seat(t):
     """Monthly: the Exchange's seat (var:spec_exch_seat), the state it is named after, is the capital until another
     state leads in Financial District levels by SEAT_MARGIN, checked once a year so the name does not flip; a seat
@@ -2182,7 +2566,7 @@ def _seat(t):
     # Annexed countries can retain a capital target belonging to their annexer for the rest of this execution.
     # Existence alone is therefore insufficient: stop before any fallback can republish that foreign capital.
     return (f"{outer}if = {{\n{t}limit = {{ is_country_alive = no }}\n{t}{drop.format(indent=t)}{_seat_mod_off(t)}{outer}}}\n"
-            f"{outer}else = {{\n{living}{_seat_mod(t)}{_seat_cands(t)}{outer}}}\n")
+            f"{outer}else = {{\n{_seat_mc(t, living) if MOVE_ON else living}{_seat_mod(t)}{_seat_cands(t)}{outer}}}\n")
 
 
 def seat(levels, seat_at):
@@ -2399,6 +2783,8 @@ def _exch_clear():
             + (["spec_pursue_n", "spec_pw_sum"] + [f"spec_{p}_{k}" for k, *_ in NAMES
                                                    for p in ("pu", "pw", "has", "pu_lock", "pu_lost", "lead", "sh", "shl")] if NAMES_ON else []))
     keep += ["spec_exch_chosen", "spec_exch_moved"] if MOVE_ON else []
+    mods += founding.MODS + founding.SPEC_MODS if founding.ON else []
+    keep += ["spec_exch_on"] if founding.ON else []  # leaving the market economy shuts it; closing adds the wait
     return ("spec_exch_clear = {\n" + _seat_mod_off("\t") + "".join(f"\tif = {{\n\t\tlimit = {{ has_modifier = {m} }}\n\t\tremove_modifier = {m}\n\t}}\n" for m in mods)
             + "".join(f"\tremove_variable = {x}\n" for x in keep) + "}\n\n")
 
@@ -2489,14 +2875,14 @@ def effects():
         pre += _charter_effects()
     if MOVE_ON:
         cut = f"\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust multiply = {1 - MOVE_TRUST:g} }} }}\n"
-        pre += ("spec_exch_move = {\n\tset_variable = { name = spec_exch_seat value = scope:target }\n\tset_variable = spec_exch_chosen\n"
+        pre += _mc_switch() + ("spec_exch_move = {\n\tset_variable = { name = spec_exch_seat value = scope:target }\n\tset_variable = spec_exch_chosen\n"
                 f"\tset_variable = {{ name = spec_exch_moved years = {MOVE_YEARS} }}\n"
-                + _record_trust(cut, "charter", "\t", "move") + _seat_mod("\t") + _seat_cands("\t") + exchanges.month("\t") + "}\n\n")
-    return pre + f"""# the Financial Centres (centres.py): once a month, for the whole world
+                + _record_trust(cut, "charter", "\t", "move") + _mc_move("\t") + _seat_mod("\t") + _seat_cands("\t") + exchanges.month("\t") + "}\n\n")
+    return pre + founding.effects() + f"""# the Financial Centres (centres.py): once a month, for the whole world
 spec_rank_centres = {{
-{_xs_world() if ON else ''}	every_country = {{
+{founding.migrate() if ON else ''}{_xs_world() if ON else ''}	every_country = {{
 		if = {{
-			limit = {{ has_variable = spec_conf }}
+			limit = {{ has_variable = spec_conf{founding.gate() if ON else ''} }}
 			if = {{
 				limit = {{ NOT = {{ has_variable = spec_centre_calm }} }}
 				set_variable = {{ name = spec_centre_calm value = 0 }}
@@ -2726,11 +3112,22 @@ spec_can_pledge_leave = {{
 		NOT = {{ has_variable = spec_pledge_leave }}
 	}}
 }}
-""") + (_charter_triggers() if NAMES_ON else "")
+""") + (_charter_triggers() if NAMES_ON else "") + founding.triggers()
+
+
+# a row's click: remember the Exchange clicked and open its view (exchanges.view_popup_type)
+VIEW_CLICK = ("[GetScriptedGui('spec_sgui_exch_view').Execute(GuiScope.SetRoot(GetPlayer.MakeScope)"
+              ".AddScope('target', Country.MakeScope).End)]\"\n\t\tonclick = \"[GetVariableSystem.Set('spec_exch_viewing', '1')]")
+VIEW_SGUI = """
+spec_sgui_exch_view = {
+	scope = country
+	effect = { set_variable = { name = spec_exch_view value = scope:target } }
+}
+"""
 
 
 def sguis():
-    return "".join(f"""
+    return VIEW_SGUI + "".join(f"""
 spec_sgui_{k} = {{
 	scope = country
 	is_valid = {{ spec_can_{k} = yes }}
@@ -2742,7 +3139,7 @@ spec_sgui_{k} = {{
               + [(f"pursue_stop_{k}", f"pursue_stop_{k}") for k, *_ in NAMES if NAMES_ON]
               + [(f"pursue_{d}_{k}", f"pursue_{d}_{k}") for k, *_ in NAMES for d in ("left", "right") if NAMES_ON]
               + [("exch_move", "exch_move")] * bool(MOVE_ON)
-              )
+              ) + founding.sguis()
 
 
 # the toast when a pledge is broken, as notify.messages()
@@ -2759,14 +3156,14 @@ spec_pledge_broken = {
 """ if PLEDGE_ON else ""
 
 
-BUTTONS = PLEDGE_ON or NAMES_ON or RIVAL_ON or MOVE_ON  # the Exchange's buttons: triggers and scripted guis
+BUTTONS = PLEDGE_ON or NAMES_ON or RIVAL_ON or MOVE_ON or founding.ON  # the Exchange's buttons: triggers and scripted guis
 
 
 def build(write):
     write("common/script_values/spec_centre_values.txt", values())
     write("common/scripted_effects/spec_centre_effects.txt", effects())
-    write("common/on_actions/spec_centre_on_actions.txt", ON_ACTIONS)
-    write("common/static_modifiers/spec_centre_modifiers.txt", MODIFIER + exchanges.MODIFIER)
+    write("common/on_actions/spec_centre_on_actions.txt", ON_ACTIONS + founding.on_actions())
+    write("common/static_modifiers/spec_centre_modifiers.txt", MODIFIER + exchanges.MODIFIER + founding.modifiers())
     exchanges.build(write)
     if ON and not EARN:
         write("events/spec_exchange_events.txt", events())
@@ -2791,6 +3188,8 @@ SHOWN = 40 if ON else PLACES  # ponytail: rows for 40 National markets; more go 
 # our market has a score and is not one of the listed: it gets a row of its own
 UNPLACED = (f"And({RANKED}, And({P}.Var('spec_centre_score').IsSet, "
             f"Not(Or({P}.Var('spec_centre_rank').IsSet, {P}.Var('spec_centre_also').IsSet))))")
+# a row's tooltip opens with the Exchange's name, then its country (D-010)
+ROW_HEAD = "#header $SPEC_EXCH_NAME$#!\\n[Country.GetName]\\n" if ON else "#header [Country.GetName]#!\\n"
 # the third column: with the Exchange its trust (the Standing is the tier the row sits in)
 THIRD = "TRUST" if ON else "CALM"
 # the columns: #, flag and name | score | rival | specialities | trust (heads carry a 10 margin each side)
@@ -2831,6 +3230,27 @@ def tint(t):
 """
 
 
+def badge(n):
+    """Row n's place on vanilla's power bloc rank badge (shared/flags.gui power_bloc_rank_badge): gold, silver,
+    bronze, then plain; owner 2026-12-03: "they just look nicer than what we have now"."""
+    return f"""widget = {{
+	size = {{ 40 {ROW_H} }}
+	icon = {{
+		size = {{ 36 36 }}
+		parentanchor = center
+		texture = "gfx/interface/flag/powerbloc_rank_0{5 - n if n <= 3 else 1}.dds"
+	}}
+	textbox = {{
+		parentanchor = center
+		align = hcenter|nobaseline
+		autoresize = yes
+		using = fontsize_large
+		text = "SPEC_CENTRE_N_{n}"
+	}}
+}}
+"""
+
+
 def row(n=None, t=None, item=False):
     """Listed market n, laid out as vanilla's ranked country rows are (the diplomatic overview); without n, our own
     market when it is not listed; with item, a datamodel item (the Provincial list, PROV_LIST). With t, shown only
@@ -2847,7 +3267,7 @@ def row(n=None, t=None, item=False):
 		{ctx}
 		{f'visible = "[{STAND_IS(t)}]"' if t is not None else ""}
 		tooltip = "SPEC_CENTRE_ROW_TT_{n if placed else 'OWN'}"
-		onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
+		onclick = "{VIEW_CLICK}"  # owner 2026-12-03: opens the Exchange (exchanges.view_popup_type); its country one click on
 		onrightclick = "[RightClickMenuManager.ShowForCountry(Country.AccessSelf)]"
 		onmousehierarchyenter = "[AccessHighlightManager.HighlightCountry(Country.Self)]"
 		onmousehierarchyleave = "[AccessHighlightManager.RemoveHighlight]"
@@ -2859,14 +3279,14 @@ def row(n=None, t=None, item=False):
 				using = paper_bg
 			}}
 		}}
-{tint(t)}{ind(text(0, 40, f"SPEC_CENTRE_N_{n or 'NONE'}", "center") + exchanges.row_icon(44, 32), 2)}		textbox = {{  # flag and name as one link, as vanilla's ranked lists (map_list_panel)
+{tint(t)}{ind((badge(n) if n else text(0, 40, "SPEC_CENTRE_N_NONE", "center")) + exchanges.row_icon(44, 32), 2)}		textbox = {{  # flag and name as one link, as vanilla's ranked lists (map_list_panel)
 			position = {{ 78 0 }}
 			size = {{ 134 {ROW_H} }}
 			margin_left = 4
 			align = nobaseline
 			parentanchor = vcenter
 			elide = right
-			text = "[Country.GetName]"
+			text = "{'SPEC_EXCH_NAME' if ON else '[Country.GetName]'}"  # D-010: the Exchange's own name
 		}}
 {ind(text(226, 60, "SPEC_CENTRE_SCORE", "right") + text(476, 54, f"SPEC_CENTRE_{THIRD}", "right"), 2)}{rival_button() if RIVAL_ON else ""}{name_icons()}	}}
 }}
@@ -3167,7 +3587,7 @@ def score_segs():
     return segs
 
 
-def hero(label, num, tt, tex, delta=None):
+def hero(label, num, tt, tex, delta=None, w=W):
     """A headline value, as vanilla's big numbers (fontsize_xxl): icon, name, the value large. The score's
     and trust's headings were small and timid (2026-11-16). delta: the month's change after it, at the label's size,
     as Market Confidence shows its own (2026-11-24)."""
@@ -3187,7 +3607,7 @@ def hero(label, num, tt, tex, delta=None):
 	}}
 """
     return f"""widget = {{
-	size = {{ {W} 48 }}
+	size = {{ {w} 48 }}
 	parentanchor = hcenter
 	tooltip = "{tt}"
 	flowcontainer = {{
@@ -3217,18 +3637,42 @@ def hero(label, num, tt, tex, delta=None):
 """
 
 
-def trust_levels():
-    """Trust as vanilla shows legitimacy (politics_panel_overview.gui:543): "Trust 18%", each level's name over its
-    own segment of the levels bar (the held one lit, the rest dimmed), each segment's tooltip what that level does.
-    2026-11-16: the one long tooltip read badly; the bar now explains itself."""
+def _trust_segs():
+    """Trust's four levels: (is level i held, the levels bar's segments)."""
     share = f"Divide_CFixedPoint({v('spec_centre_trust')}, {fx(CALM)})"
     held = lambda i: (f"And(Not(LessThan_CFixedPoint({share}, {fx(i / 4)})), "
                       f"LessThan_CFixedPoint({share}, {fx((i + 1) / 4 if i < 3 else 2)}))")
-    segs = [(f"Multiply_CFixedPoint(Subtract_CFixedPoint({share}, {fx(i / 4)}), {fx(4)})", held(i), f"SPEC_EXCH_TRUST_LV_TT_{i}")
-            for i in range(4)]
-    cw = (BAR_W - 6) // 4
+    return held, [(f"Multiply_CFixedPoint(Subtract_CFixedPoint({share}, {fx(i / 4)}), {fx(4)})", held(i),
+                    f"SPEC_EXCH_TRUST_LV_TT_{i}") for i in range(4)]
+
+
+def trust_bar(bw):
+    return levels_bar(_trust_segs()[1], bw)
+
+
+def trust_level_now():
+    """The Trust level held, its name in its colour (one textbox per level, the held one shown)."""
+    held = _trust_segs()[0]
+    return "".join(f"""textbox = {{
+	visible = "[{held(i)}]"
+	autoresize = yes
+	parentanchor = vcenter
+	align = nobaseline
+	using = fontsize_large
+	text = "SPEC_EXCH_TRUST_LV_{i}"
+	tooltip = "SPEC_EXCH_TRUST_LV_TT_{i}"
+}}
+""" for i in range(4))
+
+
+def trust_levels(w=W, bw=BAR_W, names_row=True):
+    """Trust as vanilla shows legitimacy (politics_panel_overview.gui:543): "Trust 18%", each level's name over its
+    own segment of the levels bar (the held one lit, the rest dimmed), each segment's tooltip what that level does.
+    2026-11-16: the one long tooltip read badly; the bar now explains itself."""
+    held, segs = _trust_segs()
+    cw = (bw - 6) // 4
     names = "".join(f"""	textbox = {{
-		position = {{ {(W - BAR_W) // 2 + 3 + i * (cw + 2)} 0 }}
+		position = {{ {(w - bw) // 2 + 3 + i * (cw + 2)} 0 }}
 		size = {{ {cw} 20 }}
 		align = center|nobaseline
 		using = fontsize_small
@@ -3238,11 +3682,12 @@ def trust_levels():
 		text = "[SelectLocalization({held(i)}, 'SPEC_EXCH_TRUST_LV_{i}', 'SPEC_EXCH_TRUST_LV_DIM_{i}')]"
 	}}
 """ for i in range(4))
-    return f"""{hero("SPEC_EXCH_TRUST_LBL", "SPEC_EXCH_TRUST_NUM", "SPEC_EXCH_G_TRUST_TT", icons.path("concept_trust"), "SPEC_EXCH_TRUST_MOVE")}widget = {{
-	size = {{ {W} 20 }}
+    row = f"""widget = {{
+	size = {{ {w} 20 }}
 	parentanchor = hcenter
 {names}}}
-{levels_bar(segs, BAR_W)}"""
+"""
+    return f"""{hero("SPEC_EXCH_TRUST_LBL", "SPEC_EXCH_TRUST_NUM", "SPEC_EXCH_G_TRUST_TT", icons.path("concept_trust"), "SPEC_EXCH_TRUST_MOVE", w)}{row if names_row else ""}{levels_bar(segs, bw)}"""
 
 
 def _parts_loc():
@@ -3377,66 +3822,44 @@ widget = {{
 {trust_levels()}"""
 
 
-CARDS = [(1, "building_icons/building_trade_center"), (2, "invention_icons/banking"), (3, "invention_icons/stock_exchanges")]
+# each charter's icon under gfx/interface/icons: Commodity Exchange our own once painted (icons charter_commodity)
+CARDS = [(1, icons.path("charter_commodity")[len(icons.V) + 1:-4]), (2, "invention_icons/banking"),
+         (3, "invention_icons/stock_exchanges")]
 
 
 def seat_block():
-    """Exchange tab: where the Exchange sits, and the player's other states with a Financial District, each with a button
-    that moves it there (spec_sgui_exch_move)."""
+    """Exchange tab: where the Exchange sits, a zoom to it, and the popup's Seat tab to move it (exchanges.popup_type)."""
     if not MOVE_ON:
         return ""
     from market_tab import BTN_W, BTN_H
-    cands = "GetPlayer.MakeScope.GetList('spec_exch_cands')"
-    call = lambda what: f"GetScriptedGui('spec_sgui_exch_move').{what}(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', State.MakeScope).End)"
-    name_w = W - 40 - BTN_W - 20
     return f"""widget = {{
-	size = {{ {W} 44 }}
-	tooltip = "SPEC_SEAT_NOW_TT"
+	size = {{ {W} 52 }}
+	datacontext = "[GetPlayer.MakeScope.Var('spec_exch_seat').GetState]"
 	textbox = {{
 		position = {{ 20 0 }}
-		size = {{ {W - 40} 44 }}
+		size = {{ {W - BTN_W - 100} 52 }}
+		parentanchor = vcenter
 		align = left|nobaseline
 		multiline = yes
 		text = "SPEC_SEAT_NOW"
+		tooltip = "SPEC_SEAT_NOW_TT"
 	}}
-}}
-flowcontainer = {{
-	direction = vertical
-	datamodel = "[{cands}]"
-	item = {{
-		widget = {{
-			size = {{ {W} {ROW_H} }}
-			datacontext = "[Scope.GetState]"
-			background = {{
-				using = entry_bg_simple
-			}}
-			textbox = {{
-				position = {{ 20 0 }}
-				size = {{ {name_w} {ROW_H} }}
-				align = left|nobaseline
-				elide = right
-				text = "SPEC_SEAT_ROW"
-			}}
-			button = {{
-				size = {{ {BTN_W} {BTN_H} }}
-				position = {{ -20 0 }}
-				parentanchor = right|vcenter
-				using = default_button
-				align = center|nobaseline
-				enabled = "[{call('IsValid')}]"
-				onclick = "[{call('Execute')}]"
-				text = "SPEC_SEAT_MOVE"
-				tooltip = "SPEC_SEAT_MOVE_TT"
-			}}
-		}}
+	button_icon_zoom = {{
+		position = {{ {-BTN_W - 32} 0 }}
+		size = {{ 30 30 }}
+		parentanchor = right|vcenter
+		onclick = "[State.ZoomToCapital]"
+		tooltip = "SPEC_SEAT_ZOOM_TT"
 	}}
-}}
-empty_state = {{
-	blockoverride "visible" {{
-		visible = "[IsDataModelEmpty({cands})]"
-	}}
-	blockoverride "text" {{
-		text = "SPEC_SEAT_EMPTY"
+	button = {{
+		position = {{ -20 0 }}
+		size = {{ {BTN_W} {BTN_H} }}
+		parentanchor = right|vcenter
+		using = default_button
+		align = center|nobaseline
+		text = "SPEC_SEAT_CHANGE"
+		tooltip = "SPEC_SEAT_CHANGE_TT"
+		onclick = "{exchanges.OPEN_SEAT}"
 	}}
 }}
 """
@@ -3448,18 +3871,49 @@ def seat_loc():
     fx_text = "The employees of its Financial Districts live #P +1#! better"
     assert SEAT_FX == [["building_group_bg_financial_districts_standard_of_living_add", 1]], "SPEC_SEAT texts name SEAT_FX"
     valid = "GetScriptedGui('spec_sgui_exch_move').IsValid(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('target', State.MakeScope).End)"
+    mc = MC_GUI
     return (' SPEC_H_SEAT: "Seat of the Exchange"\n'
             ' SPEC_H_SEAT_TT: "#header Seat of the Exchange#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] takes its name from the city it sits in. '
-            f'{fx_text}. Until we choose a seat, it sits in the capital, or in the state with #v {SEAT_MARGIN}#! more Financial District levels."\n'
+            f'{fx_text}. It sits in our [concept_market_capital]. Where the market\'s capital is another country\'s, it sits in our capital, or in the state with #v {SEAT_MARGIN}#! more Financial District levels."\n'
             ' SPEC_H_SEAT_RIGHT: "#v $SPEC_EXCH_CITY$#!"\n'
-            f' SPEC_SEAT_NOW: "Our [concept_spec_exchange] sits in #v $SPEC_EXCH_CITY$#!. {fx_text}."\n'
-            f' SPEC_SEAT_NOW_TT: "Moving it costs #N {MOVE_TRUST:.0%}#! of its [concept_spec_trust], and it cannot move again for #v {MOVE_YEARS}#! years."\n'
-            ' SPEC_SEAT_ROW: "#v [State.GetCityHubName]#! in [State.GetName], with #v [State.MakeScope.ScriptValue(\'spec_seat_fd\')|0]#! Financial District levels"\n'
-            ' SPEC_SEAT_MOVE: "Move Here"\n'
-            ' SPEC_SEAT_MOVE_TT: "#header Move the Exchange to [State.GetCityHubName]#!\\n$TOOLTIP_DELIMITER$\\n'
-            f'Our [concept_spec_exchange] takes the name of [State.GetCityHubName], and its Financial Districts work #P +10%#! harder. '
+            f' SPEC_SEAT_NOW: "Our [concept_spec_exchange] sits in #v $SPEC_EXCH_CITY$#![AddLocalizationIf({mc}, \'SPEC_SEAT_NOW_MC\')]. {fx_text}."\n'
+            ' SPEC_SEAT_NOW_MC: ", our [concept_market_capital]"\n'
+            f' SPEC_SEAT_NOW_TT: "Moving it costs #N {MOVE_TRUST:.0%}#! of its [concept_spec_trust], and it cannot move again for #v {MOVE_YEARS}#! years.$SPEC_SEAT_ALSO_MC$"\n'
+            f' SPEC_SEAT_ALSO_MC: "[AddLocalizationIf({mc}, \'SPEC_SEAT_ALSO_MC_T\')]"\n'
+            ' SPEC_SEAT_ALSO_MC_T: "\\n\\n#v Our [concept_market_capital] moves with it.#!"\n'
+            ' SPEC_SEAT_CHANGE_TT: "Choose the city our [concept_spec_exchange] sits in.$SPEC_SEAT_ALSO_MC$"\n'
+            f' SPEC_SEAT_INTRO: "[SelectLocalization({mc}, \'SPEC_SEAT_INTRO_MC\', \'SPEC_SEAT_INTRO_OLD\')]"\n'
+            f' SPEC_SEAT_INTRO_MC: "#header Our [concept_spec_exchange] is our [concept_market_capital].#! Wherever we move it, the market capital moves too. {fx_text}."\n'
+            ' SPEC_SEAT_H_NOW: "Current Seat"\n'
+            ' SPEC_SEAT_H_NOW_TT: "The city our [concept_spec_exchange] sits in now"\n'
+            ' SPEC_SEAT_H_MOVE: "Other Cities"\n'
+            ' SPEC_SEAT_H_MOVE_TT: "Our states with a Financial District, most levels first"\n'
+            f' SPEC_SEAT_INTRO_OLD: "Our [concept_spec_exchange] sits in #v $SPEC_EXCH_CITY$#!. {fx_text}. Our market\'s capital is another country\'s, so it may sit in any of our states with a Financial District."\n'
+            ' SPEC_SEAT_HERE: "Our Seat"\n'
+            ' SPEC_SEAT_STATE: "[State.GetName]"\n'
+            ' SPEC_SEAT_FD_TT: "Financial District levels in [State.GetName]"\n'
+            ' SPEC_SEAT_POP_TT: "People living in [State.GetName]"\n'
+            ' SPEC_SEAT_INFRA_TT: "[concept_infrastructure] of [State.GetName]"\n'
+            ' SPEC_SEAT_GDP_TT: "[concept_gdp] of [State.GetName]"\n'
+            ' SPEC_SEAT_MC_TT: "[State.GetName] holds our [concept_market_capital]"\n'
+            ' SPEC_SEAT_ZOOM_TT: "Show [State.GetCityHubName] on the map"\n'
+            f' SPEC_SEAT_MOVE: "[SelectLocalization({mc}, \'SPEC_SEAT_MOVE_BOTH\', \'SPEC_SEAT_MOVE_ONE\')]"\n'
+            ' SPEC_SEAT_MOVE_ONE: "Move Here"\n'
+            ' SPEC_SEAT_MOVE_BOTH: "Move Market Capital"\n'
+            ' SPEC_SEAT_CHANGE: "Change Seat"\n'
+            f' SPEC_SEAT_MOVE_TT: "#header [SelectLocalization({mc}, \'SPEC_SEAT_MOVE_H_MC\', \'SPEC_SEAT_MOVE_H\')]#!\\n$TOOLTIP_DELIMITER$\\n'
+            f"[AddLocalizationIf({mc}, 'SPEC_SEAT_MOVE_MC')]"
+            f'Our [concept_spec_exchange] takes the name of [State.GetCityHubName], and the employees of its Financial Districts live #P +1#! better. '
             f'Investors take the move badly: it costs #N {MOVE_TRUST:.0%}#! of our [concept_spec_trust]. It cannot move again for #v {MOVE_YEARS}#! years.'
             f"[AddLocalizationIf(Not({valid}), 'SPEC_SEAT_WAIT')]\"\n"
+            ' SPEC_SEAT_MOVE_H: "Move the Exchange to [State.GetCityHubName]"\n'
+            ' SPEC_SEAT_MOVE_H_MC: "Move the Exchange and our Market Capital to [State.GetCityHubName]"\n'
+            # vanilla's own move tooltip (MAP_INTERACTION_MOVE_MARKET_CAPITAL_STATE_SELECT): the capital's benefits, then
+            # the penalties, both from the engine so they follow game updates
+            ' SPEC_SEAT_MOVE_MC: "Making [State.GetName] our [concept_market_capital] gives it these benefits:\\n'
+            '[State.GetMarketCapitalEffectsDesc]#!#!\\n\\nMoving it brings country-wide penalties that fade over '
+            "#v [GetDefine('NCountry', 'MOVE_MARKET_CAPITAL_COOLDOWN_YEARS')]#! years:\\n"
+            '[State.GetOwner.GetMoveMarketCapitalEffectsDesc]\\n$TOOLTIP_DELIMITER$\\n"\n'
             f' SPEC_SEAT_WAIT: "\\n\\n#N We moved it less than {MOVE_YEARS} years ago.#!"\n'
             ' SPEC_SEAT_EMPTY: "Build a Financial District in another state to move the [concept_spec_exchange] there."\n'
             f' spec_exch_move_wait_tt: "We have not moved our [concept_spec_exchange] in the last #v {MOVE_YEARS}#! years"\n'
@@ -3674,7 +4128,7 @@ def loc():
               f"[SelectLocalization({gt(lim_now, 1.5)}, 'SPEC_CENTRE_MONTHS', 'SPEC_CENTRE_MONTH')]\"\n"
               ' SPEC_CENTRE_MONTH: "month"\n SPEC_CENTRE_MONTHS: "months"\n' if BRAKE else "") +
            ' SPEC_CENTRE_EMPTY: "No $concept_spec_financial_centres$"\n'
-           ' SPEC_CENTRE_COL_NAME: "$concept_country$"\n'
+           f' SPEC_CENTRE_COL_NAME: "{"$concept_spec_exchange$" if ON else "$concept_country$"}"\n'
            ' SPEC_CENTRE_COL_RANK_TT: "The [concept_spec_exchange]\'s place among all Exchanges, by score"\n'
            ' SPEC_CENTRE_COL_SCORE: "Score"\n'
            ' SPEC_CENTRE_COL_SCORE_TT: "How strong the [concept_spec_exchange] is. It grows with the money it can draw on, and wealth per head, '
@@ -3687,7 +4141,7 @@ def loc():
            ' SPEC_CENTRE_PANIC: "#N $concept_spec_financial_panic$#!"\n'
            f" SPEC_CENTRE_CALM: \"[SelectLocalization({P}.Var('spec_panic').IsSet, 'SPEC_CENTRE_PANIC', 'SPEC_CENTRE_YEARS')]\"\n"
            ' SPEC_CENTRE_N_NONE: "-"\n'
-           f' SPEC_CENTRE_TT_OWN: "#header [Country.GetName]#!\\nNot one of the world\'s #v {PLACES}#! {centres}\\n'
+           f' SPEC_CENTRE_TT_OWN: "{ROW_HEAD}Not one of the world\'s #v {PLACES}#! {centres}\\n'
            f'$TOOLTIP_DELIMITER$\\n{stats}"\n'
            ' spec_financial_centre: "Leading Exchange"\n'
            f' spec_financial_centre_desc: "The [concept_country]\'s [concept_spec_exchange] is one of the world\'s {centres}, and capital from every quarter seeks it out."\n')
@@ -3698,7 +4152,7 @@ def loc():
                    for n in ("OWN", *range(1, PLACES + 1)))
     for n in range(1, PLACES + 1):
         out += (f' SPEC_CENTRE_N_{n}: "#b {n}#!"\n'
-                f' SPEC_CENTRE_TT_{n}: "#header [Country.GetName]#!\\n[concept_spec_financial_centre] #v ##{n}#!\\n'
+                f' SPEC_CENTRE_TT_{n}: "{ROW_HEAD}[concept_spec_financial_centre] #v ##{n}#!\\n'
                 f'$TOOLTIP_DELIMITER$\\n{stats}\\n\\n[concept_prestige] #P +{pct(n)}#!'
                 + (f"\\nLending Limit #P +{lim(n)}#! month{'s' * (lim(n) != '1')}\\n#weak The Lending Limit bonus needs [GetTechnology('central_banking').GetName] "
                    f"and [concept_spec_lending_standards] #v {cycle.LAX_WORDS[2]}#! or stricter.#!" if BRAKE else "") + '"\n')
@@ -3911,6 +4365,8 @@ def _exch_loc(score, rank, centres):
           # brackets, green or red, as Market Confidence shows it (SPEC_CONF_LINE)
           + ' SPEC_EXCH_SCORE_LBL: "[Concept(\'concept_spec_financial_centre\',\'$concept_spec_exchange|q$ Score\')]"\n'
           + f' SPEC_EXCH_SCORE_NUM: "#b [{v("spec_centre_score")}|0]#!"\n'
+          + ' SPEC_RING_SCORE: "$SPEC_EXCH_SCORE_LBL$ $SPEC_EXCH_SCORE_NUM$ $SPEC_EXCH_SCORE_MOVE$"\n'
+          + f' SPEC_HERO_RANK_N: "#BOLD [{v("spec_centre_rank")}|0]#!"\n'
           + f' SPEC_EXCH_SCORE_MOVE: "[AddLocalizationIf(And({P}.Var(\'spec_centre_score_was\').IsSet, {shifts(score_d)}), \'SPEC_EXCH_SCORE_DELTA\')]"\n'
           + f' SPEC_EXCH_SCORE_DELTA: "([{score_d}|+=1])"\n'
           + f' SPEC_EXCH_TRUST_MOVE: "[AddLocalizationIf(And({P}.Var(\'spec_trust_change\').IsSet, {shifts(trust_d)}), \'SPEC_EXCH_TRUST_DELTA\')]"\n'
@@ -3935,6 +4391,7 @@ def _exch_loc(score, rank, centres):
     if RIVAL_ON:
         ui += __import__("rivals").loc()
     return (ui + "".join(f' SPEC_EXCH_W_{i}: "{w}"\n' for i, w in enumerate(words))
+            + "".join(f' SPEC_EXCH_STAND_LV_{i}: "#v $SPEC_EXCH_W_{i}$#!"\n' for i in range(len(words)))
             + "".join(f' SPEC_EXCH_NEXT_{i}: "{w}"\n' for i, w in enumerate(nxt))
             + "".join(f' SPEC_EXCH_KNOWN_{i}: "{w}"\n' for i, w in enumerate(known))
             + f' SPEC_CENTRE_STAND: "#v {_pick(stand(P), "SPEC_EXCH_W", 3)}#!"\n'
@@ -3947,7 +4404,7 @@ def _exch_loc(score, rank, centres):
                       f"'SPEC_EXCH_CAPITAL{me}')]\"\n"
                       f" SPEC_EXCH_SEAT{me}: \"[{c}.MakeScope.Var('spec_exch_seat').GetState.GetCityHubName]\"\n"
                       f' SPEC_EXCH_CAPITAL{me}: "[{c}.GetCapital.GetCityHubName]"\n' for me, c in (("", "Country"), ("_ME", "GetPlayer")))
-            + exchanges.loc() + ' SPEC_EFFECT_EXCH: "$SPEC_EXCH_NAME$"\n'
+            + exchanges.loc() + founding.loc() + ' SPEC_EFFECT_EXCH: "$SPEC_EXCH_NAME$"\n'
             f" SPEC_EFFECT_EXCH_VALUE: \"$SPEC_CENTRE_STAND$[AddLocalizationIf({P}.Var('spec_centre_rank').IsSet, 'SPEC_EXCH_PLACE')]\"\n"
             f' SPEC_EXCH_PLACE: ", #v ##{rank}#!"\n'
             f' SPEC_EFFECT_EXCH_TT: "#header $SPEC_EFFECT_EXCH$ $SPEC_EFFECT_EXCH_VALUE$#!\\n'
@@ -4072,7 +4529,7 @@ if __name__ == "__main__":
         assert "remove_modifier = spec_financial_centre" in clr
         assert all(f"remove_variable = {key}\n" in clr for key in ("spec_exch_stand", "spec_centre_rank", "spec_xs_regtop"))
         assert ("remove_variable = spec_exch_best" in clr) != EARN
-        assert script.count("spec_exch_seat value =") == 2 + bool(MOVE_ON) and "SPEC_EXCH_CITY_ME" in words and "$SPEC_EXCH_CITY$[Country.GetCustom('spec_exch_lpost')]" in words
+        assert script.count("spec_exch_seat value =") == 2 + 2 * bool(MOVE_ON) and "SPEC_EXCH_CITY_ME" in words and "$SPEC_EXCH_CITY$[Country.GetCustom('spec_exch_lpost')]" in words
         assert "spec_seat_new" not in _seat("\t")  # no candidate scope shared by different countries' searches
         assert re.search(r"owner = \{\n\s+set_variable = \{ name = spec_exch_seat value = prev \}", _seat("\t"))
         assert seat({"cap": 3, "ny": 4}, "cap") == "cap" and seat({"cap": 3, "ny": 5}, "cap") == "ny" and seat({"cap": 0}, "cap") == "cap"

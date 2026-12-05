@@ -173,14 +173,12 @@ OPEN_TAB = ("[GetVariableSystem.Clear('spec_pick_slot')]\"\n"
             "\t\tonclick = \"[GetVariableSystem.Clear('spec_finance_next')]")
 
 
-def patch(gui, cuts):
-    """One row before the price graph: the player's own data in their market, the owner's in others. After the price
-    graph, the Investor Interest history (chart), in the player's own market only."""
+def patch(gui):
+    """One row before the price graph: the player's own data in their market, the owner's in others. (The Investor
+    Interest history chart after it went on 2026-12-03: 36 months of every good, shifted monthly, cost too much.)"""
     anchor = "\t\t\t\t\t### GRAPH LINE\n"
-    after = "\t\t\t\t\tgoods_prestige_goods_distribution = {\n"
-    for a in (anchor, after):
-        if gui.count(a) != 1:
-            sys.exit(f"goods_panel.gui changed, can't find: {a!r}")
+    if gui.count(anchor) != 1:
+        sys.exit(f"goods_panel.gui changed, can't find: {anchor!r}")
     blocks = f"""					spec_goods_interest = {{
 						datacontext = "[GetPlayer]"
 						visible = "[And({OWN}, {HAS_DATA})]"
@@ -190,128 +188,7 @@ def patch(gui, cuts):
 						visible = "[And(Not({OWN}), {HAS_DATA})]"
 					}}
 """
-    return gui.replace(anchor, blocks + anchor).replace(after, ind(chart(cuts), 5) + after)
-
-
-# -- Investor Interest history: the player's market only (recording every market was ~40% more per-good monthly work) --
-
-HIST = 36  # months, as the Banking tab's charts (market_tab.HISTORY)
-BAND, COL_W, COL_GAP = 20, 9, 1  # pixels per interest word; a column a month
-FLAT, CLEAR = "gfx/interface/graph/white.dds", "gfx/interface/icons/generic_icons/transparent.dds"
-GOLD, BLUE, RED = "0.80 0.62 0.28", "0.30 0.52 0.66", "0.74 0.24 0.20"  # market_tab's
-
-
-def hist_var(n):
-    return f"spec_sh{n}"
-
-
-def history(goods, t="\t\t\t"):
-    """Monthly, players only: this month's interest (spec_hype_<g>) into spec_sh1_<g>, the rest one month back."""
-    def move(g, n, src):
-        return (f"{t}\tif = {{ limit = {{ has_variable = {src} }} set_variable = {{ name = spec_sh{n}_{g} value = var:{src} }} }}\n"
-                f"{t}\telse = {{ remove_variable = spec_sh{n}_{g} }}\n")
-    body = "".join(move(g, n, f"spec_sh{n - 1}_{g}") for g in goods for n in range(HIST, 1, -1))
-    body += "".join(move(g, 1, f"spec_hype_{g}") for g in goods)
-    return f"{t}# the goods panel's Investor Interest history (goods_panel.chart)\n{t}if = {{\n{t}\tlimit = {{ is_player = yes }}\n{body}{t}}}\n"
-
-
-def scale(cuts):
-    """The chart's bands, evenly spaced by word, not by value: (low, high, colour) above Calm, then below it.
-    cuts: where Doubtful, Calm, Keen, Eager and Feverish start (generate's word cuts)."""
-    flee, doubt, keen, eager, fever = cuts
-    up = [(1, keen, BLUE), (keen, eager, GOLD), (eager, fever, GOLD), (fever, fever * 1.5, RED)]
-    down = [(doubt, 1, BLUE), (flee, doubt, GOLD), (flee / 1.5, flee, RED)]
-    return up, down
-
-
-def chart(cuts):
-    up, down = scale(cuts)
-    h, y0 = BAND * (len(up) + len(down)), BAND * len(up)
-    plot_w = HIST * (COL_W + COL_GAP) - COL_GAP
-    val = lambda n: f"FixedPointToFloat({good_var(hist_var(n))})"
-
-    def bar(n, lo, hi, colour, y, above):
-        # above Calm the bar's filled part rises from the band's foot; below it, the empty part hangs from its top
-        tex = (FLAT, CLEAR) if above else (CLEAR, FLAT)
-        return f"""progressbar = {{
-	position = {{ 0 {y} }}
-	size = {{ 100% {BAND} }}
-	direction = vertical
-	progresstexture = "{tex[0]}"
-	noprogresstexture = "{tex[1]}"
-	color = {{ {colour} 0.9 }}
-	min = {lo:g}
-	max = {hi:g}
-	value = "[{val(n)}]"
-}}
-"""
-    cols = "".join(f"""widget = {{
-	position = {{ {(HIST - n) * (COL_W + COL_GAP)} 0 }}
-	size = {{ {COL_W} {h} }}
-	visible = "[Country.MakeScope.Var(Concatenate('{hist_var(n)}_', Goods.GetKey)).IsSet]"
-	tooltip = "SPEC_SH_{n}_TT"
-{ind("".join(bar(n, lo, hi, c, y0 - (i + 1) * BAND, True) for i, (lo, hi, c) in enumerate(up))
-     + "".join(bar(n, lo, hi, c, y0 + i * BAND, False) for i, (lo, hi, c) in enumerate(down)), 1)}}}
-""" for n in range(HIST, 0, -1))
-    # a line and its word at Calm and at each word a boom's ending turns on: the peaks (Keen, Eager, Feverish) and the
-    # falls (Doubtful, Fleeing)
-    marks = [(0, "calm", "1 1 1 0.35")] + [(-(i + 1), w, "1 1 1 0.2") for i, w in enumerate(("keen", "eager", "feverish"))] \
-        + [(i + 1, w, f"{RED} 0.7") for i, w in enumerate(("doubtful", "fleeing"))]
-    lines = "".join(f"""icon = {{
-	position = {{ 0 {y0 + k * BAND} }}
-	size = {{ 100% 1 }}
-	texture = "{FLAT}"
-	color = {{ {c} }}
-}}
-textbox = {{
-	position = {{ -58 {y0 + k * BAND - 8} }}
-	size = {{ 52 16 }}
-	align = right|nobaseline
-	using = fontsize_small
-	text = "SPEC_SH_LINE_{w.upper()}"
-	tooltip = "SPEC_SH_LINE_{w.upper()}_TT"
-}}
-""" for k, w, c in marks)
-    has = f"Country.MakeScope.Var(Concatenate('{hist_var(1)}_', Goods.GetKey)).IsSet"
-    return f"""# Speculative Markets: Investor Interest history (goods_panel.chart)
-v3_plotline = {{
-	using = default_list_position
-	margin_bottom = 5
-	datacontext = "[GetPlayer]"
-	visible = "[{OWN}]"
-	blockoverride "size" {{
-		size = {{ {plot_w} {h} }}
-	}}
-	blockoverride "header" {{
-		text = "SPEC_SH_HEADER"
-	}}
-	blockoverride "multiitem" {{}}
-	blockoverride "singleitem" {{}}
-	blockoverride "maxvalue" {{
-		raw_text = ""
-	}}
-	blockoverride "minvalue" {{
-		raw_text = ""
-	}}
-	blockoverride "startdate" {{
-		text = "SPEC_LHIST_OLDEST"
-	}}
-	blockoverride "enddate" {{
-		text = "SPEC_LHIST_NOW"
-	}}
-	blockoverride "extra_plotlines" {{
-{ind(lines + cols, 2)}	}}
-	blockoverride "empty_state_visibility" {{
-		visible = "[Not({has})]"
-	}}
-	blockoverride "everything_that_is_not_empty_state_visibility" {{
-		visible = "[{has}]"
-	}}
-	blockoverride "empty_state_text" {{
-		text = "SPEC_LHIST_EMPTY"
-	}}
-}}
-"""
+    return gui.replace(anchor, blocks + anchor)
 
 
 OUTLINER_SHORTAGE = """\t\t\t\ticon = {
@@ -351,23 +228,6 @@ def outliner(gui):
 {tier}{risk}\t\t\t\t}}
 """
     return gui.replace(OUTLINER_SHORTAGE, OUTLINER_SHORTAGE + ours)
-
-
-def chart_loc(cuts):
-    flee, doubt, keen, eager, fever = cuts
-    when = lambda n: "This Month" if n == 1 else "Last Month" if n == 2 else f"{n - 1} Months Ago"
-    ends = {"keen": (keen, 1, "doubtful", doubt), "eager": (eager, 2, "doubtful", doubt), "feverish": (fever, 3, "fleeing", flee)}
-    out = (' SPEC_SH_HEADER: "[concept_spec_investor_interest] History"\n'
-           ' SPEC_SH_LINE_CALM: "#low Calm#!"\n SPEC_SH_LINE_KEEN: "#low Keen#!"\n SPEC_SH_LINE_EAGER: "#low Eager#!"\n'
-           ' SPEC_SH_LINE_FEVERISH: "#low Feverish#!"\n SPEC_SH_LINE_DOUBTFUL: "#low Doubtful#!"\n SPEC_SH_LINE_FLEEING: "#low Fleeing#!"\n'
-           ' SPEC_SH_LINE_CALM_TT: "Investors expect the price to hold. Columns above this line show rising interest, columns below it falling interest."\n'
-           f' SPEC_SH_LINE_DOUBTFUL_TT: "A boom that peaked at Keen or Eager ends once interest falls below #v x{doubt:g}#!."\n'
-           f' SPEC_SH_LINE_FLEEING_TT: "A boom that peaked at Feverish can end in a $SPEC_UNWIND_3$ once interest falls below #v x{flee:.2g}#!."\n')
-    out += "".join(f' SPEC_SH_LINE_{w.upper()}_TT: "A boom that peaks above #v x{peak:g}#! can end in a $SPEC_UNWIND_{sev}$ once interest falls below '
-                   f'#v x{low:.2g}#!."\n' for w, (peak, sev, _, low) in ends.items())
-    out += "".join(f' SPEC_SH_{n}_TT: "#header {when(n)}#!\\n[concept_spec_investor_interest] stood at #v x[{good_var(hist_var(n))}|2]#!."\n'
-                   for n in range(1, HIST + 1))
-    return out
 
 
 def loc():

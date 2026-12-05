@@ -4,7 +4,7 @@ always builds and each icon switches over as soon as its painting exists."""
 import re
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 import law_metal
 from game_path import GAME
@@ -122,9 +122,15 @@ for sector, (title, members) in GROUPS.items():
     SLOTS[f"sector_{sector}"] = (96, f"{V}/goods_icons/{members.split()[0]}.dds", title)
 
 
+SHADOW = "emblem_shadow"  # build() draws it
+
+
 def art(name):
     """A slot's painting; a law icon's is its flat emblem, which law_metal finishes."""
     return ART / ("emblem" if name.startswith("law_") else "") / f"{name}.png"
+
+
+BANNER = (1112, 700)  # the banner crop, twice exchanges.hero's painting
 
 
 def has(name):
@@ -137,6 +143,13 @@ def path(name):
 
 
 # a blue chip company (companies.BLUE_*): its badge on the Companies rows, and @spec_blue_chip! in text
+# the Commodity Exchange charter (centres.CARDS 1), an object like vanilla's Banking safe and Stock Exchanges
+# certificates beside it (owner 2026-12-03: "the commodity exchange icon is a vanilla square.. i want a custom icon")
+SLOTS["charter_commodity"] = (256, f"{V}/building_icons/building_trade_center.dds",
+                              "a polished brass merchant's balance scale on a dark wooden base, one pan holding a small "
+                              "burlap sack of grain and the other a tied bale of white cotton, a little wooden crate and "
+                              "a few gold coins at its foot; a single free-standing object seen from slightly above, no "
+                              "building, no frame, no square tile")
 SLOTS["blue_chip"] = (64, f"{V}/company_charter_icons/investment_charter.dds",
                       "a round deep blue enamel medal with a polished gold rim and a small gold five-pointed star in its "
                       "centre, hanging from a short deep blue silk ribbon" + _OUTLINE)
@@ -191,7 +204,127 @@ SLOTS.update({f"so_{k}": (96, f"{V}/{fb}.dds", d + _OUTLINE) for k, fb, d in [
 # event pictures (stories): the event window stretches its picture over the whole window, 1120 wide and about 650 to 750
 # high (it grows with the text), so 1.65 to 1; made 2.1 to 1 the painting came out tall and thin (2026-11-16)
 PICTURES = {"picture_rival": "two rival stockbrokers in top hats and frock coats glaring at each other across a crowded "
-                             "19th century trading floor, torn share certificates and ticker tape in the air between them"}
+                             "19th century trading floor, torn share certificates and ticker tape in the air between them",
+            # the Exchange tab's banner, one building a charter (centres.CARDS order), seen from its square
+            "picture_charter_1": "the exterior of a great 19th century commodity exchange seen from its busy square in warm "
+                                 "afternoon light: a broad neoclassical stone hall under a tall arched iron and glass roof, "
+                                 "porters carrying sacks of grain and bales of cotton up its steps, merchants in top hats "
+                                 "inspecting samples, carts and barrels on the cobbles",
+            "picture_charter_2": "the exterior of a 19th century money market, a sober bankers' exchange of pale stone on a "
+                                 "busy city street: a columned portico over heavy bronze doors, bankers in frock coats and "
+                                 "top hats climbing the steps, clerks hurrying with ledgers and strongboxes, a black "
+                                 "carriage at the kerb, gas lamps and a grey overcast sky",
+            "picture_charter_3": "the exterior of a grand 19th century share market seen from the street: a towering "
+                                 "neoclassical temple front with a carved pediment over tall Corinthian columns and wide "
+                                 "steps crowded with brokers waving papers, newsboys selling share lists, stone statues "
+                                 "on the roof, crowds and cabs in the square in bright morning light, no flags, banners "
+                                 "or national emblems anywhere"}
+# the Exchange's backdrop (exchanges.hero banner), chosen in the "Our Exchange" popup: one exchange building each,
+# painted wide (3:2) and kept only as the banner crop (2026-12-02, owner: "12 options to let players and AI choose")
+BACKDROPS = {f"backdrop_{i}": d for i, d in enumerate([
+    "a great neoclassical bourse on a city square: a rectangular temple of pale stone ringed on all sides by tall "
+    "Corinthian columns, wide steps crowded with brokers in top hats, cabs and omnibuses on the cobbles, warm afternoon light",
+    "a royal exchange at a busy street junction: a grand portico of eight Corinthian columns under a carved pediment, a "
+    "bell tower behind, crowds of merchants, clerks and hansom cabs, soft grey light after rain on wet cobbles",
+    "a merchants' exchange on a canal: a long red brick hall with white stone trim and a square clock tower, barges moored "
+    "along the quay unloading barrels and sacks, merchants in dark coats crossing a bridge, pale northern light",
+    "a Hanseatic merchants' hall in a northern port: a tall gothic red brick building with stepped gables and pointed "
+    "windows, a harbour of tall-masted ships behind, porters wheeling casks and timber across the square, cool morning light",
+    "a renaissance exchange: a long low red brick building with rows of ornate gables and a slender green copper spire "
+    "twisted like entwined dragon tails, beside a quiet canal with small sailing boats, crisp clear sky",
+    "a merchants' loggia on an Italian piazza: a renaissance arcade of round stone arches under a tiled roof, merchants "
+    "bargaining over bolts of silk beneath the arches, a marble fountain, terracotta houses, golden Mediterranean light",
+    "an Iberian silk exchange: a late gothic stone hall with crenellated parapets and great pointed doorways, orange trees "
+    "and palms in a sunny plaza, merchants in wide hats and ladies in mantillas, deep blue sky",
+    "an exchange on a broad river spit in a northern imperial capital: a Greek Doric temple of pale stone on a granite "
+    "embankment flanked by two tall red rostral columns, sailing ships and barges on the wide river, cold golden evening light",
+    "a merchants' exchange on a narrow financial street: a massive granite Greek revival building with a giant columned "
+    "portico and a low dome, brokers trading on the pavement in the open air, horse-drawn drays, brick counting houses either side, bright morning sun",
+    "a rice exchange beside a river in a Japanese merchant city: long wooden halls with dark tiled roofs and paper screens, "
+    "merchants in kimono signalling bids with their hands, stacks of straw rice bales on the bank, flat-bottomed boats, soft hazy light",
+    "a merchants' caravanserai turned exchange: a great stone han with domed roofs and an arcaded courtyard gate, merchants "
+    "in fezzes and turbans with bales of cotton and tobacco, minarets in the distance, hot afternoon light",
+    "a cotton exchange in a tropical port: a white stucco building with deep shaded verandahs and arched colonnades, "
+    "merchants in light linen suits, bullock carts loaded with cotton bales, palm trees, a hazy harbour behind",
+], 1)}
+# each great Exchange (exchanges.HOUSES) its own building, as it stood in the 19th century (owner 2026-12-02: "for all of
+# the unique exchanges we have in game we should have a unique exchange building image"); its "Its Own" building
+BACKDROPS.update({f"hall_{k}": d for k, d in {
+    "london": "the Royal Exchange of London at a crowded street junction: a grand portico of eight tall Corinthian columns "
+              "under a sculpted pediment, a slender clock tower behind, the long windowless stone wall of a great bank beside it, "
+              "omnibuses, hansom cabs and brokers in top hats",
+    "manchester": "a massive classical cotton exchange of soot-stained stone in an industrial city: a tall portico and a domed "
+                  "corner tower, cotton merchants crowding the street, mill chimneys smoking behind, grey drizzle",
+    "paris": "a Roman temple of pale stone ringed on all four sides by tall Corinthian columns, standing alone on a square of "
+             "chestnut trees, wide steps crowded with brokers in top hats, carriages and omnibuses, warm afternoon light",
+    "amsterdam": "an old merchants' exchange built over a city river: a Dutch renaissance brick building with an arcaded "
+                 "courtyard and a small bell tower standing on arches over the water, barges beneath, tall gabled canal houses",
+    "brussels": "a lavish second empire stone palace on a new boulevard: a deep columned portico over broad steps flanked by "
+                "stone lions, rooftop statues and a central dome, gas lamps and carriages",
+    "new_york": "a massive granite Greek revival exchange on a narrow financial street: a long row of giant Ionic columns and "
+                "a low dome, brokers trading on the pavement, brick counting houses either side, horse-drawn drays",
+    "chicago": "a towering granite Romanesque grain exchange with a tall clock tower closing the end of a street of new "
+               "office blocks, grain wagons and cable cars below, smoke and bustle of a booming prairie city",
+    "philadelphia": "a white marble Greek revival exchange on a street corner: a semicircular colonnade of Corinthian columns "
+                    "crowned by a tall lantern tower, red brick houses, carriages on cobbles, bright morning",
+    "berlin": "a long neo-renaissance stone exchange with a two-storey colonnade facing a river quay, barges moored on the "
+              "river, a great cathedral dome beyond, Prussian officers and bankers on the embankment",
+    "frankfurt": "a neo-renaissance sandstone palace with a central portico of paired columns crowned by statues, a square "
+                 "with gas lamps and bankers' carriages, old half-timbered houses behind",
+    "hamburg": "a sober classical exchange of rendered stone with tall round-arched windows near an old harbour, ships' masts "
+               "and warehouses behind, merchants and porters with casks in the square",
+    "vienna": "a palace of red brick and white stone on a broad tree-lined boulevard: neo-renaissance corner towers and a "
+              "pillared entrance, fiacres and elegant crowds in the street",
+    "st_petersburg": "a white Doric temple exchange on the point of an island where a great river divides, two tall red "
+                     "rostral columns studded with ships' prows on either side, ships crowding the river, a golden spire across the water",
+    "moscow": "a classical exchange with a colonnaded portico on a merchant street of an old Russian city, onion domes and "
+              "church towers behind, sledges and merchants in fur coats in the snow",
+    "milan": "a medieval merchants' palace on a piazza raised on an open arcade of pointed arches with a clock tower, the "
+             "pinnacled spires of a great white marble cathedral beyond, silk merchants under the arcade",
+    "madrid": "a neoclassical palace of granite and pale stone with a Corinthian portico on a leafy plaza, carriages and "
+              "gentlemen in capes, bright Castilian sun",
+    "barcelona": "a neoclassical stone merchants' exchange facing a Mediterranean harbour, a portico of tall columns, palm "
+                 "trees, sailing ships and fishing boats along the quay",
+    "lisbon": "a great riverfront square ringed by yellow arcaded buildings with a triumphal arch and an equestrian statue, "
+              "merchants trading under the arcades, ships on the wide river",
+    "copenhagen": "a long red brick renaissance exchange with rows of ornate sandstone gables and a green copper spire of "
+                  "four twisted dragon tails, on the edge of a canal beside a palace, small boats moored",
+    "stockholm": "a pale yellow classical exchange with a small cupola on a cobbled old town square, colourful merchants' "
+                 "houses with stepped gables around it, a church spire, crisp northern light",
+    "christiania": "a small neoclassical exchange with a temple portico by a fjord harbour, timber warehouses and sailing "
+                   "ships, pine-covered hills behind",
+    "zurich": "a neo-renaissance stone exchange on a lakeside promenade, snow-capped Alps beyond the lake, steamboats on the "
+              "water, bankers in dark coats",
+    "constantinople": "a steep street of stone banking houses climbing a hill below a tall round stone tower with a conical "
+                      "roof, bankers in frock coats and fezzes, a busy harbour and domes and minarets across the water",
+    "alexandria": "a cotton exchange on a Mediterranean harbour: a stone arcaded building with balconies, bales of cotton on "
+                  "camel and donkey carts, steamships and felucca sails in the harbour",
+    "bombay": "native share brokers in turbans and white robes trading under a vast banyan tree on a street of a colonial "
+              "port city, gothic stone buildings and a clock tower behind",
+    "calcutta": "a white classical exchange with a long colonnade and verandahs above a river landing, jute bales on boats, "
+                "palm trees and pinnacled government buildings in the haze",
+    "osaka": "a rice exchange on the bank of a river in a Japanese merchant city: open wooden halls under heavy tiled roofs, "
+             "rice merchants in kimono signalling bids with their hands, straw rice bales stacked by canal boats",
+    "tokyo": "a Meiji-era western-style exchange of white stucco and wood with a small clock tower beside a canal, a stone "
+             "bridge, rickshaws, men in kimono and in western suits",
+    "shanghai": "a riverfront of a Chinese treaty port: a row of colonial stone trading houses with deep verandahs facing a "
+                "busy river of junks and steamers, Chinese and European brokers on the waterfront",
+    "canton": "a row of European-style merchant houses with verandahs on a Chinese river waterfront, Chinese merchants in "
+              "silk robes, junks and sampans crowding the river",
+    "rio": "a white neoclassical exchange on a harbour square in a tropical capital, palm trees, coffee sacks on carts, "
+           "steep green mountains rising behind the bay",
+    "buenos_aires": "an Italianate stone exchange on a busy plaza, carts of hides and wool, merchants in top hats, a white "
+                    "colonial cathedral, the wide brown estuary beyond",
+    "mexico": "a colonial baroque palace of red volcanic stone and carved grey stone on a vast main square, merchants under "
+              "arcades, a great cathedral",
+    "santiago": "a French-style stone exchange on a street corner, the snow-capped Andes towering behind the city, "
+                "carriages and men in ponchos",
+    "montreal": "a grey stone classical exchange on a busy street of a northern river port, sleighs in the snow, church spires",
+    "melbourne": "a grand Victorian stone exchange in a booming colonial city: arcades and a clock tower, crowds of the gold "
+                 "rush, wide streets and gum trees",
+    "sydney": "a sandstone colonial exchange with a clock tower near a harbour of tall ships, great fig trees, men in straw "
+              "boaters",
+}.items()})
 PICTURE_SIZE = (1650, 1000)
 GAME_GFX = GAME.as_posix() + "/"
 RIVALRY = f"{DIR}/rival_out.dds"  # the painted "we rival" icon (SLOTS rival_out)
@@ -252,7 +385,6 @@ def trait_path(i):
 def trait_card(obj):
     """A painting on a vanilla trait card (240 x 320, drawn at 32 x 45): the card's own silhouette painted out, each
     pixel much darker than its row's paper tone taking that tone, then the painting centred a little low, as vanilla's."""
-    from PIL import ImageFilter
     im = Image.open(GAME / TRAIT_CARD).convert("RGBA")
     w, h = im.size
     rgb = im.convert("RGB")
@@ -443,6 +575,14 @@ def build(mod):
     (mod / RIVALRY_OFF).parent.mkdir(parents=True, exist_ok=True)
     grey.save(mod / RIVALRY_OFF)
     out.append("rival_out_off")  # generate keeps only files it was told about
+    # behind the Exchange's emblem on its banner (owner 2026-12-03: "a drop shadow or something behind the exchange
+    # icon"): a soft dark pool, drawn here as vanilla has no round shadow texture
+    pool = Image.new("L", (256, 256), 0)
+    ImageDraw.Draw(pool).ellipse((40, 40, 216, 216), fill=215)
+    shadow = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    shadow.putalpha(pool.filter(ImageFilter.GaussianBlur(26)))
+    shadow.save(mod / DIR / f"{SHADOW}.dds")
+    out.append(SHADOW)
     for name in PICTURES:
         if not has(name):
             continue
@@ -450,7 +590,6 @@ def build(mod):
         w, h = PICTURE_SIZE
         # the painting whole, at full height on the left (the part the event's text panel leaves clear); behind and
         # right of it the same painting blurred and darkened, so nothing is cropped or stretched
-        from PIL import ImageFilter
         k = max(w / im.width, h / im.height)
         back = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
         back = back.crop(((back.width - w) // 2, (back.height - h) // 2, (back.width - w) // 2 + w, (back.height - h) // 2 + h))
@@ -464,6 +603,27 @@ def build(mod):
         dest.parent.mkdir(parents=True, exist_ok=True)
         back.save(dest)
         out.append(name)
+        # the Exchange tab's banner (exchanges.hero): the raw painting cropped to the banner's shape, at twice its
+        # 556x350 (was 274 high; owner 2026-12-03: "I cant really see the buildings as well ... id like to see more of them")
+        bw, bh = BANNER
+        k = max(bw / im.width, bh / im.height)
+        ban = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+        top = round((ban.height - bh) * 0.35)  # a little above centre: keeps the hats
+        ban.crop(((ban.width - bw) // 2, top, (ban.width - bw) // 2 + bw, top + bh)).save(mod / DIR / f"{name}_banner.dds")
+        out.append(f"{name}_banner")
+    for name in BACKDROPS:  # the banner crop only (exchanges.hero, the popup's preview)
+        if not has(name):
+            continue
+        im = Image.open(ART / f"{name}.png").convert("RGB")
+        bw, bh = BANNER
+        k = max(bw / im.width, bh / im.height)
+        ban = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+        top = round((ban.height - bh) * 0.35)
+        dest = mod / DIR / f"{name}_banner.dds"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        # DXT1: 49 opaque paintings, 0.3 MB each instead of 1.8
+        ban.crop(((ban.width - bw) // 2, top, (ban.width - bw) // 2 + bw, top + bh)).save(dest, pixel_format="DXT1")
+        out.append(f"{name}_banner")
     gui = mod / "gui/spec_texticons.gui"
     gui.parent.mkdir(parents=True, exist_ok=True)
     gui.write_text(texticons(), encoding="utf-8-sig", newline="\n")

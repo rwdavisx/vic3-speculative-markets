@@ -242,11 +242,19 @@ def icon(k):
 def month(t):
     """Monthly, after the seat: which house the Exchange is, and whether it holds its Famous Instrument."""
     u = t + "\t"
-    out = f"{t}if = {{\n{u}limit = {{ exists = var:spec_exch_seat }}\n"
+    # the Board's list of quoted goods, rebuilt so old saves and the AI's quotes have it too
+    out = (f"{t}clear_variable_list = spec_quoted\n" + "".join(
+        f"{t}if = {{\n{u}limit = {{ has_variable = spec_quote_{g} }}\n{u}add_to_variable_list = {{ name = spec_quoted target = g:{g} }}\n{t}}}\n"
+        for g in GOODS) if QUOTE_ON else "")
+    out += f"{t}if = {{\n{u}limit = {{ exists = var:spec_exch_seat }}\n"
     for i, (k, state, *_) in enumerate(HOUSES):
         out += (f"{u}{'if' if i == 0 else 'else_if'} = {{\n{u}\tlimit = {{ var:spec_exch_seat = {{ state_region = s:STATE_{state} }} }}\n"
                 f"{u}\tset_variable = {{ name = spec_exch_house value = {N[k]} }}\n{u}}}\n")
     out += f"{u}else = {{\n{u}\tremove_variable = spec_exch_house\n{u}}}\n{t}}}\n{t}else = {{\n{u}remove_variable = spec_exch_house\n{t}}}\n"
+    out += building_default(t)
+    # the seat's marker on the speculation map (map_markers) reads its Exchange here; refreshed monthly, it lapses
+    # within days = 40 once the seat moves or the Exchange closes
+    out += f"{t}var:spec_exch_seat ?= {{ set_variable = {{ name = spec_exch_here value = prev days = 40 }} }}\n"
     # the country's own emblem (NATIONS), for an Exchange in no house's seat
     out += "".join(f"{t}{'if' if j == 0 else 'else_if'} = {{\n{u}limit = {{ c:{tag} ?= this }}\n"
                    f"{u}set_variable = {{ name = spec_exch_nat value = {j + 1} }}\n{t}}}\n" for j, (tag, _) in enumerate(NATIONS))
@@ -309,6 +317,7 @@ spec_can_quote = {{
 	if = {{
 		limit = {{ has_variable = spec_quote_$G$ }}
 		remove_variable = spec_quote_$G$
+		remove_list_variable = {{ name = spec_quoted target = g:$G$ }}
 		change_variable = {{ name = spec_quote_n add = -1 }}
 		if = {{
 			limit = {{ has_variable = spec_centre_trust var:spec_word_$G$ >= 5 }}
@@ -316,6 +325,7 @@ spec_can_quote = {{
 	}}
 	else = {{
 		set_variable = {{ name = spec_quote_$G$ value = 1 }}
+		add_to_variable_list = {{ name = spec_quoted target = g:$G$ }}
 		if = {{
 			limit = {{ NOT = {{ has_variable = spec_quote_n }} }}
 			set_variable = {{ name = spec_quote_n value = 0 }}
@@ -391,14 +401,57 @@ def custom_loc():
     land = ("spec_exch_landmark = {\n\ttype = country\n\trandom_valid = no\n"
             + "".join(f"\ttext = {{\n\t\ttrigger = {{ var:spec_exch_house ?= {N[k]} }}\n\t\tlocalization_key = SPEC_HOUSE_LAND_{k}\n\t}}\n" for k in LANDMARKS)
             + "\ttext = {\n\t\tlocalization_key = SPEC_EXCH_NO_LAND\n\t}\n}\n")
+    # the whole name in one call (name_keys' order), for toasts about another country: SelectLocalization there
+    # cannot read SCOPE
+    full = ("spec_exch_full = {\n\ttype = country\n\trandom_valid = no\n"
+            + "".join(f"\ttext = {{\n\t\ttrigger = {{ {t} }}\n\t\tlocalization_key = SPEC_EXCH_FULL_{k}\n\t}}\n"
+                      for t, k in (("var:spec_exch_style ?= 1", "LAND"), ("has_variable = spec_exch_style", "STYLED"),
+                                   ("has_variable = spec_exch_house", "HOUSE")))
+            + "\ttext = {\n\t\tlocalization_key = SPEC_EXCH_FULL_GENERIC\n\t}\n}\n")
     return (one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", lambda r: "SPEC_HOUSE_LORE_G")
             + one("instr", lambda k: f"SPEC_HOUSE_INSTR_{k}") + one("instr_tt", lambda k: f"SPEC_HOUSE_INSTR_TT_{k}")
-            + style("pre") + style("post") + lang("pre") + lang("post") + land)
+            + style("pre") + style("post") + lang("pre") + lang("post") + land + full)
 
 
 H, G, E = len(HOUSES), len(GENERIC), len(EXTRA)
 EMBLEMS = H + G + E + len(NATIONS)  # the picker's order: houses, regions, symbols, nations
 NSTYLE = len(STYLES) + 1  # 1 the landmark, then STYLES
+# the building painted on our banner, chosen in the popup (owner 2026-12-02: "12 options to let players and AI choose
+# from"; then "for all of the unique exchanges we have in game we should have a unique exchange building image"):
+# unset is "Its Own", a house's own hall (icons hall_<key>); 1..12 the general buildings (icons backdrop_<i>). An
+# Exchange in no house's seat draws a general one, weighted to its capital's region (REGION_BUILDINGS). Unset without
+# a house (a save from before) keeps the charter's painting.
+BUILDINGS = ["Colonnade Bourse", "Royal Exchange", "Canal Exchange", "Hanseatic Hall", "Dragon Spire", "Merchants' Loggia",
+             "Silk Exchange", "Rostral Exchange", "Granite Exchange", "Rice Exchange", "Merchants' Han", "Cotton Exchange"]
+# (vanilla's strategic-region groups, common/geographic_regions/06_new_strategic_regions.txt, its buildings); else any
+REGION_BUILDINGS = [
+    (["western_europe"], [1, 2, 3]),
+    (["central_europe"], [4, 1, 2]),
+    (["northern_europe"], [5, 4]),
+    (["southern_europe"], [6, 7]),
+    (["russia", "eastern_europe", "siberia"], [8]),
+    (["balkans", "near_east", "north_africa", "nile_basin", "arabia", "greater_persia", "central_asia"], [11]),
+    (["northeast_asia", "north_china", "south_china"], [10]),
+    (["south_india", "north_india", "himalayas", "indochina", "indonesia", "west_africa", "equatorial_africa",
+      "east_africa", "southern_africa"], [12]),
+    (["canada", "pacific_coast", "great_plains", "atlantic_coast", "oceania"], [9, 2]),
+    (["central_america", "brazil", "andes", "la_plata", "gran_colombia"], [7, 12]),
+]
+BUILDING = "GetPlayer.MakeScope.Var('spec_exch_building')"
+HOUSE = "GetPlayer.MakeScope.Var('spec_exch_house')"
+
+
+def building_default(t):
+    """Monthly, after the house: an Exchange in no house's seat without a building draws one, weighted to its region."""
+    u = t + "\t"
+    pick = lambda xs, w: (f"{w}random_list = {{\n" + "".join(
+        f"{w}\t1 = {{ set_variable = {{ name = spec_exch_building value = {i} }} }}\n" for i in xs) + f"{w}}}\n")
+    out = f"{t}if = {{\n{u}limit = {{ NOT = {{ has_variable = spec_exch_house }} NOT = {{ has_variable = spec_exch_building }} }}\n"
+    for j, (regions, xs) in enumerate(REGION_BUILDINGS):
+        ors = " ".join(f"is_in_geographic_region = geographic_region_{r}" for r in regions)
+        out += (f"{u}{'if' if j == 0 else 'else_if'} = {{\n{u}\tlimit = {{ capital ?= {{ OR = {{ {ors} }} }} }}\n"
+                + pick(xs, u + "\t") + f"{u}}}\n")
+    return out + f"{u}else = {{\n" + pick(range(1, len(BUILDINGS) + 1), u + "\t") + f"{u}}}\n{t}}}\n"
 HAS_LAND = "OR = { " + " ".join(f"var:spec_exch_house ?= {N[k]}" for k in LANDMARKS) + " }"
 
 
@@ -420,6 +473,19 @@ def found_script():
     pick = lambda i: (f"\t\tset_variable = {{ name = spec_exch_style value = {i} }}\n" if i else "\t\tremove_variable = spec_exch_style\n")
     out += sg("spec_sgui_exch_style_random", "\t\trandom_list = {\n" + "".join(
         f"\t\t\t1 = {{\n\t{pick(i)}\t\t\t}}\n" for i in [0] + list(range(2, NSTYLE + 1))) + "\t\t}\n")
+    for d, step in (("next", 1), ("prev", -1)):
+        out += sg(f"spec_sgui_exch_emblem_{d}", cyc("spec_exch_emblem", EMBLEMS, step))
+    nb = len(BUILDINGS)
+    for d, step, first in (("next", 1, 1), ("prev", -1, nb)):
+        wrap = f"var:spec_exch_building > {nb}" if step > 0 else "var:spec_exch_building < 1"
+        out += sg(f"spec_sgui_exch_building_{d}",
+                  f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_variable = spec_exch_building }} }}\n"
+                  f"\t\t\tset_variable = {{ name = spec_exch_building value = {first} }}\n\t\t}}\n"
+                  f"\t\telse = {{\n\t\t\tchange_variable = {{ name = spec_exch_building add = {step} }}\n"
+                  f"\t\t\tif = {{\n\t\t\t\tlimit = {{ {wrap} }}\n"
+                  f"\t\t\t\tif = {{\n\t\t\t\t\tlimit = {{ has_variable = spec_exch_house }}\n\t\t\t\t\tremove_variable = spec_exch_building\n\t\t\t\t}}\n"
+                  f"\t\t\t\telse = {{\n\t\t\t\t\tset_variable = {{ name = spec_exch_building value = {nb + 1 - first} }}\n\t\t\t\t}}\n"
+                  f"\t\t\t}}\n\t\t}}\n")
     out += sg("spec_sgui_exch_emblem_0", "\t\tremove_variable = spec_exch_emblem\n")
     out += "".join(sg(f"spec_sgui_exch_emblem_{i}", f"\t\tset_variable = {{ name = spec_exch_emblem value = {i} }}\n")
                    for i in range(1, EMBLEMS + 1))
@@ -461,12 +527,18 @@ def name_keys():
                 f" SPEC_EXCH_GENERIC{me}: \"[{c}.GetCustom('spec_exch_lpre')]$SPEC_EXCH_CITY{me}$[{c}.GetCustom('spec_exch_lpost')]\"\n")
     out += "".join(f' SPEC_EXCH_LPRE_{t}: "{pre}"\n SPEC_EXCH_LPOST_{t}: "{post}"\n' for t, pre, post in LANG)
     out += ' SPEC_EXCH_LPRE: ""\n SPEC_EXCH_LPOST: " Exchange"\n SPEC_EXCH_NO_LAND: ""\n'
+    # spec_exch_full's keys (custom_loc), read on another country, so ROOT is that country
+    c, city = "ROOT.GetCountry", "[ROOT.GetCountry.MakeScope.Var('spec_exch_seat').GetState.GetCityHubName]"
+    out += (f" SPEC_EXCH_FULL_LAND: \"[{c}.GetCustom('spec_exch_landmark')]\"\n"
+            f" SPEC_EXCH_FULL_STYLED: \"[{c}.GetCustom('spec_exch_pre')]{city}[{c}.GetCustom('spec_exch_post')]\"\n"
+            f" SPEC_EXCH_FULL_HOUSE: \"[{c}.GetCustom('spec_exch_name')]\"\n"
+            f" SPEC_EXCH_FULL_GENERIC: \"[{c}.GetCustom('spec_exch_lpre')]{city}[{c}.GetCustom('spec_exch_lpost')]\"\n")
     return out + "".join(f' SPEC_HOUSE_LAND_{k}: "{n}"\n' for k, n in LANDMARKS.items())
 
 
 def loc():
     import icons
-    out = name_keys() + found_loc()
+    out = name_keys() + found_loc() + glance_loc()
     out += ' SPEC_HOUSE_LORE_G: "A market of local renown, where the merchants of the province meet to settle their bills."\n'
     for k, _, name, instr, fx, lore, _, need in HOUSES:
         cond = (" while the country is on the #v Gold Standard#!" if need else
@@ -501,7 +573,14 @@ def _quote_loc():
             f' spec_quote_traded_tt: "It makes up at least #v {QUOTE_SHARE:.0%}#! of our market\'s trade"\n'
             f' SPEC_QUOTE_LINE: "We quote #v [{val("spec_quote_n", "GetPlayer.MakeScope")}|0]#! of #v [{val("spec_exch_stand", "GetPlayer.MakeScope")}|0]#! goods on our floor. '
             f'Their booms\' ends move our trust #v x{QUOTE_TRUST:g}#!."\n'
-            ' SPEC_QUOTE_LINE_TT: "#header Quoted Goods#!\\n$TOOLTIP_DELIMITER$\\nQuote a good from its row in the goods list, beside the [concept_spec_intervention] buttons."\n')
+            ' SPEC_QUOTE_LINE_TT: "#header Quoted Goods#!\\n$TOOLTIP_DELIMITER$\\nQuote a good from its row in the goods list, beside the [concept_spec_intervention] buttons."\n'
+            ' SPEC_H_BOARD: "Our Board"\n'
+            f' SPEC_H_BOARD_TT: "#header Our Board#!\\n$TOOLTIP_DELIMITER$\\nThe goods quoted on our floor. When a boom in one of them ends, the trust our '
+            f'[concept_spec_exchange] wins or loses counts #v x{QUOTE_TRUST:g}#!.\\n\\nWe quote one good for each step of Standing above #v Provincial#!."\n'
+            f' SPEC_BOARD_RIGHT: "#v [{val("spec_quote_n")}|0]#! of #v [{val("spec_exch_stand")}|0]#! quoted"\n'
+            ' SPEC_BOARD_OPEN: "Quote a Good"\n'
+            ' SPEC_BOARD_OPEN_TT: "An open place on our floor. Quote a good from its row in the goods list, on the Speculation tab."\n'
+            ' SPEC_BOARD_NONE: "#weak Our floor quotes its first good once our [concept_spec_exchange] stands National.#!"\n')
 
 
 def quote_item():
@@ -561,9 +640,9 @@ def emblem(c, size, x=0, tooltip="", anchor="vcenter", y=0):
     return out
 
 
-DESIGN = "spec_exch_design"  # GetVariableSystem: the Finance window shows the designer
-GRID, SEATS = "spec_exch_grid", "spec_exch_seats"  # GetVariableSystem: the designer's emblem grid, seat list open
-OPEN_DESIGN = f"[GetVariableSystem.Set('{DESIGN}', '1')]"
+DESIGN = "spec_exch_design"  # GetVariableSystem: the "Our Exchange" popup is open
+GRID = "spec_exch_grid"  # GetVariableSystem: the popup's emblem grid open
+OPEN_DESIGN = f"[GetVariableSystem.Set('{DESIGN}', '1')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]"  # an onclick's value
 
 
 def _sg(name):
@@ -574,105 +653,463 @@ def _ind(text, n):
     return "".join("\t" * n + line + "\n" if line else "\n" for line in text.splitlines())
 
 
-def hero(w):
-    """Exchange tab, top: as a company's panel, the trading floor behind the Exchange's emblem, name, seat, lore and
-    Famous Instrument, tinted in our map colour, with the button to the designer."""
+def _fin_head():
+    """D-013: the Finance window's two-line header names our Exchange, as vanilla's power bloc panel names the bloc
+    (power_bloc_panel.gui:37); without an Exchange, "Finance" over our country's name."""
+    import founding
+    on = founding.FOUNDED.replace("Country", "GetPlayer") if founding.ON else ""
+    pick = lambda a, b: f"[SelectLocalization({on}, '{a}', '{b}')]" if on else f"${a}$"
+    return (f' SPEC_FIN_HEAD: "{pick("SPEC_EXCH_NAME_ME", "SPEC_FINANCE")}"\n'
+            f' SPEC_FIN_HEAD2: "{pick("SPEC_FINANCE", "SPEC_FIN_HEAD2_NONE")}"\n'
+            ' SPEC_FIN_HEAD2_NONE: "[GetPlayer.GetNameNoFlag]"\n')
+
+
+def hero(w, edit=True):
+    """Exchange tab, top: the banner, as vanilla's power bloc overview (power_bloc_panel.gui:966): the trading floor
+    painting edge to edge under its fade and frame, our emblem standing where the bloc's rulers stand, the world rank
+    badge in the corner, the pencil to the designer, and the name plate at its foot (lore in the name's tooltip).
+    edit=False: the designer's own preview, the same banner without the pencil."""
     import icons
-    has = "GetPlayer.MakeScope.Var('spec_exch_house').IsSet"
-    tw = w - 250
-    PG = "gfx/interface/icons/goods_icons/prestige_goods/trade_good_icon_prestige_"
-    back = (f"\ticon = {{\n\t\tsize = {{ 100% 100% }}\n\t\ttexture = \"{icons.path('picture_rival')}\"\n\t\tfittype = centercrop\n\t\talpha = 0.45\n"
-            "\t\tmodify_texture = {\n\t\t\ttexture = \"gfx/interface/masks/fade_vertical_center.dds\"\n\t\t\tspriteType = Corneredstretched\n"
-            "\t\t\tblend_mode = alphamultiply\n\t\t}\n\t}\n") if icons.has("picture_rival") else ""
-    return f"""widget = {{
-	size = {{ {w} 290 }}
-	background = {{
-		using = entry_bg_fancy
-	}}
-{back}	background = {{
-		using = fade_top_entry_header_colored
-		color = "[GetPlayer.GetMapColor]"
-	}}
-{_ind(emblem("GetPlayer", 190, 20, "SPEC_HERO_EMBLEM_TT", "top|left", 24), 1)}	textbox = {{
-		position = {{ 226 20 }}
-		size = {{ {tw} 36 }}
-		align = left|nobaseline
-		elide = right
-		using = fontsize_xl
-		text = "SPEC_FOUND_NAME_NOW"
-	}}
-	textbox = {{
-		position = {{ 226 58 }}
-		size = {{ {tw} 22 }}
-		align = left|nobaseline
-		elide = right
-		text = "SPEC_HERO_SEAT"
-	}}
-	textbox = {{
-		position = {{ 226 86 }}
-		size = {{ {tw} 96 }}
-		multiline = yes
-		align = left|top
-		text = "SPEC_HOUSE_LORE"
-	}}
-	widget = {{
-		visible = "[{has}]"
-		position = {{ 226 186 }}
-		size = {{ {tw} 56 }}
-		tooltip = "SPEC_HOUSE_INSTR_TT"
-		icon = {{
-			size = {{ 52 52 }}
-			parentanchor = vcenter
-			texture = "gfx/interface/market_view/trade_good_icon_bg.dds"
+    # the painting cropped to the banner (icons.py <name>_banner): the charter's building from its square, else (no
+    # charter, or its painting not made) the trading floor
+    import centres as exch
+    known = "GetPlayer.MakeScope.Var('spec_exch_known').GetValueWithDefault('(CFixedPoint)0')"
+    built = [n for n, _ in exch.CARDS if icons.has(f"picture_charter_{n}")] if exch.NAMES_ON else []
+    pic = lambda name, vis: ("\tbackground = {\n" + (f"\t\tvisible = \"[{vis}]\"\n" if vis else "")
+                             + f"\t\ttexture = \"{icons.DIR}/{name}_banner.dds\"\n\t\tusing = fade_top_illus\n\t}}\n")
+    held = lambda n: f"EqualTo_CFixedPoint({known}, '(CFixedPoint){n}')"
+    anyof = lambda xs: xs[0] if len(xs) == 1 else f"Or({xs[0]}, {anyof(xs[1:])})"
+    back = ("".join(pic(f"picture_charter_{n}", held(n)) for n in built)
+            + (pic("picture_rival", f"Not({anyof([held(n) for n in built])})" if built else "")
+               if icons.has("picture_rival") else ""))
+    # the building we chose (BUILDINGS), else Its Own: our house's hall; no house (or a save from before) keeps the
+    # charter's painting
+    blt = [i for i in range(1, len(BUILDINGS) + 1) if icons.has(f"backdrop_{i}")]
+    if blt:
+        own = _own_hall()
+        back = (f"widget = {{\n\tvisible = \"[And(Not({BUILDING}.IsSet), Not({own}))]\"\n\tsize = {{ 100% 100% }}\n"
+                f"{_ind(back, 1)}}}\n"
+                + "".join(pic(f"backdrop_{i}", f"EqualTo_CFixedPoint({BUILDING}.GetValueWithDefault('(CFixedPoint)0'), "
+                                                f"'(CFixedPoint){i}')") for i in blt)
+                + "".join(pic(f"hall_{k}", _hall_vis(k)) for k in _halls()))
+    rank = "GetPlayer.MakeScope.Var('spec_centre_rank')"
+    is_n = lambda n: f"EqualTo_CFixedPoint({rank}.GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint){n}')"
+    # vanilla's badges: rank 1 draws powerbloc_rank_04, 2 _03, 3 _02, lower _01 (shared/flags.gui:165)
+    badges = "".join(f"""		icon = {{
+			visible = "[{vis}]"
+			size = {{ 100% 100% }}
+			texture = "gfx/interface/flag/powerbloc_rank_0{tex}.dds"
 		}}
-		icon = {{
-			size = {{ 36 36 }}
-			position = {{ 8 0 }}
-			parentanchor = vcenter
-			texture = "gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds"
-		}}
-		icon = {{
-			size = {{ 52 52 }}
-			parentanchor = vcenter
-			texture = "{PG}frame.dds"
-		}}
-		textbox = {{
-			position = {{ 62 0 }}
-			size = {{ {tw - 62} 52 }}
-			parentanchor = vcenter
-			multiline = yes
-			align = left|nobaseline
-			text = "SPEC_HOUSE_INSTR_LINE"
-		}}
-	}}
-	button = {{
-		position = {{ -16 -14 }}
-		size = {{ 230 38 }}
-		parentanchor = bottom|right
-		using = default_button_primary
-		align = center|nobaseline
+""" for vis, tex in ((is_n(1), 4), (is_n(2), 3), (is_n(3), 2),
+                     (f"GreaterThan_CFixedPoint({rank}.GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)3')", 1)))
+    pencil = f"""	button_icon_edit = {{
+		position = {{ -8 8 }}
+		size = {{ 30 30 }}
+		parentanchor = right
+		onclick = "[GetVariableSystem.Clear('{TAB}')]"
 		onclick = "{OPEN_DESIGN}"
-		text = "SPEC_DESIGN_OPEN"
 		tooltip = "SPEC_DESIGN_OPEN_TT"
 	}}
+"""
+    # owner 2026-12-03: the seat's map finder after its name, "so players can click it and it will zoom the map to where
+    # their market capital is"; before its first month an Exchange has no seat stored and its capital stands for it
+    seat = "GetPlayer.MakeScope.Var('spec_exch_seat')"
+    zoom = "".join(f"""button_icon_zoom = {{
+	visible = "[{vis}]"
+	datacontext = "[{ctx}]"
+	size = {{ 24 24 }}
+	parentanchor = vcenter
+	onclick = "[State.ZoomToCapital]"
+	tooltip = "SPEC_HERO_SEAT_ZOOM_TT"
 }}
-""" + ("" if not QUOTE_ON else f"""widget = {{
-	size = {{ {w} 44 }}
-	tooltip = "SPEC_QUOTE_LINE_TT"
+""" for vis, ctx in ((f"{seat}.IsSet", f"{seat}.GetState"), (f"Not({seat}.IsSet)", "GetPlayer.GetCapital")))
+    # owner 2026-12-03 "adjust the layout of the background building picture so you can see the whole picture": the
+    # painting at its own shape (icons.BANNER) above the band, not under it
+    pic_h = round(w * icons.BANNER[1] / icons.BANNER[0])
+    return f"""widget = {{
+	size = {{ {w} {pic_h + FOOT_H} }}
+	parentanchor = hcenter
+	widget = {{
+		size = {{ {w} {pic_h} }}
+{_ind(back, 1)}	}}
+	widget = {{
+		visible = "[{rank}.IsSet]"
+		position = {{ 5 5 }}
+		size = {{ 57 57 }}
+		tooltip = "SPEC_CENTRE_PLACE_TT"
+{badges}		textbox = {{
+			parentanchor = center
+			align = hcenter|nobaseline
+			autoresize = yes
+			text = "SPEC_HERO_RANK_N"
+		}}
+	}}
+{pencil if edit else ""}	### the foot of the banner (owner 2026-12-03: "keep that row on the bottom like that"; "put the location under the
+	### name"): vanilla's header band under the painting, our emblem at its left over a soft shadow (icons.SHADOW), the
+	### name in the header font beside it over the gold divider, the seat by the market capital icon under them. The
+	### Famous Instrument left the banner ("we need a different section for the special ability/perk")
+	widget = {{
+		size = {{ {w} {FOOT_H} }}
+		parentanchor = bottom|left
+		background = {{
+			using = default_header_bg
+		}}
+		icon = {{
+			size = {{ 136 136 }}
+			position = {{ -10 5 }}
+			parentanchor = vcenter|left
+			texture = "{icons.DIR}/{icons.SHADOW}.dds"
+		}}
+{_ind(emblem("GetPlayer", 84, 16, "SPEC_HERO_EMBLEM_TT", "vcenter|left"), 2)}		flowcontainer = {{
+			position = {{ {FOOT_X} 0 }}
+			parentanchor = vcenter|left
+			direction = vertical
+			spacing = 2
+			textbox = {{
+				autoresize = yes
+				max_width = {w - FOOT_X - 16}
+				elide = right
+				align = left|nobaseline
+				default_format = "#header"
+				using = header_font
+				using = fontsize_xxl
+				fontsize_min = 16
+				text = "SPEC_FOUND_NAME_NOW"
+				tooltip = "SPEC_HOUSE_LORE"
+			}}
+			icon = {{
+				size = {{ 120 14 }}
+				texture = "gfx/interface/backgrounds/divider_gold_center.dds"
+			}}
+			flowcontainer = {{
+				spacing = 6
+				ignoreinvisible = yes
+				textbox = {{
+					parentanchor = vcenter
+					autoresize = yes
+					max_width = {w - FOOT_X - 46}
+					elide = right
+					align = nobaseline
+					text = "SPEC_HERO_SEAT"
+				}}
+{_ind(zoom, 4)}			}}
+		}}
+	}}
+	widget = {{
+		size = {{ 100% 100% }}
+		alwaystransparent = yes
+		background = {{
+			using = simple_frame
+		}}
+	}}
+}}
+"""
+
+
+FOOT_H, FOOT_X = 100, 114  # the banner's foot band, and where its text starts right of the emblem
+
+
+def strip(w):
+    """Under the banner, as vanilla's cohesion strip: Trust's emblem at the left over our map colour fading right,
+    then its name and the level held, its value at the right, and the levels bar in the ornate cohesion frame."""
+    import centres as exch
+    import icons
+    rw = w - 100
+    return f"""widget = {{
+	size = {{ {w} 100 }}
+	parentanchor = hcenter
+	background = {{
+		using = fade_right_simple
+	}}
+	background = {{
+		using = fade_right_colored
+		color = "[GetPlayer.GetMapColor]"
+	}}
+	icon = {{
+		size = {{ 72 72 }}
+		position = {{ 16 0 }}
+		parentanchor = vcenter|left
+		texture = "{icons.path('concept_trust')}"
+		tooltip = "SPEC_EXCH_G_TRUST_TT"
+	}}
+	widget = {{
+		size = {{ {rw} 84 }}
+		parentanchor = vcenter|right
+		position = {{ -6 0 }}
+		widget = {{
+			size = {{ {rw - 24} 36 }}
+			parentanchor = top|hcenter
+			tooltip = "SPEC_EXCH_G_TRUST_TT"
+			flowcontainer = {{
+				parentanchor = vcenter
+				spacing = 10
+				textbox = {{
+					autoresize = yes
+					parentanchor = vcenter
+					align = nobaseline
+					using = fontsize_xl
+					text = "SPEC_EXCH_TRUST_LBL"
+				}}
+{_ind(exch.trust_level_now(), 4)}			}}
+			flowcontainer = {{
+				parentanchor = right|vcenter
+				spacing = 8
+				textbox = {{
+					autoresize = yes
+					parentanchor = vcenter
+					align = nobaseline
+					using = fontsize_xl
+					text = "SPEC_EXCH_TRUST_MOVE"
+				}}
+				textbox = {{
+					autoresize = yes
+					parentanchor = vcenter
+					align = nobaseline
+					using = fontsize_xxl
+					text = "SPEC_EXCH_TRUST_NUM"
+				}}
+			}}
+		}}
+		flowcontainer = {{
+			position = {{ 0 -17 }}
+			parentanchor = bottom|hcenter
+			direction = vertical
+{_ind(exch.trust_bar(rw - 20), 3)}		}}
+		### vanilla's ornate frame over the cohesion bar (power_bloc_panel.gui:1440), here over Trust's; the level
+		### names live in the segments' tooltips, as cohesion's do
+		icon = {{
+			size = {{ {rw + 10} 52 }}
+			position = {{ 0 4 }}
+			parentanchor = bottom|hcenter
+			texture = "gfx/interface/progressbar/cohesion_bar.dds"
+		}}
+	}}
+}}
+"""
+
+
+def score_strip(w):
+    """Overview, under the banner (owner 2026-12-02: "the exchange score could be its own unique look and section kind
+    of like trust.. its probably the most important stat"): Trust's strip in gold, the score large at the right with its
+    monthly change, our world place under its name, and the four Standings as the levels bar, ours lit."""
+    import centres as exch
+    import icons
+    from market_tab import v, fx
+    rw = w - 100
+    stand = v("spec_exch_stand")
+    held = lambda t: f"EqualTo_CFixedPoint({stand}, {fx(t)})"
+    # a Standing below ours shows full, ours full and lit, those above empty
+    segs = [(f"Subtract_CFixedPoint({stand}, {fx(t - 1)})", held(t), f"SPEC_EXCH_TIER_TT_{t}") for t in range(4)]
+    # owner 2026-12-03: no world place or Standing names here ("we can see that if we just hover over the bar"); the
+    # icon is our Standing's, as the Exchanges tab's tier heads
+    tier = "".join(f"""	icon = {{
+		visible = "[{held(t)}]"
+		size = {{ 76 76 }}
+		position = {{ 14 0 }}
+		parentanchor = vcenter|left
+		texture = "{icons.path(f'exch_tier_{t}')}"
+		tooltip = "SPEC_EXCH_TIER_TT_{t}"
+	}}
+""" for t in range(4))
+    # owner 2026-12-03: our Standing's name beside the label, "like how trust shows what its at"
+    name = "".join(f"""textbox = {{
+	visible = "[{held(t)}]"
+	autoresize = yes
+	parentanchor = vcenter
+	align = nobaseline
+	using = fontsize_large
+	text = "SPEC_EXCH_STAND_LV_{t}"
+	tooltip = "SPEC_EXCH_TIER_TT_{t}"
+}}
+""" for t in range(4))
+    return f"""widget = {{
+	size = {{ {w} 100 }}
+	parentanchor = hcenter
+	background = {{
+		using = fade_right_simple
+	}}
+	background = {{
+		using = fade_right_colored
+		color = {{ 0.80 0.62 0.28 0.55 }}
+	}}
+{tier}	widget = {{
+		size = {{ {rw} 84 }}
+		parentanchor = vcenter|right
+		position = {{ -6 0 }}
+		widget = {{
+			size = {{ {rw - 24} 36 }}
+			parentanchor = top|hcenter
+			tooltip = "SPEC_EXCH_CALC_TT"
+			flowcontainer = {{
+				parentanchor = vcenter
+				spacing = 10
+				textbox = {{
+					autoresize = yes
+					parentanchor = vcenter
+					align = nobaseline
+					using = fontsize_xl
+					text = "SPEC_EXCH_SCORE_LBL"
+				}}
+{_ind(name, 4)}			}}
+			flowcontainer = {{
+				parentanchor = right|vcenter
+				spacing = 8
+				textbox = {{
+					autoresize = yes
+					parentanchor = vcenter
+					align = nobaseline
+					using = fontsize_xl
+					text = "SPEC_EXCH_SCORE_MOVE"
+				}}
+				textbox = {{
+					autoresize = yes
+					parentanchor = vcenter
+					align = nobaseline
+					using = fontsize_xxl
+					text = "SPEC_EXCH_SCORE_NUM"
+				}}
+			}}
+		}}
+		flowcontainer = {{
+			position = {{ 0 -17 }}
+			parentanchor = bottom|hcenter
+			direction = vertical
+{_ind(exch.levels_bar(segs, rw - 20), 3)}		}}
+		icon = {{
+			size = {{ {rw + 10} 52 }}
+			position = {{ 0 4 }}
+			parentanchor = bottom|hcenter
+			texture = "gfx/interface/progressbar/cohesion_bar.dds"
+		}}
+	}}
+}}
+"""
+
+
+def conf_chart(w):
+    """Overview: the last three years of Market Confidence (market_tab.history_chart, as on Speculation), its oldest and
+    newest months under it; a click opens Speculation (owner 2026-12-02: "a chart related to the market confidence")."""
+    import market_tab as mt
+    cw = w - 40
+    return f"""widget = {{
+	size = {{ {w} {mt.CHART_H + 40} }}
+	parentanchor = hcenter
+	background = {{
+		using = entry_bg_simple
+	}}
+	widget = {{
+		position = {{ 20 10 }}
+		size = {{ {cw} {mt.CHART_H} }}
+		tooltip = "SPEC_HISTORY_TT"
+{_ind(mt.history_chart(cw), 2)}	}}
 	textbox = {{
-		position = {{ 16 2 }}
-		size = {{ {w - 32} 20 }}
+		position = {{ 20 {mt.CHART_H + 14} }}
+		autoresize = yes
+		using = fontsize_small
+		text = "SPEC_LHIST_OLDEST"
+	}}
+	textbox = {{
+		position = {{ {20 + cw - 100} {mt.CHART_H + 14} }}
+		size = {{ 100 16 }}
+		align = right|nobaseline
+		using = fontsize_small
+		text = "SPEC_LHIST_NOW"
+	}}
+}}
+"""
+
+
+def board(w):
+    """Exchange tab, the Board: a row per quoted good (the spec_quoted list), its Investor Interest bar as in the goods
+    panel, then an open row for each free slot."""
+    import interest_list
+    from market_tab import good_var, v, fx, gt, block, vhead
+    bar, (bw, bh) = interest_list.sized(good_var, seg=30, bar_h=16, name_h=20, crash=30)
+    rh = max(bh, 52) + 12
+    row = f"""widget = {{
+	datacontext = "[Scope.GetGoods]"
+	size = {{ {w} {rh} }}
+	background = {{
+		using = entry_bg_simple
+	}}
+	icon = {{
+		size = {{ 48 48 }}
+		position = {{ 12 0 }}
+		parentanchor = vcenter
+		texture = "gfx/interface/market_view/trade_good_icon_bg.dds"
+	}}
+	icon = {{
+		size = {{ 40 40 }}
+		position = {{ 16 0 }}
+		parentanchor = vcenter
+		texture = "[Goods.GetTexture]"
+		tooltip = "[Goods.GetName]"
+	}}
+	textbox = {{
+		position = {{ 70 0 }}
+		size = {{ {w - bw - 90} 24 }}
+		parentanchor = vcenter
 		align = left|nobaseline
 		elide = right
-		text = "SPEC_QUOTE_LINE"
+		using = fontsize_large
+		text = "[Goods.GetNameNoIcon]"
 	}}
-	flowcontainer = {{
-		position = {{ 16 22 }}
-		spacing = 4
-		ignoreinvisible = yes
-{_ind(quoted_icons(20), 2)}	}}
+	widget = {{
+		size = {{ {bw} {bh} }}
+		position = {{ -10 0 }}
+		parentanchor = right|vcenter
+{_ind(bar, 2)}	}}
 }}
-""")
+"""
+    free = lambda i: gt(f"Subtract_CFixedPoint({v('spec_exch_stand')}, {v('spec_quote_n')})", i - 0.5)
+    from market_tab import FIN_TAB
+    empty = "".join(f"""button = {{
+	visible = "[{free(i)}]"
+	size = {{ {w} 52 }}
+	using = default_button
+	tooltip = "SPEC_BOARD_OPEN_TT"
+	onclick = "[GetVariableSystem.Set('{FIN_TAB}', 'booms')]"
+	flowcontainer = {{
+		parentanchor = center
+		spacing = 8
+		icon = {{
+			size = {{ 30 30 }}
+			parentanchor = vcenter
+			texture = "gfx/interface/buttons/button_icons/plus.dds"
+		}}
+		textbox = {{
+			autoresize = yes
+			parentanchor = vcenter
+			align = nobaseline
+			using = fontsize_large
+			text = "SPEC_BOARD_OPEN"
+		}}
+	}}
+}}
+""" for i in (1, 2, 3))
+    # a Provincial Exchange has no place on its floor: say when one opens rather than show an empty section
+    none = f"Not(Or({gt(v('spec_exch_stand'), 0.5)}, {gt(v('spec_quote_n'), 0.5)}))"
+    empty += f"""textbox = {{
+	visible = "[{none}]"
+	size = {{ {w} 40 }}
+	align = center|nobaseline
+	text = "SPEC_BOARD_NONE"
+}}
+"""
+    body = f"""flowcontainer = {{
+	direction = vertical
+	spacing = 4
+	ignoreinvisible = yes
+	flowcontainer = {{
+		datamodel = "[GetPlayer.MakeScope.GetList('spec_quoted')]"
+		direction = vertical
+		spacing = 4
+		item = {{
+{_ind(row, 3)}		}}
+	}}
+{_ind(empty, 1)}}}
+"""
+    return block(vhead("SPEC_H_BOARD"), body)
 
 
 def _name_row(w):
@@ -686,15 +1123,24 @@ def _name_row(w):
 		tooltip = "SPEC_DESIGN_NAME_TT"
 	}}
 """
-    return f"""widget = {{
-	size = {{ {w} 60 }}
-	widget = {{
+    # owner 2026-12-02: "i dont see where I can edit name of exchange": titled as the other options, and the field is
+    # a button (no typing: the engine cannot read typed text into script), a hint under it
+    return f"""textbox = {{
+	parentanchor = hcenter
+	autoresize = yes
+	align = nobaseline
+	default_format = "#title"
+	text = "SPEC_DESIGN_NAME_H"
+}}
+widget = {{
+	size = {{ {w} 52 }}
+	button = {{
 		position = {{ 20 0 }}
 		size = {{ {fw} 44 }}
 		parentanchor = vcenter
-		background = {{
-			using = text_edit_bg
-		}}
+		using = default_button
+		onclick = "{_sg('spec_sgui_exch_style_next')}"
+		tooltip = "SPEC_DESIGN_NAME_TT"
 		textbox = {{
 			position = {{ 0 0 }}
 			size = {{ {fw - 90} 44 }}
@@ -719,53 +1165,13 @@ def _name_row(w):
 		}}
 	}}
 }}
-"""
-
-
-def _cards(w):
-    """The designer's two framed cards, as a power bloc's emblem and statue: Emblem opens the grid, Seat the seat list."""
-    card = lambda flag, other, title, tt, inner: f"""widget = {{
-	size = {{ 220 220 }}
-	background = {{
-		using = entry_bg_fancy
-	}}
-	background = {{
-		using = fade_top_entry_header_colored
-		color = "[GetPlayer.GetMapColor]"
-	}}
-	icon = {{
-		visible = "[GetVariableSystem.Exists('{flag}')]"
-		size = {{ 100% 100% }}
-		using = highlighted_square_selection
-	}}
-{_ind(inner, 1)}	textbox = {{
-		position = {{ 0 -8 }}
-		size = {{ 200 26 }}
-		parentanchor = bottom|hcenter
-		align = center|nobaseline
-		elide = right
-		text = "{title}"
-	}}
-	button_normal = {{
-		size = {{ 100% 100% }}
-		onclick = "[GetVariableSystem.Toggle('{flag}')]"
-		onclick = "[GetVariableSystem.Clear('{other}')]"
-		tooltip = "{tt}"
-	}}
-}}
-"""
-    seat = """icon = {
-	size = { 120 120 }
-	position = { 0 30 }
-	parentanchor = top|hcenter
-	texture = "gfx/interface/icons/building_icons/building_financial_district.dds"
-}
-"""
-    return f"""flowcontainer = {{
+textbox = {{
 	parentanchor = hcenter
-	spacing = 24
-{_ind(card(GRID, SEATS, "SPEC_DESIGN_EMBLEM", "SPEC_DESIGN_EMBLEM_TT", emblem("GetPlayer", 160, 0, "", "top|hcenter", 18))
-      + card(SEATS, GRID, "SPEC_DESIGN_SEAT", "SPEC_DESIGN_SEAT_TT", seat), 1)}}}
+	autoresize = yes
+	align = nobaseline
+	using = fontsize_small
+	text = "SPEC_DESIGN_NAME_HINT"
+}}
 """
 
 
@@ -811,55 +1217,698 @@ def _grid(w):
 """
 
 
-def designer(w):
-    """The Finance window's designer page (market_tab.tab_type, while GetVariableSystem has DESIGN), as vanilla's power
-    bloc formation: the name, the emblem and seat cards, the charter, the specialities and the Paths to Renown."""
+TAB = "spec_exch_ptab"  # GetVariableSystem: 'seat' shows the popup's Seat tab, else Identity
+SEAT_TAB = f"GetVariableSystem.HasValue('{TAB}', 'seat')"
+OPEN_SEAT = f"[GetVariableSystem.Set('{TAB}', 'seat')]\"\n\tonclick = \"{OPEN_DESIGN}"  # an onclick's value: the popup at Seat
+PW = 600  # the popup's content width, as vanilla's power bloc customization
+ICON = "gfx/interface/icons/"
+
+
+def _tabs():
+    """The popup's two tabs: vanilla's tab_buttons, as power_bloc_customization_popup_type uses them."""
+    one = lambda n, key, on, click: f"""	blockoverride "{n}_button" {{
+		text = "{key}"
+	}}
+	blockoverride "{n}_button_tooltip" {{
+		tooltip = "{key}_TT"
+	}}
+	blockoverride "{n}_button_click" {{
+		onclick = "{click}"
+	}}
+	blockoverride "{n}_button_visibility" {{
+		visible = "[{on}]"
+	}}
+	blockoverride "{n}_button_visibility_checked" {{
+		visible = "[Not({on})]"
+	}}
+	blockoverride "{n}_button_selected" {{
+		text = "{key}"
+	}}
+"""
+    return f"""widget = {{
+	size = {{ {PW} 44 }}
+	tab_buttons = {{
+{_ind(one("first", "SPEC_DESIGN_TAB_ID", f"Not({SEAT_TAB})", f"[GetVariableSystem.Clear('{TAB}')]")
+      + one("second", "SPEC_DESIGN_TAB_SEAT", SEAT_TAB, f"[GetVariableSystem.Set('{TAB}', 'seat')]"), 1)}	}}
+}}
+"""
+
+
+def _building_now():
+    from market_tab import fx
+    out = "'SPEC_BUILDING_1'"
+    for i in range(len(BUILDINGS), 1, -1):
+        out = f"SelectLocalization(EqualTo_CFixedPoint({BUILDING}.GetValueWithDefault('(CFixedPoint)1'), {fx(i)}), 'SPEC_BUILDING_{i}', {out})"
+    return f"[SelectLocalization({BUILDING}.IsSet, {out}, 'SPEC_DESIGN_G_OWN')]"
+
+
+def _halls():
+    """The houses whose own hall is painted (icons hall_<key>)."""
+    import icons
+    return [k for k in KEYS if icons.has(f"hall_{k}")]
+
+
+def _hall_vis(k):
+    """Its Own, and the house is k."""
+    from market_tab import fx
+    return f"And(Not({BUILDING}.IsSet), EqualTo_CFixedPoint({HOUSE}.GetValueWithDefault('(CFixedPoint)0'), {fx(N[k])}))"
+
+
+def _own_hall():
+    """Our house has a painted hall."""
+    from market_tab import fx
+    ks = _halls()
+    if len(ks) == len(KEYS):
+        return f"{HOUSE}.IsSet"
+    out = "Never"  # ponytail: an Or chain only while some halls are unpainted
+    for k in ks:
+        out = f"Or(EqualTo_CFixedPoint({HOUSE}.GetValueWithDefault('(CFixedPoint)0'), {fx(N[k])}), {out})"
+    return out if ks else "Never"
+
+
+def _building_pics(var, w, h):
+    """The chosen building's painting (its banner crop), one icon per building, the chosen one shown; unset shows
+    our house's own hall."""
+    import icons
+    from market_tab import fx
+    pic = lambda vis, tex: f"""icon = {{
+	visible = "[{vis}]"
+	size = {{ {w} {h} }}
+	texture = "{icons.DIR}/{tex}_banner.dds"
+}}
+"""
+    return ("".join(pic(f"EqualTo_CFixedPoint({var}.GetValueWithDefault('(CFixedPoint)0'), {fx(i)})", f"backdrop_{i}")
+                    for i in range(1, len(BUILDINGS) + 1) if icons.has(f"backdrop_{i}"))
+            + "".join(pic(_hall_vis(k), f"hall_{k}") for k in _halls()))
+
+
+def _preview():
+    """The Identity tab's preview: the Overview's own banner (owner 2026-12-03: the old portrait card "looks weird"
+    with the painting cut off halfway and the emblem across the seam), so what we pick is what the tab shows."""
     import centres as exch
-    from market_tab import block, header
-    seats = exch.seat_block() if exch.MOVE_ON else ""
-    look = (_cards(w) + _grid(w)
-            + (f"flowcontainer = {{\n\tvisible = \"[GetVariableSystem.Exists('{SEATS}')]\"\n\tdirection = vertical\n\tmargin_top = 8\n"
-               f"{_ind(seats, 1)}}}\n" if seats else ""))
-    out = block(header("SPEC_DESIGN_H_NAME"), _name_row(w)) + block(header("SPEC_DESIGN_H_LOOK"), look)
+    return hero(exch.W, edit=False)
+
+
+def _option(title, inner, tt=""):
+    """A titled row beside the preview, as vanilla's customization_option, for what has no arrows."""
+    tip = f'\ttooltip = "{tt}"\n' if tt else ""
+    return f"""flowcontainer = {{
+	direction = vertical
+	spacing = 2
+{tip}	textbox = {{
+		parentanchor = hcenter
+		autoresize = yes
+		align = nobaseline
+		default_format = "#title"
+		text = "{title}"
+	}}
+{_ind(inner, 1)}}}
+"""
+
+
+def _options():
+    """Beside the preview: the emblem with arrows and the full grid, the seat (to the Seat tab), the charter held."""
+    import centres as exch
+    from market_tab import fx, v
+    held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
+    none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
+    names = "".join(f'\ttextbox = {{\n\t\tvisible = "[{vis}]"\n\t\tparentanchor = center\n\t\tautoresize = yes\n\t\talign = nobaseline\n'
+                    f'\t\ttext = "{key}"\n\t}}\n'
+                    for vis, key in [(held(n), f"SPEC_EXCH_CARD_H_{n}") for n, _ in exch.CARDS] + [(none, "SPEC_CHARTER_NONE")])
+    charter = (_option("SPEC_DESIGN_CHARTER", f"widget = {{\n\tparentanchor = hcenter\n\tsize = {{ 230 40 }}\n\tbackground = {{\n"
+                                              f"\t\tusing = entry_bg\n\t}}\n{names}}}\n", "SPEC_DESIGN_CHARTER_TT")
+               if exch.NAMES_ON else "")
+    seat = _option("SPEC_DESIGN_SEAT_H", f"""button = {{
+	parentanchor = hcenter
+	size = {{ 230 40 }}
+	using = default_button
+	align = center|nobaseline
+	text = "SPEC_DESIGN_SEAT_BTN"
+	tooltip = "SPEC_SEAT_CHANGE_TT"
+	onclick = "[GetVariableSystem.Set('{TAB}', 'seat')]"
+}}
+""") if exch.MOVE_ON else ""
+    # under the preview, two by two (owner 2026-12-03): what the banner paints (emblem, building), then where it sits
+    # and what it trades
+    def arrows(name, prev, nxt, menu, menu_tt, now, tt=""):
+        tip = f'\ttooltip = "{tt}"\n' if tt else ""
+        return f"""customization_option = {{
+	parentanchor = center
+{tip}	blockoverride "option_name" {{
+		text = "{name}"
+	}}
+	blockoverride "option_previous_item_onclick" {{
+		onclick = "{prev}"
+	}}
+	blockoverride "option_next_item_onclick" {{
+		onclick = "{nxt}"
+	}}
+	blockoverride "option_right_click_menu_onclick" {{
+		onclick = "{menu}"
+		tooltip = "{menu_tt}"
+	}}
+	blockoverride "option_selected_item_name" {{
+		text = "{now}"
+	}}
+}}
+"""
+    emblem_opt = arrows("SPEC_DESIGN_EMBLEM", _sg('spec_sgui_exch_emblem_prev'), _sg('spec_sgui_exch_emblem_next'),
+                        f"[GetVariableSystem.Toggle('{GRID}')]", "SPEC_DESIGN_EMBLEM_TT", "SPEC_DESIGN_EMBLEM_ALL")
+    building_opt = arrows("SPEC_DESIGN_BUILDING", _sg('spec_sgui_exch_building_prev'),
+                          _sg('spec_sgui_exch_building_next'), _sg('spec_sgui_exch_building_next'),
+                          "SPEC_DESIGN_BUILDING_TT", "SPEC_DESIGN_BUILDING_NOW", "SPEC_DESIGN_BUILDING_TT")
+    cell = lambda inner: f"""widget = {{
+	size = {{ {PW // 2} 84 }}
+	flowcontainer = {{
+		parentanchor = center
+{_ind(inner, 2)}	}}
+}}
+""" if inner else ""
+    row = lambda *xs: f"""flowcontainer = {{
+	parentanchor = hcenter
+{_ind("".join(cell(x) for x in xs), 1)}}}
+"""
+    return row(emblem_opt, building_opt) + (row(seat, charter) if seat or charter else "")
+
+
+def _seat_card(current, ctx="[Scope.GetState]", vis=""):
+    """A city the Exchange could sit in (owner 2026-12-03: the old layout's "padding / layout of everything ... is bad"):
+    the market capital mark in a fixed left slot, the city over its state with the map zoom beside them (owner 2026-12-03: at the right it
+    "is clipping over the gdp"), its figures under them, and the move at the right. Our seat stands out with the score strip's gold fade."""
+    from market_tab import BTN_W, BTN_H
+    call = lambda what: (f"GetScriptedGui('spec_sgui_exch_move').{what}(GuiScope.SetRoot(GetPlayer.MakeScope)"
+                         f".AddScope('target', State.MakeScope).End)")
+    stat = lambda tex, val, tt: f"""flowcontainer = {{
+	spacing = 4
+	tooltip = "{tt}"
+	icon = {{
+		size = {{ 24 24 }}
+		parentanchor = vcenter
+		texture = "{ICON}{tex}.dds"
+	}}
+	textbox = {{
+		autoresize = yes
+		parentanchor = vcenter
+		align = nobaseline
+		raw_text = "{val}"
+	}}
+}}
+"""
+    stats = (stat("building_icons/building_financial_district", "#v [State.MakeScope.ScriptValue('spec_seat_fd')|0]#!", "SPEC_SEAT_FD_TT")
+             + stat("generic_icons/population", "#v [State.GetPopulationSize|K]#!", "SPEC_SEAT_POP_TT")
+             + stat("state_status_icons/state_infrastructure", "#v [State.GetInfrastructure|0]#!", "SPEC_SEAT_INFRA_TT")
+             + stat("generic_icons/gdp", "#v @money![State.GetGDPContribution|K]#!", "SPEC_SEAT_GDP_TT"))
+    act = (f"""widget = {{
+	size = {{ {BTN_W} {BTN_H} }}
+	parentanchor = vcenter
+	background = {{
+		using = entry_bg
+	}}
+	textbox = {{
+		size = {{ 100% 100% }}
+		align = center|nobaseline
+		text = "SPEC_SEAT_HERE"
+	}}
+}}
+""" if current else f"""button = {{
+	size = {{ {BTN_W} {BTN_H} }}
+	parentanchor = vcenter
+	using = default_button
+	align = center|nobaseline
+	enabled = "[{call('IsValid')}]"
+	onclick = "[{call('Execute')}]"
+	text = "SPEC_SEAT_MOVE"
+	tooltip = "SPEC_SEAT_MOVE_TT"
+}}
+""")
+    back = ("""	background = {
+		using = fade_right_simple
+	}
+	background = {
+		using = fade_right_colored
+		color = { 0.80 0.62 0.28 0.45 }
+	}
+""" if current else """	background = {
+		using = entry_bg_simple
+	}
+""")
+    return f"""widget = {{
+{chr(9) + 'visible = "[' + vis + ']"' + chr(10) if vis else ""}	size = {{ {SEAT_W} 76 }}
+	parentanchor = hcenter
+	datacontext = "{ctx}"
+{back}	icon = {{
+		visible = "[State.IsMarketCapital]"
+		position = {{ 14 0 }}
+		size = {{ 40 40 }}
+		parentanchor = vcenter
+		texture = "{ICON}state_status_icons/state_market_capital_icon.dds"
+		tooltip = "SPEC_SEAT_MC_TT"
+	}}
+	flowcontainer = {{
+		position = {{ 66 10 }}
+		spacing = 8
+		textbox = {{
+			autoresize = yes
+			align = nobaseline
+			using = fontsize_large
+			default_format = "#header"
+			text = "[State.GetCityHubName]"
+		}}
+		textbox = {{
+			parentanchor = bottom
+			autoresize = yes
+			align = nobaseline
+			default_format = "#weak"
+			text = "SPEC_SEAT_STATE"
+		}}
+		button_icon_zoom = {{
+			size = {{ 24 24 }}
+			parentanchor = vcenter
+			onclick = "[State.ZoomToCapital]"
+			tooltip = "SPEC_SEAT_ZOOM_TT"
+		}}
+	}}
+	flowcontainer = {{
+		position = {{ 66 -10 }}
+		parentanchor = bottom|left
+		spacing = 14
+{_ind(stats, 2)}	}}
+	flowcontainer = {{
+		position = {{ -14 0 }}
+		parentanchor = right|vcenter
+		spacing = 8
+{_ind(act, 2)}	}}
+}}
+"""
+
+
+SEAT_W = PW - 24  # the Seat tab's cards, clear of the list's scrollbar
+
+
+def _seat_tab():
+    """The Seat tab: a short intro, our seat under its header, then every other state with a Financial District under
+    its own, most levels first, in a list that grows to its cards and scrolls past five."""
+    from market_tab import vhead
+    cands = "GetPlayer.MakeScope.GetList('spec_exch_cands')"
+    seat = "GetPlayer.MakeScope.Var('spec_exch_seat')"
+    # before its first month an Exchange has no seat stored: its capital stands for it, as its name does
+    here = (_seat_card(True, f"[{seat}.GetState]", f"{seat}.IsSet")
+            + _seat_card(True, "[GetPlayer.GetCapital]", f"Not({seat}.IsSet)"))
+    return f"""textbox = {{
+	parentanchor = hcenter
+	max_width = {SEAT_W - 20}
+	autoresize = yes
+	align = hcenter|nobaseline
+	multiline = yes
+	text = "SPEC_SEAT_INTRO"
+}}
+{vhead("SPEC_SEAT_H_NOW")}{here}{vhead("SPEC_SEAT_H_MOVE")}scrollarea = {{
+	visible = "[Not(IsDataModelEmpty({cands}))]"
+	parentanchor = hcenter
+	minimumsize = {{ {PW} -1 }}
+	maximumsize = {{ {PW} 412 }}
+	autoresizescrollarea = yes
+	scrollbarpolicy_horizontal = always_off
+	scrollbar_vertical = {{
+		using = vertical_scrollbar
+	}}
+	scrollwidget = {{
+		flowcontainer = {{
+			direction = vertical
+			spacing = 6
+			minimumsize = {{ {PW} -1 }}
+			datamodel = "[{cands}]"
+			item = {{
+{_ind(_seat_card(False), 4)}			}}
+		}}
+	}}
+}}
+empty_state = {{
+	blockoverride "visible" {{
+		visible = "[IsDataModelEmpty({cands})]"
+	}}
+	blockoverride "text" {{
+		text = "SPEC_SEAT_EMPTY"
+	}}
+}}
+"""
+
+
+def popup_type():
+    """'Our Exchange', vanilla's power bloc customization popup for the Exchange (power_bloc_formation_panel.gui:823),
+    over the screen while GetVariableSystem has DESIGN (the banner's pencil, the seat line): Identity (name, emblem,
+    with a preview) and Seat (the market capital browser). Shown by generate.information_panel_bar."""
+    import centres as exch
+    close = f"[GetVariableSystem.Clear('{DESIGN}')]\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]"
+    ident = (f"""flowcontainer = {{
+	visible = "[Not({SEAT_TAB})]"
+	direction = vertical
+	parentanchor = hcenter
+	spacing = 20
+{_ind(_name_row(PW), 1)}	flowcontainer = {{
+		visible = "[Not(GetVariableSystem.Exists('{GRID}'))]"
+		parentanchor = hcenter
+		direction = vertical
+		spacing = 10
+{_ind(_preview() + _options(), 2)}	}}
+	scrollarea = {{
+		visible = "[GetVariableSystem.Exists('{GRID}')]"
+		size = {{ {PW} 410 }}
+		scrollbarpolicy_horizontal = always_off
+		scrollbar_vertical = {{
+			using = vertical_scrollbar
+		}}
+		scrollwidget = {{
+{_ind(_grid(PW), 3)}		}}
+	}}
+{_ind(__import__("founding").close_row(PW), 1)}}}
+""")
+    seat = (f"""flowcontainer = {{
+	visible = "[{SEAT_TAB}]"
+	direction = vertical
+	parentanchor = hcenter
+	spacing = 12
+{_ind(_seat_tab(), 1)}}}
+""") if exch.MOVE_ON else ""
+    return f"""type spec_exch_popup = default_popup {{
+	datacontext = "[GetPlayer]"
+	blockoverride "window_header_name" {{
+		text = "SPEC_DESIGN_TITLE"
+	}}
+	blockoverride "header_close_button_visibility" {{
+		visible = yes
+	}}
+	blockoverride "header_close_button" {{
+		visible = yes
+		onclick = "{close}"
+	}}
+	blockoverride "content" {{
+		flowcontainer = {{
+			direction = vertical
+			resizeparent = yes
+			minimumsize = {{ {PW + 28} 300 }}
+			margin_top = 90
+			margin_bottom = 30
+			margin_left = 14
+			margin_right = 14
+			spacing = 20
+{_ind((_tabs() if exch.MOVE_ON else "") + ident + seat, 3)}		}}
+	}}
+}}
+"""
+
+
+VIEWING = "spec_exch_viewing"  # GetVariableSystem: another Exchange's view is open (view_popup_type)
+VIEWED = "GetPlayer.MakeScope.Var('spec_exch_view').GetCountry"  # the Exchange viewed (centres.row's click)
+
+
+def view_popup_type():
+    """Another Exchange, read-only (owner 2026-12-03: "when you click on an exchange in the exchanges tab of another
+    country it actually opens up their exchange to look at"): its banner, score and Trust, the Overview's own pieces
+    read for the clicked Country, then a way to that country's panel."""
+    import centres as exch
+    swap = (("GetPlayer", "Country"), ('"SPEC_FOUND_NAME_NOW"', '"SPEC_EXCH_NAME"'),
+            ('"SPEC_HERO_SEAT_ZOOM_TT"', '"SPEC_VIEW_ZOOM_TT"'), ('"SPEC_HERO_SEAT"', '"SPEC_VIEW_SEAT"'),
+            ('"SPEC_HOUSE_LORE"', '"SPEC_VIEW_LORE"'), ('"SPEC_HERO_EMBLEM_TT"', '"SPEC_VIEW_EMBLEM_TT"'))
+    body = hero(exch.W, edit=False) + score_strip(exch.W) + strip(exch.W)
+    for a, b in swap:
+        body = body.replace(a, b)
+    assert "GetPlayer" not in body
+    return f"""type spec_exch_view_popup = default_popup {{
+	datacontext = "[{VIEWED}]"
+	blockoverride "window_header_name" {{
+		text = "SPEC_EXCH_NAME"
+	}}
+	blockoverride "header_close_button_visibility" {{
+		visible = yes
+	}}
+	blockoverride "header_close_button" {{
+		visible = yes
+		onclick = "[GetVariableSystem.Clear('{VIEWING}')]"
+	}}
+	blockoverride "content" {{
+		flowcontainer = {{
+			direction = vertical
+			resizeparent = yes
+			minimumsize = {{ {PW + 28} 300 }}
+			margin_top = 90
+			margin_bottom = 30
+			margin_left = 14
+			margin_right = 14
+			spacing = 10
+{_ind(body, 3)}			button = {{
+				parentanchor = hcenter
+				size = {{ 260 34 }}
+				using = default_button
+				align = center|nobaseline
+				text = "SPEC_VIEW_COUNTRY"
+				onclick = "[InformationPanelBar.OpenCountryPanel(Country.Self)]"
+			}}
+		}}
+	}}
+}}
+"""
+
+
+def overview(w):
+    """Overview tab, as vanilla's power bloc overview (D-009): the banner, Trust, the charter and the specialities,
+    then a row for each other tab with its key figures."""
+    import centres as exch
+    from market_tab import block, header, vhead
+    out = hero(w) + score_strip(w) + strip(w)
     if exch.NAMES_ON:
-        out += (block(header("SPEC_H_CHARTER", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
-                + block(header("SPEC_H_KNOWN", "SPEC_H_NAMES_RIGHT"), exch.names_block())
-                + block(header("SPEC_H_CONTEST"), exch.contest_block()))
+        out += (block(vhead("SPEC_H_CHARTER"), exch.charter_card())
+                + block(vhead("SPEC_H_KNOWN"), exch.names_ring()))
     elif exch.EARN:
         out += block(header("SPEC_H_KNOWN", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
-    return out
+    # the seat is set in the "Our Exchange" popup's Seat tab (owner, 2026-12-02); the banner names it
+    import founding
+    if founding.ON:  # without an Exchange, the card that founds one (D-012)
+        out = (f'flowcontainer = {{\n\tvisible = "[{founding.FOUNDED}]"\n\tdirection = vertical\n\tparentanchor = hcenter\n'
+               f'{_ind(out, 1)}}}\n' + founding.card(w))
+    return (out + block(vhead("SPEC_H_CONF_CHART"), conf_chart(w), gap=4)
+            + block(vhead("SPEC_H_GLANCE"), _glance(w), gap=4))
+
+
+def floor(w):
+    """Trading Floor tab: the Board and the Paths to Renown; the companies follow (company_section)."""
+    import centres as exch
+    from market_tab import block, vhead
+    import founding
+    out = board(w) if QUOTE_ON else ""
+    if out and founding.ON:  # no Board without an Exchange
+        out = f'flowcontainer = {{\n\tvisible = "[{founding.FOUNDED}]"\n\tdirection = vertical\n\tparentanchor = hcenter\n{_ind(out, 1)}}}\n'
+    return out + (block(vhead("SPEC_H_CONTEST"), exch.contest_block()) if exch.NAMES_ON else "")
+
+
+GLANCE = [("exchange", "concept_financial_centre"), ("booms", "concept_market_mood"),
+          ("banking", "concept_credit_policy"), ("world", "concept_exchange")]
+
+
+def _glance(w):
+    """A row for each other tab: its name, its key figures (SPEC_OV_<tab>), a click opens it."""
+    import icons
+    from market_tab import FIN_TAB
+    return "".join(f"""button = {{
+	size = {{ {w} 58 }}
+	using = default_button
+	tooltip = "SPEC_FIN_TAB_{t.upper()}_TT"
+	onclick = "[GetVariableSystem.Set('{FIN_TAB}', '{t}')]"
+	icon = {{
+		size = {{ 42 42 }}
+		position = {{ 10 0 }}
+		parentanchor = vcenter
+		texture = "{icons.DIR}/{tex}.dds"
+	}}
+	textbox = {{
+		position = {{ 64 6 }}
+		size = {{ {w - 110} 24 }}
+		align = left|nobaseline
+		using = fontsize_large
+		default_format = "#header"
+		text = "SPEC_FIN_TAB_{t.upper()}"
+	}}
+	textbox = {{
+		position = {{ 64 -6 }}
+		parentanchor = bottom|left
+		size = {{ {w - 110} 22 }}
+		align = left|nobaseline
+		elide = right
+		text = "SPEC_OV_{t.upper()}"
+	}}
+	icon = {{
+		size = {{ 26 26 }}
+		position = {{ -14 0 }}
+		parentanchor = right|vcenter
+		texture = "gfx/interface/buttons/button_icons/move_right.dds"
+	}}
+}}
+""" for t, tex in GLANCE)
+
+
+def glance_loc():
+    """The Overview's rows: what each other tab shows now, in a line."""
+    import journal
+    from market_tab import CONF, STANCE, P, fx
+    stage = "'SPEC_MAP_STAGE_0'"
+    for n, _ in reversed(journal.STAGES[:-1]):
+        stage = (f"SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({P}.ScriptValue('spec_stage'), {fx(n)}), "
+                 f"'SPEC_MAP_STAGE_{n}', {stage})")
+    stance = (f"SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(-1)}), 'SPEC_OV_TIGHT', "
+              f"SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(1)}), 'SPEC_OV_LOOSE', 'SPEC_OV_NORMAL'))")
+    rank = f"{P}.Var('spec_centre_rank').IsSet"
+    return (' SPEC_H_CONF_CHART: "[concept_spec_market_confidence]"\n'
+            ' SPEC_H_CONF_CHART_TT: "Our [concept_spec_market_confidence] over the last three years, each column a month"\n'
+            ' SPEC_H_GLANCE: "Our Markets"\n'
+            ' SPEC_H_GLANCE_TT: "The other tabs of this window, and where each stands now. Click a row to open its tab."\n'
+            ' SPEC_FIN_TAB_OVERVIEW: "Overview"\n'
+            ' SPEC_FIN_TAB_OVERVIEW_TT: "Our [concept_spec_exchange] at a glance, and how our markets stand"\n'
+            ' SPEC_OV_EXCHANGE: "$SPEC_BOARD_RIGHT$ on our Board"\n'
+            f' SPEC_OV_BOOMS: "$concept_spec_market_confidence$ #v [{CONF}|0]#!, [{stage}]"\n'
+            f' SPEC_OV_BANKING: "$concept_spec_credit_policy$ #v [{stance}]#!, $concept_spec_leverage$ $SPEC_EFFECT_LEV_VALUE$'
+            f"[AddLocalizationIf({P}.Var('spec_crunch').IsSet, 'SPEC_OV_BAD')]\"\n"
+            ' SPEC_OV_TIGHT: "Tight"\n SPEC_OV_NORMAL: "Normal"\n SPEC_OV_LOOSE: "Loose"\n'
+            ' SPEC_OV_BAD: ", $concept_spec_bad_debts$ $SPEC_EFFECT_BAD_ON$"\n'
+            f" SPEC_OV_WORLD: \"[SelectLocalization({rank}, 'SPEC_HERO_RANK', 'SPEC_OV_UNRANKED')]\"\n"
+            ' SPEC_HERO_RANK: "$SPEC_CENTRE_PLACE$ of the world\'s Exchanges"\n'
+            ' SPEC_OV_UNRANKED: "Not among the world\'s leading Exchanges"\n')
 
 
 def found_loc():
     out = "".join(f' SPEC_EXCH_PRE_{s}: "{pre}"\n SPEC_EXCH_POST_{s}: "{post}"\n' for s, (pre, post) in enumerate(STYLES, 2))
     E_ = "[concept_spec_exchange]"
     return out + (' SPEC_DESIGN_TITLE: "Our Exchange"\n'
-                  ' SPEC_FIN_HEAD: "[SelectLocalization(GetVariableSystem.Exists(\'spec_exch_design\'), \'SPEC_DESIGN_TITLE\', \'SPEC_FINANCE\')]"\n'
-                  ' SPEC_DESIGN_OPEN: "Shape Our Exchange"\n'
-                  f' SPEC_DESIGN_OPEN_TT: "Choose our {E_}\'s name, emblem and seat, its charter and its specialities."\n'
                   ' SPEC_FOUND_NAME_NOW: "$SPEC_EXCH_NAME_ME$"\n'
                   ' SPEC_HERO_SEAT: "Seated in #v $SPEC_EXCH_CITY_ME$#!"\n'
+                  # view_popup_type: the same lines for the Exchange viewed
+                  ' SPEC_VIEW_SEAT: "Seated in #v $SPEC_EXCH_CITY$#!"\n'
+                  ' SPEC_VIEW_ZOOM_TT: "#header $SPEC_EXCH_CITY$#!\\n$TOOLTIP_DELIMITER$\\nThe seat of the $SPEC_EXCH_NAME$.\\n\\n'
+                  '#weak Click to show it on the map#!"\n'
+                  ' SPEC_VIEW_LORE: "#lore [Country.GetCustom(\'spec_exch_lore\')]#!"\n'
+                  ' SPEC_VIEW_EMBLEM_TT: "The emblem of the $SPEC_EXCH_NAME$"\n'
+                  ' SPEC_VIEW_COUNTRY: "Open [Country.GetNameNoFlag]"\n'
+                  # no State in it: the tooltip is read before the button's state context is set (error.log 2026-12-03)
+                  f' SPEC_HERO_SEAT_ZOOM_TT: "#header $SPEC_EXCH_CITY_ME$#!\\n$TOOLTIP_DELIMITER$\\nThe seat of our {E_}'
+                  f"[AddLocalizationIf({__import__('centres').MC_GUI}, 'SPEC_HERO_SEAT_MC')].\\n\\n"
+                  '#weak Click to show it on the map#!"\n'
+                  ' SPEC_HERO_SEAT_MC: ". It is also our [concept_market_capital]: move one and the other moves with it"\n'
                   f' SPEC_HERO_EMBLEM_TT: "The emblem of the $SPEC_EXCH_NAME_ME$. Choose another when shaping our {E_}."\n'
-                  ' SPEC_DESIGN_H_NAME: "Name"\n'
-                  f' SPEC_DESIGN_H_NAME_TT: "#header Name#!\\n$TOOLTIP_DELIMITER$\\nOur {E_} is known by its house\'s name, or by its city in our own tongue, until we give it another."\n'
-                  ' SPEC_DESIGN_H_LOOK: "Emblem and Seat"\n'
-                  f' SPEC_DESIGN_H_LOOK_TT: "#header Emblem and Seat#!\\n$TOOLTIP_DELIMITER$\\nThe emblem our {E_} shows the world, and the city it sits in."\n'
-                  ' SPEC_DESIGN_NAME_TT: "Give our Exchange another name. Past the last it returns to its own."\n'
+                  ' SPEC_DESIGN_NAME_TT: "Click for the next name our Exchange can take. Past the last it returns to its own."\n'
+                  ' SPEC_DESIGN_NAME_H: "Name"\n'
+                  ' SPEC_DESIGN_BUILDING: "Building"\n'
+                  ' SPEC_DESIGN_BUILDING_TT: "The hall our Exchange trades in, painted on its banner"\n'
+                  f' SPEC_DESIGN_BUILDING_NOW: "{_building_now()}"\n'
+                  + "".join(f' SPEC_BUILDING_{i}: "{n}"\n' for i, n in enumerate(BUILDINGS, 1))
+                  +
+                  ' SPEC_DESIGN_NAME_HINT: "#weak The arrows step through the names, the die picks one#!"\n'
                   ' SPEC_DESIGN_RANDOM_TT: "Pick a name at random"\n'
                   ' SPEC_DESIGN_EMBLEM: "Emblem"\n'
-                  ' SPEC_DESIGN_EMBLEM_TT: "Choose the emblem of our Exchange"\n'
-                  ' SPEC_DESIGN_SEAT: "Seated in #v $SPEC_EXCH_CITY_ME$#!"\n'
-                  ' SPEC_DESIGN_SEAT_TT: "Choose the city our Exchange sits in"\n'
                   ' SPEC_DESIGN_OWN_TT: "Its own emblem"\n'
                   ' SPEC_DESIGN_G_OWN: "Its Own"\n'
                   ' SPEC_DESIGN_G_HOUSES: "The Great Exchanges"\n'
                   ' SPEC_DESIGN_G_NATIONS: "Nations"\n'
-                  ' SPEC_DESIGN_G_SYMBOLS: "Symbols of Trade"\n')
+                  ' SPEC_DESIGN_G_SYMBOLS: "Symbols of Trade"\n'
+                  f'{_fin_head()}'
+                  f' SPEC_DESIGN_OPEN_TT: "Choose our {E_}\'s name, emblem and seat."\n'
+                  ' SPEC_DESIGN_TAB_ID: "Identity"\n'
+                  f' SPEC_DESIGN_TAB_ID_TT: "The name and emblem of our {E_}"\n'
+                  ' SPEC_DESIGN_TAB_SEAT: "Seat"\n'
+                  f' SPEC_DESIGN_TAB_SEAT_TT: "The city our {E_} sits in"\n'
+                  ' SPEC_DESIGN_EMBLEM_TT: "Show every emblem our Exchange could take"\n'
+                  ' SPEC_DESIGN_EMBLEM_ALL: "All Emblems"\n'
+                  ' SPEC_DESIGN_SEAT_H: "Seat"\n'
+                  ' SPEC_DESIGN_SEAT_BTN: "$SPEC_EXCH_CITY_ME$"\n'
+                  ' SPEC_DESIGN_CHARTER: "Charter"\n'
+                  f' SPEC_DESIGN_CHARTER_TT: "Our {E_}\'s charter is granted or changed on the Exchange tab."\n'
+                  ' SPEC_MAP_EXCH_TT: "#header $SPEC_EXCH_NAME$#!\\n[Country.GetNameNoFlag] trades here, in [State.GetName]."\n')
 
 
 def row_icon(x, size):
     """A ranked row's emblem (the row's Country)."""
     return emblem("Country", size, x, "SPEC_EXCH_NAME")
+
+
+# D-011 (owner 2026-12-03, "Yes, copy it"): every Exchange's emblem and name over its seat on the speculation map (the
+# journal entry map mode), as vanilla's power bloc leaders. The engine draws only markers named in gui/map_markers.gui
+# and listed by a map mode, and neither file can be patched in part, so both ship as patched copies of vanilla's:
+# recheck them after every game update. The seat state carries var:spec_exch_here (month) for the marker to read.
+MAP_MODE = "mm_journal_entry_map_data"
+ON_MAP = f"IsMapModeSelected('{MAP_MODE}')"
+HERE = "State.MakeScope.Var('spec_exch_here')"
+
+
+def map_modes(txt):
+    """Vanilla's map_modes.txt, the journal entry mode drawing city_marker and market_marker (state_effect_marker drew
+    nothing there, 2026-12-03: the engine makes those only for states with an effect)."""
+    i = txt.index(f"\n{MAP_MODE} = {{")
+    j = txt.index("map_markers = {}", i)
+    assert j < txt.index("\n}", i), "vanilla's journal entry map mode changed: recheck D-011"
+    return txt[:j] + "map_markers = { city_marker market_marker }" + txt[j + len("map_markers = {}"):]
+
+
+def _map_exchange(ctx, vis):
+    """Our marker: the Exchange seated in the state ctx, its emblem, and its name unless zoomed far out."""
+    return f"""
+	widget = {{
+		datacontext = "[{ctx}]"
+		visible = "[And({ON_MAP}, And({vis}, {HERE}.IsSet))]"
+		size = {{ 240 100 }}
+		parentanchor = bottom|hcenter
+
+		flowcontainer = {{
+			datacontext = "[{HERE}.GetCountry]"
+			direction = vertical
+			parentanchor = hcenter
+			ignoreinvisible = yes
+
+			widget = {{
+				size = {{ 64 64 }}
+				parentanchor = hcenter
+{_ind(emblem("Country", 64, 0, "SPEC_MAP_EXCH_TT", "center"), 4)}			}}
+
+			textbox = {{
+				visible = "[Not(IsZoomLevelFar)]"
+				text = "SPEC_EXCH_NAME"
+				tooltip = "SPEC_MAP_EXCH_TT"
+				parentanchor = hcenter
+				autoresize = yes
+				max_width = 240
+				elide = right
+				align = nobaseline
+				margin = {{ 8 2 }}
+				using = fontsize_large
+				background = {{
+					using = dark_area
+				}}
+			}}
+		}}
+	}}"""
+
+
+def map_markers(gui):
+    """Vanilla's map_markers.gui carrying the Exchanges on our map; vanilla's own city names and market labels stay off
+    it. The engine makes city markers only close in (owner 2026-12-03: "you just have to zoom in close.. we need to make
+    it so they show when zoomed out"), so further out the market marker, which stands on each market capital, draws
+    the Exchange seated there. ponytail: an Exchange seated away from its market's capital (a subject's) shows close in
+    only; a marker of its own would need a state marker the engine makes for every state."""
+    import re
+    for name, ctx, vis in (("city_marker", "CityMarker.GetState", "IsZoomLevelNear"),
+                           ("market_marker", "Market.GetMarketCapital", "Not(IsZoomLevelNear)")):
+        a = f'\tname = "{name}"\n'
+        assert gui.count(a) == 1, f"vanilla's {name} changed: recheck D-011"
+        i = gui.index(a)
+        end = gui.index("\n}\n", i)
+        block = gui[i:end]
+        # vanilla's own children off our map: their visible conditions (two tabs in), and any child without one
+        block = re.sub(r'^\t\tvisible = "\[(.*)\]"$', lambda m: f'\t\tvisible = "[And(Not({ON_MAP}), {m.group(1)})]"',
+                       block, flags=re.M)
+        if name == "market_marker":
+            assert block.count("\n\tflowcontainer = {\n") == 1, "vanilla's market_marker changed: recheck D-011"
+            block = block.replace("\n\tflowcontainer = {\n", f'\n\tflowcontainer = {{\n\t\tvisible = "[Not({ON_MAP})]"\n')
+        else:
+            assert block.count(f"And(Not({ON_MAP})") == 2, "vanilla's city_marker changed: recheck D-011"
+        gui = gui[:i] + block + _map_exchange(ctx, vis) + gui[end:]
+    return gui
 
 
 if __name__ == "__main__":
