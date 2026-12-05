@@ -4,7 +4,8 @@ District levels in the seat and a Standing. Moving the seat drops it a level. Co
 spec_hall_build (months left), spec_board_slots (the Board's places, read by exchanges.py).
 Owner 2026-12-05: "Yes" to building the Hall next; the numbers are the replan's draft (5.1).
 An Exchange first seen without a Hall gets 1 + its Standing, so a save keeps its Board slots.
-ponytail: the AI pays nothing: its Hall follows its Standing. No toast when a Hall is finished. No paintings yet."""
+The AI raises its Hall under the same rules and cost, once its savings cover it. ponytail: no toast when a Hall is
+finished. No paintings yet."""
 import tuning
 
 ON = tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_HALL_ON", 1)
@@ -136,12 +137,13 @@ def month(t):
     # on its second pass: a new game's first pass runs before the Standings are given (France a World Centre in a Coffee House)
     return (f"{t}if = {{\n{u}limit = {{ NOT = {{ has_variable = spec_hall }} has_variable = spec_hall_seen }}\n{u}set_variable = {{ name = spec_hall value = {{ {first} }} }}\n{t}}}\n"
             f"{t}set_variable = spec_hall_seen\n"
-            # ponytail: the AI's Hall follows its Standing, free; make it pay when its treasury is worth modelling
-            f"{t}if = {{\n{u}limit = {{ is_player = no has_variable = spec_hall has_variable = spec_exch_stand var:spec_hall <= var:spec_exch_stand }}\n"
-            f"{u}set_variable = {{ name = spec_hall value = {{ value = var:spec_exch_stand add = 1 }} }}\n{t}}}\n"
             f"{t}if = {{\n{u}limit = {{ has_variable = spec_hall_build }}\n{u}change_variable = {{ name = spec_hall_build add = -1 }}\n"
             f"{u}if = {{\n{w}limit = {{ var:spec_hall_build <= 0 }}\n{w}remove_variable = spec_hall_build\n"
             f"{w}if = {{\n{w}\tlimit = {{ spec_hall_lv < {TOP} }}\n{w}\tset_variable = {{ name = spec_hall value = {{ value = spec_hall_lv add = 1 }} }}\n{w}}}\n{u}}}\n{t}}}\n"
+            # the AI raises it as the player does, under the same rules and cost, when its savings cover the cost
+            # (owner 2026-12-05: "The AI should pay too"). ponytail: no reserve kept back; add one if AIs run dry after
+            f"{t}if = {{\n{u}limit = {{ is_player = no spec_can_hall_raise = yes in_default = no gold_reserves >= spec_hall_cost }}\n"
+            f"{u}spec_hall_raise = yes\n{t}}}\n"
             f"{t}set_variable = {{ name = spec_board_slots value = spec_board_slots_v }}\n")
 
 
