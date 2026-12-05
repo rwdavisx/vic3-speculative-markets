@@ -2633,7 +2633,7 @@ def alert_row():
         sys.exit("topfrontend.gui changed, its alert button no longer opens the alert")
     t = click[1]
     is_ = {a: f"EqualTo_string(Alert.GetName, Localize('alert_{a}_name'))" for a in journal.ALERT_TABS}
-    ours = "Or(" + ", ".join(is_.values()) + ")" if len(is_) > 1 else next(iter(is_.values()))
+    ours = functools.reduce(lambda a, b: f"Or({a}, {b})", is_.values())  # Or takes two arguments
     opens = market_tab.open_clicks(None, [(tab, is_[a]) for a, tab in journal.ALERT_TABS.items()]) + 'onclick = "[Alert.MarkAsRead]"\n'
     mine = button.replace(click[0], "\n" + market_tab.ind(opens, len(t)), 1)
     split = lambda b, vis: b.replace("button = {", f'button = {{\n{t}visible = "[{vis}]"', 1)

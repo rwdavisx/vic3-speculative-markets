@@ -971,7 +971,10 @@ def _charter_effects():
                                    f"multiply = {1 - CHARTER_COST:g} }} }}\n", "charter", "\t\t")
                    + f"\t}}\n\tset_variable = {{ name = spec_exch_known value = {n} }}\n"
                    f"\tset_variable = {{ name = spec_charter_lock days = {CHARTER_LOCK * 365} }}\n"
-                   + _charter_stop(n, "\t") + "}\n\n" for n in CH) + _pursue_effects()
+                   + _charter_stop(n, "\t")
+                   # the Merchants' Bourse's place on the Board opens at once, not at the month's end
+                   + (f"\tset_variable = {{ name = {hall.SLOTS} value = spec_board_slots_v }}\n" if hall.ON else "")
+                   + "}\n\n" for n in CH) + _pursue_effects()
 
 
 def _charter_stop(n, t):
@@ -1376,7 +1379,7 @@ def charter_popup_type():
     """The charters to choose from, as vanilla's power bloc identity selection: a tall card each, the round framed
     picture, the name, what it does and the specialities it opens, its button (the cost and reasons in its tooltip)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
-    cw, ch = 200, 430  # five cards (was 240 x 400 for three)
+    cw, ch = 200, 520  # five cards (was 240 x 400 for three); tall enough for four lines of effects
     card = lambda n, tex: f"""widget = {{
 	size = {{ {cw} {ch} }}
 	tooltip = "SPEC_EXCH_CARD_TT_{n}"
@@ -1424,15 +1427,15 @@ def charter_popup_type():
 		}}
 		textbox = {{
 			parentanchor = hcenter
-			size = {{ {cw - 24} 50 }}
-			align = center|nobaseline
+			size = {{ {cw - 24} 130 }}
+			align = top|hcenter|nobaseline
 			multiline = yes
 			text = "SPEC_CHARTER_DESC_{n}"
 		}}
 		textbox = {{
 			parentanchor = hcenter
-			size = {{ {cw - 24} 60 }}
-			align = center|nobaseline
+			size = {{ {cw - 24} 84 }}
+			align = top|hcenter|nobaseline
 			multiline = yes
 			using = fontsize_small
 			text = "SPEC_CHARTER_PATHS_{n}"
@@ -1812,12 +1815,20 @@ def names_ring():
                             + ctl("button_icon_move_right", f"pursue_right_{k}", f"SPEC_PURSUE_RIGHT_TT_{k}", "-3 30", "right", k)
                             + (level_mark(k) if LEVELS_ON else ""))
     # its level, always shown top left, and on hover the arrow that raises it (vanilla's upgrade arrow)
-    level_mark = lambda k: f"""	textbox = {{
-		position = {{ 6 4 }}
-		autoresize = yes
-		align = nobaseline
-		text = "SPEC_PLV_{k}"
+    level_mark = lambda k: f"""	widget = {{
+		position = {{ 4 4 }}
+		size = {{ 26 26 }}
 		tooltip = "SPEC_PLV_TT"
+		icon = {{
+			size = {{ 100% 100% }}
+			texture = "{plain}"
+		}}
+		textbox = {{
+			size = {{ 100% 100% }}
+			align = center|nobaseline
+			fontsize = 13
+			text = "SPEC_PLV_{k}"
+		}}
 	}}
 	button = {{
 		visible = "[GetVariableSystem.HasValue('spec_slot_hover', '{k}')]"
@@ -2350,6 +2361,7 @@ def _names_loc(ui, known):
                 f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"pursue_stop_{k}", "BuildTooltip")}"\n'
                 + (f" SPEC_PLV_{k}: \"#b [SelectLocalization({gt(v(f'spec_plv_{k}'), 2.5)}, 'SPEC_LV_3', "
                    f"SelectLocalization({gt(v(f'spec_plv_{k}'), 1.5)}, 'SPEC_LV_2', 'SPEC_LV_1'))]#!\"\n"
+                   f' SPEC_PLV_OURS_{k}: "#weak , ours is level#! $SPEC_PLV_{k}$"\n'
                    f' SPEC_PURSUE_UP_TT_{k}: "#header Raise {title}#!\\nIts effects, good and bad, grow with its level, to at most '
                    f'level #v II#!, or #v III#! as a signature of our charter. Raising it spends #v {renown.COST_LEVEL}#! Renown.'
                    f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"pursue_up_{k}", "BuildTooltip")}"\n' if LEVELS_ON else "") +
@@ -2369,7 +2381,9 @@ def _names_loc(ui, known):
                 # whatever our place; what each place gives; its build-up; then its flavour as vanilla's #lore line
                 f' SPEC_NAME_TT_{k}: "#header {title}#!'
                 + (f"[AddLocalizationIf(Not({held(ch)}), 'SPEC_NAME_NEEDS_{ch}')]" if ch else "")
-                + f'\\n$TOOLTIP_DELIMITER$\\n#b Passive Effects#!{" #weak at level II#!" if LEVELS_ON else ""}\\n{_fx_lines(k)}{flight}'
+                + f'\\n$TOOLTIP_DELIMITER$\\n#b Passive Effects#!'
+                + (" #weak at level II#!" + f"[AddLocalizationIf({P}.Var('spec_plv_{k}').IsSet, 'SPEC_PLV_OURS_{k}')]" if LEVELS_ON else "")
+                + f'\\n{_fx_lines(k)}{flight}'
                 f'\\n$TOOLTIP_DELIMITER$\\n#b Ranking Effects#!\\n'
                 + "\\n".join(f"$SPEC_PURSUE_LV_{k}_{lv}_ON$" for lv in (3, 2, 1, 0))
                 + f"[AddLocalizationIf({building}, 'SPEC_NAME_PW_TT_{k}')]\\n$TOOLTIP_DELIMITER$\\n#lore {FLAVOR[k]}#!" + '"\n')

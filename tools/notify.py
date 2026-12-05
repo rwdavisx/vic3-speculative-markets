@@ -104,7 +104,7 @@ if centres.ON:  # its Standing toasts replace the Financial Centre ones
             NEWS, "rank_up", "good",
             "Our exchange rises in standing",
             f"The {EXCH} now stands #v $SPEC_EXCH_STAND_ME$#!, and its booms will run hotter and fall harder. "
-            "It costs more [concept_bureaucracy] and can quote another good."),
+            "It costs more [concept_bureaucracy]."),
         # founding.py: ours from the Found button, and a major power's or greater's Exchange opening abroad
         "spec_exch_founded": (
             NEWS, "rank_up", "good",

@@ -161,6 +161,18 @@ SLOTS["charter_freeport"] = (256, f"{V}/invention_icons/international_trade.dds"
                              "many nations, a brass ship's lantern and a coil of rope beside it, a broken red wax "
                              "customs seal on the lid; a single free-standing group of objects seen from slightly "
                              "above, no building, no frame, no square tile")
+# the Hall's five levels (hall.NAMES), one family growing grander; the Overview's Hall strip shows the level held.
+# Free-standing buildings, not medallions: the Standing's medals (exch_tier) sit just above them
+SLOTS.update({f"hallicon_{i}": (128, f"{V}/building_icons/building_financial_district.dds",
+                                d + "; one small free-standing building seen from the front and slightly above, on a little "
+                                "patch of cobbles, no people, no frame, no medallion, no square tile")
+              for i, d in enumerate([
+                  "a modest two-storey timber-framed coffee house with a bow window and a hanging brass coffee pot sign",
+                  "a plain brick exchange hall with an open arcade of round arches along its ground floor and a small clock gable",
+                  "a stone bourse with a temple front of six columns under a triangular pediment, wide steps before it",
+                  "a grand stone bourse with a long colonnade, a pediment full of sculpture and a low copper dome behind it",
+                  "a palace of commerce: a vast pale stone palace front with a tall gilded dome, corner pavilions, statues along "
+                  "its roofline and a great arched entrance"], 1)})
 SLOTS["blue_chip"] = (64, f"{V}/company_charter_icons/investment_charter.dds",
                       "a round deep blue enamel medal with a polished gold rim and a small gold five-pointed star in its "
                       "centre, hanging from a short deep blue silk ribbon" + _OUTLINE)
@@ -439,7 +451,7 @@ CONCEPT_ICON = {"market_sector": "je_markets", "market_confidence": "je_markets"
                 "foreign_panic": "driver_foreign", "boom_end": "driver_crash", "correction": "ending_1", "bust": "ending_2",
                 "collapse": "ending_3", "investor_interest": "driver_boom", "speculative_excess": "excess_alert",
                 "blue_chip": "blue_chip", "investor_sentiment": "so_invest", "credit_network": "credit_network",
-                "debt_service": "credit_debt_service",
+                "debt_service": "credit_debt_service", "renown": "concept_renown", "hall": "hallicon_3",
                 **{n[8:]: n for n in SLOTS if n.startswith("concept_")}}
 
 TEXT_ICONS = [n for n in SLOTS if n.startswith(("interest_", "ending_", "blue_", "sector_"))]  # in loc as @spec_<name>!

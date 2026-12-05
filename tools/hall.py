@@ -54,6 +54,15 @@ spec_hall_cost_neg = {{
 	multiply = -1
 }}
 
+# the Overview's bar: the level, and the share built of the next
+spec_hall_bar = {{
+	value = spec_hall_lv
+	if = {{
+		limit = {{ has_variable = spec_hall_build }}
+		add = {{ value = {MONTHS} subtract = var:spec_hall_build divide = {MONTHS} }}
+	}}
+}}
+
 """)
 
 
@@ -118,13 +127,15 @@ def month(t):
         return ""
     u, w = t + "\t", t + "\t\t"
     first = "value = 1 if = { limit = { has_variable = spec_exch_stand } add = var:spec_exch_stand }"
-    return (f"{t}if = {{\n{u}limit = {{ NOT = {{ has_variable = spec_hall }} }}\n{u}set_variable = {{ name = spec_hall value = {{ {first} }} }}\n{t}}}\n"
+    # on its second pass: a new game's first pass runs before the Standings are given (France a World Centre in a Coffee House)
+    return (f"{t}if = {{\n{u}limit = {{ NOT = {{ has_variable = spec_hall }} has_variable = spec_hall_seen }}\n{u}set_variable = {{ name = spec_hall value = {{ {first} }} }}\n{t}}}\n"
+            f"{t}set_variable = spec_hall_seen\n"
             # ponytail: the AI's Hall follows its Standing, free; make it pay when its treasury is worth modelling
-            f"{t}if = {{\n{u}limit = {{ is_player = no has_variable = spec_exch_stand var:spec_hall <= var:spec_exch_stand }}\n"
+            f"{t}if = {{\n{u}limit = {{ is_player = no has_variable = spec_hall has_variable = spec_exch_stand var:spec_hall <= var:spec_exch_stand }}\n"
             f"{u}set_variable = {{ name = spec_hall value = {{ value = var:spec_exch_stand add = 1 }} }}\n{t}}}\n"
             f"{t}if = {{\n{u}limit = {{ has_variable = spec_hall_build }}\n{u}change_variable = {{ name = spec_hall_build add = -1 }}\n"
             f"{u}if = {{\n{w}limit = {{ var:spec_hall_build <= 0 }}\n{w}remove_variable = spec_hall_build\n"
-            f"{w}if = {{\n{w}\tlimit = {{ var:spec_hall < {TOP} }}\n{w}\tchange_variable = {{ name = spec_hall add = 1 }}\n{w}}}\n{u}}}\n{t}}}\n"
+            f"{w}if = {{\n{w}\tlimit = {{ spec_hall_lv < {TOP} }}\n{w}\tset_variable = {{ name = spec_hall value = {{ value = spec_hall_lv add = 1 }} }}\n{w}}}\n{u}}}\n{t}}}\n"
             f"{t}set_variable = {{ name = spec_board_slots value = spec_board_slots_v }}\n")
 
 
@@ -147,6 +158,36 @@ def _name(lv_expr):
     """Localization picks for a level 1..TOP held in lv_expr."""
     picks = "".join(f"SelectLocalization(LessThan_CFixedPoint({lv_expr}, '(CFixedPoint){i + 0.5:g}'), 'SPEC_HALL_N_{i}', " for i in range(1, TOP))
     return f"[{picks}'SPEC_HALL_N_{TOP}'{')' * (TOP - 1)}]"
+
+
+def strip():
+    """exchanges.stat_strip's arguments: a place on the bar for each level above the first, the one being built filling;
+    under it the button that raises the Hall."""
+    bar = f"{P}.ScriptValue('spec_hall_bar')"
+    segs = [(f"Subtract_CFixedPoint({bar}, '(CFixedPoint){i:g}')",
+             f"And(GreaterThanOrEqualTo_CFixedPoint({bar}, '(CFixedPoint){i:g}'), LessThan_CFixedPoint({bar}, '(CFixedPoint){i + 1:g}'))",
+             f"SPEC_HALL_SEG_TT_{i + 1}") for i in range(TOP)]  # all five, so 4 lit reads as the 4/5 beside it
+    sg = lambda f: f"[GetScriptedGui('spec_sgui_hall_raise').{f}(GuiScope.SetRoot({P}).End)]"
+    below = f"""button = {{
+	visible = "[LessThan_CFixedPoint({P}.ScriptValue('spec_hall_lv'), '(CFixedPoint){TOP - 0.5:g}')]"
+	parentanchor = hcenter
+	size = {{ 240 34 }}
+	using = default_button
+	align = center|nobaseline
+	text = "SPEC_HALL_RAISE"
+	enabled = "{sg('IsValid')}"
+	onclick = "{sg('Execute')}"
+	tooltip = "SPEC_HALL_RAISE_TT"
+}}
+widget = {{
+	size = {{ 10 6 }}
+}}
+"""
+    import icons
+    lv = f"{P}.ScriptValue('spec_hall_lv')"
+    pics = [(f"And(GreaterThan_CFixedPoint({lv}, '(CFixedPoint){i - 0.5:g}'), LessThan_CFixedPoint({lv}, '(CFixedPoint){i + 0.5:g}'))",
+             icons.path(f"hallicon_{i}")) for i in range(1, TOP + 1)]
+    return (pics, "SPEC_H_HALL", "SPEC_HALL_NAME", "SPEC_HALL_NUM", segs, "SPEC_H_HALL_TT", below)
 
 
 def row(w):
@@ -194,14 +235,24 @@ def loc():
                     for i in range(TOP - 1))
     return ("".join(f' SPEC_HALL_N_{i}: "{n}"\n' for i, n in enumerate(NAMES, 1))
             + "".join(f' SPEC_HALL_W_{i}: "{w:g}"\n' for i, w in enumerate(WEEKS))
-            + ' SPEC_H_HALL: "The Hall"\n'
+            + " SPEC_H_HALL: \"[Concept('concept_spec_hall','The Hall')]\"\n"
+            ' concept_spec_hall: "Hall"\n'
+            f' concept_spec_hall_desc: "The building a [concept_country]\'s [concept_spec_exchange] trades in, from a #v {NAMES[0]}#! to a '
+            f'#v {NAMES[-1]}#!. Each level lets its Board quote one more good, and its [concept_spec_trust] rests higher."\n'
+            f' SPEC_HALL_NAME: "{_name(lv)}[AddLocalizationIf({build}.IsSet, \'SPEC_HALL_BUILDING\')]"\n'
+            f' SPEC_HALL_NUM: "#v [{lv}|0]#!/{TOP}"\n'
+            + f' SPEC_HALL_SEG_TT_1: "#header {NAMES[0]}#!\\n$TOOLTIP_DELIMITER$\\nWhere an [concept_spec_exchange] begins. Its Board can quote no goods."\n'
+            + "".join(f' SPEC_HALL_SEG_TT_{i + 1}: "#header {NAMES[i]}#!\\n$TOOLTIP_DELIMITER$\\nOur Board can quote #v {i}#! goods, and [concept_spec_trust] rests #P {REST * i:g}#! higher.'
+                      f'\\nIt needs #v {NEED_FD[i - 1]}#! [GetBuildingType(\'building_financial_district\').GetName] levels in the seat'
+                      + (f" and #v {STAND_WORDS[NEED_STAND[i - 1]]}#! Standing" if NEED_STAND[i - 1] else "") + f', and costs #v {WEEKS[i - 1]:g}#! weeks of income."\n'
+                      for i in range(1, TOP)) +
             ' SPEC_H_HALL_TT: "#header The Hall#!\\n$TOOLTIP_DELIMITER$\\nThe building our [concept_spec_exchange] trades in. Each level above a '
             f'#v {NAMES[0]}#! lets our Board quote one more good, and [concept_spec_trust] rests #P {REST:g}#! higher. '
             f'A new Hall takes #v {MONTHS}#! months to build. Moving the seat leaves the building behind, and the Hall drops a level.'
             f'#indent_newline:3 {steps}#!"\n'
             f' SPEC_HALL_LINE: "Our Exchange trades in a #v {_name(lv)}#!, and can quote #v {slots}#! goods.'
             f"[AddLocalizationIf({build}.IsSet, 'SPEC_HALL_BUILDING')]\"\n"
-            f' SPEC_HALL_BUILDING: " A #v {_name(nxt)}#! opens in #v [{build}.GetValue|0]#! months."\n'
+            f' SPEC_HALL_BUILDING: " #grey ({_name(nxt)} in [{build}.GetValue|0] months)#!"\n'
             ' SPEC_HALL_RAISE: "Raise the Hall"\n'
             f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nA #v {_name(nxt)}#! opens after #v {MONTHS}#! months. Our Board can then quote one more good, '
             f'and [concept_spec_trust] rests #P {REST:g}#! higher. It costs #v {weeks}#! weeks of income, '
@@ -214,9 +265,9 @@ def loc():
 
 
 if __name__ == "__main__":
-    for s in (values(), triggers(), effects(), month("\t"), sgui(), row(540)):
+    for s in (values(), triggers(), effects(), month("\t"), sgui(), row(540), strip()[-1]):
         assert s.count("{") == s.count("}"), s
     assert triggers().count("trigger_else_if") == TOP - 2 and "spec_hall_stand_0_tt" not in triggers() + loc()
-    assert values().count("multiply = ") == TOP + 1 and month("").count("spec_hall add = 1") == 1
+    assert values().count("multiply = ") == TOP + 1 and month("").count("value = spec_hall_lv add = 1") == 1
     assert loc().count("SPEC_HALL_N_") >= TOP and "[[" not in loc()
     print("hall ok")

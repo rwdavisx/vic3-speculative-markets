@@ -895,6 +895,77 @@ def strip(w):
 """
 
 
+def stat_strip(w, icon, label, name, num, segs, tt, below=""):
+    """A strip as Trust's (strip): an icon at the left, a label and what is held, a number at the right, and a levels bar
+    in the ornate frame. icon: a texture, or (visible, texture) pairs. segs as centres.levels_bar's. below: widgets under
+    the bar's row (a button)."""
+    import centres as exch
+    rw = w - 100
+    icon = "".join(f"""	icon = {{
+		{f'visible = "[{vis}]"' if vis else ''}
+		size = {{ 72 72 }}
+		position = {{ 16 0 }}
+		parentanchor = vcenter|left
+		texture = "{tex}"
+		tooltip = "{tt}"
+	}}
+""" for vis, tex in ([("", icon)] if isinstance(icon, str) else icon))
+    return f"""widget = {{
+	size = {{ {w} 100 }}
+	parentanchor = hcenter
+	background = {{
+		using = fade_right_simple
+	}}
+{icon}	widget = {{
+		size = {{ {rw} 84 }}
+		parentanchor = vcenter|right
+		position = {{ -6 0 }}
+		widget = {{
+			size = {{ {rw - 24} 36 }}
+			parentanchor = top|hcenter
+			tooltip = "{tt}"
+			flowcontainer = {{
+				parentanchor = vcenter
+				spacing = 10
+				textbox = {{
+					autoresize = yes
+					parentanchor = vcenter
+					align = nobaseline
+					using = fontsize_xl
+					text = "{label}"
+				}}
+				textbox = {{
+					autoresize = yes
+					parentanchor = vcenter
+					align = nobaseline
+					using = fontsize_large
+					text = "{name}"
+				}}
+			}}
+			textbox = {{
+				autoresize = yes
+				parentanchor = right|vcenter
+				align = nobaseline
+				using = fontsize_xxl
+				text = "{num}"
+			}}
+		}}
+		flowcontainer = {{
+			position = {{ 0 -17 }}
+			parentanchor = bottom|hcenter
+			direction = vertical
+{_ind(exch.levels_bar(segs, rw - 20), 3)}		}}
+		icon = {{
+			size = {{ {rw + 10} 52 }}
+			position = {{ 0 4 }}
+			parentanchor = bottom|hcenter
+			texture = "gfx/interface/progressbar/cohesion_bar.dds"
+		}}
+	}}
+}}
+{below}"""
+
+
 def score_strip(w):
     """Overview, under the banner (owner 2026-12-02: "the exchange score could be its own unique look and section kind
     of like trust.. its probably the most important stat"): Trust's strip in gold, the score large at the right with its
@@ -1687,9 +1758,9 @@ def overview(w):
     if exch.NAMES_ON:
         out += (block(vhead("SPEC_H_CHARTER"), exch.charter_card())
                 + block(vhead("SPEC_H_KNOWN"), exch.names_ring())
-                + (block(vhead("SPEC_H_RENOWN"), renown.row(w)) if renown.ON else ""))
+                + (stat_strip(w, *renown.strip()) if renown.ON else ""))
     if hall.ON:
-        out += block(vhead("SPEC_H_HALL"), hall.row(w))
+        out += stat_strip(w, *hall.strip())
     elif exch.EARN:
         out += block(header("SPEC_H_KNOWN", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
     # the seat is set in the "Our Exchange" popup's Seat tab (owner, 2026-12-02); the banner names it

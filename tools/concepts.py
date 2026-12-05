@@ -3,7 +3,9 @@ import companies
 import cycle
 import investor_sentiment as sent
 import icons
+import hall
 import leverage
+import renown
 import tuning
 
 # concept key suffix -> icon slot shown in its tooltip (None: no icon, like most vanilla concepts)
@@ -16,7 +18,8 @@ CONCEPTS = {"market_sector": "je_markets", "market_confidence": "je_markets", "s
             **({"credit_network": None} if leverage.NETWORK else {}),
             **({"debt_service": None} if leverage.NETWORK and leverage.CARRY_ON else {}),  # as credit_block.ON
             **({"lending_standards": None} if cycle.ON else {}),
-            **({"exchange": None, "trust": None} if tuning.get("EXCHANGE_ON", 1) else {})}  # centres.ON; its text is in centres.loc
+            **({"exchange": None, "trust": None} if tuning.get("EXCHANGE_ON", 1) else {}),
+            **({"renown": None} if renown.ON else {}), **({"hall": None} if hall.ON else {})}  # centres.ON; its text is in centres.loc
 LEVERAGE_LOC = "" if not leverage.ON else (
     ' concept_spec_leverage: "Credit Leverage"\n concept_spec_leverage_desc: "How much a [concept_country]\'s banks have lent, its [concept_spec_outstanding_credit] '
     "counted in months of [concept_investment_pool] income. "

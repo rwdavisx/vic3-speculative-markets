@@ -27,7 +27,13 @@ def values(calm):
     bands = "".join(f"\t{'if' if i == 3 else 'else_if'} = {{\n\t\tlimit = {{ has_variable = spec_centre_trust var:spec_centre_trust >= {calm * i / 4:g} }}\n"
                     f"\t\tmultiply = {BAND[i]:g}\n\t}}\n" for i in (3, 2, 1)) + f"\telse = {{\n\t\tmultiply = {BAND[0]:g}\n\t}}\n"
     return (f"spec_renown_month = {{\n\tvalue = {BASE:g}\n\tif = {{\n\t\tlimit = {{ has_variable = spec_exch_stand }}\n"
-            f"\t\tadd = {{ value = var:spec_exch_stand multiply = {PER_STAND:g} }}\n\t}}\n{bands}}}\n\n")
+            f"\t\tadd = {{ value = var:spec_exch_stand multiply = {PER_STAND:g} }}\n\t}}\n{bands}}}\n\n") + bar_value()
+
+
+def bar_value():
+    """spec_renown_bar: the bank and the share of the next point earned, for the Overview's bar."""
+    return (f"spec_renown_bar = {{\n\tvalue = {START:g}\n\tif = {{\n\t\tlimit = {{ has_variable = spec_renown }}\n"
+            f"\t\tvalue = var:spec_renown\n\t\tadd = {{ value = var:spec_renown_ring divide = {RING} }}\n\t}}\n}}\n\n") if ON else ""
 
 
 def effects():
@@ -85,6 +91,15 @@ def spend(n, t="\t\t"):
     return f"{t}spec_renown_spend = {{ N = {n} }}\n" if ON else ""
 
 
+def strip():
+    """exchanges.stat_strip's arguments: a place on the bar for each point the bank holds, the next filling."""
+    bar = f"{P}.ScriptValue('spec_renown_bar')"
+    segs = [(f"Subtract_CFixedPoint({bar}, '(CFixedPoint){i:g}')",
+             f"And(GreaterThanOrEqualTo_CFixedPoint({bar}, '(CFixedPoint){i:g}'), LessThan_CFixedPoint({bar}, '(CFixedPoint){i + 1:g}'))",
+             "SPEC_H_RENOWN_TT") for i in range(int(BANK))]
+    return ("gfx/interface/icons/generic_icons/prestige.dds", "SPEC_H_RENOWN", "SPEC_RENOWN_NEXT", "SPEC_RENOWN_NUM", segs, "SPEC_H_RENOWN_TT")
+
+
 def row(w):
     """Overview: one centred line, the bank and the ring."""
     return f"""textbox = {{
@@ -104,7 +119,12 @@ def loc():
         return ""
     bank = f"[{P}.Var('spec_renown').GetValueWithDefault('(CFixedPoint){START:g}')|0]"
     ring = f"[{P}.Var('spec_renown_ring').GetValueWithDefault('(CFixedPoint)0')|0]"
-    return (' SPEC_H_RENOWN: "Renown"\n'
+    return (' SPEC_H_RENOWN: "[concept_spec_renown]"\n'
+            ' concept_spec_renown: "Renown"\n'
+            ' concept_spec_renown_desc: "What the world says of a [concept_country]\'s [concept_spec_exchange]. It is earned each month, faster at a higher '
+            f'Standing and with more [concept_spec_trust], and spent to take a speciality, raise one a level or change the charter. An Exchange can hold #v {BANK:g}#!."\n'
+            f' SPEC_RENOWN_NUM: "#v {bank}#!/{BANK:g}"\n'
+            f' SPEC_RENOWN_NEXT: "#grey {ring}% to the next#!"\n'
             f' SPEC_RENOWN_LINE: "We hold #v {bank}#! Renown of #v {BANK:g}#!, and the next is #v {ring}%#! earned."\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'
             f"What the world says of our [concept_spec_exchange]. Taking a speciality or raising its level spends #v {COST_SPECIALITY}#! Renown, and a new charter "
@@ -115,7 +135,7 @@ def loc():
             f"\\n#N {QUOTE_BAD:g}%#! when one ends in a [concept_spec_collapse]"
             f"\\n#P +{CALM_PANIC:g}%#! when a [concept_spec_financial_panic] ends leaving no [concept_spec_bad_debts]"
             f"\\n#P +{LOAN:g}%#! when a foreign power repays our loan#!\"\n"
-            + "".join(f' spec_renown_need_{n}_tt: "We hold #v {n}#! Renown"\n' for n in sorted({COST_SPECIALITY, COST_CHARTER, COST_LEVEL})))
+            + "".join(f' spec_renown_need_{n}_tt: "We hold #v {n}#! [concept_spec_renown]"\n' for n in sorted({COST_SPECIALITY, COST_CHARTER, COST_LEVEL})))
 
 
 if __name__ == "__main__":
