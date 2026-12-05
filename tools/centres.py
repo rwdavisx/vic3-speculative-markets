@@ -678,6 +678,14 @@ CAN_RANK = "has_variable = spec_exch_stand var:spec_exch_stand >= 1"  # Exchange
 PURSUE_MONTHS = tuning.get("EXCH_PURSUE_MONTHS", 12)
 PURSUE_LOCK = tuning.get("EXCH_PURSUE_LOCK", 5)  # years a pursuit is held once chosen
 PURSUE_BASE = tuning.get("CENTRES_PURSUE_BASE", 1)  # specialities at Provincial Standing, one more per Standing above (spec_pursue_slots)
+# Speciality levels I to III (replan 2.4): var:spec_plv_<key>. A speciality's strength (spec_pw) builds to LEVEL_STEP x its
+# level, so its gains and costs grow together (II is the strength before levels), and each level adds LEVEL_SCORE to its
+# tally. A speciality only one charter allows reaches III, the others II. One taken starts at I; one held from before
+# levels is II. Raising one costs renown.COST_LEVEL.
+LEVELS_ON = NAMES_ON and renown.ON and tuning.get("EXCH_LEVELS_ON", 1)
+LEVEL_STEP = tuning.get("EXCH_LEVEL_STEP", 0.5)
+LEVEL_SCORE = tuning.get("EXCH_LEVEL_SCORE", 0.1)
+LEVEL_TOP = lambda ch: 3 if ch else 2
 PURSUE_TOP = PURSUE_BASE + 3  # as a World Centre
 # what a pursuit gives, by our place in its field at the yearly contest (outside the top three, third, second, first):
 # the first modifier once for each step, the second at first place only; scaled by how far the pursuit has built up
@@ -760,7 +768,9 @@ def _name_values():
         return (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_pw_sum }}\n"
                 f"\t\tmultiply = {{\n\t\t\tvalue = var:spec_pw_sum\n"
                 f"\t\t\tif = {{ limit = {{ has_variable = spec_pw_{k} }} subtract = var:spec_pw_{k} }}\n"
-                f"\t\t\tmultiply = {PURSUE_COST - 1:g}\n\t\t\tadd = 1\n\t\t}}\n\t}}\n")
+                f"\t\t\tmultiply = {PURSUE_COST - 1:g}\n\t\t\tadd = 1\n\t\t}}\n\t}}\n"
+                + (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_plv_{k} }}\n"
+                   f"\t\tmultiply = {{ value = var:spec_plv_{k} multiply = {LEVEL_SCORE:g} add = 1 }}\n\t}}\n" if LEVELS_ON else ""))
     # the order the places go by (2026-11-19): the tally, and on a tie the one holding the higher place keeps it, so
     # passing takes more, not as much. Its place last month while the ranking runs (spec_ldw), its place otherwise.
     rank = lambda k: (f"spec_rank_{k} = {{\n\tvalue = spec_name_{k}\n"
@@ -1063,8 +1073,11 @@ def _pursue_effects():
     gone = lambda k: f"\tif = {{\n\t\tlimit = {{ has_variable = spec_pu_{k} }}\n{left(k)}\t}}\n"  # ponytail: inner lines one tab shallow
     return "".join(f"spec_pursue_to_{k} = {{\n{init}\tchange_variable = {{ name = spec_pursue_n add = 1 }}\n"
                    f"\tset_variable = {{ name = spec_pu_{k} value = var:spec_pursue_n }}\n\tset_variable = spec_has_{k}\n"
-                   f"\tset_variable = {{ name = spec_pu_lock_{k} value = {PURSUE_LOCK * 12} }}\n}}\n\n"  # months, counted down in _pursue_month
+                   f"\tset_variable = {{ name = spec_pu_lock_{k} value = {PURSUE_LOCK * 12} }}\n"  # months, counted down in _pursue_month
+                   + (f"\tset_variable = {{ name = spec_plv_{k} value = 1 }}\n}}\n\n"
+                      f"spec_pursue_up_{k} = {{\n\tchange_variable = {{ name = spec_plv_{k} add = 1 }}\n" if LEVELS_ON else "") + "}\n\n"
                    f"spec_pursue_stop_{k} = {{\n{gone(k)}"
+                   + (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_plv_{k} }}\n\t\tremove_variable = spec_plv_{k}\n\t}}\n" if LEVELS_ON else "") +
                    # its effects end at once (2026-11-19: they faded over PURSUE_MONTHS)
                    f"\tset_variable = {{ name = spec_pw_{k} value = 0 }}\n"
                    + "".join(f"\tif = {{\n\t\tlimit = {{ has_modifier = spec_pursue_{k}_{lv} }}\n\t\tremove_modifier = spec_pursue_{k}_{lv}\n\t}}\n" for lv in range(4))
@@ -1107,7 +1120,19 @@ spec_can_pursue_stop_{k} = {{
 	}}
 }}
 
-spec_can_pursue_left_{k} = {{
+""" + (f"""spec_can_pursue_up_{k} = {{
+	has_variable = spec_pu_{k}
+	trigger_if = {{
+		limit = {{ has_variable = spec_plv_{k} }}
+		custom_tooltip = {{
+			text = spec_pursue_top_tt_{LEVEL_TOP(ch)}
+			var:spec_plv_{k} < {LEVEL_TOP(ch)}
+		}}
+	}}
+	trigger_else = {{ always = no }}
+{renown.need(renown.COST_LEVEL)}}}
+
+""" if LEVELS_ON else "") + f"""spec_can_pursue_left_{k} = {{
 	has_variable = spec_pu_{k}
 	custom_tooltip = {{
 		text = spec_pursue_first_tt
@@ -1182,7 +1207,13 @@ def _pursue_month(t):
     each = "".join(f"{u}if = {{\n{u}\tlimit = {{ has_variable = spec_pu_{k} }}\n"
                    f"{u}\tchange_variable = {{ name = spec_pw_{k} add = {step:g} }}\n{u}}}\n"
                    f"{u}else = {{\n{u}\tset_variable = {{ name = spec_pw_{k} value = 0 }}\n{u}}}\n"  # stopped: gone (was -step a month)
-                   f"{u}clamp_variable = {{ name = spec_pw_{k} min = 0 max = 1 }}\n"
+                   + (f"{u}if = {{\n{u}\tlimit = {{ has_variable = spec_pu_{k} NOT = {{ has_variable = spec_plv_{k} }} }}\n"
+                      f"{u}\tset_variable = {{ name = spec_plv_{k} value = 2 }}\n{u}}}\n"  # held from before levels
+                      f"{u}if = {{\n{u}\tlimit = {{ has_variable = spec_plv_{k} }}\n"
+                      f"{u}\tset_variable = {{ name = spec_pw_{k} value = {{ value = var:spec_pw_{k} min = 0 "
+                      f"max = {{ value = var:spec_plv_{k} multiply = {LEVEL_STEP:g} }} }} }}\n{u}}}\n"
+                      f"{u}else = {{\n{u}\tclamp_variable = {{ name = spec_pw_{k} min = 0 max = 1 }}\n{u}}}\n" if LEVELS_ON else
+                      f"{u}clamp_variable = {{ name = spec_pw_{k} min = 0 max = 1 }}\n") +
                    # the months a speciality must still be kept, as the Credit Policy's cooldown counts down
                    f"{u}if = {{\n{u}\tlimit = {{ has_variable = spec_pu_lock_{k} }}\n"
                    f"{u}\tchange_variable = {{ name = spec_pu_lock_{k} add = -1 }}\n"
@@ -1192,6 +1223,12 @@ def _pursue_month(t):
     each = "".join(f"{u}if = {{\n{u}\tlimit = {{ NOT = {{ has_variable = spec_pw_{k} }} }}\n"
                    f"{u}\tset_variable = {{ name = spec_pw_{k} value = 0 }}\n{u}}}\n" for k, *_ in NAMES) + each
     total = " ".join(f"add = var:spec_pw_{k}" for k, *_ in NAMES)
+    # an AI Exchange with no slot to fill raises a speciality when it holds the Renown, one a month
+    if LEVELS_ON:
+        each += (f"{u}if = {{\n{u}\tlimit = {{ is_player = no NOT = {{ spec_pursue_slots > var:spec_pursue_n }} }}\n"
+                 + "".join(f"{u}\t{'if' if i == 0 else 'else_if'} = {{\n{u}\t\tlimit = {{ spec_can_pursue_up_{k} = yes }}\n"
+                           f"{renown.spend(renown.COST_LEVEL, u + chr(9) * 2)}{u}\t\tspec_pursue_up_{k} = yes\n{u}\t}}\n" for i, (k, *_) in enumerate(NAMES))
+                 + f"{u}}}\n")
     drop = _pursue_renumber(u) + _pursue_drop(u)
     give = "".join(
         "".join(f"{u}if = {{\n{u}\tlimit = {{ has_modifier = spec_pursue_{k}_{lv} }}\n{u}\tremove_modifier = spec_pursue_{k}_{lv}\n{u}}}\n"
@@ -1247,7 +1284,7 @@ def _pursue_ai(t):
                    f"{w}if = {{\n{w}\tlimit = {{ {sh(k)} > local_var:spec_ai_best }}\n"
                    f"{w}\tset_local_variable = {{ name = spec_ai_best value = {sh(k)} }}\n{w}}}\n{u}}}\n" for k, *_ in NAMES)
     take = "".join(f"{u}{'if' if i == 0 else 'else_if'} = {{\n{w}limit = {{ {sh(k)} >= 0 {sh(k)} = local_var:spec_ai_best }}\n"
-                   f"{w}spec_pursue_to_{k} = yes\n{pun(k, 1)}{u}}}\n" for i, (k, *_) in enumerate(NAMES))
+                   f"{renown.spend(renown.COST_SPECIALITY, w)}{w}spec_pursue_to_{k} = yes\n{pun(k, 1)}{u}}}\n" for i, (k, *_) in enumerate(NAMES))
     room = "OR = { NOT = { has_variable = spec_pursue_n } spec_pursue_slots > var:spec_pursue_n }"
     # the swap: the weakest held one that is no longer locked (spec_ai_worst, spec_ai_drop its index) against the best
     # one it could take, both measured as the passes measure them
@@ -1728,7 +1765,26 @@ def names_ring():
                             "\tonmousehierarchyleave = \"[GetVariableSystem.Clear('spec_slot_hover')]\"\n"
                             + ctl("close_button", f"pursue_stop_{k}", f"SPEC_PURSUE_STOP_TT_{k}", "-3 3", "right", k)
                             + ctl("button_icon_move_left", f"pursue_left_{k}", f"SPEC_PURSUE_LEFT_TT_{k}", "3 30", "left", k)
-                            + ctl("button_icon_move_right", f"pursue_right_{k}", f"SPEC_PURSUE_RIGHT_TT_{k}", "-3 30", "right", k))
+                            + ctl("button_icon_move_right", f"pursue_right_{k}", f"SPEC_PURSUE_RIGHT_TT_{k}", "-3 30", "right", k)
+                            + (level_mark(k) if LEVELS_ON else ""))
+    # its level, always shown top left, and on hover the arrow that raises it (vanilla's upgrade arrow)
+    level_mark = lambda k: f"""	textbox = {{
+		position = {{ 6 4 }}
+		autoresize = yes
+		align = nobaseline
+		text = "SPEC_PLV_{k}"
+		tooltip = "SPEC_PLV_TT"
+	}}
+	button = {{
+		visible = "[GetVariableSystem.HasValue('spec_slot_hover', '{k}')]"
+		position = {{ 3 54 }}
+		size = {{ 20 20 }}
+		texture = "gfx/interface/icons/generic_icons/upgrade_arrow.dds"
+		enabled = "{sg(f'pursue_up_{k}', 'IsValid')}"
+		onclick = "{sg(f'pursue_up_{k}', 'Execute')}"
+		tooltip = "SPEC_PURSUE_UP_TT_{k}"
+	}}
+"""
     # D-008: a held speciality's frame is our place on its path last year (var:spec_lead_<k>), as its effects step
     # by place (PURSUE_FX x1..x4): plain, then vanilla's principle tiers 1-3 for third, second, first
     rank = lambda k, r: f"EqualTo_CFixedPoint({v(f'spec_lead_{k}')}, {fx(r)})"
@@ -2206,7 +2262,7 @@ def _names_loc(ui, known):
         pu = f"{P}.Var('spec_pu_{k}').IsSet"
         pw = v(f"spec_pw_{k}")
         live = f"GreaterThan_CFixedPoint({pw}, {fx(0.001)})"
-        building = f"And({live}, Not({gt(pw, 0.999)}))"  # part-built or fading: the effects shown are at full strength
+        building = live if LEVELS_ON else f"And({live}, Not({gt(pw, 0.999)}))"  # part-built or fading: the effects shown are at full strength
         ld = f"GetGlobalVariable('spec_ld_{k}')"
         ldv = f"GetGlobalVariable('spec_ldv_{k}').GetValue"
         sh = v(f"spec_sh_{k}")
@@ -2223,7 +2279,7 @@ def _names_loc(ui, known):
                 + f' SPEC_NAME_STATUS_{k}: "{stat}"\n'
                 # 2026-11-19: plain words, value first (was "+x% to our count on this path, of +25% at full strength, and building")
                 # 2026-11-19: only the build-up (the +25% to its ranking went with ranking only pursuers)
-                + f' SPEC_NAME_PW_TT_{k}: "\\n$TOOLTIP_DELIMITER$\\n#weak #v [{pw}|%0]#! of full strength, growing while it is our speciality#!"\n'
+                + f' SPEC_NAME_PW_TT_{k}: "\\n$TOOLTIP_DELIMITER$\\n#weak #v [{pw}|%0]#! of {"its level II strength" if LEVELS_ON else "full strength, growing while it is our speciality"}#!"\n'
                 f" SPEC_NAME_QTY_{k}: \"#b {cur}[{ours_v}|{f}]#!\"\n"
                 f' SPEC_NAME_TALLY_{k}: "$SPEC_NAME_QTY_{k}$ #grey {unit[k]}#!'
                 + (f"  @spec_blue_chip! #v [{v('spec_bc_n')}|0]#!" if k == "companies" else "") + '"\n'
@@ -2243,6 +2299,11 @@ def _names_loc(ui, known):
                 f' SPEC_PURSUE_STOP_TT_{k}: "#header Drop {title}#!\\nFrees its slot and ends its effects at once.'
                 f"[AddLocalizationIf({P}.Var('spec_pu_lock_{k}').IsSet, 'SPEC_PURSUE_LEFT_{k}')]"
                 f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"pursue_stop_{k}", "BuildTooltip")}"\n'
+                + (f" SPEC_PLV_{k}: \"#b [SelectLocalization({gt(v(f'spec_plv_{k}'), 2.5)}, 'SPEC_LV_3', "
+                   f"SelectLocalization({gt(v(f'spec_plv_{k}'), 1.5)}, 'SPEC_LV_2', 'SPEC_LV_1'))]#!\"\n"
+                   f' SPEC_PURSUE_UP_TT_{k}: "#header Raise {title}#!\\nIts effects, good and bad, grow with its level, to at most '
+                   f'level #v {"I" * LEVEL_TOP(ch)}#!. Raising it spends #v {renown.COST_LEVEL}#! Renown.'
+                   f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"pursue_up_{k}", "BuildTooltip")}"\n' if LEVELS_ON else "") +
                 f' SPEC_PURSUE_LEFT_{k}: "\\n#N Locked for#! #v [{v(f"spec_pu_lock_{k}")}|0]#! #N more months#!"\n'
                 f' SPEC_PURSUE_LV_{k}: "{_pursue_lv(k)}"\n'
                 + _pursue_lv_keys(k) +
@@ -2259,10 +2320,16 @@ def _names_loc(ui, known):
                 # whatever our place; what each place gives; its build-up; then its flavour as vanilla's #lore line
                 f' SPEC_NAME_TT_{k}: "#header {title}#!'
                 + (f"[AddLocalizationIf(Not({held(ch)}), 'SPEC_NAME_NEEDS_{ch}')]" if ch else "")
-                + f'\\n$TOOLTIP_DELIMITER$\\n#b Passive Effects#!\\n{_fx_lines(k)}{flight}'
+                + f'\\n$TOOLTIP_DELIMITER$\\n#b Passive Effects#!{" #weak at level II#!" if LEVELS_ON else ""}\\n{_fx_lines(k)}{flight}'
                 f'\\n$TOOLTIP_DELIMITER$\\n#b Ranking Effects#!\\n'
                 + "\\n".join(f"$SPEC_PURSUE_LV_{k}_{lv}_ON$" for lv in (3, 2, 1, 0))
                 + f"[AddLocalizationIf({building}, 'SPEC_NAME_PW_TT_{k}')]\\n$TOOLTIP_DELIMITER$\\n#lore {FLAVOR[k]}#!" + '"\n')
+    if LEVELS_ON:
+        out += (' SPEC_LV_1: "I"\n SPEC_LV_2: "II"\n SPEC_LV_3: "III"\n'
+                f' SPEC_PLV_TT: "#header Level#!\\n$TOOLTIP_DELIMITER$\\nA speciality at level #v I#! has #v {LEVEL_STEP:.0%}#! of the '
+                f'effects listed, good and bad, at #v II#! all of them and at #v III#! #v {3 * LEVEL_STEP:.0%}#!. Each level adds '
+                f'#P +{LEVEL_SCORE:.0%}#! to our count on its path. A speciality only one charter allows can reach #v III#!, the others #v II#!."\n'
+                ' spec_pursue_top_tt_2: "It is below level #v II#!"\n spec_pursue_top_tt_3: "It is below level #v III#!"\n')
     for ch in (1, 2, 3):
         out += f' spec_pursue_charter_tt_{ch}: "Our [concept_spec_exchange] is chartered as a #v {known[ch]}#!"\n'
     # value-first lines, as the calculator tooltips (2026-11-19: the sentences were too long)
@@ -3198,6 +3265,8 @@ def _renown_cost(k):
     if k.startswith("charter_"):
         return ("\t\tif = {\n\t\t\tlimit = { has_variable = spec_exch_known }\n" + renown.spend(renown.COST_CHARTER, "\t\t\t") + "\t\t}\n"
                 if renown.ON else "")
+    if k.startswith("pursue_up_"):
+        return renown.spend(renown.COST_LEVEL)
     return renown.spend(renown.COST_SPECIALITY) if k.startswith("pursue_") and not k.startswith(("pursue_stop_", "pursue_left_", "pursue_right_")) else ""
 
 
@@ -3214,6 +3283,7 @@ spec_sgui_{k} = {{
               + [(f"charter_{n}", f"charter_to_{n}") for n in (1, 2, 3) if NAMES_ON]
               + [(f"pursue_{k}", f"pursue_to_{k}") for k, *_ in NAMES if NAMES_ON]
               + [(f"pursue_stop_{k}", f"pursue_stop_{k}") for k, *_ in NAMES if NAMES_ON]
+              + [(f"pursue_up_{k}", f"pursue_up_{k}") for k, *_ in NAMES if LEVELS_ON]
               + [(f"pursue_{d}_{k}", f"pursue_{d}_{k}") for k, *_ in NAMES for d in ("left", "right") if NAMES_ON]
               + [("exch_move", "exch_move")] * bool(MOVE_ON)
               ) + founding.sguis()
@@ -4589,7 +4659,7 @@ if __name__ == "__main__":
         assert s.count("{") == s.count("}"), s
         assert not re.search(r"\d\.\d{4,}", s), s  # the engine fails to compare longer decimals
     if ON:
-        assert script.count("spec_exch_stand value =") == 4 + bool(CRUNCH) and ("spec_exchange.1" in script and "spec_exchange.1.c" in words) != EARN
+        assert script.count("spec_exch_stand value =") == 4 + bool(CRUNCH) + founding.effects().count("spec_exch_stand value =") and ("spec_exchange.1" in script and "spec_exchange.1.c" in words) != EARN
         # the Standing toasts replace the Financial Centre ones; each Standing has a word and a next step
         assert "spec_exch_down" in script and "spec_centre_gained" not in script and "SPEC_EXCH_NEXT_3" in words
         # the reach: each tie by its own iterator into one list, each country listed once, summed with the size test

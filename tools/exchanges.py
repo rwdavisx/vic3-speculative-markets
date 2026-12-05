@@ -22,7 +22,7 @@ QUOTE_SHARE = tuning.get("CENTRES_MAIN_SHARE", 0.01)  # centres.MAIN_SHARE: a go
 AI_QUOTE_W = tuning.get("EXCH_AI_QUOTE_W", 0.08)      # the AI quotes goods of at least this share of its trade
 # spec_weight_<g> is the share over EXPOSURE_FULL, capped at 1: the thresholds in its units (the AI's caps at full weight)
 _FULL = tuning.get("EXPOSURE_FULL", 0.03)
-QUOTE_W, AI_W = QUOTE_SHARE / _FULL, min(AI_QUOTE_W / _FULL, 1)
+QUOTE_W, AI_W = round(QUOTE_SHARE / _FULL, 3), round(min(AI_QUOTE_W / _FULL, 1), 3)  # 3 decimals: the engine fails to compare longer ones
 GOODS = []  # generate.main fills it before the Exchange's script is written
 
 # key, state, name, Famous Instrument, its hooks, lore (vanilla's #lore line), emblem to paint, extra condition
