@@ -17,6 +17,7 @@ more capital flight received. var:spec_exch_known is what it is known for (1 Com
 import companies
 import exchanges
 import founding
+import hall
 import cycle
 import icons
 import leverage
@@ -162,6 +163,7 @@ def rest_parts():
     out += [("reform", "spec_reform_count > 0", f"value = spec_reform_count multiply = {REST_REFORM:g}")]
     if PLEDGE_ON:
         out += [("pledge", "has_variable = spec_pledge", f"value = {REST_PLEDGE:g}")]
+    out += hall.rest_part()
     out += [("calm", "has_variable = spec_centre_calm", f"value = var:spec_centre_calm divide = 12 floor = yes multiply = {REST_CALM:g} max = {REST_CALM_MAX:g}")]
     return out
 
@@ -479,7 +481,7 @@ def _regions(t="\t"):
 
 def values():
     return ("spec_log_issue = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_issue }\n\t\tvalue = 1\n\t}\n}\n\n"
-            if levers.ISSUE_ON else "") + rest_values() + renown.values(CALM) + f"""# the Financial Centres (centres.py)
+            if levers.ISSUE_ON else "") + rest_values() + renown.values(CALM) + hall.values() + f"""# the Financial Centres (centres.py)
 spec_centre_calm_mult = {{
 	value = 0
 	if = {{
@@ -2257,7 +2259,8 @@ def _names_loc(ui, known):
             good = FX_WORDS[hook][1]
             col = "v" if not good else "P" if (x > 1) == (good > 0) else "N"
             return f"#{col} {x - 1:+.0%}#! {FX_LINE[hook]}"
-        own = {1: [f"A quoted good's boom moves [concept_spec_trust] #v x{CHARTER_QUOTE:g}#! when it ends, up from #v x{exchanges.QUOTE_TRUST:g}#!"],
+        own = {5: [f"Goods can be quoted at #v {exchanges.FREEPORT_SHARE:.0%}#! of the usual share of our trade"] * bool(exchanges.QUOTE_ON),
+               1: ["Our Board can quote #P one more#! good"] * bool(hall.ON and hall.MERCHANT) + [f"A quoted good's boom moves [concept_spec_trust] #v x{CHARTER_QUOTE:g}#! when it ends, up from #v x{exchanges.QUOTE_TRUST:g}#!"],
                2: [f"Each point of [concept_spec_bad_debts] takes #N {REST_BAD_BANKERS:g}#! from where [concept_spec_trust] rests, up from #v {REST_BAD:g}#!"] * bool(REST_ON),
                4: [f"Each month of [concept_spec_leverage] above #v {REST_LEV_FROM:g}#! takes #N {REST_LEV_CURB:g}#! from where [concept_spec_trust] rests, up from #v {REST_LEV:g}#!"] * bool(REST_ON)}
         return "\\n".join([one(h, x) for h, x in CHARTER_FX.get(n, {}).items()] + own.get(n, []))
@@ -2634,7 +2637,7 @@ def _trust(t="\t\t\t"):
             f"{t}\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_calm min = {CALM / 2:g} max = {CALM} }} }}\n{t}}}\n"
             + _trust_review(t)
             + f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_panic }} }}\n{month}{t}}}\n"
-            + levers.TR("pledge", t) + _pledge_month(t) + levers.TR("trustdone", t) + _pursue_month(t) + _trust_mods(t) + _shares(t) + _seat(t) + exchanges.month(t) + founding.month(t) + renown.month(t))
+            + levers.TR("pledge", t) + _pledge_month(t) + levers.TR("trustdone", t) + _pursue_month(t) + _trust_mods(t) + _shares(t) + _seat(t) + hall.month(t) + exchanges.month(t) + founding.month(t) + renown.month(t))
 
 
 SEAT_MARGIN = tuning.get("EXCH_SEAT_MARGIN", 2)  # Financial District levels another state needs beyond the seat's
@@ -3058,8 +3061,8 @@ def effects():
         cut = f"\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust multiply = {1 - MOVE_TRUST:g} }} }}\n"
         pre += _mc_switch() + ("spec_exch_move = {\n\tset_variable = { name = spec_exch_seat value = scope:target }\n\tset_variable = spec_exch_chosen\n"
                 f"\tset_variable = {{ name = spec_exch_moved years = {MOVE_YEARS} }}\n"
-                + _record_trust(cut, "charter", "\t", "move") + _mc_move("\t") + _seat_mod("\t") + _seat_cands("\t") + exchanges.month("\t") + "}\n\n")
-    return pre + renown.effects() + founding.effects() + f"""# the Financial Centres (centres.py): once a month, for the whole world
+                + _record_trust(cut, "charter", "\t", "move") + ("\tspec_hall_drop = yes\n" if hall.ON else "") + _mc_move("\t") + _seat_mod("\t") + _seat_cands("\t") + exchanges.month("\t") + "}\n\n")
+    return pre + renown.effects() + hall.effects() + founding.effects() + f"""# the Financial Centres (centres.py): once a month, for the whole world
 spec_rank_centres = {{
 {founding.migrate() if ON else ''}{_xs_world() if ON else ''}	every_country = {{
 		if = {{
@@ -3293,7 +3296,7 @@ spec_can_pledge_leave = {{
 		NOT = {{ has_variable = spec_pledge_leave }}
 	}}
 }}
-""") + (_charter_triggers() if NAMES_ON else "") + founding.triggers()
+""") + (_charter_triggers() if NAMES_ON else "") + founding.triggers() + hall.triggers()
 
 
 # a row's click: remember the Exchange clicked and open its view (exchanges.view_popup_type)
@@ -3333,7 +3336,7 @@ spec_sgui_{k} = {{
               + [(f"pursue_up_{k}", f"pursue_up_{k}") for k, *_ in NAMES if LEVELS_ON]
               + [(f"pursue_{d}_{k}", f"pursue_{d}_{k}") for k, *_ in NAMES for d in ("left", "right") if NAMES_ON]
               + [("exch_move", "exch_move")] * bool(MOVE_ON)
-              ) + founding.sguis()
+              ) + founding.sguis() + hall.sgui()
 
 
 # the toast when a pledge is broken, as notify.messages()
@@ -4443,7 +4446,7 @@ def _exch_loc(score, rank, centres):
     # D-002: the resting point and what sets it (rest_parts), in place of the month's flat changes
     rest_words = {"base": "a chartered Exchange", "lax": "[concept_spec_lending_standards]",
                   "lev": f"[concept_spec_leverage] above #v {REST_LEV_FROM:g}#! months", "bad": "[concept_spec_bad_debts]",
-                  "reform": "[concept_spec_banking_reforms]", "pledge": "our gold pledge",
+                  "reform": "[concept_spec_banking_reforms]", "pledge": "our gold pledge", "hall": "our Hall",
                   "calm": "years without a [concept_spec_financial_panic]"}
     rest_keys = list(dict.fromkeys(k for k, _, _ in rest_parts())) if REST_ON else []
     rsv = lambda k: f"{P}.ScriptValue('spec_trust_rest_{k}')"
@@ -4616,7 +4619,7 @@ def _exch_loc(score, rank, centres):
                       f"'SPEC_EXCH_CAPITAL{me}')]\"\n"
                       f" SPEC_EXCH_SEAT{me}: \"[{c}.MakeScope.Var('spec_exch_seat').GetState.GetCityHubName]\"\n"
                       f' SPEC_EXCH_CAPITAL{me}: "[{c}.GetCapital.GetCityHubName]"\n' for me, c in (("", "Country"), ("_ME", "GetPlayer")))
-            + exchanges.loc() + founding.loc() + renown.loc() + ' SPEC_EFFECT_EXCH: "$SPEC_EXCH_NAME$"\n'
+            + exchanges.loc() + founding.loc() + renown.loc() + hall.loc() + ' SPEC_EFFECT_EXCH: "$SPEC_EXCH_NAME$"\n'
             f" SPEC_EFFECT_EXCH_VALUE: \"$SPEC_CENTRE_STAND$[AddLocalizationIf({P}.Var('spec_centre_rank').IsSet, 'SPEC_EXCH_PLACE')]\"\n"
             f' SPEC_EXCH_PLACE: ", #v ##{rank}#!"\n'
             f' SPEC_EFFECT_EXCH_TT: "#header $SPEC_EFFECT_EXCH$ $SPEC_EFFECT_EXCH_VALUE$#!\\n'
@@ -4809,7 +4812,7 @@ if __name__ == "__main__":
         assert charter_pick({1: 4, 2: 3, 3: 3}, 1, y) == 1 and charter_pick({1: 2, 2: 0, 3: 0}, 1, {**y, 1: False}) == 2
         assert charter_pick({1: 0, 2: 0, 3: 0}, 0, {1: False, 2: False, 3: False}) == 0
         # charters 2 and 3, player and AI; the monthly Standing-fall passes and the player's at the fall itself
-        assert script.count("spec_pursue_stop_price = yes") == 2 * 3 + 1 and script.count("spec_pursue_stop_lender = yes") == 2 * 3 + 1 + 2  # the drops, its swap; lender: barred by charter 1 (the grant, the yearly tally)
+        assert script.count("spec_pursue_stop_price = yes") == 2 * 3 + 1 and script.count("spec_pursue_stop_lender = yes") == 2 * 3 + 1 + 3  # the monthly stop of a barred one; the drops, its swap; lender: barred by charter 1 (the grant, the yearly tally)
         assert f"multiply = {1 - CHARTER_COST:g} }}" in script and "spec_exch_known_new" not in script
         assert "has_technology_researched = stock_exchange" in rules[0] and script.count(SHARES) > 2  # International's gate and the AI's charters
         # a field's leader is cleared once nobody qualifies; the bar's tooltip says so

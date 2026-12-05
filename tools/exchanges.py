@@ -10,6 +10,7 @@ Quoted goods (QUOTE_ON): an Exchange quotes one good on its floor for each step 
 (var:spec_quote_<g>, the count var:spec_quote_n). The trust its boom's end wins or loses counts QUOTE_TRUST times
 (centres.boom_end); dropping a quote while the good runs hot costs trust by how hot. A goods-backed instrument
 (INSTR_GOOD) is held only while its good is quoted. The AI quotes its instrument's good, then its main goods, yearly."""
+import hall
 import tuning
 
 INSTR_STAND = tuning.get("EXCH_INSTR_STAND", 2)       # International Standing
@@ -22,6 +23,7 @@ QUOTE_SHARE = tuning.get("CENTRES_MAIN_SHARE", 0.01)  # centres.MAIN_SHARE: a go
 AI_QUOTE_W = tuning.get("EXCH_AI_QUOTE_W", 0.08)      # the AI quotes goods of at least this share of its trade
 # spec_weight_<g> is the share over EXPOSURE_FULL, capped at 1: the thresholds in its units (the AI's caps at full weight)
 _FULL = tuning.get("EXPOSURE_FULL", 0.03)
+FREEPORT_SHARE = tuning.get("EXCH_FREEPORT_SHARE", 0.5)  # a Free Port Exchange (charter 5) quotes goods of this much of QUOTE_SHARE
 QUOTE_W, AI_W = round(QUOTE_SHARE / _FULL, 3), round(min(AI_QUOTE_W / _FULL, 1), 3)  # 3 decimals: the engine fails to compare longer ones
 GOODS = []  # generate.main fills it before the Exchange's script is written
 
@@ -281,7 +283,9 @@ CLEAR_MODS = ["spec_exch_instrument"]
 
 # -- quoted goods ------------------------------------------------------------------------------------------
 
-SLOT_FREE = "OR = { NOT = { has_variable = spec_quote_n } var:spec_quote_n < var:spec_exch_stand }"
+SLOT_FREE = (f"has_variable = {hall.SLOTS} OR = {{ NOT = {{ has_variable = spec_quote_n }} var:spec_quote_n < var:{hall.SLOTS} }}")
+# a Free Port Exchange quotes goods of FREEPORT_SHARE of the usual share. ponytail: any good, not only those we import
+TRADED = (f"OR = {{ spec_weight_$G$ >= {QUOTE_W:.4g} AND = {{ var:spec_exch_known ?= 5 spec_weight_$G$ >= {round(QUOTE_W * FREEPORT_SHARE, 3):g} }} }}")
 
 
 def _chain(body, trigger=False):
@@ -302,13 +306,11 @@ spec_quote_free = {{
 		limit = {{ NOT = {{ has_variable = spec_quote_$G$ }} }}
 		custom_tooltip = {{
 			text = spec_quote_slot_tt
-			has_variable = spec_exch_stand
-			var:spec_exch_stand >= 1
 			{SLOT_FREE}
 		}}
 		custom_tooltip = {{
 			text = spec_quote_traded_tt
-			spec_weight_$G$ >= {QUOTE_W:.4g}
+			{TRADED}
 		}}
 	}}
 }}
@@ -568,22 +570,22 @@ def _quote_loc():
     return (f' SPEC_LEVER_QUOTE_TT: "#header Quote [Goods.GetName] on Our Floor#!\\n$TOOLTIP_DELIMITER$\\n'
             f'The trust our [concept_spec_exchange] wins or loses when a boom in [Goods.GetName] ends counts #v x{QUOTE_TRUST:g}#!: '
             f'a [concept_spec_correction] earns more, a [concept_spec_collapse] costs more.\\n\\n'
-            f'We quote #v [{val("spec_quote_n")}|0]#! of #v [{val("spec_exch_stand")}|0]#! goods, one for each step of Standing above #v Provincial#!. '
+            f'We quote #v [{val("spec_quote_n")}|0]#! of #v [{val(hall.SLOTS)}|0]#! goods, one for each level of our Hall above the first. '
             f'Dropping a quote while [concept_spec_investor_interest] is #v Eager#! or hotter costs #N {UNQUOTE_TRUST:g}#! trust for each step above #v Keen#!.'
             f"[AddLocalizationIf({quoted}, 'SPEC_QUOTE_DROP')]\\n\\n[GetScriptedGui('spec_sgui_quote').IsValidTooltip(GuiScope.SetRoot({P}).AddScope('spec_good', Goods.MakeScope).End)]\"\n"
             ' SPEC_QUOTE_DROP: "\\n\\n#instruction Click to drop the quote#!"\n'
-            ' spec_quote_slot_tt: "Our [concept_spec_exchange] has a free quote: one for each step of Standing above #v Provincial#!"\n'
+            ' spec_quote_slot_tt: "Our [concept_spec_exchange] has a free place on its Board: one for each level of our Hall above the first"\n'
             f' spec_quote_traded_tt: "It makes up at least #v {QUOTE_SHARE:.0%}#! of our market\'s trade"\n'
-            f' SPEC_QUOTE_LINE: "We quote #v [{val("spec_quote_n", "GetPlayer.MakeScope")}|0]#! of #v [{val("spec_exch_stand", "GetPlayer.MakeScope")}|0]#! goods on our floor. '
+            f' SPEC_QUOTE_LINE: "We quote #v [{val("spec_quote_n", "GetPlayer.MakeScope")}|0]#! of #v [{val(hall.SLOTS, "GetPlayer.MakeScope")}|0]#! goods on our floor. '
             f'Their booms\' ends move our trust #v x{QUOTE_TRUST:g}#!."\n'
             ' SPEC_QUOTE_LINE_TT: "#header Quoted Goods#!\\n$TOOLTIP_DELIMITER$\\nQuote a good from its row in the goods list, beside the [concept_spec_intervention] buttons."\n'
             ' SPEC_H_BOARD: "Our Board"\n'
             f' SPEC_H_BOARD_TT: "#header Our Board#!\\n$TOOLTIP_DELIMITER$\\nThe goods quoted on our floor. When a boom in one of them ends, the trust our '
-            f'[concept_spec_exchange] wins or loses counts #v x{QUOTE_TRUST:g}#!.\\n\\nWe quote one good for each step of Standing above #v Provincial#!."\n'
-            f' SPEC_BOARD_RIGHT: "#v [{val("spec_quote_n")}|0]#! of #v [{val("spec_exch_stand")}|0]#! quoted"\n'
+            f'[concept_spec_exchange] wins or loses counts #v x{QUOTE_TRUST:g}#!.\\n\\nWe quote one good for each level of our Hall above the first."\n'
+            f' SPEC_BOARD_RIGHT: "#v [{val("spec_quote_n")}|0]#! of #v [{val(hall.SLOTS)}|0]#! quoted"\n'
             ' SPEC_BOARD_OPEN: "Quote a Good"\n'
             ' SPEC_BOARD_OPEN_TT: "An open place on our floor. Quote a good from its row in the goods list, on the Speculation tab."\n'
-            ' SPEC_BOARD_NONE: "#weak Our floor quotes its first good once our [concept_spec_exchange] stands National.#!"\n')
+            ' SPEC_BOARD_NONE: "#weak Our floor quotes its first good once our Hall is raised.#!"\n')
 
 
 def quote_item():
@@ -592,10 +594,12 @@ def quote_item():
     import levers
     P = "Country.MakeScope"
     num = lambda e: f"{P}.Var({e}).GetValueWithDefault('(CFixedPoint)0')"
-    key, stand, n = "Concatenate('spec_quote_', Goods.GetKey)", "'spec_exch_stand'", "'spec_quote_n'"
+    key, stand, n = "Concatenate('spec_quote_', Goods.GetKey)", f"'{hall.SLOTS}'", "'spec_quote_n'"
     quoted = f"GreaterThan_CFixedPoint({num(key)}, '(CFixedPoint)0')"
     free = f"GreaterThan_CFixedPoint({num(stand)}, {num(n)})"
-    traded = f"GreaterThanOrEqualTo_CFixedPoint({P}.ScriptValue(Concatenate('spec_weight_', Goods.GetKey)), '(CFixedPoint){QUOTE_W:.4g}')"
+    share = f"{P}.ScriptValue(Concatenate('spec_weight_', Goods.GetKey))"
+    traded = (f"Or(GreaterThanOrEqualTo_CFixedPoint({share}, '(CFixedPoint){QUOTE_W:.4g}'), And(EqualTo_CFixedPoint({num(chr(39) + 'spec_exch_known' + chr(39))}, '(CFixedPoint)5'), "
+              f"GreaterThanOrEqualTo_CFixedPoint({share}, '(CFixedPoint){round(QUOTE_W * FREEPORT_SHARE, 3):g}')))")
     can = f"And(Country.IsLocalPlayer, Or({quoted}, And({free}, {traded})))"
     run = f"GetScriptedGui('spec_sgui_quote').Execute(GuiScope.SetRoot({P}).AddScope('spec_good', Goods.MakeScope).End)"
     return levers._item("SPEC_LEVER_QUOTE_TT", icons.path("lever_quote"), can, run, quoted, "increase_button_sound")
@@ -1064,7 +1068,7 @@ def board(w):
 {_ind(bar, 2)}	}}
 }}
 """
-    free = lambda i: gt(f"Subtract_CFixedPoint({v('spec_exch_stand')}, {v('spec_quote_n')})", i - 0.5)
+    free = lambda i: gt(f"Subtract_CFixedPoint({v(hall.SLOTS)}, {v('spec_quote_n')})", i - 0.5)
     from market_tab import FIN_TAB
     empty = "".join(f"""button = {{
 	visible = "[{free(i)}]"
@@ -1089,9 +1093,9 @@ def board(w):
 		}}
 	}}
 }}
-""" for i in (1, 2, 3))
+""" for i in range(1, hall.TOP + hall.MERCHANT))
     # a Provincial Exchange has no place on its floor: say when one opens rather than show an empty section
-    none = f"Not(Or({gt(v('spec_exch_stand'), 0.5)}, {gt(v('spec_quote_n'), 0.5)}))"
+    none = f"Not(Or({gt(v(hall.SLOTS), 0.5)}, {gt(v('spec_quote_n'), 0.5)}))"
     empty += f"""textbox = {{
 	visible = "[{none}]"
 	size = {{ {w} 40 }}
@@ -1684,6 +1688,8 @@ def overview(w):
         out += (block(vhead("SPEC_H_CHARTER"), exch.charter_card())
                 + block(vhead("SPEC_H_KNOWN"), exch.names_ring())
                 + (block(vhead("SPEC_H_RENOWN"), renown.row(w)) if renown.ON else ""))
+    if hall.ON:
+        out += block(vhead("SPEC_H_HALL"), hall.row(w))
     elif exch.EARN:
         out += block(header("SPEC_H_KNOWN", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
     # the seat is set in the "Our Exchange" popup's Seat tab (owner, 2026-12-02); the banner names it
