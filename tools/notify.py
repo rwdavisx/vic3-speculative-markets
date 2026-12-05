@@ -69,6 +69,25 @@ NOTES = {
     for sev, key, name, color, months in
     # months: generate.UNWINDS' glut lengths (generate imports this module)
     [(1, "correction", "Correction", "neutral", 3), (2, "bust", "Bust", "bad", 6), (3, "collapse", "Collapse", "bad", 12)]}
+# Loans Between Powers (foreign_loans.py): the lender hears how its loan ended. spec_note_src is the borrower
+NOTES |= {
+    "spec_loan_repaid": (
+        "spec_warning_notification_group", "rank_up", "good",
+        f"{SRC} repays our loan",
+        "Our [concept_spec_exchange] gains [concept_spec_trust], and [concept_spec_market_confidence] rises."),
+    "spec_loan_missed": (
+        "spec_warning_notification_group", "rank_down", "bad",
+        f"{SRC} misses a payment on our loan",
+        "Its default has shaken our markets as a [concept_spec_foreign_panic] would. It must now keep paying or repudiate the debt."),
+    "spec_loan_repudiated": (
+        "spec_warning_notification_group", "rank_down", "bad",
+        f"{SRC} repudiates our loan",
+        "What our [concept_investment_pool] lent is written off as [concept_spec_bad_debts], and our [concept_spec_exchange] loses [concept_spec_trust]."),
+    "spec_loan_lost": (
+        "spec_warning_notification_group", "rank_down", "bad",
+        f"Our loan to {SRC} is lost",
+        "The treaty behind it has ended. What our [concept_investment_pool] lent is written off as [concept_spec_bad_debts]."),
+}
 GROUPS = {"spec_foreign_panic_notification_group": "Foreign Panics",
           "spec_foreign_mania_notification_group": "Foreign Speculative Mania",
           "spec_warning_notification_group": "Speculation Warnings",
@@ -84,7 +103,21 @@ if centres.ON:  # its Standing toasts replace the Financial Centre ones
         "spec_exch_up": (
             NEWS, "rank_up", "good",
             "Our exchange rises in standing",
-            f"The {EXCH} now stands #v $SPEC_EXCH_STAND_ME$#!, and its booms will run hotter and fall harder."),
+            f"The {EXCH} now stands #v $SPEC_EXCH_STAND_ME$#!, and its booms will run hotter and fall harder. "
+            "It costs more [concept_bureaucracy] and can quote another good."),
+        # founding.py: ours from the Found button, and a major power's or greater's Exchange opening abroad
+        "spec_exch_founded": (
+            NEWS, "rank_up", "good",
+            "We found an Exchange",
+            f"The {EXCH} opens its doors. It costs [concept_bureaucracy] for as long as it stands."),
+        "spec_exch_founded_abroad": (
+            NEWS, "company", "neutral",
+            f"{SRC} founds an Exchange",
+            "The [SCOPE.sCountry('spec_note_src').GetCustom('spec_exch_full')] opens its doors."),
+        "spec_exch_closed": (
+            NEWS, "rank_down", "neutral",
+            "We close our Exchange",
+            "Its upkeep has ended, and with it its [concept_spec_trust], charter and quoted goods."),
         "spec_exch_down": (
             NEWS, "rank_down", "bad",
             "Our exchange loses standing",

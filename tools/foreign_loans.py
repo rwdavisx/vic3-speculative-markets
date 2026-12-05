@@ -538,7 +538,14 @@ spec_sd_monthly_ledger = {{
 		if = {{
 			limit = {{ exists = var:spec_sd_lender has_variable = spec_sd_owed var:spec_sd_owed > 0 }}
 			set_variable = {{ name = spec_sd_lost value = spec_sd_pool_left }}
-			var:spec_sd_lender = {{ spec_sd_write_off = yes }}
+			var:spec_sd_lender = {{
+				spec_sd_write_off = yes
+				if = {{
+					limit = {{ is_player = yes }}
+					root = {{ save_scope_as = spec_note_src }}
+					post_notification = spec_loan_lost
+				}}
+			}}
 			remove_variable = spec_sd_lost
 			set_variable = {{ name = spec_sd_rating value = {{ value = spec_sd_rating_now add = -20 min = 5 }} }}
 		}}
@@ -579,6 +586,11 @@ spec_sd_monthly_ledger = {{
 
 # on the lender, its loan to root repaid in full
 spec_sd_lender_repaid = {{
+	if = {{
+		limit = {{ is_player = yes }}
+		root = {{ save_scope_as = spec_note_src }}
+		post_notification = spec_loan_repaid
+	}}
 {repaid_trust}	if = {{
 		limit = {{ has_variable = spec_conf }}
 		if = {{
@@ -665,6 +677,11 @@ spec_sd_repudiate = {{
 		var:spec_sd_lender = {{
 			spec_catch_panic = {{ WEIGHT = spec_tie_loan }}
 			spec_sd_write_off = yes
+			if = {{
+				limit = {{ is_player = yes }}
+				root = {{ save_scope_as = spec_note_src }}
+				post_notification = spec_loan_repudiated
+			}}
 		}}
 		remove_variable = spec_sd_lost
 	}}
@@ -729,7 +746,14 @@ spec_sd_on_default = {{
 			change_variable = {{ name = spec_sd_rating add = -15 }}
 			# the lender's market takes it as it would a panic here
 			set_variable = {{ name = spec_src_gdp value = gdp }}
-			var:spec_sd_lender = {{ spec_catch_panic = {{ WEIGHT = spec_tie_loan }} }}
+			var:spec_sd_lender = {{
+				spec_catch_panic = {{ WEIGHT = spec_tie_loan }}
+				if = {{
+					limit = {{ is_player = yes }}
+					root = {{ save_scope_as = spec_note_src }}
+					post_notification = spec_loan_missed
+				}}
+			}}
 {crisis.replace(chr(9), chr(9) * 3)}		}}
 {("		else_if = {" + chr(10) + "			limit = { spec_sd_loans_out_now > 0 }" + chr(10) + lender_default.replace(chr(9), chr(9) * 3) + "		}" + chr(10)) if log else ""}	}}
 }}
@@ -866,7 +890,8 @@ def events():
             + _event(2, "The borrower accepts or refuses. Root is the borrower.",
                      [("a", 75, "\t\tsave_scope_as = spec_sd_borrower\n\t\tspec_sd_make_loan = yes\n"), ("b", 25, refuse)])
             + _event(3, "After a default ends, the borrower chooses. Root is the borrower.",
-                     [("a", 70, "\t\tspec_sd_keep_paying = yes\n"), ("b", 30, "\t\tspec_sd_repudiate = yes\n")]))
+                     [("a", 70, "\t\tcustom_tooltip = spec_loans_3a_tt\n\t\tspec_sd_keep_paying = yes\n"),
+                      ("b", 30, "\t\tcustom_tooltip = spec_loans_3b_tt\n\t\tspec_sd_repudiate = yes\n")]))
 
 
 def _action(key, icon, selectable, potential, possible, effect, accept):
@@ -1023,4 +1048,6 @@ def loc():
  spec_loans.3.f: "A nation's word is only as good as its last payment."
  spec_loans.3.a: "We will keep paying."
  spec_loans.3.b: "Repudiate the debt."
+ spec_loans_3a_tt: "What we missed stays owed, with #N 10%#! added to it."
+ spec_loans_3b_tt: "Our lender writes the loan off, its investors lose their rights here, and our credit rating falls so low that no power will lend to us for years."
 """

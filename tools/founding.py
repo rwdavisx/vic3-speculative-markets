@@ -137,7 +137,10 @@ def sguis():
 spec_sgui_exch_{k} = {{
 	scope = country
 	is_valid = {{ spec_can_exch_{k} = yes }}
-	effect = {{ spec_exch_{k} = yes }}
+	effect = {{
+		spec_exch_{k} = yes
+		post_notification = spec_exch_{"founded" if k == "found" else "closed"}
+	}}
 }}
 """ for k in ("found", "close")) if ON else ""
 
@@ -173,11 +176,39 @@ spec_exch_ai_found = {{
 			random = {{
 				chance = {AI_CHANCE:g}
 				spec_exch_found = yes
+				if = {{
+					limit = {{ country_rank >= rank_value:major_power }}
+					save_scope_as = spec_note_src
+					every_country = {{
+						limit = {{ is_player = yes }}
+						post_notification = spec_exch_founded_abroad
+					}}
+				}}
 			}}
 		}}
 	}}
 }}
 """
+
+
+def alert():
+    """An alert while we could found an Exchange and have the Provincial upkeep to spare; its row opens the Overview
+    (journal.ALERT_TABS)."""
+    return f"""
+spec_found_alert = {{
+	script_context = player_country
+	texture = "gfx/interface/icons/alert_icons/can_establish_company.dds"
+
+	valid = {{
+		spec_can_exch_found = yes
+		bureaucracy >= {UPKEEP[0]:g}
+	}}
+
+	open_panel = journal
+	type = alert
+	color = yellow
+}}
+""" if ON else ""
 
 
 def card(w):
@@ -282,6 +313,11 @@ def loc():
             f' spec_found_market_tt: "Our economy lets private markets trade"\n'
             f' spec_found_fd_tt: "A $building_financial_district$ in our capital, or in our market\'s capital if it is ours"\n'
             f' spec_found_wait_tt: "We did not close an {E} in the last #v {CLOSED_YEARS}#! years"\n'
+            f' alert_spec_found_alert_name: "Can Found an Exchange"\n spec_found_alert_setting_name: "Can Found an Exchange"\n'
+            f' alert_spec_found_alert_desc: "We have the Banking, the $building_financial_district$ and the spare [concept_bureaucracy] to found an {E}."\n'
+            f' alert_spec_found_alert_hint: "Use #v Found an Exchange#! on the #bold Overview#! tab of the #bold $SPEC_FINANCE$#! window. '
+            f'It costs #N -{UPKEEP[0]:g}#! [concept_bureaucracy] to begin with."\n'
+            f' alert_spec_found_alert_action: "$SPEC_FINANCE$"\n'
             f' SPEC_CLOSE_BTN: "Close the Exchange"\n'
             f' SPEC_CLOSE_BTN_TT: "#header Close the Exchange#!\\nIts upkeep ends. Its Trust, charter, specialities and quoted goods '
             f'are lost, and we cannot found another for #v {CLOSED_YEARS}#! years."\n'

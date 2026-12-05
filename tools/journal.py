@@ -968,7 +968,7 @@ BUBBLE_ALERT = 10   # the bubble alert shows once a burst would cost this much c
 # an alert can only open a vanilla panel, so the alert row's button (generate.alert_row) knows ours by name and
 # opens the Finance window's tab instead (Alert.GetTexture can't be compared, 2026-11-20). Speculation shows the Risk
 # marker on the confidence card and the goods' Risk column; Excess cools under Tight credit on Banking
-ALERT_TABS = {"spec_panic_risk_alert": "booms", "spec_bubble_alert": "banking"}
+ALERT_TABS = {"spec_panic_risk_alert": "booms", "spec_bubble_alert": "banking"} | ({"spec_found_alert": "overview"} if __import__("founding").ON else {})
 
 
 def alerts(k):
@@ -1043,7 +1043,7 @@ def build(write, k):
     write("common/scripted_progress_bars/spec_journal_bars.txt", bars(k))
     write("events/spec_reform_events.txt", events())
     write("gui/spec_journal_widgets.gui", widgets())
-    write("common/alert_types/spec_alert_types.txt", alerts(k))
+    write("common/alert_types/spec_alert_types.txt", alerts(k) + __import__("founding").alert())
     write("common/named_colors/spec_map_colors.txt", "colors = {\n" + "".join(f"\tspec_map_{n} = {c}\n" for n, c in MAP_COLORS.items()) + "}\n")
 
 
