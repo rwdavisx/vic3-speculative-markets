@@ -171,14 +171,14 @@ def seat_name(scope):
     return _name(f"{scope}.ScriptValue('spec_hall_lv')", "SPEC_HALL_A_")
 
 
-SEAL, SEAL_BOX = 76, 150  # the Hall's medallion, and the room its name may take under it
+SEAL, SEAL_BOX = 84, 150  # the Hall's plate, and the room its name may take under it
 
 
 def medallion(own=True):
     """The Hall in the painting's top right corner beside the pencil, across from the world rank badge (exchanges.hero;
     owner 2026-12-05: "put it up top near the edit button ... look at other vanilla components"). Vanilla's state banner
-    keeps its status in that corner (states_panel.gui:1160): the Hall we have in the gold ring vanilla frames an
-    identity with (power_bloc_panel.gui:2643), its name under it on a dark pill, as vanilla chips text over art
+    keeps its status in that corner (states_panel.gui:1160): the Hall we have on vanilla's bronze plate (owner's pick
+    from a sheet of vanilla frames; map_markers.gui:1090), its name under it on a dark pill, as vanilla chips text over art
     (power_bloc_panel.gui:1117). While the masons work, a building tile's bar counts down the months
     (states_panel.gui:4622); otherwise vanilla's plus button, as on a building, raises it (own). own=False: another's
     Exchange, its Hall and name alone."""
@@ -190,7 +190,7 @@ def medallion(own=True):
     gui = lambda f: f"GetScriptedGui('spec_sgui_hall_raise').{f}(GuiScope.SetRoot({P}).End)"
     pics = "".join(f"""			icon = {{
 				visible = "[{at(i)}]"
-				size = {{ 70% 70% }}
+				size = {{ 84% 84% }}
 				parentanchor = center
 				texture = "{icons.path(f'hallicon_{i}')}"
 			}}
@@ -239,9 +239,8 @@ def medallion(own=True):
 		widget = {{
 			parentanchor = hcenter
 			size = {{ {SEAL} {SEAL} }}
-{tt}			icon = {{
-				size = {{ 100% 100% }}
-				texture = "gfx/interface/backgrounds/round_frame_dec.dds"
+{tt}			background = {{
+				using = bg_bronze_with_frame
 			}}
 {pics}{plus}		}}
 		textbox = {{
