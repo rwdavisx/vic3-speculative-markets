@@ -233,6 +233,22 @@ LANDMARKS = {"new_york": "Wall Street", "london": "Change Alley", "paris": "Pala
              "hamburg": "Adolphsplatz", "milan": "Piazza Affari", "calcutta": "Dalhousie Square"}
 KEYS = [h[0] for h in HOUSES]
 N = {k: i + 1 for i, k in enumerate(KEYS)}
+# each house's own hall by the name it went by (icons.py hall_<key> paints it), where the designer once said "Its Own"
+# (owner 2026-12-05: "don't call it 'its own' give it the actual name")
+HALLS = {"london": "The Royal Exchange", "manchester": "St Ann's Square Exchange", "paris": "Palais Brongniart",
+         "amsterdam": "Beurs van De Keyser", "brussels": "Palais de la Bourse", "new_york": "The Merchants' Exchange",
+         "chicago": "Board of Trade Building", "philadelphia": "The Merchants' Exchange",
+         "berlin": "Börse an der Burgstrasse", "frankfurt": "Neue Börse", "hamburg": "Börse am Adolphsplatz",
+         "vienna": "Börse am Schottenring", "st_petersburg": "The Strelka Bourse", "moscow": "Exchange on Ilyinka",
+         "milan": "Palazzo dei Giureconsulti", "madrid": "Palacio de la Bolsa", "barcelona": "Llotja de Mar",
+         "lisbon": "Praça do Comércio", "copenhagen": "Børsen", "stockholm": "Börshuset",
+         "christiania": "Christiania Børs", "zurich": "Börse an der Bahnhofstrasse", "constantinople": "Voyvoda Street",
+         "alexandria": "Minet el-Bassal", "bombay": "The Brokers' Banyan", "calcutta": "Clive Street Exchange",
+         "osaka": "Dōjima Kome Kaisho", "tokyo": "Kabutochō Exchange", "shanghai": "The Bund",
+         "canton": "The Thirteen Factories", "rio": "Praça do Comércio", "buenos_aires": "Bolsa de Comercio",
+         "mexico": "Portal de Mercaderes", "santiago": "Bolsa de Comercio", "montreal": "The Merchants' Exchange",
+         "melbourne": "Collins Street Exchange", "sydney": "Bridge Street Exchange"}
+assert set(HALLS) == set(KEYS), set(HALLS) ^ set(KEYS)
 # the goods-backed instruments: held only while the good is quoted (the rest are debt, bills and shares)
 INSTR_GOOD = {"manchester": "fabric", "chicago": "grain", "osaka": "grain", "milan": "silk", "stockholm": "iron",
               "christiania": "clippers", "alexandria": "fabric", "bombay": "fabric", "calcutta": "fabric", "rio": "coffee",
@@ -406,6 +422,9 @@ def custom_loc():
     land = ("spec_exch_landmark = {\n\ttype = country\n\trandom_valid = no\n"
             + "".join(f"\ttext = {{\n\t\ttrigger = {{ var:spec_exch_house ?= {N[k]} }}\n\t\tlocalization_key = SPEC_HOUSE_LAND_{k}\n\t}}\n" for k in LANDMARKS)
             + "\ttext = {\n\t\tlocalization_key = SPEC_EXCH_NO_LAND\n\t}\n}\n")
+    hall = ("spec_exch_hall = {\n\ttype = country\n\trandom_valid = no\n"
+            + "".join(f"\ttext = {{\n\t\ttrigger = {{ var:spec_exch_house ?= {N[k]} }}\n\t\tlocalization_key = SPEC_HALL_{k}\n\t}}\n" for k in HALLS)
+            + "\ttext = {\n\t\tlocalization_key = SPEC_HALL_NONE\n\t}\n}\n")
     # the whole name in one call (name_keys' order), for toasts about another country: SelectLocalization there
     # cannot read SCOPE
     full = ("spec_exch_full = {\n\ttype = country\n\trandom_valid = no\n"
@@ -415,7 +434,7 @@ def custom_loc():
             + "\ttext = {\n\t\tlocalization_key = SPEC_EXCH_FULL_GENERIC\n\t}\n}\n")
     return (one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", lambda r: "SPEC_HOUSE_LORE_G")
             + one("instr", lambda k: f"SPEC_HOUSE_INSTR_{k}") + one("instr_tt", lambda k: f"SPEC_HOUSE_INSTR_TT_{k}")
-            + style("pre") + style("post") + lang("pre") + lang("post") + land + full)
+            + style("pre") + style("post") + lang("pre") + lang("post") + land + full + hall)
 
 
 H, G, E = len(HOUSES), len(GENERIC), len(EXTRA)
@@ -423,7 +442,7 @@ EMBLEMS = H + G + E + len(NATIONS)  # the picker's order: houses, regions, symbo
 NSTYLE = len(STYLES) + 1  # 1 the landmark, then STYLES
 # the building painted on our banner, chosen in the popup (owner 2026-12-02: "12 options to let players and AI choose
 # from"; then "for all of the unique exchanges we have in game we should have a unique exchange building image"):
-# unset is "Its Own", a house's own hall (icons hall_<key>); 1..12 the general buildings (icons backdrop_<i>). An
+# unset is a house's own hall (icons hall_<key>, named by HALLS); 1..12 the general buildings (icons backdrop_<i>). An
 # Exchange in no house's seat draws a general one, weighted to its capital's region (REGION_BUILDINGS). Unset without
 # a house (a save from before) keeps the charter's painting.
 BUILDINGS = ["Colonnade Bourse", "Royal Exchange", "Canal Exchange", "Hanseatic Hall", "Dragon Spire", "Merchants' Loggia",
@@ -491,6 +510,10 @@ def found_script():
                   f"\t\t\t\tif = {{\n\t\t\t\t\tlimit = {{ has_variable = spec_exch_house }}\n\t\t\t\t\tremove_variable = spec_exch_building\n\t\t\t\t}}\n"
                   f"\t\t\t\telse = {{\n\t\t\t\t\tset_variable = {{ name = spec_exch_building value = {nb + 1 - first} }}\n\t\t\t\t}}\n"
                   f"\t\t\t}}\n\t\t}}\n")
+    # the building grid's own buttons (_bgrid): 0 our house's own hall, then each general one
+    out += sg("spec_sgui_exch_building_0", "\t\tremove_variable = spec_exch_building\n")
+    out += "".join(sg(f"spec_sgui_exch_building_{i}", f"\t\tset_variable = {{ name = spec_exch_building value = {i} }}\n")
+                   for i in range(1, nb + 1))
     out += sg("spec_sgui_exch_emblem_0", "\t\tremove_variable = spec_exch_emblem\n")
     out += "".join(sg(f"spec_sgui_exch_emblem_{i}", f"\t\tset_variable = {{ name = spec_exch_emblem value = {i} }}\n")
                    for i in range(1, EMBLEMS + 1))
@@ -649,7 +672,8 @@ def emblem(c, size, x=0, tooltip="", anchor="vcenter", y=0):
 
 DESIGN = "spec_exch_design"  # GetVariableSystem: the "Our Exchange" popup is open
 GRID = "spec_exch_grid"  # GetVariableSystem: the popup's emblem grid open
-OPEN_DESIGN = f"[GetVariableSystem.Set('{DESIGN}', '1')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('spec_exch_closing')]"  # an onclick's value
+BGRID = "spec_exch_bgrid"  # GetVariableSystem: the popup's building grid open
+OPEN_DESIGN = f"[GetVariableSystem.Set('{DESIGN}', '1')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{BGRID}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('spec_exch_closing')]"  # an onclick's value
 
 
 def _sg(name):
@@ -1279,7 +1303,7 @@ def _building_now():
     out = "'SPEC_BUILDING_1'"
     for i in range(len(BUILDINGS), 1, -1):
         out = f"SelectLocalization(EqualTo_CFixedPoint({BUILDING}.GetValueWithDefault('(CFixedPoint)1'), {fx(i)}), 'SPEC_BUILDING_{i}', {out})"
-    return f"[SelectLocalization({BUILDING}.IsSet, {out}, 'SPEC_DESIGN_G_OWN')]"
+    return f"[SelectLocalization({BUILDING}.IsSet, {out}, 'SPEC_BUILDING_OWN')]"
 
 
 def _halls():
@@ -1320,6 +1344,121 @@ def _building_pics(var, w, h):
     return ("".join(pic(f"EqualTo_CFixedPoint({var}.GetValueWithDefault('(CFixedPoint)0'), {fx(i)})", f"backdrop_{i}")
                     for i in range(1, len(BUILDINGS) + 1) if icons.has(f"backdrop_{i}"))
             + "".join(pic(_hall_vis(k), f"hall_{k}") for k in _halls()))
+
+
+def _bgrid(w):
+    """The building grid, open in place of the preview as the emblems' is (owner 2026-12-05: "a building selector as a
+    grid kind of like emblem selector and make it look nice instead of just swapping between them"): each hall a small
+    plaque as the Overview's, its painting fading into the plate over its name, three a row at the preview's own width;
+    our house's own hall leads across the top under its real name (HALLS). A click takes one and closes the grid."""
+    import icons
+    from market_tab import fx
+    gap, foot = 8, 20
+    tw = (w - 2 * gap) // 3
+    th = round(tw * icons.BANNER[1] / icons.BANNER[0])
+    # ours stands a lore line taller, so the longest lore (New York's, three lines) shows whole; its painting keeps its shape
+    oh = th + 18
+    ow = round(oh * icons.BANNER[0] / icons.BANNER[1])
+    # a cell's painting fades down into the plate; ours fades to the right, into its words
+    side = ('modify_texture = {\n\t\ttexture = "gfx/interface/masks/fade_horizontal_less_right.dds"\n'
+            "\t\tspriteType = Corneredstretched\n\t\tspriteborder = { 0 0 }\n\t\tblend_mode = alphamultiply\n\t}")
+    back = lambda tex, vis="", fade="using = fade_top_illus": (
+        "background = {\n" + (f'\tvisible = "[{vis}]"\n' if vis else "")
+        + f'\ttexture = "{icons.DIR}/{tex}_banner.dds"\n\t{fade}\n}}\n')
+
+    def card(i, cw, ch, backs, inner, sel, tt, pw=tw, ph=th):
+        return f"""widget = {{
+	size = {{ {cw} {ch} }}
+	background = {{
+		using = default_header_bg
+	}}
+	widget = {{
+		size = {{ {pw} {ph} }}
+{_ind(backs, 2)}	}}
+{_ind(inner, 1)}	widget = {{
+		size = {{ 100% 100% }}
+		alwaystransparent = yes
+		background = {{
+			using = simple_frame
+		}}
+	}}
+	icon = {{
+		visible = "[{sel}]"
+		size = {{ 100% 100% }}
+		using = highlighted_square_selection
+	}}
+	button_normal = {{
+		size = {{ 100% 100% }}
+		onclick = "{_sg(f'spec_sgui_exch_building_{i}')}"
+		onclick = "[GetVariableSystem.Clear('{BGRID}')]"
+		tooltip = "{tt}"
+	}}
+}}
+"""
+    name = lambda key: f"""textbox = {{
+	parentanchor = bottom|hcenter
+	position = {{ 0 -4 }}
+	autoresize = yes
+	max_width = {tw - 12}
+	elide = right
+	align = center|nobaseline
+	fontsize_min = 12
+	text = "{key}"
+}}
+"""
+    is_b = lambda i: f"EqualTo_CFixedPoint({BUILDING}.GetValueWithDefault('(CFixedPoint)0'), {fx(i)})"
+    cells = [card(i, tw, th + foot, back(f"backdrop_{i}"), name(f"SPEC_BUILDING_{i}"), is_b(i), f"SPEC_BUILDING_{i}")
+             for i in range(1, len(BUILDINGS) + 1) if icons.has(f"backdrop_{i}")]
+    rows = "".join(f"flowcontainer = {{\n\tspacing = {gap}\n{_ind(''.join(cells[r:r + 3]), 1)}}}\n"
+                   for r in range(0, len(cells), 3))
+    # ours: the painting at the left, its name, whose home it is and the house's lore beside it
+    house_is = lambda k: f"EqualTo_CFixedPoint({HOUSE}.GetValueWithDefault('(CFixedPoint)0'), {fx(N[k])})"
+    tx = w - ow - 22
+    words = f"""flowcontainer = {{
+	position = {{ {ow + 6} 0 }}
+	parentanchor = vcenter
+	direction = vertical
+	spacing = 3
+	textbox = {{
+		autoresize = yes
+		max_width = {tx}
+		elide = right
+		align = left|nobaseline
+		default_format = "#header"
+		using = header_font
+		using = fontsize_xl
+		fontsize_min = 14
+		text = "SPEC_BUILDING_OWN"
+	}}
+	textbox = {{
+		autoresize = yes
+		max_width = {tx}
+		elide = right
+		align = left|nobaseline
+		text = "SPEC_BUILDING_OWN_OF"
+	}}
+	textbox = {{
+		autoresize = yes
+		max_width = {tx}
+		multiline = yes
+		align = left|nobaseline
+		using = fontsize_small
+		text = "SPEC_HOUSE_LORE"
+	}}
+}}
+"""
+    ours = card(0, w, oh, "".join(back(f"hall_{k}", house_is(k), side) for k in _halls()), words,
+                f"Not({BUILDING}.IsSet)", "SPEC_BUILDING_OWN", ow, oh)
+    return f"""flowcontainer = {{
+	visible = "[GetVariableSystem.Exists('{BGRID}')]"
+	direction = vertical
+	parentanchor = hcenter
+	spacing = {gap}
+	flowcontainer = {{
+		visible = "[{_own_hall()}]"
+{_ind(ours, 2)}	}}
+{_ind(rows, 1)}}}
+"""
 
 
 def _preview():
@@ -1395,8 +1534,8 @@ def _options():
     emblem_opt = arrows("SPEC_DESIGN_EMBLEM", _sg('spec_sgui_exch_emblem_prev'), _sg('spec_sgui_exch_emblem_next'),
                         f"[GetVariableSystem.Toggle('{GRID}')]", "SPEC_DESIGN_EMBLEM_TT", "SPEC_DESIGN_EMBLEM_ALL")
     building_opt = arrows("SPEC_DESIGN_BUILDING", _sg('spec_sgui_exch_building_prev'),
-                          _sg('spec_sgui_exch_building_next'), _sg('spec_sgui_exch_building_next'),
-                          "SPEC_DESIGN_BUILDING_TT", "SPEC_DESIGN_BUILDING_NOW", "SPEC_DESIGN_BUILDING_TT")
+                          _sg('spec_sgui_exch_building_next'), f"[GetVariableSystem.Toggle('{BGRID}')]",
+                          "SPEC_DESIGN_BUILDING_ALL_TT", "SPEC_DESIGN_BUILDING_NOW", "SPEC_DESIGN_BUILDING_TT")
     cell = lambda inner: f"""widget = {{
 	size = {{ {PW // 2} 84 }}
 	flowcontainer = {{
@@ -1579,14 +1718,15 @@ def popup_type():
     over the screen while GetVariableSystem has DESIGN (the banner's pencil, the seat line): Identity (name, emblem,
     with a preview) and Seat (the market capital browser). Shown by generate.information_panel_bar."""
     import centres as exch
-    close = f"[GetVariableSystem.Clear('{DESIGN}')]\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]"
+    close = (f"[GetVariableSystem.Clear('{DESIGN}')]\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]"
+             f"\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{BGRID}')]")
     ident = (f"""flowcontainer = {{
 	visible = "[Not({SEAT_TAB})]"
 	direction = vertical
 	parentanchor = hcenter
 	spacing = 20
 {_ind(_name_row(PW), 1)}	flowcontainer = {{
-		visible = "[Not(GetVariableSystem.Exists('{GRID}'))]"
+		visible = "[Not(Or(GetVariableSystem.Exists('{GRID}'), GetVariableSystem.Exists('{BGRID}')))]"
 		parentanchor = hcenter
 		direction = vertical
 		spacing = 10
@@ -1601,7 +1741,7 @@ def popup_type():
 		scrollwidget = {{
 {_ind(_grid(PW), 3)}		}}
 	}}
-}}
+{_ind(_bgrid(exch.W), 1)}}}
 """)
     seat = (f"""flowcontainer = {{
 	visible = "[{SEAT_TAB}]"
@@ -1825,12 +1965,17 @@ def found_loc():
                   ' SPEC_DESIGN_BUILDING_TT: "The hall our Exchange trades in, painted on its banner"\n'
                   f' SPEC_DESIGN_BUILDING_NOW: "{_building_now()}"\n'
                   + "".join(f' SPEC_BUILDING_{i}: "{n}"\n' for i, n in enumerate(BUILDINGS, 1))
+                  + "".join(f' SPEC_HALL_{k}: "{n}"\n' for k, n in HALLS.items())
+                  + ' SPEC_HALL_NONE: "Exchange Hall"\n'
+                  ' SPEC_BUILDING_OWN: "[GetPlayer.GetCustom(\'spec_exch_hall\')]"\n'
+                  ' SPEC_BUILDING_OWN_OF: "The home of the $SPEC_EXCH_OWN_ME$"\n'
+                  ' SPEC_DESIGN_BUILDING_ALL_TT: "Show every hall our Exchange could trade in"\n'
                   +
                   ' SPEC_DESIGN_NAME_HINT: "#weak The arrows step through the names, the die picks one#!"\n'
                   ' SPEC_DESIGN_RANDOM_TT: "Pick a name at random"\n'
                   ' SPEC_DESIGN_EMBLEM: "Emblem"\n'
-                  ' SPEC_DESIGN_OWN_TT: "Its own emblem"\n'
-                  ' SPEC_DESIGN_G_OWN: "Its Own"\n'
+                  ' SPEC_DESIGN_OWN_TT: "The emblem of the $SPEC_EXCH_OWN_ME$"\n'
+                  ' SPEC_DESIGN_G_OWN: "$SPEC_EXCH_OWN_ME$"\n'
                   ' SPEC_DESIGN_G_HOUSES: "The Great Exchanges"\n'
                   ' SPEC_DESIGN_G_NATIONS: "Nations"\n'
                   ' SPEC_DESIGN_G_SYMBOLS: "Symbols of Trade"\n'
