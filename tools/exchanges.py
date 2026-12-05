@@ -782,7 +782,7 @@ def hero(w, edit=True, stats=True):
     """Exchange tab, top: the banner, as vanilla's power bloc overview (power_bloc_panel.gui:966): the trading floor
     painting edge to edge under its fade and frame, our emblem standing where the bloc's rulers stand, the world rank
     badge in the corner, the pencil to the designer, the name plate under it (lore in the name's tooltip), the seat line
-    naming our Hall, whose medallion stands by the pencil (hall.medallion). edit=False: no pencil and no button that raises the
+    naming our Hall, and the five Halls down the painting's left edge (hall.track). edit=False: no pencil and no button that raises the
     Hall (the designer's own preview, another's Exchange). stats=False: without the score, Trust and the Hall."""
     import icons
     # the painting cropped to the banner (icons.py <name>_banner): the charter's building from its square, else (no
@@ -843,8 +843,8 @@ def hero(w, edit=True, stats=True):
     top = pic_h - RING_UP  # the ring's top
     name_y = pic_h + (SIDE_H + BAR_H + 4 if stats else RING - RING_UP + 2)
     line = _gold_line
-    # the Hall in the corner by the pencil (owner 2026-12-05: "put it up top near the edit button")
-    med = _ind(hall.medallion(edit), 1) if stats and hall.ON else ""
+    # the Halls down the left edge under the rank badge (owner 2026-12-05: option C, "more polished and well padded")
+    trk = _ind(hall.track(70, pic_h - 8, edit), 1) if stats and hall.ON else ""
     return f"""widget = {{
 	size = {{ {w} {name_y + NAME_H} }}
 	parentanchor = hcenter
@@ -857,7 +857,7 @@ def hero(w, edit=True, stats=True):
 	widget = {{
 		size = {{ {w} {pic_h} }}
 {_ind(back, 1)}	}}
-	widget = {{
+{trk}	widget = {{
 		visible = "[{rank}.IsSet]"
 		position = {{ 5 5 }}
 		size = {{ 57 57 }}
@@ -869,7 +869,7 @@ def hero(w, edit=True, stats=True):
 			text = "SPEC_HERO_RANK_N"
 		}}
 	}}
-{med}{pencil if edit else ""}{_ind(_stats(w, pic_h), 1) if stats else ""}	### our emblem in vanilla's gold ring (round_frame_dec, as the charter's under it), standing into the painting
+{pencil if edit else ""}{_ind(_stats(w, pic_h), 1) if stats else ""}	### our emblem in vanilla's gold ring (round_frame_dec, as the charter's under it), standing into the painting
 	widget = {{
 		size = {{ {RING} {RING} }}
 		position = {{ 0 {top} }}
@@ -2149,7 +2149,7 @@ def found_loc():
     E_ = "[concept_spec_exchange]"
     return out + (' SPEC_DESIGN_TITLE: "Our Exchange"\n'
                   ' SPEC_FOUND_NAME_NOW: "$SPEC_EXCH_NAME_ME$"\n'
-                  # the seat line names the Hall the Exchange trades in (hall.medallion shows it by the pencil)
+                  # the seat line names the Hall the Exchange trades in (hall.track shows all five down the painting's left edge)
                   f' SPEC_HERO_SEAT: "{hall.seat_name("GetPlayer.MakeScope") if hall.ON else "Seated"} in #v $SPEC_EXCH_CITY_ME$#!"\n'
                   # view_popup_type: the same lines for the Exchange viewed
                   f' SPEC_VIEW_SEAT: "{hall.seat_name("Country.MakeScope") if hall.ON else "Seated"} in #v $SPEC_EXCH_CITY$#!"\n'
@@ -2294,5 +2294,5 @@ if __name__ == "__main__":
     for s in (board(540), overview(540), hero(540, edit=False), known(540)):
         assert s.count("{") == s.count("}") and s.count('"') % 2 == 0, s[:200]
     assert overview(540).count("cohesion_bar.dds") == 2 and "spec_sgui_hall_raise" not in hero(540, edit=False)
-    assert known(540).count("powerbloc_progressbar_frame") == 1 and hero(540).count("hallicon_") == 5
+    assert known(540).count("powerbloc_progressbar_frame") == 1 and hero(540).count("hallicon_") == 20
     print(len(HOUSES), "houses ok")
