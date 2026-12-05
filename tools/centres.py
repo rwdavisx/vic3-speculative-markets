@@ -1689,21 +1689,31 @@ GEN = "gfx/interface/buttons/button_icons/"
 
 
 def charter_card():
-    """Exchange tab: the charter held, as vanilla's Central Identity Pillar (power_bloc_panel.gui:1470): the charter's
-    picture in the decorated round frame, its name and what it means beside. Drawn on the plaque exchanges.known
-    lays out, with no background of its own (owner 2026-12-05: one section with the specialities and Renown)."""
+    """Overview, the head of the house's plaque (exchanges.known): the charter held, as vanilla's Central Identity
+    (power_bloc_panel.gui:1470) made smaller (owner 2026-12-05: it "seems to take up too much space"): the charter's
+    picture in the decorated round frame, its name and what it does beside it (its lore in the picture's and the
+    name's tooltip), and the pencil that opens the charters."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
-    tw = W - 165
-    face = lambda vis, name, desc, btn="SPEC_CHARTER_PICK": f"""	flowcontainer = {{
+    tw = W - 16 - 104 - 46
+    open_ = f"[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
+    face = lambda vis, name, desc, tt, btn="": f"""	flowcontainer = {{
 		visible = "[{vis}]"
-		position = {{ 135 0 }}
+		position = {{ 104 0 }}
 		parentanchor = vcenter
 		direction = vertical
-		margin = {{ 0 10 }}
-		spacing = 5
+		margin = {{ 0 8 }}
+		spacing = 2
+		textbox = {{
+			autoresize = yes
+			align = nobaseline
+			using = fontsize_small
+			text = "SPEC_CHARTER_LBL"
+			tooltip = "SPEC_H_CHARTER_TT"
+		}}
 		textbox = {{
 			text = "{name}"
+			tooltip = "{tt}"
 			default_format = "#header"
 			align = nobaseline
 			using = fontsize_xl
@@ -1718,17 +1728,18 @@ def charter_card():
 			autoresize = yes
 			multiline = yes
 			max_width = {tw}
-			fontsize_min = 14
+			fontsize_min = 12
 		}}
-		button = {{
-			size = {{ 170 30 }}
+{btn}	}}
+"""
+    grant = f"""		button = {{
+			size = {{ 170 28 }}
 			using = default_button
 			align = center|nobaseline
-			text = "{btn}"
+			text = "SPEC_CHARTER_GRANT_ONE"
 			tooltip = "SPEC_CHARTER_PICK_TT"
-			onclick = "[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
+			onclick = "{open_}"
 		}}
-	}}
 """
     pics = "".join(f"""		icon = {{
 			visible = "[{held(n)}]"
@@ -1740,10 +1751,11 @@ def charter_card():
 """ for n, tex in CARDS)
     return f"""container = {{
 	parentanchor = hcenter
-	minimumsize = {{ {W - 16} 126 }}
+	minimumsize = {{ {W - 16} 96 }}
 	icon = {{
-		size = {{ 120 120 }}
-		position = {{ 6 3 }}
+		size = {{ 88 88 }}
+		position = {{ 8 0 }}
+		parentanchor = vcenter
 		texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 {pics}		icon = {{
 			visible = "[{none}]"
@@ -1753,19 +1765,31 @@ def charter_card():
 			texture = "{GEN}plus.dds"
 		}}
 	}}
-{"".join(face(held(n), f"SPEC_EXCH_CARD_H_{n}", f"SPEC_CHARTER_CARD_{n}") for n, _ in CARDS)}{face(none, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D", "SPEC_CHARTER_GRANT_ONE")}}}
+{"".join(face(held(n), f"SPEC_EXCH_CARD_H_{n}", f"SPEC_CHARTER_FX_{n}", f"SPEC_EXCH_CARD_TT_{n}") for n, _ in CARDS)}{face(none, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D", "SPEC_CHARTER_PICK_TT", grant)}	button_icon_edit = {{
+		visible = "[Not({none})]"
+		position = {{ -10 0 }}
+		parentanchor = right|vcenter
+		size = {{ 30 30 }}
+		onclick = "{open_}"
+		tooltip = "SPEC_CHARTER_PICK_TT"
+	}}
+}}
 """
 
 
-def names_ring(cw=128):
-    """Overview, Specialities: the four slots in a row in the order they are held, each under the Standing that opens
-    it, as vanilla's principles (power_bloc_panel.gui:1520) with the icon over the name. The slot states are
-    names_block's: held (order arrows, drop), open next (pick), open later, locked. cw: a slot's width."""
-    ch = 112
+SLOT_W, SLOT_H = 190, 56  # a speciality's strip, as vanilla's principle slot (power_bloc_panel.gui:2702)
+
+
+def names_ring(center="", below=""):
+    """Overview, Specialities: the four slots as vanilla's principles (power_bloc_panel.gui:1523), two each side of
+    center (the ring of Renown that buys them, renown.ring), in the order they are held: 1 and 2 above 3 and 4. A slot
+    is a strip as vanilla's: its icon in its frame, its name over the Standing that opens it. The states are
+    names_block's: held (order arrows, drop, raise), open next (pick), open later, locked. below: under the four."""
+    cw, ch = SLOT_W, SLOT_H
     n_held = v("spec_pursue_n")
     slots = f"{P}.ScriptValue('spec_pursue_slots')"
     plain = "gfx/interface/backgrounds/round_button_bg.dds"
-    def card(vis, tt, inner, name, extra="", click="", dim=False, frames=None):
+    def card(vis, tt, inner, name, sub="", extra="", click="", dim=False, frames=None):
         frames = frames or [("", plain, "")]
         fr = "".join(f"""		icon = {{
 {chr(9) * 3 + 'visible = "[' + fv + ']"' + chr(10) if fv else ""}			size = {{ 100% 100% }}
@@ -1781,28 +1805,43 @@ def names_ring(cw=128):
 		size = {{ 100% 100% }}
 {click}	}}
 	widget = {{
-		size = {{ 56 56 }}
-		position = {{ 0 8 }}
-		parentanchor = top|hcenter
+		size = {{ 46 46 }}
+		position = {{ 6 0 }}
+		parentanchor = vcenter
 {fr}		icon = {{
 			size = {{ 62% 62% }}
 			parentanchor = center
 			texture = "{inner}"
 		}}
 	}}
-	textbox = {{
-		position = {{ 0 -6 }}
-		size = {{ {cw - 12} 40 }}
-		parentanchor = bottom|hcenter
-		multiline = yes
-		fontsize = 14
-		fontsize_min = 11
-		elide = right
-		align = center|nobaseline
-		text = "{name}"
-	}}
+	flowcontainer = {{
+		position = {{ 58 0 }}
+		parentanchor = vcenter
+		direction = vertical
+		ignoreinvisible = yes
+		textbox = {{
+			autoresize = yes
+			multiline = yes
+			max_width = {cw - 66}
+			fontsize = 14
+			fontsize_min = 11
+			elide = right
+			align = left|nobaseline
+			text = "{name}"
+		}}
+{sub}	}}
 {extra}}}
 """
+    small = lambda key, vis="", tt="": ("		textbox = {\n" + (f'			visible = "[{vis}]"\n' if vis else "")
+                                         + "			autoresize = yes\n			align = left|nobaseline\n			using = fontsize_small\n"
+                                         + (f'			tooltip = "{tt}"\n' if tt else "") + f'			text = "{key}"\n		}}\n').replace("	", chr(9))
+    # owner 2026-12-02: "the order of specialties matters.. if you lose exchange rank.. then you can lose your last
+    # added specialty": under each name the Standing that opens its slot, the last held marked as the one a fall takes
+    def head(i):
+        if i == 1:
+            return small("SPEC_SLOT_HEAD_1")
+        lost = f"And(EqualTo_CFixedPoint({n_held}, {fx(i)}), {gt(n_held, 1.5)})"
+        return small(f"SPEC_SLOT_HEAD_{i}", f"Not({lost})") + small("SPEC_SLOT_LOST_FIRST", lost, f"SPEC_SLOT_LOST_FIRST_TT_{i}")
     ctl = lambda kind, sgk, tt, pos, anchor, k: f"""	{kind} = {{
 		visible = "[GetVariableSystem.HasValue('spec_slot_hover', '{k}')]"
 		position = {{ {pos} }}
@@ -1816,13 +1855,13 @@ def names_ring(cw=128):
     held_extra = lambda k: (f"\tonmousehierarchyenter = \"[GetVariableSystem.Set('spec_slot_hover', '{k}')]\"\n"
                             "\tonmousehierarchyleave = \"[GetVariableSystem.Clear('spec_slot_hover')]\"\n"
                             + ctl("close_button", f"pursue_stop_{k}", f"SPEC_PURSUE_STOP_TT_{k}", "-3 3", "right", k)
-                            + ctl("button_icon_move_left", f"pursue_left_{k}", f"SPEC_PURSUE_LEFT_TT_{k}", "3 30", "left", k)
-                            + ctl("button_icon_move_right", f"pursue_right_{k}", f"SPEC_PURSUE_RIGHT_TT_{k}", "-3 30", "right", k)
+                            + ctl("button_icon_move_left", f"pursue_left_{k}", f"SPEC_PURSUE_LEFT_TT_{k}", "-25 -3", "right|bottom", k)
+                            + ctl("button_icon_move_right", f"pursue_right_{k}", f"SPEC_PURSUE_RIGHT_TT_{k}", "-3 -3", "right|bottom", k)
                             + (level_mark(k) if LEVELS_ON else ""))
-    # its level, always shown top left, and on hover the arrow that raises it (vanilla's upgrade arrow)
+    # its level on the frame's corner, and on hover the arrow that raises it where vanilla's principle has its own
     level_mark = lambda k: f"""	widget = {{
-		position = {{ 4 4 }}
-		size = {{ 26 26 }}
+		position = {{ 1 1 }}
+		size = {{ 22 22 }}
 		tooltip = "SPEC_PLV_TT"
 		icon = {{
 			size = {{ 100% 100% }}
@@ -1831,13 +1870,14 @@ def names_ring(cw=128):
 		textbox = {{
 			size = {{ 100% 100% }}
 			align = center|nobaseline
-			fontsize = 13
+			fontsize = 12
 			text = "SPEC_PLV_{k}"
 		}}
 	}}
 	button = {{
 		visible = "[GetVariableSystem.HasValue('spec_slot_hover', '{k}')]"
-		position = {{ 3 54 }}
+		position = {{ 36 -3 }}
+		parentanchor = bottom
 		size = {{ 20 20 }}
 		texture = "gfx/interface/icons/generic_icons/upgrade_arrow.dds"
 		enabled = "{sg(f'pursue_up_{k}', 'IsValid')}"
@@ -1855,58 +1895,29 @@ def names_ring(cw=128):
     at = lambda i: fx(i - 0.5)
     def slot(i):
         out = "".join(card(f"EqualTo_CFixedPoint({v(f'spec_pu_{k}')}, {fx(i)})", f"SPEC_NAME_TT_{k}", ICON(k),
-                           f"SPEC_NAME_H_{k}", held_extra(k), frames=place(k)) for k, *_ in NAMES)
+                           f"SPEC_NAME_H_{k}", head(i), held_extra(k), frames=place(k)) for k, *_ in NAMES)
         room = f"GreaterThan_CFixedPoint({slots}, {at(i)})"
         out += card(f"And({room}, EqualTo_CFixedPoint({n_held}, {fx(i - 1)}))", "SPEC_SLOT_OPEN_TT", GEN + "plus.dds",
-                    "SPEC_SLOT_OPEN", lit, "\t\tonclick = \"[GetVariableSystem.Toggle('spec_pick_slot')]\"\n"
+                    "SPEC_SLOT_OPEN", head(i), lit, "\t\tonclick = \"[GetVariableSystem.Toggle('spec_pick_slot')]\"\n"
                     # D-009: the Paths to Renown are on the Trading Floor tab
                     "\t\tonclick = \"[GetVariableSystem.Set('spec_finance_tab', 'exchange')]\"\n")
         if i > 1:
             out += card(f"And({room}, LessThan_CFixedPoint({n_held}, {at(i - 1)}))", "SPEC_SLOT_LATER_TT", GEN + "plus.dds",
-                        "SPEC_SLOT_OPEN", dim=True)
+                        "SPEC_SLOT_OPEN", head(i), dim=True)
             out += card(f"And(LessThan_CFixedPoint({slots}, {at(i)}), LessThan_CFixedPoint({n_held}, {at(i)}))",
                         f"SPEC_SLOT_LOCK_TT_{i - 1}", GEN + "lock.dds", f"SPEC_SLOT_LOCK_{i - 1}", dim=True)
         return f"widget = {{\n\tsize = {{ {cw} {ch} }}\n{ind(out, 1)}}}\n"
-    # owner 2026-12-02: "the order of specialties matters.. if you lose exchange rank.. then you can lose your last
-    # added specialty": the slots in a row in their order, each under the Standing that opens it (as the Score's bar
-    # above), the last held marked as the one a fall takes first
-    def column(i):
-        lost = f"And(EqualTo_CFixedPoint({n_held}, {fx(i)}), {gt(n_held, 1.5)})" if i > 1 else ""
-        tag = (f"""	textbox = {{
-		visible = "[{lost}]"
-		parentanchor = hcenter
-		autoresize = yes
-		align = nobaseline
-		using = fontsize_small
-		text = "SPEC_SLOT_LOST_FIRST"
-		tooltip = "SPEC_SLOT_LOST_FIRST_TT_{i}"
-	}}
-""" if lost else "")
-        head_tt = "SPEC_SLOT_HEAD_TT_1" if i == 1 else f"SPEC_SLOT_LOCK_TT_{i - 1}"
-        return f"""flowcontainer = {{
-	direction = vertical
-	spacing = 4
-	widget = {{
-		size = {{ {cw} 20 }}
-		tooltip = "{head_tt}"
-		textbox = {{
-			parentanchor = center
-			autoresize = yes
-			align = nobaseline
-			text = "SPEC_SLOT_HEAD_{i}"
-		}}
-	}}
-{ind(slot(i), 1)}{tag}}}
-"""
+    col = lambda a, b: f"flowcontainer = {{\n\tdirection = vertical\n\tparentanchor = vcenter\n\tspacing = 8\n{ind(slot(a) + slot(b), 1)}}}\n"
+    mid = center or "widget = {\n\tsize = { 10 10 }\n}\n"
     return f"""flowcontainer = {{
 	direction = vertical
 	parentanchor = hcenter
 	spacing = 6
 	flowcontainer = {{
-		spacing = 8
+		spacing = 10
 		parentanchor = hcenter
-{ind("".join(column(i) for i in range(1, 5)), 2)}	}}
-	textbox = {{
+{ind(col(1, 3) + mid + col(2, 4), 2)}	}}
+{ind(below, 1)}	textbox = {{
 		parentanchor = hcenter
 		autoresize = yes
 		align = nobaseline
@@ -2291,7 +2302,7 @@ def _names_loc(ui, known):
                          for k in [CHARTERS[n][2]])
         out += (f' SPEC_EXCH_CARD_N_{n}: "{short[n - 1]}"\n'
                 f' SPEC_CHARTER_DESC_{n}: "{full[n - 1]}"\n'
-                f' SPEC_CHARTER_CARD_{n}: "#lore {CHARTER_LORE[n]}#!\\n{full[n - 1]}"\n'  # the Overview's card has the room
+                f' SPEC_CHARTER_FX_{n}: "{full[n - 1]}"\n'  # the Overview's charter row: its lore is in the tooltips
                 f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n#lore {CHARTER_LORE[n]}#!\\n$TOOLTIP_DELIMITER$\\n{full[n - 1]}\\n$SPEC_CHARTER_PATHS_{n}$'
                 f"[AddLocalizationIf({switching}, 'SPEC_CHARTER_CHANGE_{n}')]"
                 f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_{key}').IsValid(GuiScope.SetRoot({P}).End)), "
@@ -2306,6 +2317,7 @@ def _names_loc(ui, known):
             f'which would fall from #v [{trust}|%1]#! to #N [Multiply_CFixedPoint({trust}, {fx(1-CHARTER_COST)})|%1]#!."\n')
     out += "".join(f' SPEC_CHARTER_LOSES_{k}: "\\nWe would have to give up the #v {title}#! speciality."\n' for k, title, _ in NAMES if BARRED(k))
     out += (' SPEC_CHARTER_NONE: "No Charter"\n'
+            ' SPEC_CHARTER_LBL: "#grey Exchange Charter#!"\n'
             ' SPEC_CHARTER_NONE_D: "Our [concept_spec_exchange] has yet to be granted a charter, and the world does not know what to make of it."\n'
             ' SPEC_CHARTER_PICK: "Change Charter"\n'
             ' SPEC_CHARTER_GRANT_ONE: "Grant a Charter"\n'

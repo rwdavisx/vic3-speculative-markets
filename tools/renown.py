@@ -91,16 +91,54 @@ def spend(n, t="\t\t"):
     return f"{t}spec_renown_spend = {{ N = {n} }}\n" if ON else ""
 
 
-def band():
-    """exchanges.foot_band's arguments, for the foot of the plaque of what our Exchange is known for (exchanges.known):
-    a place on the bar for each point the bank holds, the next filling, and the points in hand at its right."""
-    bar = f"{P}.ScriptValue('spec_renown_bar')"
-    segs = [(f"Subtract_CFixedPoint({bar}, '(CFixedPoint){i:g}')",
-             f"And(GreaterThanOrEqualTo_CFixedPoint({bar}, '(CFixedPoint){i:g}'), LessThan_CFixedPoint({bar}, '(CFixedPoint){i + 1:g}'))",
-             "SPEC_H_RENOWN_TT") for i in range(int(BANK))]
-    num = ('textbox = {\n\tparentanchor = center\n\tautoresize = yes\n\talign = nobaseline\n\tusing = fontsize_xl\n'
-           '\ttext = "SPEC_RENOWN_NUM"\n\ttooltip = "SPEC_H_RENOWN_TT"\n}\n')
-    return ("gfx/interface/icons/generic_icons/prestige.dds", "SPEC_H_RENOWN", "SPEC_RENOWN_NEXT", None, segs, "SPEC_H_RENOWN_TT", num)
+def ring():
+    """The middle of the specialities (centres.names_ring), as vanilla's mandate ring between the principles
+    (power_bloc_panel.gui:1556): how far the next Renown is won."""
+    pct = f"{P}.Var('spec_renown_ring').GetValueWithDefault('(CFixedPoint)0')"
+    return f"""widget = {{
+	size = {{ 120 120 }}
+	parentanchor = vcenter
+	tooltip = "SPEC_H_RENOWN_TT"
+	icon = {{
+		size = {{ 100% 100% }}
+		texture = "gfx/interface/power_blocs/powerbloc_progressbar_frame.dds"
+	}}
+	round_progress_default = {{
+		size = {{ 80% 80% }}
+		parentanchor = center
+		value = "[FixedPointToFloat(Divide_CFixedPoint({pct}, '(CFixedPoint){RING}'))]"
+	}}
+	flowcontainer = {{
+		parentanchor = center
+		direction = vertical
+		icon = {{
+			size = {{ 30 30 }}
+			parentanchor = hcenter
+			texture = "gfx/interface/icons/generic_icons/prestige.dds"
+		}}
+		textbox = {{
+			parentanchor = hcenter
+			autoresize = yes
+			align = nobaseline
+			using = fontsize_large
+			text = "SPEC_RENOWN_PCT"
+		}}
+	}}
+}}
+"""
+
+
+def hand():
+    """Under the specialities, as vanilla's count of mandates under the principles: the Renown we hold."""
+    return """textbox = {
+	parentanchor = hcenter
+	autoresize = yes
+	align = nobaseline
+	using = fontsize_large
+	text = "SPEC_RENOWN_HAND"
+	tooltip = "SPEC_H_RENOWN_TT"
+}
+"""
 
 
 def loc():
@@ -113,8 +151,8 @@ def loc():
             ' concept_spec_renown_desc: "The name a [concept_country]\'s [concept_spec_exchange] has made for itself in the counting houses of the world. '
             'It grows month by month, and sooner for a house of high Standing that keeps its [concept_spec_trust]. $concept_spec_renown$ is spent to take up a '
             f'speciality, to raise one a level or to trade under a new charter. No Exchange can keep more than #v {BANK:g}#! in hand."\n'
-            f' SPEC_RENOWN_NUM: "#v {bank}#!/{BANK:g}"\n'
-            f' SPEC_RENOWN_NEXT: "#grey {ring}% to the next#!"\n'
+            f' SPEC_RENOWN_PCT: "#v {ring}%#!"\n'
+            f' SPEC_RENOWN_HAND: "We hold #v {bank}#! of #v {BANK:g}#! [concept_spec_renown]"\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'
             f"The name our [concept_spec_exchange] has made for itself abroad. A speciality taken up or raised a level costs us #v {COST_SPECIALITY}#! Renown, and a new charter "
             f"#v {COST_CHARTER}#!. We can keep #v {BANK:g}#! in hand, and win no more until some is spent.\\n\\n"

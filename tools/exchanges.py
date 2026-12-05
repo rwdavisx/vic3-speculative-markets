@@ -781,9 +781,9 @@ def _gold_line(mask, w=70):
 def hero(w, edit=True, stats=True):
     """Exchange tab, top: the banner, as vanilla's power bloc overview (power_bloc_panel.gui:966): the trading floor
     painting edge to edge under its fade and frame, our emblem standing where the bloc's rulers stand, the world rank
-    badge in the corner, the pencil to the designer, the name plate under it (lore in the name's tooltip) and the Hall
-    at its foot (foot_band). edit=False: no pencil and no arrow that raises the Hall (the designer's own preview,
-    another's Exchange). stats=False: without the score, Trust and the Hall."""
+    badge in the corner, the pencil to the designer, the name plate under it (lore in the name's tooltip), the seat line
+    naming our Hall, and the five Halls at its foot (hall.ladder). edit=False: no pencil and no arrow that raises the
+    Hall (the designer's own preview, another's Exchange). stats=False: without the score, Trust and the ladder."""
     import icons
     # the painting cropped to the banner (icons.py <name>_banner): the charter's building from its square, else (no
     # charter, or its painting not made) the trading floor
@@ -845,9 +845,8 @@ def hero(w, edit=True, stats=True):
     line = _gold_line
     # the Hall closes the plaque (owner 2026-12-05: "the hall should be integrated into the top panel")
     foot = stats and hall.ON
-    foot_y = name_y + NAME_H - 8
     return f"""widget = {{
-	size = {{ {w} {foot_y + FOOT_H + 6 if foot else name_y + NAME_H} }}
+	size = {{ {w} {name_y + NAME_H + (hall.CELL_H - 6 if foot else 0)} }}
 	parentanchor = hcenter
 	### one plaque, laid out as a coat of arms (owner 2026-12-05: "combine the icon, name, location, background, and
 	### anything else into more of one component"): the plate runs behind the painting, whose foot fades into it, so
@@ -916,10 +915,10 @@ def hero(w, edit=True, stats=True):
 				elide = right
 				align = nobaseline
 				text = "SPEC_HERO_SEAT"
-			}}
+{'				tooltip = "SPEC_H_HALL_TT"' + chr(10) if edit and hall.ON else ""}			}}
 {_ind(zoom, 3)}{_ind(line("right"), 3)}		}}
-	}}
-{_ind(foot_band(w, *hall.band(edit), y=foot_y), 1) if foot else ""}	widget = {{
+{_ind(hall.ladder(edit), 2) if foot else ""}	}}
+	widget = {{
 		size = {{ 100% 100% }}
 		alwaystransparent = yes
 		background = {{
@@ -933,7 +932,6 @@ def hero(w, edit=True, stats=True):
 RING, RING_UP = 132, 56  # the emblem's gold ring, and how far it stands into the painting
 SIDE_H, BAR_H = 80, 52  # beside the ring: a figure with its medal; under it its levels bar in the ornate frame
 NAME_H = 76  # the name, the seat under it, and the plaque's foot
-FOOT_H = 66  # a plaque's foot band: the Hall's (hero), Renown's (known)
 
 
 def _stat_side(right, w, y, medal, label, level, num, move, bar, tt):
@@ -1034,61 +1032,6 @@ def _stats(w, y):
             + _stat_side(True, w, y, medal("", icons.path("concept_trust"), "SPEC_EXCH_G_TRUST_TT"), "SPEC_EXCH_TRUST_LBL",
                          exch.trust_level_now(), "SPEC_EXCH_TRUST_NUM", "SPEC_EXCH_TRUST_MOVE", exch.trust_bar,
                          "SPEC_EXCH_G_TRUST_TT"))
-
-
-def foot_band(w, icon, label, name, sub, segs, tt, right="", y=None):
-    """A plaque's foot: under a gold rule, a figure drawn as the crest's supporters are (_stat_side) but on one line: its
-    picture, its name over what is held, its levels bar in the ornate frame, and a last small place at the right (a
-    button, a number). The Hall closes the Exchange's plaque (hero), Renown the one under it (known).
-    icon: a texture, or (visible, texture) pairs. sub: (visible, key), a third small line, or None. segs as
-    centres.levels_bar's. y: its place in a widget; without it, its place in a layout."""
-    import centres as exch
-    bw = w // 2 - 50  # the supporters' bars' width, so the plaque's three bars match
-    tw = w - 74 - (bw + 30) - 58
-    place = f"position = {{ 0 {y} }}" if y is not None else "parentanchor = hcenter"
-    pics = "".join("\ticon = {\n" + (f'\t\tvisible = "[{vis}]"\n' if vis else "")
-                   + f'\t\tsize = {{ 52 52 }}\n\t\tposition = {{ 14 2 }}\n\t\tparentanchor = vcenter|left\n\t\ttexture = "{tex}"\n'
-                     f'\t\ttooltip = "{tt}"\n\t}}\n' for vis, tex in ([("", icon)] if isinstance(icon, str) else icon))
-    text = lambda key, font="", vis="": ("\t\t\ttextbox = {\n" + (f'\t\t\t\tvisible = "[{vis}]"\n' if vis else "")
-                                          + f"\t\t\t\tautoresize = yes\n\t\t\t\tmax_width = {tw}\n\t\t\t\telide = right\n\t\t\t\tfontsize_min = 11\n"
-                                            "\t\t\t\talign = left|nobaseline\n" + (f"\t\t\t\tusing = {font}\n" if font else "")
-                                          + f'\t\t\t\ttext = "{key}"\n\t\t\t}}\n')
-    rule = _gold_line("center", w - 60).replace("parentanchor = vcenter", "parentanchor = top|hcenter")
-    return f"""widget = {{
-	{place}
-	size = {{ {w} {FOOT_H} }}
-{_ind(rule, 1)}{pics}	widget = {{
-		position = {{ 74 2 }}
-		parentanchor = vcenter|left
-		size = {{ {tw} {FOOT_H - 8} }}
-		tooltip = "{tt}"
-		flowcontainer = {{
-			parentanchor = vcenter|left
-			direction = vertical
-			ignoreinvisible = yes
-{text(label, "fontsize_large")}{text(name)}{text(sub[1], "fontsize_small", sub[0]) if sub else ""}		}}
-	}}
-	widget = {{
-		position = {{ -54 2 }}
-		parentanchor = vcenter|right
-		size = {{ {bw + 30} {BAR_H} }}
-		flowcontainer = {{
-			position = {{ 0 -5 }}
-			parentanchor = center
-			direction = vertical
-{_ind(exch.levels_bar(segs, bw), 3)}		}}
-		icon = {{
-			size = {{ 100% 100% }}
-			texture = "gfx/interface/progressbar/cohesion_bar.dds"
-		}}
-	}}
-	widget = {{
-		position = {{ -8 2 }}
-		parentanchor = vcenter|right
-		size = {{ 44 44 }}
-{_ind(right, 2)}	}}
-}}
-"""
 
 
 def conf_chart(w):
@@ -2056,11 +1999,10 @@ def view_popup_type():
 
 
 def known(w):
-    """Overview, under the Exchange's plaque: what the house is known for, as one plaque (owner 2026-12-05: "the exchange
-    charter specialties and renown components can all be combined into their own section"): its charter, the
-    specialities under the Standings that open them, and at its foot Renown, which buys both. Vanilla's power bloc
-    overview keeps its identity, its principles and the mandates that buy them together (power_bloc_panel.gui:1470).
-    Each part under its name between two gold rules, as the seat in the plaque above."""
+    """Overview, under the Exchange's plaque: what the house is known for, as one plaque laid out as vanilla's power
+    bloc overview (power_bloc_panel.gui:1470): its charter at the head, then the four specialities two each side of the
+    ring of Renown that buys them, and what we hold of it under them (owner 2026-12-05: "combined into their own
+    section", then the charter "seems to take up too much space" and Renown "feels a bit disconnected")."""
     import centres as exch
     import renown
     cap = lambda key: f"""flowcontainer = {{
@@ -2077,8 +2019,8 @@ def known(w):
 	}}
 {_ind(_gold_line("right", 110), 1)}}}
 """
-    parts = (cap("SPEC_H_CHARTER") + exch.charter_card() + cap("SPEC_H_KNOWN") + exch.names_ring(124)
-             + (foot_band(w, *renown.band()) if renown.ON else ""))
+    ring, hand = (renown.ring(), renown.hand()) if renown.ON else ("", "")
+    parts = exch.charter_card() + cap("SPEC_H_KNOWN") + exch.names_ring(ring, hand)
     return f"""flowcontainer = {{
 	parentanchor = hcenter
 	direction = vertical
@@ -2087,9 +2029,9 @@ def known(w):
 	flowcontainer = {{
 		direction = vertical
 		minimumsize = {{ {w} 0 }}
-		margin_top = 12
-		margin_bottom = {4 if renown.ON else 12}
-		spacing = 8
+		margin_top = 6
+		margin_bottom = 12
+		spacing = 6
 		background = {{
 			using = default_header_bg
 		}}
@@ -2211,9 +2153,10 @@ def found_loc():
     E_ = "[concept_spec_exchange]"
     return out + (' SPEC_DESIGN_TITLE: "Our Exchange"\n'
                   ' SPEC_FOUND_NAME_NOW: "$SPEC_EXCH_NAME_ME$"\n'
-                  ' SPEC_HERO_SEAT: "Seated in #v $SPEC_EXCH_CITY_ME$#!"\n'
+                  # the seat line names the Hall the Exchange trades in (hall.ladder shows them all under it)
+                  f' SPEC_HERO_SEAT: "{hall.seat_name("GetPlayer.MakeScope") if hall.ON else "Seated"} in #v $SPEC_EXCH_CITY_ME$#!"\n'
                   # view_popup_type: the same lines for the Exchange viewed
-                  ' SPEC_VIEW_SEAT: "Seated in #v $SPEC_EXCH_CITY$#!"\n'
+                  f' SPEC_VIEW_SEAT: "{hall.seat_name("Country.MakeScope") if hall.ON else "Seated"} in #v $SPEC_EXCH_CITY$#!"\n'
                   ' SPEC_VIEW_ZOOM_TT: "#header $SPEC_EXCH_CITY$#!\\n$TOOLTIP_DELIMITER$\\nThe seat of the $SPEC_EXCH_NAME$.\\n\\n'
                   '#weak Click to show it on the map#!"\n'
                   ' SPEC_VIEW_LORE: "#lore [Country.GetCustom(\'spec_exch_lore\')]#!"\n'
@@ -2352,7 +2295,8 @@ if __name__ == "__main__":
     assert len(set(KEYS)) == len(KEYS) and len({h[1] for h in HOUSES}) == len(HOUSES)
     assert all(len(h[4]) == 2 for h in HOUSES)
     assert "state_region = s:STATE_HOME_COUNTIES" in month("\t") and "multiply = 1.15" in tail("shore")
-    for s in (board(540), overview(540), hero(540, edit=False), foot_band(540, "x", "A", "B", ("v", "C"), [("p", "a", "t")], "T")):
+    for s in (board(540), overview(540), hero(540, edit=False), known(540)):
         assert s.count("{") == s.count("}") and s.count('"') % 2 == 0, s[:200]
-    assert overview(540).count("cohesion_bar.dds") == 4 and "spec_sgui_hall_raise" not in hero(540, edit=False)
+    assert overview(540).count("cohesion_bar.dds") == 2 and "spec_sgui_hall_raise" not in hero(540, edit=False)
+    assert known(540).count("powerbloc_progressbar_frame") == 1 and hero(540).count("hallicon_") == 20
     print(len(HOUSES), "houses ok")
