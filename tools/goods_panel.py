@@ -39,7 +39,7 @@ COL_H = 100  # each column: its title, then its content
 RISK_W, MEDAL = 80, 50  # the Crash Risk column and its medallion
 SEG, GAP = 30, 8  # the interest bar's segments; the space either side of each column divider
 MARGIN = 16  # the row's side margin
-LEVERS_W = 35 * (3 if levers.ISSUE_ON else 2) + 10  # vanilla's set_level_bar_item width, and its background's margins
+LEVERS_W = 35 * 2 + 10  # vanilla's set_level_bar_item width, and its background's margins
 
 
 def risk_icons():
@@ -69,6 +69,7 @@ def block_type():
     dividers: Investor Interest with the Speculation tab's goods list scale, larger (interest_list.sized: tier icon,
     name, bar and animations), Crash Risk (the ending this boom would reach and its Market Confidence cost), and in the
     player's own market the tab's Restrain and Encourage control."""
+    import exchanges  # here, not at the top: its Board reads interest_list as this module does
     bar, (bw, bh) = interest_list.sized(good_var, seg=SEG, bar_h=22, name_h=NAME_H, crash=40, font="fontsize_large")
     bar_x = interest_list.ICON_X + 28 + interest_list.NAME_GAP + 22 + 10
     bar_w = bw - bar_x - interest_list.ICON_X  # the title and the throughput line centre on the bar
@@ -156,7 +157,7 @@ def block_type():
 					autoresize = yes
 					align = center|nobaseline
 				}}
-{ind(levers.strip(), 4)}				expand = {{}}
+{ind(levers.strip(), 4)}{ind(exchanges.board_marks(good_var), 4)}				expand = {{}}
 			}}
 		}}
 	}}

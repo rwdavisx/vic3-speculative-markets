@@ -166,65 +166,33 @@ def _name(lv_expr):
     return f"[{picks}'SPEC_HALL_N_{TOP}'{')' * (TOP - 1)}]"
 
 
-def strip():
-    """exchanges.stat_strip's arguments: a place on the bar for each level above the first, the one being built filling;
-    under it the button that raises the Hall."""
-    bar = f"{P}.ScriptValue('spec_hall_bar')"
+def band(own=True):
+    """exchanges.foot_band's arguments, for the foot of the Exchange's plaque (owner 2026-12-05: "the hall should be
+    integrated into the top panel"): the Hall's picture, its name, a place on the bar for each of the five, the one
+    being raised filling, and the arrow that raises it. own: ours, with the arrow and the tooltips that speak of us;
+    not another's, seen in its popup."""
+    import icons
+    bar, lv = f"{P}.ScriptValue('spec_hall_bar')", f"{P}.ScriptValue('spec_hall_lv')"
     segs = [(f"Subtract_CFixedPoint({bar}, '(CFixedPoint){i:g}')",
              f"And(GreaterThanOrEqualTo_CFixedPoint({bar}, '(CFixedPoint){i:g}'), LessThan_CFixedPoint({bar}, '(CFixedPoint){i + 1:g}'))",
-             f"SPEC_HALL_SEG_TT_{i + 1}") for i in range(TOP)]  # all five, so 4 lit reads as the 4/5 beside it
-    sg = lambda f: f"[GetScriptedGui('spec_sgui_hall_raise').{f}(GuiScope.SetRoot({P}).End)]"
-    below = f"""button = {{
-	visible = "[LessThan_CFixedPoint({P}.ScriptValue('spec_hall_lv'), '(CFixedPoint){TOP - 0.5:g}')]"
-	parentanchor = hcenter
-	size = {{ 240 34 }}
-	using = default_button
-	align = center|nobaseline
-	text = "SPEC_HALL_RAISE"
-	enabled = "{sg('IsValid')}"
-	onclick = "{sg('Execute')}"
+             f"SPEC_HALL_SEG_TT_{i + 1}" if own else "") for i in range(TOP)]  # all five, so four lit reads as the fourth Hall
+    valid = f"GetScriptedGui('spec_sgui_hall_raise').IsValid(GuiScope.SetRoot({P}).End)"
+    # the arrow that raises a speciality (centres.names_ring) and opens a locked place on the Board (exchanges.board)
+    arrow = f"""button = {{
+	visible = "[And(Country.IsLocalPlayer, LessThan_CFixedPoint({lv}, '(CFixedPoint){TOP - 0.5:g}'))]"
+	parentanchor = center
+	size = {{ 34 34 }}
+	texture = "gfx/interface/icons/generic_icons/upgrade_arrow.dds"
+	alpha = "[TransparentIfFalse({valid})]"
+	enabled = "[{valid}]"
+	onclick = "[GetScriptedGui('spec_sgui_hall_raise').Execute(GuiScope.SetRoot({P}).End)]"
 	tooltip = "SPEC_HALL_RAISE_TT"
 }}
-widget = {{
-	size = {{ 10 6 }}
-}}
-"""
-    import icons
-    lv = f"{P}.ScriptValue('spec_hall_lv')"
+""" if own else ""
     pics = [(f"And(GreaterThan_CFixedPoint({lv}, '(CFixedPoint){i - 0.5:g}'), LessThan_CFixedPoint({lv}, '(CFixedPoint){i + 0.5:g}'))",
              icons.path(f"hallicon_{i}")) for i in range(1, TOP + 1)]
-    return (pics, "SPEC_H_HALL", "SPEC_HALL_NAME", "SPEC_HALL_NUM", segs, "SPEC_H_HALL_TT", below)
-
-
-def row(w):
-    """Overview: the Hall held, the one being built, and the button that raises it."""
-    sg = lambda f: f"[GetScriptedGui('spec_sgui_hall_raise').{f}(GuiScope.SetRoot({P}).End)]"
-    return f"""flowcontainer = {{
-	direction = vertical
-	parentanchor = hcenter
-	spacing = 6
-	textbox = {{
-		parentanchor = hcenter
-		max_width = {w - 30}
-		autoresize = yes
-		multiline = yes
-		align = center|nobaseline
-		text = "SPEC_HALL_LINE"
-		tooltip = "SPEC_H_HALL_TT"
-	}}
-	button = {{
-		visible = "[LessThan_CFixedPoint({P}.ScriptValue('spec_hall_lv'), '(CFixedPoint){TOP - 0.5:g}')]"
-		parentanchor = hcenter
-		size = {{ 240 34 }}
-		using = default_button
-		align = center|nobaseline
-		text = "SPEC_HALL_RAISE"
-		enabled = "{sg('IsValid')}"
-		onclick = "{sg('Execute')}"
-		tooltip = "SPEC_HALL_RAISE_TT"
-	}}
-}}
-"""
+    return (pics, "SPEC_H_HALL", "SPEC_HALL_NOW", (f"{P}.Var('spec_hall_build').IsSet", "SPEC_HALL_RISING"), segs,
+            "SPEC_H_HALL_TT" if own else "", arrow)
 
 
 def loc():
@@ -233,7 +201,6 @@ def loc():
     lv = f"{P}.ScriptValue('spec_hall_lv')"
     nxt = f"Add_CFixedPoint({lv}, '(CFixedPoint)1')"
     build = f"{P}.Var('spec_hall_build')"
-    slots = f"[{P}.ScriptValue('spec_board_slots_v')|0]"
     weeks = "[" + "".join(f"SelectLocalization(LessThan_CFixedPoint({lv}, '(CFixedPoint){i + 1.5:g}'), 'SPEC_HALL_W_{i}', " for i in range(TOP - 2)) \
             + f"'SPEC_HALL_W_{TOP - 2}'" + ")" * (TOP - 2) + "]"
     fd = "[GetBuildingType('building_financial_district').GetName]"
@@ -247,20 +214,18 @@ def loc():
             ' concept_spec_hall: "Hall"\n'
             f' concept_spec_hall_desc: "The roof a [concept_country]\'s [concept_spec_exchange] trades under. Most begin in the back room of a #v {NAMES[0]}#!, '
             f'and the greatest end in a #v {NAMES[-1]}#!. Each grander Hall gives the Board room for one more quoted good and raises the resting point of its [concept_spec_trust]."\n'
-            f' SPEC_HALL_NAME: "{_name(lv)}[AddLocalizationIf({build}.IsSet, \'SPEC_HALL_BUILDING\')]"\n'
-            f' SPEC_HALL_NUM: "#v [{lv}|0]#!/{TOP}"\n'
+            f' SPEC_HALL_NOW: "{_name(lv)}"\n'
+            f' SPEC_HALL_RISING: "#grey The next opens in #v [{build}.GetValue|0]#! months#!"\n'
             + f' SPEC_HALL_SEG_TT_1: "#header {NAMES[0]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(0)}\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[0]}#!"\n'
             + "".join(f' SPEC_HALL_SEG_TT_{i + 1}: "#header {NAMES[i]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(i)}\\n#P +{REST * i:g}#! to the resting point of our [concept_spec_trust]'
                       f'\\n$TOOLTIP_DELIMITER$\\nIt calls for {needs(i - 1)}.\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[i]}#!"\n'
-                      for i in range(1, TOP)) +
+                      for i in range(1, TOP))
+            # each level's needs alone, for the Board's locked places (exchanges.board)
+            + "".join(f' SPEC_HALL_CALLS_{i + 1}: "It calls for {needs(i - 1)}."\n' for i in range(1, TOP)) +
             ' SPEC_H_HALL_TT: "#header The Hall#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each Hall grander than a '
             f'#v {NAMES[0]}#! gives our Board room for one more quoted good and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust].\\n\\n'
             f'A new Hall takes #v {MONTHS}#! months to raise. Should the Exchange move its seat, the old building stays behind and the Hall falls a level.'
             f'#indent_newline:3 {steps}#!"\n'
-            f' SPEC_HALL_LINE: "Our Exchange trades in a #v {_name(lv)}#!, and can quote #v {slots}#! goods.'
-            f"[AddLocalizationIf({build}.IsSet, 'SPEC_HALL_BUILDING')]\"\n"
-            f' SPEC_HALL_BUILDING: " #grey ({_name(nxt)} in [{build}.GetValue|0] months)#!"\n'
-            ' SPEC_HALL_RAISE: "Raise the Hall"\n'
             f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nThe masons need #v {MONTHS}#! months to raise a #v {_name(nxt)}#!. When its doors open our Board gains room for one more quoted good, '
             f'and the resting point of our [concept_spec_trust] rises by #P {REST:g}#!. The work costs #v {weeks}#! weeks of our income, '
             f"#v @money![{P}.ScriptValue('spec_hall_cost')|D]#!."
@@ -275,9 +240,10 @@ def loc():
 
 
 if __name__ == "__main__":
-    for s in (values(), triggers(), effects(), month("\t"), sgui(), row(540), strip()[-1]):
+    for s in (values(), triggers(), effects(), month("\t"), sgui(), band()[-1]):
         assert s.count("{") == s.count("}"), s
     assert triggers().count("trigger_else_if") == TOP - 2 and "spec_hall_stand_0_tt" not in triggers() + loc()
     assert values().count("multiply = ") == TOP + 1 and month("").count("value = spec_hall_lv add = 1") == 1
     assert loc().count("SPEC_HALL_N_") >= TOP and "[[" not in loc()
+    assert band(False)[-1] == "" and not any(s[2] for s in band(False)[4]) and len(band()[4]) == TOP
     print("hall ok")

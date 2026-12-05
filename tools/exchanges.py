@@ -6,9 +6,10 @@ At International Standing or higher a house holds its Famous Instrument (var:spe
 finance): prestige and a trade-off on two of the Exchange's hooks (centres.FX_WORDS). Seats follow the state, so a
 conquered Holland or an Exchange moved to Lancashire carries the name with it.
 
-Quoted goods (QUOTE_ON): an Exchange quotes one good on its floor for each step of Standing above Provincial
+Quoted goods (QUOTE_ON): an Exchange quotes one good on its Board for each level of its Hall above the first
 (var:spec_quote_<g>, the count var:spec_quote_n). The trust its boom's end wins or loses counts QUOTE_TRUST times
-(centres.boom_end); dropping a quote while the good runs hot costs trust by how hot. A goods-backed instrument
+(centres.boom_end). A good is quoted before it runs hot (below EAGER), dropping one that does costs trust by how
+hot, and one carrying a Great Issue (levers.py, floated only in a quoted good) cannot be dropped. A goods-backed instrument
 (INSTR_GOOD) is held only while its good is quoted. The AI quotes its instrument's good, then its main goods, yearly."""
 import hall
 import tuning
@@ -26,6 +27,7 @@ _FULL = tuning.get("EXPOSURE_FULL", 0.03)
 FREEPORT_SHARE = tuning.get("EXCH_FREEPORT_SHARE", 0.5)  # a Free Port Exchange (charter 5) quotes goods of this much of QUOTE_SHARE
 QUOTE_W, AI_W = round(QUOTE_SHARE / _FULL, 3), round(min(AI_QUOTE_W / _FULL, 1), 3)  # 3 decimals: the engine fails to compare longer ones
 GOODS = []  # generate.main fills it before the Exchange's script is written
+EAGER = 5  # the Investor Interest word from which a good runs hot (market_tab.WORDS, levers.ISSUE_WORD)
 
 # key, state, name, Famous Instrument, its hooks, lore (vanilla's #lore line), emblem to paint, extra condition
 HOUSES = [
@@ -328,6 +330,18 @@ spec_quote_free = {{
 			text = spec_quote_traded_tt
 			{TRADED}
 		}}
+		# a good is quoted before it runs hot, not once its boom's end can be read (owner 2026-12-05 "move and rules")
+		custom_tooltip = {{
+			text = spec_quote_cool_tt
+			OR = {{ NOT = {{ has_variable = spec_word_$G$ }} var:spec_word_$G$ < {EAGER} }}
+		}}
+	}}
+	# and it stays while a Great Issue runs in it
+	trigger_else = {{
+		custom_tooltip = {{
+			text = spec_quote_no_issue_tt
+			NOT = {{ has_variable = spec_issue_$G$ }}
+		}}
 	}}
 }}
 
@@ -347,6 +361,7 @@ spec_can_quote = {{
 	else = {{
 		set_variable = {{ name = spec_quote_$G$ value = 1 }}
 		add_to_variable_list = {{ name = spec_quoted target = g:$G$ }}
+		remove_list_variable = {{ name = spec_quotable target = g:$G$ }}
 		if = {{
 			limit = {{ NOT = {{ has_variable = spec_quote_n }} }}
 			set_variable = {{ name = spec_quote_n value = 0 }}
@@ -366,6 +381,10 @@ spec_can_quote = {{
 	}}
 }}
 """
+    # the Board's grid of the goods we could quote, listed afresh each time it opens (board)
+    sguis += ("\nspec_sgui_board_pick = {\n\tscope = country\n\teffect = {\n\t\tclear_variable_list = spec_quotable\n" + "".join(
+        f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_variable = spec_quote_{g} }} {TRADED.replace('$G$', g)} }}\n"
+        f"\t\t\tadd_to_variable_list = {{ name = spec_quotable target = g:{g} }}\n\t\t}}\n" for g in GOODS) + "\t}\n}\n")
     return {"common/scripted_triggers/spec_quote_triggers.txt": triggers,
             "common/scripted_effects/spec_quote_effects.txt": effects,
             "common/scripted_guis/spec_quote_sguis.txt": sguis}
@@ -373,12 +392,13 @@ spec_can_quote = {{
 
 def ai_quote(t):
     """Yearly, global scope: each AI Exchange of National Standing or better fills its free quotes, its instrument's
-    good first, then its goods of at least AI_QUOTE_W of its trade in a fixed order. It never drops one."""
+    good first, then its goods of at least AI_QUOTE_W of its trade in a fixed order, each while Keen or cooler as
+    the player's (spec_quote_free). It never drops one."""
     if not QUOTE_ON:
         return ""
     u = t + "\t"
     one = lambda g, extra: (f"{u}if = {{\n{u}\tlimit = {{ {extra}{SLOT_FREE} NOT = {{ has_variable = spec_quote_{g} }} "
-                            f"spec_weight_{g} >= {{w}} }}\n{u}\tspec_quote_toggle = {{ G = {g} }}\n{u}}}\n")
+                            f"spec_weight_{g} >= {{w}} var:spec_word_{g} < {EAGER} }}\n{u}\tspec_quote_toggle = {{ G = {g} }}\n{u}}}\n")
     body = "".join(one(g, f"var:spec_exch_house ?= {N[k]} ").replace("{w}", f"{QUOTE_W:.4g}") for k, g in INSTR_GOOD.items())
     body += "".join(one(g, "").replace("{w}", f"{AI_W:.4g}") for g in GOODS)
     return (f"{t}# the AI's quoted goods (exchanges.py)\n{t}every_country = {{\n"
@@ -586,52 +606,99 @@ def loc():
     return out + (_quote_loc() if QUOTE_ON else "")
 
 
+def _issue_on():
+    """GUI test (datacontext Goods): a Great Issue runs in the good."""
+    import levers
+    return levers.active("issue")
+
+
+def _quote_run():
+    """GUI call (datacontext Goods): quote the good, or drop it if our Board holds it (spec_sgui_quote toggles)."""
+    return "GetScriptedGui('spec_sgui_quote').Execute(GuiScope.SetRoot(Country.MakeScope).AddScope('spec_good', Goods.MakeScope).End)"
+
+
 def _quote_loc():
+    import centres
+    import levers
+    import renown
     P = "Country.MakeScope"
     val = lambda name, c=P: f"{c}.Var('{name}').GetValueWithDefault('(CFixedPoint)0')"
-    quoted = f"GreaterThan_CFixedPoint({P}.Var(Concatenate('spec_quote_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)0')"
-    return (f' SPEC_LEVER_QUOTE_TT: "#header Quote [Goods.GetName] on Our Floor#!\\n$TOOLTIP_DELIMITER$\\n'
-            f'The trust our [concept_spec_exchange] wins or loses when a boom in [Goods.GetName] ends counts #v x{QUOTE_TRUST:g}#!. '
-            f'A [concept_spec_correction] earns us more and a [concept_spec_collapse] costs us more.\\n\\n'
-            f'We quote #v [{val("spec_quote_n")}|0]#! of #v [{val(hall.SLOTS)}|0]#! goods, one for each level of our Hall above the first. '
-            f'Dropping a quote while [concept_spec_investor_interest] is #v Eager#! or hotter costs #N {UNQUOTE_TRUST:g}#! trust for each step above #v Keen#!.'
-            f"[AddLocalizationIf({quoted}, 'SPEC_QUOTE_DROP')]\\n\\n[GetScriptedGui('spec_sgui_quote').IsValidTooltip(GuiScope.SetRoot({P}).AddScope('spec_good', Goods.MakeScope).End)]\"\n"
-            ' SPEC_QUOTE_DROP: "\\n\\n#instruction Click to drop the quote#!"\n'
-            ' spec_quote_slot_tt: "Our [concept_spec_exchange] has a free place on its Board, one for each level of our Hall above the first"\n'
+    valid = f"[GetScriptedGui('spec_sgui_quote').IsValidTooltip(GuiScope.SetRoot({P}).AddScope('spec_good', Goods.MakeScope).End)]"
+    # a Merchants' Bourse (charter 1) counts a quoted good's boom end CHARTER_QUOTE times
+    times = (f"[SelectLocalization(EqualTo_CFixedPoint({val('spec_exch_known')}, '(CFixedPoint)1'), 'SPEC_QUOTE_X_MERCHANT', 'SPEC_QUOTE_X')]"
+             if centres.NAMES_ON else "$SPEC_QUOTE_X$")
+    stakes = (f"When a boom in [Goods.GetName] ends, the [concept_spec_trust] we win or lose counts #v {times}#!."
+              + (f"\\n#P +{renown.QUOTE_GOOD:g}%#! [concept_spec_renown] should it end in a [concept_spec_correction]"
+                 f"\\n#N {renown.QUOTE_BAD:g}%#! [concept_spec_renown] should it end in a [concept_spec_collapse]" if renown.ON else "")
+              + "\\nA boom we restrain winds down quietly, and wins or loses us nothing.")
+    issue = ("\\n\\nOnce [concept_spec_investor_interest] in it runs #v Eager#! or hotter we may float a Great Issue in it."
+             if levers.ISSUE_ON else "")
+    drop = (f"Dropping a good while [concept_spec_investor_interest] in it runs #v Eager#! or hotter costs us #N {UNQUOTE_TRUST:g}#! "
+            "[concept_spec_trust] for each step above #v Keen#!.")
+    months = f"[{P}.Var('spec_issue').GetValueWithDefault('(CFixedPoint)0')|0]"
+    share = (f"Divide_CFixedPoint({P}.ScriptValue(Concatenate('spec_mv_', Goods.GetKey)), "
+             f"Max_CFixedPoint({P}.Var('spec_mv_total').GetValueWithDefault('(CFixedPoint)1'), '(CFixedPoint)1'))")
+    roof = f" Each [concept_spec_hall] grander than a #v {hall.NAMES[0]}#! gives it room for one more." if hall.ON else ""
+    build, lv = f"{P}.Var('spec_hall_build')", f"{P}.ScriptValue('spec_hall_lv')"
+    an = lambda name: "an" if name[0] in "AEIOU" else "a"
+    # a locked place's second line: what its Hall calls for, or the months left while the masons raise it
+    rising = lambda L: (f"And({build}.IsSet, And(GreaterThan_CFixedPoint({lv}, '(CFixedPoint){L - 1.5:g}'), "
+                        f"LessThan_CFixedPoint({lv}, '(CFixedPoint){L - 0.5:g}')))")
+    locks = ("".join(f' SPEC_BOARD_LOCK_{L}: "Opens with {an(hall.NAMES[L - 1])} #v {hall.NAMES[L - 1]}#!"\n'
+                     f" SPEC_BOARD_LOCK_SUB_{L}: \"[SelectLocalization({rising(L)}, 'SPEC_BOARD_RISING', 'SPEC_HALL_CALLS_{L}')]\"\n"
+                     for L in range(2, hall.TOP + 1))
+             + f' SPEC_BOARD_RISING: "The masons are at work, and its doors open in #v [{build}.GetValue|0]#! months."\n') if hall.ON else ""
+    return (f' SPEC_BOARD_QUOTE_TT: "#header Quote [Goods.GetName] on Our Board#!\\n$TOOLTIP_DELIMITER$\\n'
+            f'Our name stands behind every good our brokers quote. {stakes}{issue}\\n\\n{drop}\\n\\n{valid}"\n'
+            f' SPEC_BOARD_DROP_TT: "#header Drop [Goods.GetName] from Our Board#!\\n$TOOLTIP_DELIMITER$\\n'
+            f'Its place stands open for another good. {drop}\\n\\n{valid}"\n'
+            f' SPEC_QUOTE_X: "x{QUOTE_TRUST:g}"\n'
+            f' SPEC_QUOTE_X_MERCHANT: "x{centres.CHARTER_QUOTE:g}"\n'
+            ' spec_quote_slot_tt: "Our Board has an open place"\n'
             f' spec_quote_traded_tt: "It makes up at least #v {QUOTE_SHARE:.0%}#! of our market\'s trade"\n'
-            f' SPEC_QUOTE_LINE: "We quote #v [{val("spec_quote_n", "GetPlayer.MakeScope")}|0]#! of #v [{val(hall.SLOTS, "GetPlayer.MakeScope")}|0]#! goods on our floor. '
-            f'Their booms\' ends move our trust #v x{QUOTE_TRUST:g}#!."\n'
-            ' SPEC_QUOTE_LINE_TT: "#header Quoted Goods#!\\n$TOOLTIP_DELIMITER$\\nQuote a good from its row in the goods list, beside the [concept_spec_intervention] buttons."\n'
+            ' spec_quote_cool_tt: "[concept_spec_investor_interest] in it is #v Keen#! or cooler"\n'
+            ' spec_quote_no_issue_tt: "No Great Issue runs in it"\n'
             ' SPEC_H_BOARD: "Our Board"\n'
-            f' SPEC_H_BOARD_TT: "#header Our Board#!\\n$TOOLTIP_DELIMITER$\\nThe goods quoted on our floor. When a boom in one of them ends, the trust our '
-            f'[concept_spec_exchange] wins or loses counts #v x{QUOTE_TRUST:g}#!.\\n\\nWe quote one good for each level of our Hall above the first."\n'
+            ' SPEC_H_BOARD_TT: "#header Our Board#!\\n$TOOLTIP_DELIMITER$\\nThe goods our brokers quote, with our name behind each. When a boom in one of '
+            f'them ends, the [concept_spec_trust] our [concept_spec_exchange] wins or loses counts #v x{QUOTE_TRUST:g}#!.{roof}{levers.ISSUE_CONCEPT}"\n'
             f' SPEC_BOARD_RIGHT: "#v [{val("spec_quote_n")}|0]#! of #v [{val(hall.SLOTS)}|0]#! quoted"\n'
             ' SPEC_BOARD_OPEN: "Quote a Good"\n'
-            ' SPEC_BOARD_OPEN_TT: "An open place on our floor. Quote a good from its row in the goods list, on the Speculation tab."\n'
-            ' SPEC_BOARD_NONE: "#weak Our floor quotes its first good once our Hall is raised.#!"\n')
+            ' SPEC_BOARD_OPEN_TT: "An open place on our Board. Our brokers will quote the good we choose."\n'
+            ' SPEC_BOARD_PICK_HEAD: "Choose a good for our Board"\n'
+            ' SPEC_BOARD_PICK_NONE: "#weak No other good makes up enough of our trade to be quoted.#!"\n'
+            f" SPEC_BOARD_STATUS: \"[SelectLocalization({_issue_on()}, 'SPEC_BOARD_ISSUE', 'SPEC_BOARD_SHARE')]\"\n"
+            f' SPEC_BOARD_ISSUE: "Our #v Great Issue#! runs #v {months}#! months more"\n'
+            f' SPEC_BOARD_SHARE: "#v [{share}|%1]#! of our trade"\n'
+            f' SPEC_MARK_QUOTED_TT: "#header [Goods.GetName] Is Quoted on Our Board#!\\n$TOOLTIP_DELIMITER$\\n{stakes}\\n\\n'
+            '#weak Our Board is kept on the Trading Floor.#!"\n'
+            ' SPEC_BOARD_NONE: "#weak Our floor quotes its first good once our Hall is raised.#!"\n' + locks)
 
 
-def quote_item():
-    """For levers.strip: the Quote toggle in a goods row (datacontext Goods), its state read from variables."""
+def board_marks(rd, pos=None):
+    """For a good's row or panel (rd its reader, interest_list.var): a small badge while our Board quotes it, the Great
+    Issue's in its place while one runs in it. Marks only: both are done from the Board (board), where they moved from
+    the Intervention strip (owner 2026-12-05). pos: where in its parent, else it takes its place in a layout."""
     import icons
-    import levers
-    P = "Country.MakeScope"
-    num = lambda e: f"{P}.Var({e}).GetValueWithDefault('(CFixedPoint)0')"
-    key, stand, n = "Concatenate('spec_quote_', Goods.GetKey)", f"'{hall.SLOTS}'", "'spec_quote_n'"
-    quoted = f"GreaterThan_CFixedPoint({num(key)}, '(CFixedPoint)0')"
-    free = f"GreaterThan_CFixedPoint({num(stand)}, {num(n)})"
-    share = f"{P}.ScriptValue(Concatenate('spec_weight_', Goods.GetKey))"
-    traded = (f"Or(GreaterThanOrEqualTo_CFixedPoint({share}, '(CFixedPoint){QUOTE_W:.4g}'), And(EqualTo_CFixedPoint({num(chr(39) + 'spec_exch_known' + chr(39))}, '(CFixedPoint)5'), "
-              f"GreaterThanOrEqualTo_CFixedPoint({share}, '(CFixedPoint){round(QUOTE_W * FREEPORT_SHARE, 3):g}')))")
-    can = f"And(Country.IsLocalPlayer, Or({quoted}, And({free}, {traded})))"
-    run = f"GetScriptedGui('spec_sgui_quote').Execute(GuiScope.SetRoot({P}).AddScope('spec_good', Goods.MakeScope).End)"
-    return levers._item("SPEC_LEVER_QUOTE_TT", icons.path("lever_quote"), can, run, quoted, "increase_button_sound")
-
-
-def quoted_icons(size=28):
-    """The player's quoted goods, by their vanilla icons: one per good, shown when quoted."""
-    return "".join(f"icon = {{\n\tsize = {{ {size} {size} }}\n\tvisible = \"[GetPlayer.MakeScope.Var('spec_quote_{g}').IsSet]\"\n"
-                   f"\ttexture = \"[GetGoods('{g}').GetTexture]\"\n\ttooltip = \"[GetGoods('{g}').GetName]\"\n}}\n" for g in GOODS)
+    from market_tab import gt
+    issue, quoted = gt(rd("spec_issue")), gt(rd("spec_quote"))
+    at = f"\tposition = {{ {pos[0]} {pos[1]} }}\n" if pos else ""
+    badge = lambda vis, tex, tt: f"""widget = {{
+	visible = "[{vis}]"
+{at}	size = {{ 24 24 }}
+	tooltip = "{tt}"
+	icon = {{
+		size = {{ 100% 100% }}
+		texture = "gfx/interface/backgrounds/round_button_bg.dds"
+	}}
+	icon = {{
+		size = {{ 70% 70% }}
+		parentanchor = center
+		texture = "{tex}"
+	}}
+}}
+"""
+    return (badge(issue, icons.path("lever_issue"), "SPEC_LEVER_ISSUE_TT")
+            + badge(f"And({quoted}, Not({issue}))", icons.path("lever_quote"), "SPEC_MARK_QUOTED_TT"))
 
 
 def _emblem_textures():
@@ -695,11 +762,28 @@ def _fin_head():
             ' SPEC_FIN_HEAD2_NONE: "[GetPlayer.GetNameNoFlag]"\n')
 
 
+def _gold_line(mask, w=70):
+    """A gold rule that fades away from the words it stands beside (mask: left, right) or from its middle (center)."""
+    return f"""icon = {{
+	parentanchor = vcenter
+	size = {{ {w} 3 }}
+	texture = "gfx/interface/backgrounds/divider_gold.dds"
+	modify_texture = {{
+		texture = "gfx/interface/masks/fade_horizontal_{mask}.dds"
+		spriteType = Corneredstretched
+		spriteborder = {{ 0 0 }}
+		blend_mode = alphamultiply
+	}}
+}}
+"""
+
+
 def hero(w, edit=True, stats=True):
     """Exchange tab, top: the banner, as vanilla's power bloc overview (power_bloc_panel.gui:966): the trading floor
     painting edge to edge under its fade and frame, our emblem standing where the bloc's rulers stand, the world rank
-    badge in the corner, the pencil to the designer, and the name plate at its foot (lore in the name's tooltip).
-    edit=False: no pencil (the designer's own preview, another's Exchange). stats=False: without the score and Trust."""
+    badge in the corner, the pencil to the designer, the name plate under it (lore in the name's tooltip) and the Hall
+    at its foot (foot_band). edit=False: no pencil and no arrow that raises the Hall (the designer's own preview,
+    another's Exchange). stats=False: without the score, Trust and the Hall."""
     import icons
     # the painting cropped to the banner (icons.py <name>_banner): the charter's building from its square, else (no
     # charter, or its painting not made) the trading floor
@@ -758,20 +842,12 @@ def hero(w, edit=True, stats=True):
     pic_h = round(w * icons.BANNER[1] / icons.BANNER[0])
     top = pic_h - RING_UP  # the ring's top
     name_y = pic_h + (SIDE_H + BAR_H + 4 if stats else RING - RING_UP + 2)
-    line = lambda mask: f"""icon = {{
-	parentanchor = vcenter
-	size = {{ 70 3 }}
-	texture = "gfx/interface/backgrounds/divider_gold.dds"
-	modify_texture = {{
-		texture = "gfx/interface/masks/fade_horizontal_{mask}.dds"
-		spriteType = Corneredstretched
-		spriteborder = {{ 0 0 }}
-		blend_mode = alphamultiply
-	}}
-}}
-"""
+    line = _gold_line
+    # the Hall closes the plaque (owner 2026-12-05: "the hall should be integrated into the top panel")
+    foot = stats and hall.ON
+    foot_y = name_y + NAME_H - 8
     return f"""widget = {{
-	size = {{ {w} {name_y + NAME_H} }}
+	size = {{ {w} {foot_y + FOOT_H + 6 if foot else name_y + NAME_H} }}
 	parentanchor = hcenter
 	### one plaque, laid out as a coat of arms (owner 2026-12-05: "combine the icon, name, location, background, and
 	### anything else into more of one component"): the plate runs behind the painting, whose foot fades into it, so
@@ -843,7 +919,7 @@ def hero(w, edit=True, stats=True):
 			}}
 {_ind(zoom, 3)}{_ind(line("right"), 3)}		}}
 	}}
-	widget = {{
+{_ind(foot_band(w, *hall.band(edit), y=foot_y), 1) if foot else ""}	widget = {{
 		size = {{ 100% 100% }}
 		alwaystransparent = yes
 		background = {{
@@ -857,6 +933,7 @@ def hero(w, edit=True, stats=True):
 RING, RING_UP = 132, 56  # the emblem's gold ring, and how far it stands into the painting
 SIDE_H, BAR_H = 80, 52  # beside the ring: a figure with its medal; under it its levels bar in the ornate frame
 NAME_H = 76  # the name, the seat under it, and the plaque's foot
+FOOT_H = 66  # a plaque's foot band: the Hall's (hero), Renown's (known)
 
 
 def _stat_side(right, w, y, medal, label, level, num, move, bar, tt):
@@ -959,75 +1036,59 @@ def _stats(w, y):
                          "SPEC_EXCH_G_TRUST_TT"))
 
 
-def stat_strip(w, icon, label, name, num, segs, tt, below=""):
-    """A strip as Trust's (strip): an icon at the left, a label and what is held, a number at the right, and a levels bar
-    in the ornate frame. icon: a texture, or (visible, texture) pairs. segs as centres.levels_bar's. below: widgets under
-    the bar's row (a button)."""
+def foot_band(w, icon, label, name, sub, segs, tt, right="", y=None):
+    """A plaque's foot: under a gold rule, a figure drawn as the crest's supporters are (_stat_side) but on one line: its
+    picture, its name over what is held, its levels bar in the ornate frame, and a last small place at the right (a
+    button, a number). The Hall closes the Exchange's plaque (hero), Renown the one under it (known).
+    icon: a texture, or (visible, texture) pairs. sub: (visible, key), a third small line, or None. segs as
+    centres.levels_bar's. y: its place in a widget; without it, its place in a layout."""
     import centres as exch
-    rw = w - 100
-    icon = "".join(f"""	icon = {{
-		{f'visible = "[{vis}]"' if vis else ''}
-		size = {{ 72 72 }}
-		position = {{ 16 0 }}
-		parentanchor = vcenter|left
-		texture = "{tex}"
-		tooltip = "{tt}"
-	}}
-""" for vis, tex in ([("", icon)] if isinstance(icon, str) else icon))
+    bw = w // 2 - 50  # the supporters' bars' width, so the plaque's three bars match
+    tw = w - 74 - (bw + 30) - 58
+    place = f"position = {{ 0 {y} }}" if y is not None else "parentanchor = hcenter"
+    pics = "".join("\ticon = {\n" + (f'\t\tvisible = "[{vis}]"\n' if vis else "")
+                   + f'\t\tsize = {{ 52 52 }}\n\t\tposition = {{ 14 2 }}\n\t\tparentanchor = vcenter|left\n\t\ttexture = "{tex}"\n'
+                     f'\t\ttooltip = "{tt}"\n\t}}\n' for vis, tex in ([("", icon)] if isinstance(icon, str) else icon))
+    text = lambda key, font="", vis="": ("\t\t\ttextbox = {\n" + (f'\t\t\t\tvisible = "[{vis}]"\n' if vis else "")
+                                          + f"\t\t\t\tautoresize = yes\n\t\t\t\tmax_width = {tw}\n\t\t\t\telide = right\n\t\t\t\tfontsize_min = 11\n"
+                                            "\t\t\t\talign = left|nobaseline\n" + (f"\t\t\t\tusing = {font}\n" if font else "")
+                                          + f'\t\t\t\ttext = "{key}"\n\t\t\t}}\n')
+    rule = _gold_line("center", w - 60).replace("parentanchor = vcenter", "parentanchor = top|hcenter")
     return f"""widget = {{
-	size = {{ {w} 100 }}
-	parentanchor = hcenter
-	background = {{
-		using = fade_right_simple
-	}}
-{icon}	widget = {{
-		size = {{ {rw} 84 }}
-		parentanchor = vcenter|right
-		position = {{ -6 0 }}
-		widget = {{
-			size = {{ {rw - 24} 36 }}
-			parentanchor = top|hcenter
-			tooltip = "{tt}"
-			flowcontainer = {{
-				parentanchor = vcenter
-				spacing = 10
-				textbox = {{
-					autoresize = yes
-					parentanchor = vcenter
-					align = nobaseline
-					using = fontsize_xl
-					text = "{label}"
-				}}
-				textbox = {{
-					autoresize = yes
-					parentanchor = vcenter
-					align = nobaseline
-					using = fontsize_large
-					text = "{name}"
-				}}
-			}}
-			textbox = {{
-				autoresize = yes
-				parentanchor = right|vcenter
-				align = nobaseline
-				using = fontsize_xxl
-				text = "{num}"
-			}}
-		}}
+	{place}
+	size = {{ {w} {FOOT_H} }}
+{_ind(rule, 1)}{pics}	widget = {{
+		position = {{ 74 2 }}
+		parentanchor = vcenter|left
+		size = {{ {tw} {FOOT_H - 8} }}
+		tooltip = "{tt}"
 		flowcontainer = {{
-			position = {{ 0 -17 }}
-			parentanchor = bottom|hcenter
+			parentanchor = vcenter|left
 			direction = vertical
-{_ind(exch.levels_bar(segs, rw - 20), 3)}		}}
+			ignoreinvisible = yes
+{text(label, "fontsize_large")}{text(name)}{text(sub[1], "fontsize_small", sub[0]) if sub else ""}		}}
+	}}
+	widget = {{
+		position = {{ -54 2 }}
+		parentanchor = vcenter|right
+		size = {{ {bw + 30} {BAR_H} }}
+		flowcontainer = {{
+			position = {{ 0 -5 }}
+			parentanchor = center
+			direction = vertical
+{_ind(exch.levels_bar(segs, bw), 3)}		}}
 		icon = {{
-			size = {{ {rw + 10} 52 }}
-			position = {{ 0 4 }}
-			parentanchor = bottom|hcenter
+			size = {{ 100% 100% }}
 			texture = "gfx/interface/progressbar/cohesion_bar.dds"
 		}}
 	}}
+	widget = {{
+		position = {{ -8 2 }}
+		parentanchor = vcenter|right
+		size = {{ 44 44 }}
+{_ind(right, 2)}	}}
 }}
-{below}"""
+"""
 
 
 def conf_chart(w):
@@ -1063,13 +1124,31 @@ def conf_chart(w):
 """
 
 
+PICK = "spec_board_pick"  # GetVariableSystem: the Board's grid of goods open
+
+
 def board(w):
-    """Exchange tab, the Board: a row per quoted good (the spec_quoted list), its Investor Interest bar as in the goods
-    panel, then an open row for each free slot."""
+    """Trading Floor tab, the Board: every place our floor could hold (owner 2026-12-05: "show all good quoting slots
+    but just show they are locked if they are not unlocked yet and show requirement to unlock the additional level").
+    A row for each quoted good: its share of our trade, its Investor Interest bar as in the goods panel, the Great Issue
+    floated from it (levers.issue_item) and a cross that drops it. An open place opens a grid of the goods we could
+    quote, as the emblems' and the buildings' grids. Then a locked row for each Hall not yet raised: its name, what it
+    calls for, and on the next one the arrow that raises it. Quoting and the Great Issue are done here alone: they left
+    the Speculation tab's Intervention strip, which holds the government's two levers (owner 2026-12-05)."""
     import interest_list
+    import levers
     from market_tab import good_var, v, fx, gt, block, vhead
-    bar, (bw, bh) = interest_list.sized(good_var, seg=30, bar_h=16, name_h=20, crash=30)
+    bar, (bw, bh) = interest_list.sized(good_var, seg=26, bar_h=16, name_h=20, crash=30)
     rh = max(bh, 52) + 12
+    P, run, issue_on = "Country.MakeScope", _quote_run(), _issue_on()
+    sw = 42 if levers.ISSUE_ON else 0  # the Great Issue's button in its frame
+    nw = w - 70 - bw - sw - 44
+    float_ = (f"""	flowcontainer = {{
+		position = {{ -26 0 }}
+		parentanchor = right|vcenter
+		using = set_level_bar_background
+{_ind(levers.issue_item(), 2)}	}}
+""" if levers.ISSUE_ON else "")
     row = f"""widget = {{
 	datacontext = "[Scope.GetGoods]"
 	size = {{ {w} {rh} }}
@@ -1089,30 +1168,55 @@ def board(w):
 		texture = "[Goods.GetTexture]"
 		tooltip = "[Goods.GetName]"
 	}}
-	textbox = {{
+	flowcontainer = {{
 		position = {{ 70 0 }}
-		size = {{ {w - bw - 90} 24 }}
 		parentanchor = vcenter
-		align = left|nobaseline
-		elide = right
-		using = fontsize_large
-		text = "[Goods.GetNameNoIcon]"
+		direction = vertical
+		textbox = {{
+			autoresize = yes
+			max_width = {nw}
+			elide = right
+			fontsize_min = 13
+			align = left|nobaseline
+			using = fontsize_large
+			text = "[Goods.GetNameNoIcon]"
+		}}
+		textbox = {{
+			autoresize = yes
+			max_width = {nw}
+			elide = right
+			fontsize_min = 11
+			align = left|nobaseline
+			using = fontsize_small
+			text = "SPEC_BOARD_STATUS"
+		}}
 	}}
 	widget = {{
 		size = {{ {bw} {bh} }}
-		position = {{ -10 0 }}
+		position = {{ -{sw + 34} 0 }}
 		parentanchor = right|vcenter
 {_ind(bar, 2)}	}}
+{float_}	close_button = {{
+		position = {{ -3 3 }}
+		parentanchor = right
+		size = {{ 20 20 }}
+		enabled = "[And(Country.IsLocalPlayer, Not({issue_on}))]"
+		onclick = "[{run}]"
+		onclick = "[GetVariableSystem.Clear('{PICK}')]"
+		tooltip = "SPEC_BOARD_DROP_TT"
+	}}
 }}
 """
     free = lambda i: gt(f"Subtract_CFixedPoint({v(hall.SLOTS)}, {v('spec_quote_n')})", i - 0.5)
-    from market_tab import FIN_TAB
+    listed = f"GetScriptedGui('spec_sgui_board_pick').Execute(GuiScope.SetRoot({P}).End)"
     empty = "".join(f"""button = {{
 	visible = "[{free(i)}]"
 	size = {{ {w} 52 }}
 	using = default_button
+	enabled = "[Country.IsLocalPlayer]"
 	tooltip = "SPEC_BOARD_OPEN_TT"
-	onclick = "[GetVariableSystem.Set('{FIN_TAB}', 'booms')]"
+	onclick = "[{listed}]"
+	onclick = "[GetVariableSystem.Toggle('{PICK}')]"
 	flowcontainer = {{
 		parentanchor = center
 		spacing = 8
@@ -1131,15 +1235,136 @@ def board(w):
 	}}
 }}
 """ for i in range(1, hall.TOP + hall.MERCHANT))
-    # a Provincial Exchange has no place on its floor: say when one opens rather than show an empty section
-    none = f"Not(Or({gt(v(hall.SLOTS), 0.5)}, {gt(v('spec_quote_n'), 0.5)}))"
-    empty += f"""textbox = {{
-	visible = "[{none}]"
-	size = {{ {w} 40 }}
-	align = center|nobaseline
-	text = "SPEC_BOARD_NONE"
+    # the grid: each good that makes up enough of our trade and is not on the Board (spec_sgui_board_pick lists them as
+    # it opens), five a row; one running hot is dimmed, and its tooltip says why it cannot be quoted yet
+    can = f"And(Country.IsLocalPlayer, LessThan_CFixedPoint({good_var('spec_word')}, {fx(EAGER - 0.5)}))"
+    cell = f"""widget = {{
+	datacontext = "[Scope.GetGoods]"
+	size = {{ 104 92 }}
+	tooltip = "SPEC_BOARD_QUOTE_TT"
+	button = {{
+		size = {{ 100 88 }}
+		parentanchor = center
+		using = default_button
+		using = select_button_sound
+		enabled = "[{can}]"
+		onclick = "[{run}]"
+		onclick = "[GetVariableSystem.Clear('{PICK}')]"
+	}}
+	widget = {{
+		size = {{ 100% 100% }}
+		alpha = "[TransparentIfFalse({can})]"
+		icon = {{
+			size = {{ 48 48 }}
+			position = {{ 0 8 }}
+			parentanchor = top|hcenter
+			texture = "gfx/interface/market_view/trade_good_icon_bg.dds"
+		}}
+		icon = {{
+			size = {{ 40 40 }}
+			position = {{ 0 12 }}
+			parentanchor = top|hcenter
+			texture = "[Goods.GetTexture]"
+		}}
+		textbox = {{
+			position = {{ 0 -7 }}
+			size = {{ 92 28 }}
+			parentanchor = bottom|hcenter
+			multiline = yes
+			fontsize = 13
+			fontsize_min = 11
+			elide = right
+			align = center|nobaseline
+			text = "[Goods.GetNameNoIcon]"
+		}}
+	}}
 }}
 """
+    could = "GetPlayer.MakeScope.GetList('spec_quotable')"
+    grid = f"""flowcontainer = {{
+	visible = "[And(GetVariableSystem.Exists('{PICK}'), {free(1)})]"
+	direction = vertical
+	parentanchor = hcenter
+	margin = {{ 0 8 }}
+	spacing = 6
+	background = {{
+		using = dark_area
+	}}
+	textbox = {{
+		parentanchor = hcenter
+		autoresize = yes
+		align = nobaseline
+		text = "SPEC_BOARD_PICK_HEAD"
+	}}
+	dynamicgridbox = {{
+		parentanchor = hcenter
+		datamodel_wrap = 5
+		flipdirection = yes
+		datamodel = "[{could}]"
+		item = {{
+{_ind(cell, 3)}		}}
+	}}
+	textbox = {{
+		visible = "[IsDataModelEmpty({could})]"
+		size = {{ {w} 30 }}
+		align = center|nobaseline
+		text = "SPEC_BOARD_PICK_NONE"
+	}}
+}}
+"""
+    lv = f"{P}.ScriptValue('spec_hall_lv')"
+    raise_ = lambda call: f"[GetScriptedGui('spec_sgui_hall_raise').{call}(GuiScope.SetRoot({P}).End)]"
+    lock = lambda L: f"""widget = {{
+	visible = "[LessThan_CFixedPoint({lv}, {fx(L - 0.5)})]"
+	size = {{ {w} 60 }}
+	tooltip = "SPEC_HALL_SEG_TT_{L}"
+	background = {{
+		using = entry_bg_simple
+	}}
+	icon = {{
+		size = {{ 30 30 }}
+		position = {{ 21 0 }}
+		parentanchor = vcenter
+		alpha = 0.7
+		texture = "gfx/interface/buttons/button_icons/lock.dds"
+	}}
+	flowcontainer = {{
+		position = {{ 70 0 }}
+		parentanchor = vcenter
+		direction = vertical
+		textbox = {{
+			autoresize = yes
+			align = left|nobaseline
+			using = fontsize_large
+			text = "SPEC_BOARD_LOCK_{L}"
+		}}
+		textbox = {{
+			autoresize = yes
+			max_width = {w - 130}
+			multiline = yes
+			align = left|nobaseline
+			using = fontsize_small
+			text = "SPEC_BOARD_LOCK_SUB_{L}"
+		}}
+	}}
+	### the next Hall's row raises it, with the arrow that raises a speciality (centres.names_ring)
+	button = {{
+		visible = "[And(Country.IsLocalPlayer, GreaterThan_CFixedPoint({lv}, {fx(L - 1.5)}))]"
+		position = {{ -14 0 }}
+		parentanchor = right|vcenter
+		size = {{ 30 30 }}
+		texture = "gfx/interface/icons/generic_icons/upgrade_arrow.dds"
+		alpha = "[TransparentIfFalse({raise_('IsValid')[1:-1]})]"
+		enabled = "{raise_('IsValid')}"
+		onclick = "{raise_('Execute')}"
+		tooltip = "SPEC_HALL_RAISE_TT"
+	}}
+}}
+"""
+    # without the Hall the places come from Standing: a Provincial Exchange is told when its first opens
+    none = f"Not(Or({gt(v(hall.SLOTS), 0.5)}, {gt(v('spec_quote_n'), 0.5)}))"
+    locked = ("".join(lock(L) for L in range(2, hall.TOP + 1)) if hall.ON else
+              f'textbox = {{\n\tvisible = "[{none}]"\n\tsize = {{ {w} 40 }}\n\talign = center|nobaseline\n\ttext = "SPEC_BOARD_NONE"\n}}\n')
     body = f"""flowcontainer = {{
 	direction = vertical
 	spacing = 4
@@ -1151,7 +1376,7 @@ def board(w):
 		item = {{
 {_ind(row, 3)}		}}
 	}}
-{_ind(empty, 1)}}}
+{_ind(empty + grid + locked, 1)}}}
 """
     return block(vhead("SPEC_H_BOARD"), body)
 
@@ -1830,20 +2055,61 @@ def view_popup_type():
 """
 
 
-def overview(w):
-    """Overview tab, as vanilla's power bloc overview (D-009): the banner, Trust, the charter and the specialities,
-    then a row for each other tab with its key figures."""
+def known(w):
+    """Overview, under the Exchange's plaque: what the house is known for, as one plaque (owner 2026-12-05: "the exchange
+    charter specialties and renown components can all be combined into their own section"): its charter, the
+    specialities under the Standings that open them, and at its foot Renown, which buys both. Vanilla's power bloc
+    overview keeps its identity, its principles and the mandates that buy them together (power_bloc_panel.gui:1470).
+    Each part under its name between two gold rules, as the seat in the plaque above."""
     import centres as exch
     import renown
+    cap = lambda key: f"""flowcontainer = {{
+	parentanchor = hcenter
+	spacing = 10
+{_ind(_gold_line("left", 110), 1)}	textbox = {{
+		parentanchor = vcenter
+		autoresize = yes
+		align = nobaseline
+		default_format = "#header"
+		using = fontsize_large
+		text = "{key}"
+		tooltip = "{key}_TT"
+	}}
+{_ind(_gold_line("right", 110), 1)}}}
+"""
+    parts = (cap("SPEC_H_CHARTER") + exch.charter_card() + cap("SPEC_H_KNOWN") + exch.names_ring(124)
+             + (foot_band(w, *renown.band()) if renown.ON else ""))
+    return f"""flowcontainer = {{
+	parentanchor = hcenter
+	direction = vertical
+	margin_top = 8
+	margin_bottom = 12
+	flowcontainer = {{
+		direction = vertical
+		minimumsize = {{ {w} 0 }}
+		margin_top = 12
+		margin_bottom = {4 if renown.ON else 12}
+		spacing = 8
+		background = {{
+			using = default_header_bg
+		}}
+		background = {{
+			using = simple_frame
+		}}
+{_ind(parts, 2)}	}}
+}}
+"""
+
+
+def overview(w):
+    """Overview tab, as vanilla's power bloc overview (D-009): the Exchange's plaque with the Hall at its foot (hero),
+    the plaque of what it is known for (known), the Confidence chart, then a row for each other tab with its figures."""
+    import centres as exch
     from market_tab import block, header, vhead
     out = hero(w)
     if exch.NAMES_ON:
-        out += (block(vhead("SPEC_H_CHARTER"), exch.charter_card())
-                + block(vhead("SPEC_H_KNOWN"), exch.names_ring())
-                + (stat_strip(w, *renown.strip()) if renown.ON else ""))
-    if hall.ON:
-        out += stat_strip(w, *hall.strip())
-    elif exch.EARN:
+        out += known(w)
+    if exch.EARN and not hall.ON:
         out += block(header("SPEC_H_KNOWN", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
     # the seat is set in the "Our Exchange" popup's Seat tab (owner, 2026-12-02); the banner names it
     import founding
@@ -2086,4 +2352,7 @@ if __name__ == "__main__":
     assert len(set(KEYS)) == len(KEYS) and len({h[1] for h in HOUSES}) == len(HOUSES)
     assert all(len(h[4]) == 2 for h in HOUSES)
     assert "state_region = s:STATE_HOME_COUNTIES" in month("\t") and "multiply = 1.15" in tail("shore")
+    for s in (board(540), overview(540), hero(540, edit=False), foot_band(540, "x", "A", "B", ("v", "C"), [("p", "a", "t")], "T")):
+        assert s.count("{") == s.count("}") and s.count('"') % 2 == 0, s[:200]
+    assert overview(540).count("cohesion_bar.dds") == 4 and "spec_sgui_hall_raise" not in hero(540, edit=False)
     print(len(HOUSES), "houses ok")

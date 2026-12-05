@@ -70,11 +70,8 @@ def var(g):
 
 
 def intervention_on(rd):
-    """Every active control in the Intervention column, including a Great Issue."""
-    active = [eq(rd(f"spec_ui_{kind}"), 2) for kind in ("r", "e")]
-    if levers.ISSUE_ON:
-        active.append(gt(rd("spec_issue")))
-    return any_of(active)
+    """Either control in the Intervention column in effect. A Great Issue is the Board's (exchanges.board)."""
+    return any_of([eq(rd(f"spec_ui_{kind}"), 2) for kind in ("r", "e")])
 
 
 def matches_filters(rd):
@@ -635,6 +632,8 @@ def row(g=None):
 	texture = "[Goods.GetTexture]"
 }}
 """
+    # on the disc's corner, what our Board has done with the good: quoted, or a Great Issue running
+    goods += __import__("exchanges").board_marks(rd, (30, 26))
     # an interest group's button closes Finance before its panel opens, as the row does for the goods panel
     fav, dis = ig_stances.slot(rd, g, f"\t\tonclick = \"[GetVariableSystem.Clear('{FIN}')]\"\n")
     lever = interest_board.small_strip().replace("parentanchor = hcenter", "parentanchor = center", 1)
@@ -1072,8 +1071,7 @@ def loc(k):
         'first, then the most traded\\n\\nThe marker shows the level, from @spec_interest_fleeing! '
         '#v Fleeing#! to @spec_interest_feverish! #v Feverish#!\\nThe arrow shows this month\'s change$SPEC_IL_SORT_OFF$"\n'
         ' SPEC_IL_SORT_OFF: "\\n\\n#instruction Click again to return to the goods order#!"\n'
-        f' SPEC_IL_SORT_LEVER_TT: "$SPEC_IL_SORT_LEVER_BASE_TT${"$SPEC_IL_ISSUE_FILTER$" if levers.ISSUE_ON else ""}"\n'
-        ' SPEC_IL_ISSUE_FILTER: "\\n\\nRunning Great Issues are also shown."\n'
+        ' SPEC_IL_SORT_LEVER_TT: "$SPEC_IL_SORT_LEVER_BASE_TT$"\n'
         ' SPEC_IL_COL_FAV_TT: "$SPEC_IL_COL_IGS_TT$\\n\\n#instruction Click to show only goods a group supports, click again to show all#!"\n'
         ' SPEC_IL_COL_DIS_TT: "$SPEC_IL_COL_IGS_TT$\\n\\n#instruction Click to show only goods a group opposes, click again to show all#!"\n'
         ' SPEC_IL_SORT_LEVER_BASE_TT: "#header Show Interventions#!\\n$TOOLTIP_DELIMITER$\\nShows only goods with an '
@@ -1115,7 +1113,7 @@ if __name__ == "__main__":
     # one pos read and two move tests per tier, in the one overlay set every state shares
     assert r.count("'spec_ui_pos_grain'") == 6 and r.count("'spec_ui_move_grain'") == 12
     # the row's visible and tier filter, the overlays, the normal and turning icons, the names, the danger zone
-    assert r.count("'spec_word_grain'") == 1 + 1 + 6 + 12 + 6 + 1 + 2 * bool(levers.ISSUE_ON)  # and the issue button's gate and alpha
+    assert r.count("'spec_word_grain'") == 1 + 1 + 6 + 12 + 6 + 1
     assert r.count("'spec_ui_state_grain'") == 12  # the names layer (2) and the danger zone, and before: normal, turning, crash and glut, its glut dimming, month (icon, name), glut (icon, name), flash
     assert r.count("name = _show") == 2 and "trigger_when" not in r and f'texture = "{CRASH_ICON}"' in r
     n = bindings(r)

@@ -57,8 +57,8 @@ ISSUE_TRUST = tuning.get("EXCH_ISSUE_TRUST", 2)     # times the boom end's trust
 # months on plain counters, not `days =` timers: after a save reload the engine sometimes kept spec_issue and
 # spec_issue_cool past their timers while spec_issue_<g>, set with them, lapsed (runs/release_gate/pool_perf_106b7_r1)
 ISSUE_MONTHS, COOL_MONTHS = tuning.get("LEVERS_ISSUE_MONTHS", 24), tuning.get("LEVERS_COOL_MONTHS", 12)
-# the Great Issue's paragraph in the Intervention concept (loc)
-ISSUE_CONCEPT = (f"\\n\\n#b Float a Great Issue#! sells shares in a hot $concept_good$ on our [concept_spec_exchange] for #v {ISSUE_MONTHS // 12}#! years. "
+# the Great Issue's paragraph in the Board's tooltip (exchanges._quote_loc); until 2026-12-05 the Intervention concept's
+ISSUE_CONCEPT = (f"\\n\\nA quoted $concept_good$ that runs #v Eager#! or hotter can carry a #b Great Issue#!, shares sold on our floor for #v {ISSUE_MONTHS // 12}#! years. "
                  f"Our [concept_spec_exchange] score rises by up to #P {ISSUE_SCORE - 1:.0%}#! for a $concept_good$ that makes up much of our trade, "
                  f"and the trust won or lost when its boom ends counts #v x{ISSUE_TRUST:g}#!. Only one runs at a time, at least #v {COOL_MONTHS // 12}#! year apart.") if ISSUE_ON else ""
 # as vanilla's tariff levels (NDefines TARIFF_LEVEL_COOLDOWN_MONTHS, TARIFF_LEVEL_COOLDOWN_GRACE_PERIOD_DAYS): once the
@@ -396,10 +396,13 @@ spec_lever_producers = {{
 }}
 """
     if ISSUE_ON:
+        # only in a good our Board quotes (exchanges.board; owner 2026-12-05 "move and rules")
+        quoted = ("\tcustom_tooltip = {\n\t\ttext = spec_issue_quoted_tt\n\t\thas_variable = spec_quote_$G$\n\t}\n"
+                  if __import__("exchanges").QUOTE_ON else "")
         triggers += f"""
 # Float a Great Issue on good G
 spec_issue_free = {{
-	custom_tooltip = {{
+{quoted}	custom_tooltip = {{
 		text = spec_issue_stand_tt
 		AND = {{
 			has_variable = spec_exch_stand
@@ -517,12 +520,14 @@ def TR(name, t=""):
 
 
 def issue_ai(goods):
-    """For ai_block: a National Exchange or higher, confident, floats an issue on its biggest good at Eager or hotter.
+    """For ai_block: a National Exchange or higher, confident, floats an issue on the biggest good its Board quotes
+    that runs Eager or hotter (the player's rule, spec_issue_free).
     ponytail: deterministic, no roll; the cooldown paces it."""
     if not ISSUE_ON:
         return ""
     t = "\t\t\t\t"
-    hot = lambda g: (f"var:spec_word_{g} >= {ISSUE_WORD} NOT = {{ has_variable = spec_restrain_{g} }} "
+    quoted = lambda g: f"has_variable = spec_quote_{g} " if __import__("exchanges").QUOTE_ON else ""
+    hot = lambda g: (f"{quoted(g)}var:spec_word_{g} >= {ISSUE_WORD} NOT = {{ has_variable = spec_restrain_{g} }} "
                      f"NOT = {{ has_variable = spec_encourage_{g} }}")
     best = "".join(f"{t}\tif = {{\n{t}\t\tlimit = {{ {hot(g)} spec_weight_{g} > var:spec_ai_risk }}\n"
                    f"{t}\t\tset_variable = {{ name = spec_ai_risk value = spec_weight_{g} }}\n{t}\t}}\n" for g in goods)
@@ -638,20 +643,29 @@ def strip():
                    _sg("restrain", "Execute"), on("restrain"), "decrease_button_sound")
              + _item("SPEC_LEVER_ENCOURAGE_TT", icons.path("lever_encourage"), enabled("encourage"),
                      _sg("encourage", "Execute"), on("encourage"), "increase_button_sound"))
-    if ISSUE_ON:  # the gate from variables, not IsValid (as above); the scripted GUI checks again on click
-        at_least = lambda var, n: f"GreaterThanOrEqualTo_CFixedPoint({P}.Var({var}).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint){n}')"
-        unset = lambda name: f"Not({P}.Var('{name}').IsSet)"
-        stand, word = at_least("'spec_exch_stand'", 1), at_least("Concatenate('spec_word_', Goods.GetKey)", ISSUE_WORD)
-        no_lever = f"And(Not({on('restrain')}), Not({on('encourage')}))"
-        can = (f"And(Country.IsLocalPlayer, And({unset('spec_issue')}, And({unset('spec_issue_cool')}, "
-               f"And({stand}, And({word}, {no_lever})))))")
-        # an issue can't be lifted, so its selected icon is a passive marker
-        items += _item("SPEC_LEVER_ISSUE_TT", icons.path("lever_issue"), can,
-                       _sg("issue", "Execute"), active("issue"), "increase_button_sound", lift=False)
-    if __import__("exchanges").QUOTE_ON:
-        items += __import__("exchanges").quote_item()
     return "flowcontainer = {\n\tusing = set_level_bar_background\n\tignoreinvisible = yes\n" + "\n".join(
         "\t" + line if line.strip() else line for line in items.splitlines()) + "\n}\n"
+
+
+# a set_level_bar_item at the Speculation list's size (interest_board.small_strip, exchanges.board)
+SMALL = ('\tblockoverride "size" { size = { 32 28 } }\n\tblockoverride "button_size" { size = { 32 28 } }\n'
+         '\tblockoverride "texture_size" { size = { 22 22 } }\n\tblockoverride "selected_frame_size" { size = { 34 31 } }\n')
+
+
+def issue_item():
+    """Float a Great Issue, for the Board's row of a quoted good (exchanges.board; datacontext Goods). It is our
+    Exchange's act, so it left the Intervention strip for the Board (owner 2026-12-05). Its gate is read from
+    variables, not IsValid, as strip()'s; the scripted GUI checks again on click. An issue can't be lifted, so its
+    selected icon is a passive marker."""
+    at_least = lambda var, n: f"GreaterThanOrEqualTo_CFixedPoint({P}.Var({var}).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint){n}')"
+    unset = lambda name: f"Not({P}.Var('{name}').IsSet)"
+    on = lambda kind: f"EqualTo_CFixedPoint({ui_state(kind)}, '(CFixedPoint)2')"
+    stand, word = at_least("'spec_exch_stand'", 1), at_least("Concatenate('spec_word_', Goods.GetKey)", ISSUE_WORD)
+    no_lever = f"And(Not({on('restrain')}), Not({on('encourage')}))"
+    can = (f"And(Country.IsLocalPlayer, And({unset('spec_issue')}, And({unset('spec_issue_cool')}, "
+           f"And({stand}, And({word}, {no_lever})))))")
+    return _item("SPEC_LEVER_ISSUE_TT", icons.path("lever_issue"), can, _sg("issue", "Execute"), active("issue"),
+                 "increase_button_sound", lift=False).replace("set_level_bar_item = {\n", "set_level_bar_item = {\n" + SMALL)
 
 
 def loc():
@@ -695,7 +709,7 @@ def loc():
  SPEC_LEVERS_ONE: "1 Intervention #N -{cost}#! @aut!"
  SPEC_LEVERS_MANY: "{used} Interventions #N -{cost}#! @aut!"
  concept_spec_intervention: "Intervention"
- concept_spec_intervention_desc: "The government stepping into the market for one [concept_good]. A good can have only one at a time, and once one is switched on or off it cannot change again for #v {WAIT_MONTHS}#! months.\\n\\n#b Restrain Speculation#! pushes [concept_spec_investor_interest] down, never below #v Calm#!, so its boom winds down as a [concept_spec_correction] instead of crashing. Its makers lose #N {LEVER_THROUGHPUT:.0%}#! [concept_throughput] and pay a levy of #v {LEVY_SHARE:.0%}#! of their output a week.\\n\\n#b Encourage Investment#! pushes $concept_spec_investor_interest$ up until it reaches #v Eager#!, then ends by itself. Its makers gain #P {LEVER_THROUGHPUT:.0%}#! $concept_throughput$ and are paid a subsidy of #v {SUBSIDY_SHARE:.0%}#! of their output a week.\\n\\nBoth build up over a few months and tie up [concept_authority] while in effect, up to #v {LEVER_TAX_SHARE * DEFAULT_TAX_COST:g}#! per good. Widely traded $concept_goods$ cost more to manage. The higher our [concept_spec_market_confidence], the further the market follows Encourage and the less it listens to Restrain. At #v {PUSH_CONF}#! confidence, Restrain multiplies $concept_spec_investor_interest$ by #N {PUSH['restrain']:.2f}#! and Encourage by #P {PUSH['encourage']:g}#!.{ISSUE_CONCEPT}"
+ concept_spec_intervention_desc: "The government stepping into the market for one [concept_good]. A good can have only one at a time, and once one is switched on or off it cannot change again for #v {WAIT_MONTHS}#! months.\\n\\n#b Restrain Speculation#! pushes [concept_spec_investor_interest] down, never below #v Calm#!, so its boom winds down as a [concept_spec_correction] instead of crashing. Its makers lose #N {LEVER_THROUGHPUT:.0%}#! [concept_throughput] and pay a levy of #v {LEVY_SHARE:.0%}#! of their output a week.\\n\\n#b Encourage Investment#! pushes $concept_spec_investor_interest$ up until it reaches #v Eager#!, then ends by itself. Its makers gain #P {LEVER_THROUGHPUT:.0%}#! $concept_throughput$ and are paid a subsidy of #v {SUBSIDY_SHARE:.0%}#! of their output a week.\\n\\nBoth build up over a few months and tie up [concept_authority] while in effect, up to #v {LEVER_TAX_SHARE * DEFAULT_TAX_COST:g}#! per good. Widely traded $concept_goods$ cost more to manage. The higher our [concept_spec_market_confidence], the further the market follows Encourage and the less it listens to Restrain. At #v {PUSH_CONF}#! confidence, Restrain multiplies $concept_spec_investor_interest$ by #N {PUSH['restrain']:.2f}#! and Encourage by #P {PUSH['encourage']:g}#!."
 {issue_loc(head)} SPEC_LEVERS_TT: "#header Market Interventions#!\\n$TOOLTIP_DELIMITER$\\nWe restrain speculation in #v [{P}.ScriptValue('spec_n_restrain')|0]#! goods and encourage investment in #v [{P}.ScriptValue('spec_n_encourage')|0]#!.\\n\\nThey tie up #N {cost}#! [concept_authority]. Levies bring in #P @money![{P}.ScriptValue('spec_lever_levy')|D]#! a week as [concept_budget_additional_income], and subsidies cost #N @money![{P}.ScriptValue('spec_lever_spend')|D]#! a week as [concept_budget_additional_expenses]."
 """
 
@@ -709,6 +723,7 @@ def issue_loc(head):
     on = f"[SelectLocalization({active('issue')}, 'SPEC_ISSUE_ON', 'SPEC_LEVER_NONE')]"
     return f""" SPEC_LEVER_ISSUE_TT: "{head.format('Float a Great Issue in [Goods.GetName]')}For #v {years}#! years, our {SCORE} rises by #P [Multiply_CFixedPoint({P}.ScriptValue(Concatenate('spec_weight_', Goods.GetKey)), '(CFixedPoint){ISSUE_SCORE - 1:g}')|%0]#!, up to #P {ISSUE_SCORE - 1:.0%}#! for a [concept_good] that makes up much of our market's trade\\nWhen its boom ends, bank loans in it hurt #N x{ISSUE_EXPO:g}#! as much, and the trust won or lost is #v x{ISSUE_TRUST:g}#! as big\\nIf it ends in a [concept_spec_bust] or [concept_spec_collapse], the groups favoring it lose twice the usual [concept_approval]{ig_stances.lever_lines('issue')}\\n$TOOLTIP_DELIMITER$\\nOnly one at a time, at least #v {COOL_MONTHS // 12}#! year apart{on}\\n\\n[{_sg('issue', 'IsValidTooltip')}]"
  SPEC_ISSUE_ON: "\\n\\nThe issue ends in #v [{P}.Var('spec_issue').GetValue|0]#! months, and the next can float in #v [{P}.Var('spec_issue_cool').GetValueWithDefault('(CFixedPoint)0')|0]#!."
+ spec_issue_quoted_tt: "It is quoted on our Board"
  spec_issue_stand_tt: "Our [concept_spec_exchange] stands #v National#! or higher"
  spec_issue_hot_tt: "[concept_spec_investor_interest] is #v Eager#! or higher"
  spec_issue_one_tt: "No other issue is running"
@@ -762,12 +777,14 @@ if __name__ == "__main__":
     assert "spec_lever_free = { KIND = restrain OTHER = encourage G = $G$ }" in e and "set_variable = { name = spec_ui_co_$G$ value = -10 }" in e
     s, gui = out["common/scripted_guis/spec_lever_sguis.txt"], strip()
     assert s.count("limit = { spec_can_lever = { KIND = ") == 2, "the toggle must check again: the GUI's state can lag"
-    assert "IsValid(" not in gui and "spec_ui_r_" in gui and "spec_ui_e_" in gui and gui.count(".Execute(") == 4 + bool(ISSUE_ON)  # each button and its selected icon; the issue's is a passive marker
+    assert "IsValid(" not in gui and "spec_ui_r_" in gui and "spec_ui_e_" in gui and gui.count(".Execute(") == 4  # each button and its selected icon
     assert "local_var:spec_lever_n > 0" in e and e.count("value = spec_lever_levy }") == 1 and "limit = { spec_lever_levy > 0 }" not in e
     if ISSUE_ON:  # an issue and a lever never share a good, for the player and the AI; the cooldown starts on floating
         t = out["common/scripted_triggers/spec_lever_triggers.txt"]
         assert "text = spec_lever_no_issue_tt" in t.split("spec_lever_free = {")[1].split("spec_lever_fits_restrain")[0]
         assert "NOT = { has_variable = spec_restrain_$G$ }" in t.split("spec_issue_free = {")[1]
+        assert "has_variable = spec_quote_$G$" in t.split("spec_issue_free = {")[1] and "has_variable = spec_quote_steel" in issue_ai(["steel"])
+        assert issue_item().count(".Execute(") == 1 and "spec_issue" not in gui  # the Board's, a passive marker once floated
         assert f"name = spec_issue_cool value = {ISSUE_MONTHS + COOL_MONTHS}" in e.split("spec_issue_float = {")[1]
         clock = e.split("spec_issue_clock = {")[1]
         assert "days =" not in e.split("spec_issue_float = {")[1].split("spec_issue_clock")[0] and "remove_variable = spec_issue_wine" in clock

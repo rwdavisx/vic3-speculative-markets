@@ -1690,11 +1690,11 @@ GEN = "gfx/interface/buttons/button_icons/"
 
 def charter_card():
     """Exchange tab: the charter held, as vanilla's Central Identity Pillar (power_bloc_panel.gui:1470): the charter's
-    picture in the decorated round frame, its name and what it means beside. The three charter cards stay below it,
-    shown while none is held or the player opens them."""
+    picture in the decorated round frame, its name and what it means beside. Drawn on the plaque exchanges.known
+    lays out, with no background of its own (owner 2026-12-05: one section with the specialities and Renown)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
-    tw = W - 150
+    tw = W - 165
     face = lambda vis, name, desc, btn="SPEC_CHARTER_PICK": f"""	flowcontainer = {{
 		visible = "[{vis}]"
 		position = {{ 135 0 }}
@@ -1740,11 +1740,10 @@ def charter_card():
 """ for n, tex in CARDS)
     return f"""container = {{
 	parentanchor = hcenter
-	minimumsize = {{ {W} 130 }}
-	using = entry_bg_fancy
+	minimumsize = {{ {W - 16} 126 }}
 	icon = {{
 		size = {{ 120 120 }}
-		position = {{ 10 5 }}
+		position = {{ 6 3 }}
 		texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 {pics}		icon = {{
 			visible = "[{none}]"
@@ -1758,11 +1757,11 @@ def charter_card():
 """
 
 
-def names_ring():
+def names_ring(cw=128):
     """Overview, Specialities: the four slots in a row in the order they are held, each under the Standing that opens
     it, as vanilla's principles (power_bloc_panel.gui:1520) with the icon over the name. The slot states are
-    names_block's: held (order arrows, drop), open next (pick), open later, locked."""
-    cw, ch = 128, 112
+    names_block's: held (order arrows, drop), open next (pick), open later, locked. cw: a slot's width."""
+    ch = 112
     n_held = v("spec_pursue_n")
     slots = f"{P}.ScriptValue('spec_pursue_slots')"
     plain = "gfx/interface/backgrounds/round_button_bg.dds"

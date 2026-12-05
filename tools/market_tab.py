@@ -1649,7 +1649,6 @@ def band_loc(k):
            f"Its makers lose #N {levers.LEVER_THROUGHPUT:.0%}#! [concept_throughput] and pay a levy of #v {levers.LEVY_SHARE:.0%}#! of their output.\\n"
            "#v Encourage Investment#! pushes it up until it reaches #v Eager#!. "
            f"Its makers gain #P {levers.LEVER_THROUGHPUT:.0%}#! $concept_throughput$ and are paid a subsidy of #v {levers.SUBSIDY_SHARE:.0%}#! of their output.\\n"
-           + ("#v Float a Great Issue#! raises our [concept_spec_exchange] score, and the stakes when its boom ends.\\n" if levers.ISSUE_ON else "")
            + "A confident market follows Encourage further and listens to Restrain less.\\n"
            "$TOOLTIP_DELIMITER$\\n#weak Restraining or encouraging ties up [concept_authority] while in effect, more for staples and widely traded goods.#!\"\n")
     word_of = {n: w for w, n in WORDS.items()}

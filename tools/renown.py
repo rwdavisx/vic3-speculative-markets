@@ -91,27 +91,16 @@ def spend(n, t="\t\t"):
     return f"{t}spec_renown_spend = {{ N = {n} }}\n" if ON else ""
 
 
-def strip():
-    """exchanges.stat_strip's arguments: a place on the bar for each point the bank holds, the next filling."""
+def band():
+    """exchanges.foot_band's arguments, for the foot of the plaque of what our Exchange is known for (exchanges.known):
+    a place on the bar for each point the bank holds, the next filling, and the points in hand at its right."""
     bar = f"{P}.ScriptValue('spec_renown_bar')"
     segs = [(f"Subtract_CFixedPoint({bar}, '(CFixedPoint){i:g}')",
              f"And(GreaterThanOrEqualTo_CFixedPoint({bar}, '(CFixedPoint){i:g}'), LessThan_CFixedPoint({bar}, '(CFixedPoint){i + 1:g}'))",
              "SPEC_H_RENOWN_TT") for i in range(int(BANK))]
-    return ("gfx/interface/icons/generic_icons/prestige.dds", "SPEC_H_RENOWN", "SPEC_RENOWN_NEXT", "SPEC_RENOWN_NUM", segs, "SPEC_H_RENOWN_TT")
-
-
-def row(w):
-    """Overview: one centred line, the bank and the ring."""
-    return f"""textbox = {{
-	parentanchor = hcenter
-	max_width = {w - 30}
-	autoresize = yes
-	multiline = yes
-	align = center|nobaseline
-	text = "SPEC_RENOWN_LINE"
-	tooltip = "SPEC_H_RENOWN_TT"
-}}
-"""
+    num = ('textbox = {\n\tparentanchor = center\n\tautoresize = yes\n\talign = nobaseline\n\tusing = fontsize_xl\n'
+           '\ttext = "SPEC_RENOWN_NUM"\n\ttooltip = "SPEC_H_RENOWN_TT"\n}\n')
+    return ("gfx/interface/icons/generic_icons/prestige.dds", "SPEC_H_RENOWN", "SPEC_RENOWN_NEXT", None, segs, "SPEC_H_RENOWN_TT", num)
 
 
 def loc():
@@ -126,7 +115,6 @@ def loc():
             f'speciality, to raise one a level or to trade under a new charter. No Exchange can keep more than #v {BANK:g}#! in hand."\n'
             f' SPEC_RENOWN_NUM: "#v {bank}#!/{BANK:g}"\n'
             f' SPEC_RENOWN_NEXT: "#grey {ring}% to the next#!"\n'
-            f' SPEC_RENOWN_LINE: "We hold #v {bank}#! Renown of #v {BANK:g}#!, and the next is #v {ring}%#! won."\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'
             f"The name our [concept_spec_exchange] has made for itself abroad. A speciality taken up or raised a level costs us #v {COST_SPECIALITY}#! Renown, and a new charter "
             f"#v {COST_CHARTER}#!. We can keep #v {BANK:g}#! in hand, and win no more until some is spent.\\n\\n"

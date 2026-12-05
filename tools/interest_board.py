@@ -141,9 +141,7 @@ def state_vars(goods):
 
 def small_strip():
     """levers.strip() at tile size."""
-    sizes = ('\tblockoverride "size" { size = { 32 28 } }\n\tblockoverride "button_size" { size = { 32 28 } }\n'
-             '\tblockoverride "texture_size" { size = { 22 22 } }\n\tblockoverride "selected_frame_size" { size = { 34 31 } }\n')
-    return (levers.strip().replace("set_level_bar_item = {\n", "set_level_bar_item = {\n" + sizes)
+    return (levers.strip().replace("set_level_bar_item = {\n", "set_level_bar_item = {\n" + levers.SMALL)
             .replace("flowcontainer = {\n", "flowcontainer = {\n\tparentanchor = hcenter\n", 1))
 
 
