@@ -782,8 +782,8 @@ def hero(w, edit=True, stats=True):
     """Exchange tab, top: the banner, as vanilla's power bloc overview (power_bloc_panel.gui:966): the trading floor
     painting edge to edge under its fade and frame, our emblem standing where the bloc's rulers stand, the world rank
     badge in the corner, the pencil to the designer, the name plate under it (lore in the name's tooltip), the seat line
-    naming our Hall, and the five Halls at its foot (hall.ladder). edit=False: no pencil and no arrow that raises the
-    Hall (the designer's own preview, another's Exchange). stats=False: without the score, Trust and the ladder."""
+    naming our Hall, which stands under the crest (hall.pedestal). edit=False: no pencil and no arrow that raises the
+    Hall (the designer's own preview, another's Exchange). stats=False: without the score, Trust and the Hall."""
     import icons
     # the painting cropped to the banner (icons.py <name>_banner): the charter's building from its square, else (no
     # charter, or its painting not made) the trading floor
@@ -841,12 +841,13 @@ def hero(w, edit=True, stats=True):
     # the painting at its own shape (icons.BANNER), whole (owner 2026-12-03: "so you can see the whole picture")
     pic_h = round(w * icons.BANNER[1] / icons.BANNER[0])
     top = pic_h - RING_UP  # the ring's top
-    name_y = pic_h + (SIDE_H + BAR_H + 4 if stats else RING - RING_UP + 2)
+    # under the bars, or under the Hall where it stands lower (its picture's foot is clear)
+    name_y = pic_h + (max(SIDE_H + BAR_H, RING - RING_UP - 6 + hall.PED_H * 7 // 8 * bool(hall.ON)) + 4 if stats else RING - RING_UP + 2)
     line = _gold_line
-    # the Hall closes the plaque (owner 2026-12-05: "the hall should be integrated into the top panel")
-    foot = stats and hall.ON
+    # the Hall stands under the crest (owner 2026-12-05: "the hall should be integrated into the top panel")
+    ped = _ind(hall.pedestal(top + RING - 6, edit), 1) if stats and hall.ON else ""
     return f"""widget = {{
-	size = {{ {w} {name_y + NAME_H + (hall.CELL_H - 6 if foot else 0)} }}
+	size = {{ {w} {name_y + NAME_H} }}
 	parentanchor = hcenter
 	### one plaque, laid out as a coat of arms (owner 2026-12-05: "combine the icon, name, location, background, and
 	### anything else into more of one component"): the plate runs behind the painting, whose foot fades into it, so
@@ -884,7 +885,7 @@ def hero(w, edit=True, stats=True):
 			texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 		}}
 {_ind(emblem("GetPlayer", round(RING * 0.64), 0, "SPEC_HERO_EMBLEM_TT", "center"), 2)}	}}
-	### the name in the header font (lore in its tooltip), and under it the seat with its map finder between two
+{ped}	### the name in the header font (lore in its tooltip), and under it the seat with its map finder between two
 	### gold lines (owner 2026-12-03: "put the location under the name")
 	flowcontainer = {{
 		position = {{ 0 {name_y} }}
@@ -917,7 +918,7 @@ def hero(w, edit=True, stats=True):
 				text = "SPEC_HERO_SEAT"
 {'				tooltip = "SPEC_H_HALL_TT"' + chr(10) if edit and hall.ON else ""}			}}
 {_ind(zoom, 3)}{_ind(line("right"), 3)}		}}
-{_ind(hall.ladder(edit), 2) if foot else ""}	}}
+	}}
 	widget = {{
 		size = {{ 100% 100% }}
 		alwaystransparent = yes
@@ -939,7 +940,7 @@ def _stat_side(right, w, y, medal, label, level, num, move, bar, tt):
     the month's change and the level held, and under them its levels bar in vanilla's ornate cohesion frame
     (power_bloc_panel.gui:1440). right: mirrored, for the plaque's right half. bar: a width -> the bar."""
     sw = (w - RING) // 2 - 14  # the room beside the ring
-    bw = w // 2 - 50
+    bw = w // 2 - 50 - (hall.PED_W - 28) // 2 * bool(hall.ON)  # the Hall's room between the bars
     a = "right" if right else "left"
     sign = -1 if right else 1
     figures = [f"""textbox = {{
@@ -2005,42 +2006,36 @@ def known(w):
     section", then the charter "seems to take up too much space" and Renown "feels a bit disconnected")."""
     import centres as exch
     import renown
-    cap = lambda key: f"""flowcontainer = {{
+    rule = f"""icon = {{
 	parentanchor = hcenter
-	spacing = 10
-{_ind(_gold_line("left", 110), 1)}	textbox = {{
-		parentanchor = vcenter
-		autoresize = yes
-		align = nobaseline
-		default_format = "#header"
-		using = fontsize_large
-		text = "{key}"
-		tooltip = "{key}_TT"
+	size = {{ {w - 80} 3 }}
+	texture = "gfx/interface/backgrounds/divider_gold.dds"
+	modify_texture = {{
+		texture = "gfx/interface/masks/fade_horizontal_center.dds"
+		spriteType = Corneredstretched
+		spriteborder = {{ 0 0 }}
+		blend_mode = alphamultiply
 	}}
-{_ind(_gold_line("right", 110), 1)}}}
-"""
-    ring, hand = (renown.ring(), renown.hand()) if renown.ON else ("", "")
-    parts = exch.charter_card() + cap("SPEC_H_KNOWN") + exch.names_ring(ring, hand)
-    return f"""flowcontainer = {{
-	parentanchor = hcenter
-	direction = vertical
-	margin_top = 8
-	margin_bottom = 12
-	flowcontainer = {{
-		direction = vertical
-		minimumsize = {{ {w} 0 }}
-		margin_top = 6
-		margin_bottom = 12
-		spacing = 6
-		background = {{
-			using = default_header_bg
-		}}
-		background = {{
-			using = simple_frame
-		}}
-{_ind(parts, 2)}	}}
 }}
 """
+    ring, hand = (renown.ring(), renown.hand()) if renown.ON else ("", "")
+    parts = exch.charter_card() + rule + exch.names_ring(ring, hand)
+    from market_tab import block, vhead
+    return block(vhead("SPEC_H_KNOWN"), f"""flowcontainer = {{
+	parentanchor = hcenter
+	direction = vertical
+	minimumsize = {{ {w} 0 }}
+	margin_top = 6
+	margin_bottom = 12
+	spacing = 8
+	background = {{
+		using = default_header_bg
+	}}
+	background = {{
+		using = simple_frame
+	}}
+{_ind(parts, 1)}}}
+""")
 
 
 def overview(w):
@@ -2048,7 +2043,7 @@ def overview(w):
     the plaque of what it is known for (known), the Confidence chart, then a row for each other tab with its figures."""
     import centres as exch
     from market_tab import block, header, vhead
-    out = hero(w)
+    out = block(vhead("SPEC_H_OUR_EXCH"), hero(w))
     if exch.NAMES_ON:
         out += known(w)
     if exch.EARN and not hall.ON:
@@ -2131,7 +2126,9 @@ def glance_loc():
     stance = (f"SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(-1)}), 'SPEC_OV_TIGHT', "
               f"SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(1)}), 'SPEC_OV_LOOSE', 'SPEC_OV_NORMAL'))")
     rank = f"{P}.Var('spec_centre_rank').IsSet"
-    return (' SPEC_H_CONF_CHART: "[concept_spec_market_confidence]"\n'
+    return (' SPEC_H_OUR_EXCH: "Our [concept_spec_exchange]"\n'
+            ' SPEC_H_OUR_EXCH_TT: "Our [concept_spec_exchange], its $SPEC_EXCH_SCORE_LBL$, its [concept_spec_trust] and the Hall it trades under"\n'
+            ' SPEC_H_CONF_CHART: "[concept_spec_market_confidence]"\n'
             ' SPEC_H_CONF_CHART_TT: "Our [concept_spec_market_confidence] over the last three years, each column a month"\n'
             ' SPEC_H_GLANCE: "Our Markets"\n'
             ' SPEC_H_GLANCE_TT: "The other tabs of this window, and where each stands now. Click a row to open its tab."\n'
@@ -2153,7 +2150,7 @@ def found_loc():
     E_ = "[concept_spec_exchange]"
     return out + (' SPEC_DESIGN_TITLE: "Our Exchange"\n'
                   ' SPEC_FOUND_NAME_NOW: "$SPEC_EXCH_NAME_ME$"\n'
-                  # the seat line names the Hall the Exchange trades in (hall.ladder shows them all under it)
+                  # the seat line names the Hall the Exchange trades in (hall.pedestal stands under the crest)
                   f' SPEC_HERO_SEAT: "{hall.seat_name("GetPlayer.MakeScope") if hall.ON else "Seated"} in #v $SPEC_EXCH_CITY_ME$#!"\n'
                   # view_popup_type: the same lines for the Exchange viewed
                   f' SPEC_VIEW_SEAT: "{hall.seat_name("Country.MakeScope") if hall.ON else "Seated"} in #v $SPEC_EXCH_CITY$#!"\n'
@@ -2298,5 +2295,5 @@ if __name__ == "__main__":
     for s in (board(540), overview(540), hero(540, edit=False), known(540)):
         assert s.count("{") == s.count("}") and s.count('"') % 2 == 0, s[:200]
     assert overview(540).count("cohesion_bar.dds") == 2 and "spec_sgui_hall_raise" not in hero(540, edit=False)
-    assert known(540).count("powerbloc_progressbar_frame") == 1 and hero(540).count("hallicon_") == 20
+    assert known(540).count("powerbloc_progressbar_frame") == 1 and hero(540).count("hallicon_") == 5
     print(len(HOUSES), "houses ok")

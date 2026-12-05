@@ -171,90 +171,64 @@ def seat_name(scope):
     return _name(f"{scope}.ScriptValue('spec_hall_lv')", "SPEC_HALL_A_")
 
 
-CELL_W, CELL_H = 62, 60  # a Hall's place in the ladder
+PED_W, PED_H = 108, 100  # the Hall under the crest; exchanges.hero leaves this room between the two bars
 
 
-def ladder(own=True):
-    """The foot of the Exchange's plaque, under its name and seat (exchanges.hero; owner 2026-12-05: the Hall
-    "integrated into the top panel", and a band of its own "feels a bit disconnected and weird"): the five Halls stand
-    on a gold rule, ours the largest, those behind us lit, those ahead greyed. The next carries vanilla's upgrade arrow
-    and raises it on a click (own); while the masons work it stands half lit with the months left on a badge.
-    own=False: another's Exchange, seen in its popup, without the arrow or the tooltips that speak of us."""
+def pedestal(y, own=True):
+    """The Hall we trade under, standing beneath the crest of the Exchange's plaque between the score's and Trust's bars,
+    as the ground a coat of arms stands on (exchanges.hero; owner 2026-12-05: the Hall "integrated into the top panel",
+    then a band at its foot "disconnected" and a row of all five "isn't good"). The seat line names it, its tooltip
+    tells what each grander Hall gives and calls for. While the masons work a badge counts the months; otherwise
+    vanilla's upgrade arrow raises it, dimmed while something stands in the way (own). own=False: another's Exchange,
+    seen in its popup, the picture alone."""
     import icons
     lv = f"{P}.ScriptValue('spec_hall_lv')"
     build = f"{P}.Var('spec_hall_build')"
-    cmp = lambda op, x: f"{op}_CFixedPoint({lv}, '(CFixedPoint){x:g}')"
+    at = lambda i: (f"And(GreaterThan_CFixedPoint({lv}, '(CFixedPoint){i - 0.5:g}'), "
+                    f"LessThan_CFixedPoint({lv}, '(CFixedPoint){i + 0.5:g}'))")
     gui = lambda f: f"GetScriptedGui('spec_sgui_hall_raise').{f}(GuiScope.SetRoot({P}).End)"
-    pic = lambda vis, tex, size, extra="": f"""	icon = {{
-		visible = "[{vis}]"
-		size = {{ {size} {size} }}
-		position = {{ 0 -2 }}
-		parentanchor = bottom|hcenter
-		texture = "{tex}"
-{extra}	}}
-"""
-    badge = lambda vis, tex, tt, text="": f"""	widget = {{
-		visible = "[{vis}]"
-		size = {{ 24 24 }}
-		position = {{ 0 -2 }}
+    pics = "".join(f"""	icon = {{
+		visible = "[{at(i)}]"
+		size = {{ {PED_H} {PED_H} }}
+		parentanchor = center
+		texture = "{icons.path(f'hallicon_{i}')}"
+	}}
+""" for i in range(1, TOP + 1))
+    if not own:
+        return f"widget = {{\n\tposition = {{ 0 {y} }}\n\tsize = {{ {PED_W} {PED_H} }}\n\tparentanchor = top|hcenter\n{pics}}}\n"
+    return f"""widget = {{
+	position = {{ 0 {y} }}
+	size = {{ {PED_W} {PED_H} }}
+	parentanchor = top|hcenter
+	tooltip = "SPEC_H_HALL_TT"
+{pics}	widget = {{
+		visible = "[{build}.IsSet]"
+		size = {{ 26 26 }}
+		position = {{ -6 -12 }}
 		parentanchor = right|bottom
-		tooltip = "{tt}"
+		tooltip = "SPEC_HALL_RISING_TT"
 		icon = {{
 			size = {{ 100% 100% }}
-			texture = "{tex}"
+			texture = "gfx/interface/backgrounds/round_button_bg.dds"
 		}}
-""" + (f"""		textbox = {{
+		textbox = {{
 			size = {{ 100% 100% }}
 			align = center|nobaseline
 			fontsize = 13
-			text = "{text}"
+			text = "SPEC_HALL_RISING_N"
 		}}
-""" if text else "") + "	}\n"
-    def cell(i):
-        tex = icons.path(f"hallicon_{i}")
-        ours = f"And({cmp('GreaterThan', i - 0.5)}, {cmp('LessThan', i + 0.5)})"
-        nxt = f"And({cmp('GreaterThan', i - 1.5)}, {cmp('LessThan', i - 0.5)})"
-        rising = f"And({nxt}, {build}.IsSet)"
-        out = (pic(ours, tex, 58) + pic(cmp("GreaterThan", i + 0.5), tex, 44)
-               + pic(f"And({cmp('LessThan', i - 0.5)}, Not({rising}))", tex, 44, '		alpha = 0.6\n		color = { 0.45 0.45 0.45 1 }\n')
-               + pic(rising, tex, 44, "		alpha = 0.8\n"))
-        if own and i > 1:
-            # the next Hall raises it; its tooltip has the cost and what stands in the way
-            out += f"""	button = {{
-		visible = "[And(Country.IsLocalPlayer, And({nxt}, Not({build}.IsSet)))]"
-		size = {{ 100% 100% }}
+	}}
+	button = {{
+		visible = "[And(Country.IsLocalPlayer, And(Not({build}.IsSet), LessThan_CFixedPoint({lv}, '(CFixedPoint){TOP - 0.5:g}')))]"
+		size = {{ 28 28 }}
+		position = {{ -6 -12 }}
+		parentanchor = right|bottom
+		texture = "gfx/interface/icons/generic_icons/upgrade_arrow.dds"
+		alpha = "[Select_float({gui('IsValid')}, '(float)1', '(float)0.4')]"
 		enabled = "[{gui('IsValid')}]"
 		onclick = "[{gui('Execute')}]"
 		tooltip = "SPEC_HALL_RAISE_TT"
 	}}
-""" + badge(f"And(Country.IsLocalPlayer, And({nxt}, {gui('IsValid')}))", "gfx/interface/icons/generic_icons/upgrade_arrow.dds",
-            "SPEC_HALL_RAISE_TT")
-        if i > 1:
-            out += badge(rising, "gfx/interface/backgrounds/round_button_bg.dds", "SPEC_HALL_RISING_TT" if own else "", "SPEC_HALL_RISING_N")
-        tt = f'	tooltip = "SPEC_HALL_SEG_TT_{i}"\n' if own else ""
-        return f"widget = {{\n	size = {{ {CELL_W} {CELL_H} }}\n{tt}{out}}}\n"
-    rw = TOP * CELL_W + (TOP - 1) * 4
-    rule = """	icon = {
-		size = { %d 3 }
-		position = { 0 -2 }
-		parentanchor = bottom|hcenter
-		texture = "gfx/interface/backgrounds/divider_gold.dds"
-		modify_texture = {
-			texture = "gfx/interface/masks/fade_horizontal_center.dds"
-			spriteType = Corneredstretched
-			spriteborder = { 0 0 }
-			blend_mode = alphamultiply
-		}
-	}
-""" % (rw + 60)
-    cells = "".join(cell(i) for i in range(1, TOP + 1))
-    return f"""widget = {{
-	size = {{ {rw + 60} {CELL_H} }}
-	parentanchor = hcenter
-{rule}	flowcontainer = {{
-		parentanchor = hcenter
-		spacing = 4
-{"".join(chr(9) * 2 + l + chr(10) for l in cells.splitlines())}	}}
 }}
 """
 
@@ -287,7 +261,7 @@ def loc():
                       for i in range(1, TOP))
             # each level's needs alone, for the Board's locked places (exchanges.board)
             + "".join(f' SPEC_HALL_CALLS_{i + 1}: "It calls for {needs(i - 1)}."\n' for i in range(1, TOP)) +
-            ' SPEC_H_HALL_TT: "#header The Hall#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each Hall grander than a '
+            f' SPEC_H_HALL_TT: "#header {_name(lv)}#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each Hall grander than a '
             f'#v {NAMES[0]}#! gives our Board room for one more quoted good and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust].\\n\\n'
             f'A new Hall takes #v {MONTHS}#! months to raise. Should the Exchange move its seat, the old building stays behind and the Hall falls a level.'
             f'#indent_newline:3 {steps}#!"\n'
@@ -305,12 +279,12 @@ def loc():
 
 
 if __name__ == "__main__":
-    for s in (values(), triggers(), effects(), month("\t"), sgui(), ladder(), ladder(False)):
+    for s in (values(), triggers(), effects(), month("\t"), sgui(), pedestal(0), pedestal(0, False)):
         assert s.count("{") == s.count("}"), s
     assert triggers().count("trigger_else_if") == TOP - 2 and "spec_hall_stand_0_tt" not in triggers() + loc()
     assert values().count("multiply = ") == TOP + 1 and month("").count("value = spec_hall_lv add = 1") == 1
     assert loc().count("SPEC_HALL_N_") >= TOP and "[[" not in loc()
-    assert "spec_sgui_hall_raise" not in ladder(False) and "SPEC_HALL_SEG_TT" not in ladder(False)
-    assert ladder().count("hallicon_") == 4 * TOP and ladder().count("upgrade_arrow") == TOP - 1
+    assert "spec_sgui_hall_raise" not in pedestal(0, False) and "tooltip" not in pedestal(0, False)
+    assert pedestal(0).count("hallicon_") == TOP and pedestal(0).count("upgrade_arrow") == 1
     assert "SPEC_HALL_A_2: \"An Exchange Hall\"" in loc() and "'SPEC_HALL_A_5'" in seat_name("GetPlayer.MakeScope")
     print("hall ok")
