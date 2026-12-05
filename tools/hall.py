@@ -18,6 +18,12 @@ REST = tuning.get("HALL_REST", 4)                           # Trust's resting po
 MERCHANT = tuning.get("HALL_MERCHANT_SLOT", 1)              # a Merchants' Bourse's extra place (charter 1)
 STAND_WORDS = ["Provincial", "National", "International", "World Centre"]
 P = "Country.MakeScope"
+# each Hall's flavour, the last line of its tooltip in vanilla's #lore style: one sentence, of the period
+LORE = ["Brokers meet over coffee and seal their bargains with a handshake.",
+        "A hall of our own at last, with a bell to open the day and a Board upon the wall.",
+        "Colonnades and a great trading floor, raised to be seen from across the square.",
+        "A landmark of the city, where the prices of half a continent are cried each morning.",
+        "Marble, copper and glass. The merchants of the world set their watches by its bell."]
 SLOTS = "spec_board_slots" if ON else "spec_exch_stand"     # the country variable the Board's places are read from
 
 
@@ -230,38 +236,42 @@ def loc():
     slots = f"[{P}.ScriptValue('spec_board_slots_v')|0]"
     weeks = "[" + "".join(f"SelectLocalization(LessThan_CFixedPoint({lv}, '(CFixedPoint){i + 1.5:g}'), 'SPEC_HALL_W_{i}', " for i in range(TOP - 2)) \
             + f"'SPEC_HALL_W_{TOP - 2}'" + ")" * (TOP - 2) + "]"
-    steps = "".join(f"\\n#v {NAMES[i + 1]}#! needs #v {NEED_FD[i]}#! [GetBuildingType('building_financial_district').GetName] levels in the seat"
-                    + (f" and #v {STAND_WORDS[NEED_STAND[i]]}#! Standing" if NEED_STAND[i] else "") + f", and costs #v {WEEKS[i]:g}#! weeks of income"
-                    for i in range(TOP - 1))
+    fd = "[GetBuildingType('building_financial_district').GetName]"
+    needs = lambda i: (f"#v {NEED_FD[i]}#! levels of {fd} in our seat"
+                       + (f", #v {STAND_WORDS[NEED_STAND[i]]}#! Standing" if NEED_STAND[i] else "") + f" and #v {WEEKS[i]:g}#! weeks of our income")
+    steps = "".join(f"\\n#v {NAMES[i + 1]}#! calls for {needs(i)}" for i in range(TOP - 1))
+    goods = lambda n: f"#v {n}#! good{'s' * (n != 1)} quoted on our Board"
     return ("".join(f' SPEC_HALL_N_{i}: "{n}"\n' for i, n in enumerate(NAMES, 1))
             + "".join(f' SPEC_HALL_W_{i}: "{w:g}"\n' for i, w in enumerate(WEEKS))
             + " SPEC_H_HALL: \"[Concept('concept_spec_hall','The Hall')]\"\n"
             ' concept_spec_hall: "Hall"\n'
-            f' concept_spec_hall_desc: "The building a [concept_country]\'s [concept_spec_exchange] trades in, from a #v {NAMES[0]}#! to a '
-            f'#v {NAMES[-1]}#!. Each level lets its Board quote one more good, and its [concept_spec_trust] rests higher."\n'
+            f' concept_spec_hall_desc: "The roof a [concept_country]\'s [concept_spec_exchange] trades under. Most begin in the back room of a #v {NAMES[0]}#!, '
+            f'and the greatest end in a #v {NAMES[-1]}#!. Each grander Hall gives the Board room for one more quoted good and raises the resting point of its [concept_spec_trust]."\n'
             f' SPEC_HALL_NAME: "{_name(lv)}[AddLocalizationIf({build}.IsSet, \'SPEC_HALL_BUILDING\')]"\n'
             f' SPEC_HALL_NUM: "#v [{lv}|0]#!/{TOP}"\n'
-            + f' SPEC_HALL_SEG_TT_1: "#header {NAMES[0]}#!\\n$TOOLTIP_DELIMITER$\\nWhere an [concept_spec_exchange] begins. Its Board can quote no goods."\n'
-            + "".join(f' SPEC_HALL_SEG_TT_{i + 1}: "#header {NAMES[i]}#!\\n$TOOLTIP_DELIMITER$\\nOur Board can quote #v {i}#! goods, and [concept_spec_trust] rests #P {REST * i:g}#! higher.'
-                      f'\\nIt needs #v {NEED_FD[i - 1]}#! [GetBuildingType(\'building_financial_district\').GetName] levels in the seat'
-                      + (f" and #v {STAND_WORDS[NEED_STAND[i - 1]]}#! Standing" if NEED_STAND[i - 1] else "") + f', and costs #v {WEEKS[i - 1]:g}#! weeks of income."\n'
+            + f' SPEC_HALL_SEG_TT_1: "#header {NAMES[0]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(0)}\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[0]}#!"\n'
+            + "".join(f' SPEC_HALL_SEG_TT_{i + 1}: "#header {NAMES[i]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(i)}\\n#P +{REST * i:g}#! to the resting point of our [concept_spec_trust]'
+                      f'\\n$TOOLTIP_DELIMITER$\\nIt calls for {needs(i - 1)}.\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[i]}#!"\n'
                       for i in range(1, TOP)) +
-            ' SPEC_H_HALL_TT: "#header The Hall#!\\n$TOOLTIP_DELIMITER$\\nThe building our [concept_spec_exchange] trades in. Each level above a '
-            f'#v {NAMES[0]}#! lets our Board quote one more good, and [concept_spec_trust] rests #P {REST:g}#! higher. '
-            f'A new Hall takes #v {MONTHS}#! months to build. Moving the seat leaves the building behind, and the Hall drops a level.'
+            ' SPEC_H_HALL_TT: "#header The Hall#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each Hall grander than a '
+            f'#v {NAMES[0]}#! gives our Board room for one more quoted good and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust].\\n\\n'
+            f'A new Hall takes #v {MONTHS}#! months to raise. Should the Exchange move its seat, the old building stays behind and the Hall falls a level.'
             f'#indent_newline:3 {steps}#!"\n'
             f' SPEC_HALL_LINE: "Our Exchange trades in a #v {_name(lv)}#!, and can quote #v {slots}#! goods.'
             f"[AddLocalizationIf({build}.IsSet, 'SPEC_HALL_BUILDING')]\"\n"
             f' SPEC_HALL_BUILDING: " #grey ({_name(nxt)} in [{build}.GetValue|0] months)#!"\n'
             ' SPEC_HALL_RAISE: "Raise the Hall"\n'
-            f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nA #v {_name(nxt)}#! opens after #v {MONTHS}#! months. Our Board can then quote one more good, '
-            f'and [concept_spec_trust] rests #P {REST:g}#! higher. It costs #v {weeks}#! weeks of income, '
-            f"#v @money![{P}.ScriptValue('spec_hall_cost')|D]#!.\\n$TOOLTIP_DELIMITER$\\n"
-            f"[GetScriptedGui('spec_sgui_hall_raise').BuildTooltip(GuiScope.SetRoot({P}).End)]\"\n"
-            ' spec_hall_idle_tt: "No Hall is being built"\n'
-            f' spec_hall_top_tt: "It is not yet a #v {NAMES[-1]}#!"\n'
-            + "".join(f' spec_hall_fd_{n}_tt: "The seat has at least #v {n}#! [GetBuildingType(\'building_financial_district\').GetName] levels"\n' for n in sorted(set(NEED_FD)))
-            + "".join(f' spec_hall_stand_{s}_tt: "Our [concept_spec_exchange] is of #v {STAND_WORDS[s]}#! Standing or better"\n' for s in sorted(set(NEED_STAND)) if s))
+            f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nThe masons need #v {MONTHS}#! months to raise a #v {_name(nxt)}#!. When its doors open our Board gains room for one more quoted good, '
+            f'and the resting point of our [concept_spec_trust] rises by #P {REST:g}#!. The work costs #v {weeks}#! weeks of our income, '
+            f"#v @money![{P}.ScriptValue('spec_hall_cost')|D]#!."
+            # what stands in the way, only while something does: the cost is in the sentence, and the engine's own line
+            # for it read "loses -3488589.19"
+            f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_hall_raise').IsValid(GuiScope.SetRoot({P}).End)), 'SPEC_HALL_RAISE_WHY')]\"\n"
+            f" SPEC_HALL_RAISE_WHY: \"\\n$TOOLTIP_DELIMITER$\\n[GetScriptedGui('spec_sgui_hall_raise').IsValidTooltip(GuiScope.SetRoot({P}).End)]\"\n"
+            ' spec_hall_idle_tt: "We are not already raising a Hall"\n'
+            f' spec_hall_top_tt: "Our Hall is not yet a #v {NAMES[-1]}#!"\n'
+            + "".join(f' spec_hall_fd_{n}_tt: "Our seat has at least #v {n}#! levels of {fd}"\n' for n in sorted(set(NEED_FD)))
+            + "".join(f' spec_hall_stand_{s}_tt: "Our [concept_spec_exchange] holds #v {STAND_WORDS[s]}#! Standing or better"\n' for s in sorted(set(NEED_STAND)) if s))
 
 
 if __name__ == "__main__":

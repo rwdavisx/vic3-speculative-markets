@@ -27,7 +27,7 @@ LEVERAGE_LOC = "" if not leverage.ON else (
         + (f" past #v {leverage.CARRY_FROM:g}#! months (the Carrying Cost). " if leverage.CARRY else
            " past what Normal credit lends (the Carrying Cost). " if leverage.CARRY_ANY else
            " under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit past what Normal credit lends (the Carrying Cost). ")
-        + (f"Under Normal credit banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of the Lending Limit; only "
+        + (f"Under Normal credit banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of the Lending Limit. Only "
            "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit lends all the way. " if leverage.NORMAL_SHARE < 1 else "")
         + "\\n\\n") if not leverage.BOOM else
        (f"The more of it, the bigger the bonus, up to {leverage.FULL_TEXT} at #v {leverage.RUIN:g}#! months. The bonus fades during a " if leverage.SMOOTH else
@@ -72,7 +72,7 @@ DEBT_SERVICE_LOC = "" if not (leverage.NETWORK and leverage.CARRY_ON) else (
        + (" or [concept_spec_lending_standards] are strict" if _R["RATE_LAX"] and cycle.ON else "")
        + (f", and much dearer during a [concept_spec_financial_panic]" if _R["RATE_PANIC"] else "")
        + (f"{' and' if _R['RATE_PANIC'] else ', and much dearer'} for #v {tuning.get('AFTER_MONTHS', 0)}#! months after one" if _R["RATE_AFTER"] and tuning.get("AFTER_MONTHS", 0) else "")
-       + "; it is cheaper while confidence is high" + (" or banks lend freely" if _R["RATE_LAX"] and cycle.ON else "") + "."
+       + ". It is cheaper while confidence is high" + (" or banks lend freely" if _R["RATE_LAX"] and cycle.ON else "") + "."
        + (f" An [concept_spec_exchange] that is Distrusted pays #N x{1 + _R['RATE_TRUST_LO']:.2f}#!, Doubted #N x{1 + _R['RATE_TRUST_LO'] / 2:.2f}#!, "
           f"Respected #P x{1 - _R['RATE_TRUST_HI'] / 2:.2f}#! and Trusted #P x{1 - _R['RATE_TRUST_HI']:.2f}#!."
           if (_R["RATE_TRUST_LO"] or _R["RATE_TRUST_HI"]) and tuning.get("EXCHANGE_ON", 1) else "")
@@ -189,7 +189,7 @@ def loc(k):
 {boom_end_loc(k, mc)} concept_spec_investor_interest: "Investor Interest"
  concept_spec_investor_interest_desc: "How keen investors are on the {buildings} that make a [concept_good], from #v Fleeing#! to #v Feverish#!. It rises while the [concept_market_price] is above its long-run average, and falls while it is below.\\n\\nThose buildings' [concept_throughput] follows it, from #N {companies.INTEREST_THROUGHPUT[1]:+g}%#! at #v Fleeing#! up to #P {companies.INTEREST_THROUGHPUT[6]:+g}%#! at #v Feverish#!, and so does the [concept_prosperity] of [Concept('concept_company','$concept_companies$')] making the $concept_good$. A booming $concept_good$ raises [{mc}], and when interest drops back the boom ends in a [concept_spec_boom_end]."
  concept_spec_investor_sentiment: "Investor Sentiment"
- concept_spec_investor_sentiment_desc: "How investors judge a [concept_good] after a long run of prices. When its [concept_market_price] stays #v {sent.PREMIUM:.0%}#! or more above its [concept_base_price] for about #v {sent.QUALIFY}#! months, investors may come to #v Favor#! it; when it stays that far below, they may #v Shun#! it. Either lasts #v {sent.MONTHS}#! months.\\n\\nA #v Favored#! good gains [concept_spec_investor_interest] and a #v Shunned#! one loses it, starting from #v {sent.BONUS:.0%}#! and more the further the price is from its $concept_base_price$, and the larger the good's share of our [concept_market]. A high [{mc}] strengthens Favor and softens Shunning, and a low one does the reverse. It fades over the last #v {sent.FADE_FROM}#! months, and the good's producers get #v {sent.TP_SHARE:.0%}#! of it as [concept_throughput]."
+ concept_spec_investor_sentiment_desc: "How investors judge a [concept_good] after a long run of prices. When its [concept_market_price] stays #v {sent.PREMIUM:.0%}#! or more above its [concept_base_price] for about #v {sent.QUALIFY}#! months, investors may come to #v Favor#! it. When it stays that far below, they may #v Shun#! it. Either lasts #v {sent.MONTHS}#! months.\\n\\nA #v Favored#! good gains [concept_spec_investor_interest] and a #v Shunned#! one loses it, starting from #v {sent.BONUS:.0%}#! and more the further the price is from its $concept_base_price$, and the larger the good's share of our [concept_market]. A high [{mc}] strengthens Favor and softens Shunning, and a low one does the reverse. It fades over the last #v {sent.FADE_FROM}#! months, and the good's producers get #v {sent.TP_SHARE:.0%}#! of it as [concept_throughput]."
  concept_spec_credit_policy: "Credit Policy"
  concept_spec_credit_policy_tight: "Tight Credit"
  concept_spec_credit_policy_normal: "Normal Credit"

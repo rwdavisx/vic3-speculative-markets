@@ -635,6 +635,12 @@ NAMES = [("price", "Price Setter", 0), ("harbour", "Safe Harbor", 0), ("companie
 CHARTERS = {1: ("Merchants' Bourse", ("price", "futures"), "lender"), 2: ("Bankers' Exchange", ("lender", "sound"), "railway"),
             3: ("Share Market", ("companies", "railway"), "sound"), 4: ("Curb Market", ("floor", "pockets"), "harbour"),
             5: ("Free Port Exchange", ("door", "harbour"), "pockets")}
+# each charter's flavour, as a speciality's (FLAVOR): one sentence, of the period
+CHARTER_LORE = {1: "Founded by men who deal in cargoes, and who trust nothing they cannot weigh.",
+                2: "A sober house of bills and bonds, where a banker's word is his capital.",
+                3: "Here a company is floated before breakfast and oversubscribed by noon.",
+                4: "They trade in the street when the doors are shut, and ask no questions when they are open.",
+                5: "Every flag is welcome on this floor, and every coin is good."}
 CH = tuple(CHARTERS)
 SIGNED = lambda k: [n for n in CH if k in CHARTERS[n][1]]   # the charters under which k reaches level III
 BARRED = lambda k: [n for n in CH if CHARTERS[n][2] == k]   # the charters that bar k
@@ -1478,7 +1484,7 @@ def charter_popup_type():
 			spacing = 16
 			textbox = {{
 				parentanchor = hcenter
-				size = {{ {3 * cw + 24} 50 }}
+				size = {{ {len(CARDS) * cw + 12 * (len(CARDS) - 1) - 40} 50 }}
 				align = center|nobaseline
 				multiline = yes
 				text = "SPEC_CHARTER_POP_INTRO"
@@ -1748,7 +1754,7 @@ def charter_card():
 			texture = "{GEN}plus.dds"
 		}}
 	}}
-{"".join(face(held(n), f"SPEC_EXCH_CARD_H_{n}", f"SPEC_CHARTER_DESC_{n}") for n, _ in CARDS)}{face(none, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D", "SPEC_CHARTER_GRANT_ONE")}}}
+{"".join(face(held(n), f"SPEC_EXCH_CARD_H_{n}", f"SPEC_CHARTER_CARD_{n}") for n, _ in CARDS)}{face(none, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D", "SPEC_CHARTER_GRANT_ONE")}}}
 """
 
 
@@ -2166,8 +2172,8 @@ FX_WORDS = {"hype": ("Investor Reaction", 0), "flight": ("[concept_spec_capital_
             "tie_trade": ("Trade ties to other markets", 0), "blue": ("[concept_spec_blue_chip] climb", 1),
             "burst": ("Bubble Bursts", -1), "bad": ("[concept_spec_bad_debts] a panic leaves", -1),
             "ceiling": ("Credit ceiling", 1)}
-NAMES_ABOUT = ("A country grants its Exchange one charter, either #v Commodity Exchange#!, #v Money Market#! or #v Share Market#!. "
-               f"The Exchange holds #v {PURSUE_BASE}#! to #v {PURSUE_TOP}#! specialities from the #v {len(NAMES)}#! Paths to Renown, more as its "
+NAMES_ABOUT = (f"A country grants its Exchange one of #v {len(CHARTERS)}#! charters, the promise it makes to the world about the business it means to do. "
+               f"The Exchange takes up #v {PURSUE_BASE}#! to #v {PURSUE_TOP}#! specialities from the #v {len(NAMES)}#! Paths to Renown, more as its "
                f"Standing rises, and cannot drop one in its first #v {PURSUE_LOCK}#! years.")
 FX_COLUMN = {h: (FX_SHORT[h], g) for h, (_, g) in FX_WORDS.items()}
 
@@ -2270,10 +2276,10 @@ def _names_loc(ui, known):
             good = FX_WORDS[hook][1]
             col = "v" if not good else "P" if (x > 1) == (good > 0) else "N"
             return f"#{col} {x - 1:+.0%}#! {FX_LINE[hook]}"
-        own = {5: [f"Goods can be quoted at #v {exchanges.FREEPORT_SHARE:.0%}#! of the usual share of our trade"] * bool(exchanges.QUOTE_ON),
-               1: ["Our Board can quote #P one more#! good"] * bool(hall.ON and hall.MERCHANT) + [f"A quoted good's boom moves [concept_spec_trust] #v x{CHARTER_QUOTE:g}#! when it ends, up from #v x{exchanges.QUOTE_TRUST:g}#!"],
-               2: [f"Each point of [concept_spec_bad_debts] takes #N {REST_BAD_BANKERS:g}#! from where [concept_spec_trust] rests, up from #v {REST_BAD:g}#!"] * bool(REST_ON),
-               4: [f"Each month of [concept_spec_leverage] above #v {REST_LEV_FROM:g}#! takes #N {REST_LEV_CURB:g}#! from where [concept_spec_trust] rests, up from #v {REST_LEV:g}#!"] * bool(REST_ON)}
+        own = {5: [f"A good needs only #v {exchanges.FREEPORT_SHARE:.0%}#! of the usual share of our trade to be quoted"] * bool(exchanges.QUOTE_ON),
+               1: ["#P +1#! Good quoted on our Board"] * bool(hall.ON and hall.MERCHANT) + [f"The end of a quoted good's boom counts #v x{CHARTER_QUOTE:g}#! for our [concept_spec_trust], up from #v x{exchanges.QUOTE_TRUST:g}#!"],
+               2: [f"Each point of [concept_spec_bad_debts] lowers the resting point of our [concept_spec_trust] by #N {REST_BAD_BANKERS:g}#!, up from #v {REST_BAD:g}#!"] * bool(REST_ON),
+               4: [f"Each month of [concept_spec_leverage] above #v {REST_LEV_FROM:g}#! lowers the resting point of our [concept_spec_trust] by #N {REST_LEV_CURB:g}#!, up from #v {REST_LEV:g}#!"] * bool(REST_ON)}
         return "\\n".join([one(h, x) for h, x in CHARTER_FX.get(n, {}).items()] + own.get(n, []))
     full = [charter_lines(n) for n in CH]
     short = full
@@ -2286,7 +2292,8 @@ def _names_loc(ui, known):
                          for k in [CHARTERS[n][2]])
         out += (f' SPEC_EXCH_CARD_N_{n}: "{short[n - 1]}"\n'
                 f' SPEC_CHARTER_DESC_{n}: "{full[n - 1]}"\n'
-                f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n{full[n - 1]}\\n$SPEC_CHARTER_PATHS_{n}$'
+                f' SPEC_CHARTER_CARD_{n}: "#lore {CHARTER_LORE[n]}#!\\n{full[n - 1]}"\n'  # the Overview's card has the room
+                f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n#lore {CHARTER_LORE[n]}#!\\n$TOOLTIP_DELIMITER$\\n{full[n - 1]}\\n$SPEC_CHARTER_PATHS_{n}$'
                 f"[AddLocalizationIf({switching}, 'SPEC_CHARTER_CHANGE_{n}')]"
                 f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_{key}').IsValid(GuiScope.SetRoot({P}).End)), "
                 f"'SPEC_CHARTER_WHY_{n}')]\"\n"
@@ -2296,17 +2303,17 @@ def _names_loc(ui, known):
                 f' SPEC_NAME_NEED_{n}: "{known[n]} only"\n'
                 f' SPEC_NAME_NEEDS_{n}: "\\n#N Needs the {known[n]} charter#!"\n')
     trust = f"Divide_CFixedPoint({v('spec_centre_trust')}, {fx(CALM)})"
-    out += (f' SPEC_CHARTER_TRUST_CHANGE: "Switching to this charter costs #N {-CHARTER_COST:.0%}#! [concept_spec_trust], '
-            f'from #v [{trust}|%1]#! to #N [Multiply_CFixedPoint({trust}, {fx(1-CHARTER_COST)})|%1]#!."\n')
-    out += "".join(f' SPEC_CHARTER_LOSES_{k}: "\\nWe lose the #v {title}#! speciality."\n' for k, title, _ in NAMES if BARRED(k))
+    out += (f' SPEC_CHARTER_TRUST_CHANGE: "Tearing up our old charter for this one would cost us #N {-CHARTER_COST:.0%}#! [concept_spec_trust], '
+            f'which would fall from #v [{trust}|%1]#! to #N [Multiply_CFixedPoint({trust}, {fx(1-CHARTER_COST)})|%1]#!."\n')
+    out += "".join(f' SPEC_CHARTER_LOSES_{k}: "\\nWe would have to give up the #v {title}#! speciality."\n' for k, title, _ in NAMES if BARRED(k))
     out += (' SPEC_CHARTER_NONE: "No Charter"\n'
-            ' SPEC_CHARTER_NONE_D: "Our [concept_spec_exchange] trades under no charter yet."\n'
+            ' SPEC_CHARTER_NONE_D: "Our [concept_spec_exchange] has yet to be granted a charter, and the world does not know what to make of it."\n'
             ' SPEC_CHARTER_PICK: "Change Charter"\n'
             ' SPEC_CHARTER_GRANT_ONE: "Grant a Charter"\n'
-            ' SPEC_CHARTER_PICK_TT: "See the charters our [concept_spec_exchange] could trade under."\n'
+            ' SPEC_CHARTER_PICK_TT: "Read the charters our [concept_spec_exchange] could trade under."\n'
             ' SPEC_CHARTER_POP_H: "Exchange Charters"\n'
-            ' SPEC_CHARTER_POP_INTRO: "A charter sets what our [concept_spec_exchange] is known for, the two specialities it can raise to level #v III#! and the one it bars. The first is granted free; changing it later costs [concept_spec_trust]."\n')
-    out += "".join(f' SPEC_CHARTER_PATHS_{n}: "#v {only[n]}#! can reach level #v III#!. #v {TITLE[CHARTERS[n][2]]}#! is barred."\n' for n in CH)
+            ' SPEC_CHARTER_POP_INTRO: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each names two specialities the house may raise to level #v III#!, and one it must forgo. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')
+    out += "".join(f' SPEC_CHARTER_PATHS_{n}: "#v {only[n]}#! may rise to level #v III#!. #v {TITLE[CHARTERS[n][2]]}#! is barred to us."\n' for n in CH)
     assert COST_SCALE == [1, 1, 1.5, 2], "SPEC_PLACE_FRAME_TT words COST_SCALE"
     out += (' SPEC_PLACE_FRAME_TT_3: "We led this path last year. Its first effect counts #P four times#! over, its second applies, and its costs #N double#!."\n'
             ' SPEC_PLACE_FRAME_TT_2: "We came second on this path last year. Its first effect counts #P three times#! over, and its costs rise #N by half#!."\n'
@@ -2356,14 +2363,14 @@ def _names_loc(ui, known):
                           f"#v {cur}[{_shown(k, wsv(p))}|{f}]#! #grey {unit[k]}#!\"\n"
                           for p in (1, 2, 3))
                 + f' SPEC_NAME_ICON_TT_{k}: "$SPEC_NAME_TT_{k}$"\n'
-                f' SPEC_PURSUE_STOP_TT_{k}: "#header Drop {title}#!\\nFrees its slot and ends its effects at once.'
+                f' SPEC_PURSUE_STOP_TT_{k}: "#header Drop {title}#!\\nOur house gives up this trade. Its effects end at once and its place stands open.'
                 f"[AddLocalizationIf({P}.Var('spec_pu_lock_{k}').IsSet, 'SPEC_PURSUE_LEFT_{k}')]"
                 f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"pursue_stop_{k}", "BuildTooltip")}"\n'
                 + (f" SPEC_PLV_{k}: \"#b [SelectLocalization({gt(v(f'spec_plv_{k}'), 2.5)}, 'SPEC_LV_3', "
                    f"SelectLocalization({gt(v(f'spec_plv_{k}'), 1.5)}, 'SPEC_LV_2', 'SPEC_LV_1'))]#!\"\n"
                    f' SPEC_PLV_OURS_{k}: "#weak , ours is level#! $SPEC_PLV_{k}$"\n'
-                   f' SPEC_PURSUE_UP_TT_{k}: "#header Raise {title}#!\\nIts effects, good and bad, grow with its level, to at most '
-                   f'level #v II#!, or #v III#! as a signature of our charter. Raising it spends #v {renown.COST_LEVEL}#! Renown.'
+                   f' SPEC_PURSUE_UP_TT_{k}: "#header Raise {title}#!\\nOur house commits itself further to this trade. All that it brings, good and ill, grows with its level. '
+                   f'It may rise to level #v II#!, or to #v III#! where our charter names it. The step costs us #v {renown.COST_LEVEL}#! [concept_spec_renown].'
                    f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"pursue_up_{k}", "BuildTooltip")}"\n' if LEVELS_ON else "") +
                 f' SPEC_PURSUE_LEFT_{k}: "\\n#N Locked for#! #v [{v(f"spec_pu_lock_{k}")}|0]#! #N more months#!"\n'
                 f' SPEC_PURSUE_LV_{k}: "{_pursue_lv(k)}"\n'
@@ -2389,20 +2396,20 @@ def _names_loc(ui, known):
                 + f"[AddLocalizationIf({building}, 'SPEC_NAME_PW_TT_{k}')]\\n$TOOLTIP_DELIMITER$\\n#lore {FLAVOR[k]}#!" + '"\n')
     if LEVELS_ON:
         out += (' SPEC_LV_1: "I"\n SPEC_LV_2: "II"\n SPEC_LV_3: "III"\n'
-                f' SPEC_PLV_TT: "#header Level#!\\n$TOOLTIP_DELIMITER$\\nA speciality at level #v I#! has #v {LEVEL_STEP:.0%}#! of the '
-                f'effects listed, good and bad, at #v II#! all of them and at #v III#! #v {3 * LEVEL_STEP:.0%}#!. Each level adds '
-                f'#P +{LEVEL_SCORE:.0%}#! to our count on its path. The two signature specialities of our charter can reach #v III#!, the others #v II#!."\n'
-                ' spec_pursue_top_tt: "It is below level #v II#!, or below #v III#! as a signature of our charter"\n'
+                f' SPEC_PLV_TT: "#header Level#!\\n$TOOLTIP_DELIMITER$\\nHow far our house has committed itself to this speciality. At level #v I#! it brings #v {LEVEL_STEP:.0%}#! of the '
+                f'effects listed, good and ill alike. Level #v II#! brings them in full and level #v III#! brings #v {3 * LEVEL_STEP:.0%}#!. Each level also adds '
+                f'#P +{LEVEL_SCORE:.0%}#! to our score on its path.\\n\\nThe two specialities named in our charter may rise to level #v III#!, and the rest to #v II#!."\n'
+                ' spec_pursue_top_tt: "It has not reached level #v II#!, or level #v III#! where our charter names it"\n'
                 ' spec_pursue_barred_tt: "Our charter does not bar it"\n')
     for ch in (1, 2, 3):
         out += f' spec_pursue_charter_tt_{ch}: "Our [concept_spec_exchange] is chartered as a #v {known[ch]}#!"\n'
     # value-first lines, as the calculator tooltips (2026-11-19: the sentences were too long)
-    rule = (f"#v {PURSUE_BASE}#! slot at Provincial Standing, #v +1#! for each Standing above, up to #v {PURSUE_TOP}#!\\n"
+    rule = (f"#v {PURSUE_BASE}#! speciality at Provincial Standing and #v +1#! for each Standing above it, to #v {PURSUE_TOP}#! in all\\n"
             "Only Exchanges pursuing a path are ranked on it\\n"
-            f"#N {PURSUE_COST - 1:+.0%}#! to our score in each path's ranking for every other speciality we hold\\n"
-            f"#v {PURSUE_MONTHS}#! months to build up, its effects ending at once if dropped\\n"
+            f"#N {PURSUE_COST - 1:+.0%}#! to our score on every path for each other speciality we hold\\n"
+            f"#v {PURSUE_MONTHS}#! months to reach its full strength, and it is gone at once if dropped\\n"
             f"#v {PURSUE_LOCK}#! years before it can be dropped\\n"
-            "#weak If our Standing falls, the last slots go first.#!")
+            "#weak Should our Standing fall, the last speciality taken up is the first lost.#!")
     slots = f"{P}.ScriptValue('spec_pursue_slots')"
     out += (f' SPEC_PURSUE_RULE: "{rule}"\n SPEC_PURSUE_STOP: "Drop"\n'
             ' SPEC_NAME_VAL_NOT: "#weak Not ranked until we pursue it as a speciality.#!"\n'
@@ -2429,7 +2436,7 @@ def _names_loc(ui, known):
             + "".join(f' SPEC_SLOT_LOST_FIRST_TT_{i}: "#header Lost First#!\\nOur last speciality. If our [concept_spec_exchange] '
                       f'falls below #v {st}#! Standing, it is dropped before the others. Move it earlier to keep it longer."\n'
                       for i, st in ((2, "National"), (3, "International"), (4, "World Centre")))
-            + ' SPEC_SLOT_ORDER_HINT: "#weak Held in the order chosen. If our Standing falls, the last goes first.#!"\n'
+            + ' SPEC_SLOT_ORDER_HINT: "#weak Should our Standing fall, the last speciality is the first to go.#!"\n'
             # the card: two short lines that fit its width; the tooltip says it in full
             + "".join(f' SPEC_SLOT_LOCK_TT_{i}: "#header Locked Speciality#!\\nOpens when our [concept_spec_exchange] reaches #v {st}#! Standing.$SPEC_SLOT_COST_{i + 1}$"\n'
                       for i, st in ((1, "National"), (2, "International"), (3, "World Centre"))) +
@@ -2460,15 +2467,15 @@ def _names_loc(ui, known):
         ' SPEC_CHARTER_HELD: "Chartered"\n SPEC_CHARTER_GRANT: "Grant Charter"\n'
         # value-first lines, as the calculator tooltips (2026-11-19)
         f' SPEC_CHARTER_RULE: "#P Free#! to grant the first charter\\n'
-        f'#N {-CHARTER_COST:.0%}#! [concept_spec_trust] to switch, and any speciality only the old charter allowed\\n'
+        f'#N {-CHARTER_COST:.0%}#! [concept_spec_trust] and #v {renown.COST_CHARTER}#! [concept_spec_renown] to change it, along with the speciality the new charter bars\\n'
         f'#v {CHARTER_LOCK}#! years before it can be changed again"\n'
         ' spec_charter_current_tt: "Our [concept_spec_exchange] does not already hold this charter"\n'
         f' spec_charter_locked_tt: "No charter has been granted in the last #v {CHARTER_LOCK}#! years"\n'
         ' SPEC_H_CHARTER: "Exchange Charter"\n'
         ' SPEC_H_CHARTER_TT: "#header Exchange Charter $SPEC_H_KNOWN_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_EXCH_CARD_NOTE$\\n'
         '$TOOLTIP_DELIMITER$\\n$SPEC_CHARTER_RULE$"\n'
-        ' SPEC_EXCH_CARD_NOTE: "Each charter gives its own bonus and opens Paths to Renown no other charter can pick."\n'
-        ' SPEC_H_KNOWN_TT: "#header Specialities $SPEC_H_NAMES_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\nThe Paths to Renown our [concept_spec_exchange] pursues.\\n$TOOLTIP_DELIMITER$\\n$SPEC_PURSUE_RULE$"\n')
+        ' SPEC_EXCH_CARD_NOTE: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each brings its own advantages, names two specialities that may rise to level #v III#! and bars one."\n'
+        ' SPEC_H_KNOWN_TT: "#header Specialities $SPEC_H_NAMES_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\nThe trades our [concept_spec_exchange] has made its name in.\\n$TOOLTIP_DELIMITER$\\n$SPEC_PURSUE_RULE$"\n')
 
 
 # Rival exchanges (rivals.py, design_rivals.md): named rivals each Exchange chooses, separate from vanilla rivalries
@@ -4116,15 +4123,15 @@ def seat_loc():
             f' SPEC_SEAT_MOVE_TT: "#header [SelectLocalization({mc}, \'SPEC_SEAT_MOVE_H_MC\', \'SPEC_SEAT_MOVE_H\')]#!\\n$TOOLTIP_DELIMITER$\\n'
             f"[AddLocalizationIf({mc}, 'SPEC_SEAT_MOVE_MC')]"
             f'Our [concept_spec_exchange] takes the name of [State.GetCityHubName], and the employees of its Financial Districts live #P +1#! better. '
-            f'Investors take the move badly: it costs #N {MOVE_TRUST:.0%}#! of our [concept_spec_trust]. It cannot move again for #v {MOVE_YEARS}#! years.'
+            f'Investors take the move badly, and it costs us #N {MOVE_TRUST:.0%}#! of our [concept_spec_trust]. It cannot move again for #v {MOVE_YEARS}#! years.'
             f"[AddLocalizationIf(Not({valid}), 'SPEC_SEAT_WAIT')]\"\n"
             ' SPEC_SEAT_MOVE_H: "Move the Exchange to [State.GetCityHubName]"\n'
             ' SPEC_SEAT_MOVE_H_MC: "Move the Exchange and our Market Capital to [State.GetCityHubName]"\n'
             # vanilla's own move tooltip (MAP_INTERACTION_MOVE_MARKET_CAPITAL_STATE_SELECT): the capital's benefits, then
             # the penalties, both from the engine so they follow game updates
-            ' SPEC_SEAT_MOVE_MC: "Making [State.GetName] our [concept_market_capital] gives it these benefits:\\n'
-            '[State.GetMarketCapitalEffectsDesc]#!#!\\n\\nMoving it brings country-wide penalties that fade over '
-            "#v [GetDefine('NCountry', 'MOVE_MARKET_CAPITAL_COOLDOWN_YEARS')]#! years:\\n"
+            ' SPEC_SEAT_MOVE_MC: "As our [concept_market_capital], [State.GetName] would enjoy these benefits.\\n'
+            '[State.GetMarketCapitalEffectsDesc]#!#!\\n\\nThe move brings penalties on the whole country that fade over '
+            "#v [GetDefine('NCountry', 'MOVE_MARKET_CAPITAL_COOLDOWN_YEARS')]#! years.\\n"
             '[State.GetOwner.GetMoveMarketCapitalEffectsDesc]\\n$TOOLTIP_DELIMITER$\\n"\n'
             f' SPEC_SEAT_WAIT: "\\n\\n#N We moved it less than {MOVE_YEARS} years ago.#!"\n'
             ' SPEC_SEAT_EMPTY: "Build a Financial District in another state to move the [concept_spec_exchange] there."\n'

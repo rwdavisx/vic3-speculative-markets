@@ -274,25 +274,29 @@ def card(w):
 
 
 def close_row(w):
-    """The popup's foot: close the Exchange, asked twice, as vanilla asks before leaving a power bloc."""
+    """The Overview's foot: close the Exchange, asked twice, as vanilla asks before leaving a power bloc."""
     from market_tab import sg
     ask = f"GetVariableSystem.Exists('{CLOSING}')"
-    btn = lambda vis, key, click, tt, use="default_button": f"""	button = {{
-		visible = "[{vis}]"
-		size = {{ {(w - 20) // 2} 38 }}
-		using = {use}
-		text = "{key}"
-		tooltip = "{tt}"
-{click}	}}
+    btn = lambda vis, key, click, tt, use="default_button": f"""		button = {{
+			visible = "[{vis}]"
+			size = {{ {(w - 20) // 2} 38 }}
+			using = {use}
+			text = "{key}"
+			tooltip = "{tt}"
+{click}		}}
 """
-    yes = (f"\t\tonclick = \"{sg('exch_close', 'Execute')}\"\n\t\tonclick = \"[GetVariableSystem.Clear('{CLOSING}')]\"\n"
-           "\t\tonclick = \"[GetVariableSystem.Clear('spec_exch_design')]\"\n")
-    return f"""flowcontainer = {{
-	parentanchor = hcenter
-	spacing = 10
-{btn(f"Not({ask})", "SPEC_CLOSE_BTN", f"		onclick = \"[GetVariableSystem.Set('{CLOSING}', '1')]\"\n", "SPEC_CLOSE_BTN_TT")}\
+    yes = (f"\t\t\tonclick = \"{sg('exch_close', 'Execute')}\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{CLOSING}')]\"\n"
+           "\t\t\tonclick = \"[GetVariableSystem.Clear('spec_exch_design')]\"\n")
+    return f"""widget = {{
+	visible = "[{FOUNDED}]"
+	size = {{ {w} 58 }}
+	flowcontainer = {{
+		parentanchor = bottom|hcenter
+		spacing = 10
+{btn(f"Not({ask})", "SPEC_CLOSE_BTN", f"			onclick = \"[GetVariableSystem.Set('{CLOSING}', '1')]\"\n", "SPEC_CLOSE_BTN_TT")}\
 {btn(ask, "SPEC_CLOSE_YES", yes, "SPEC_CLOSE_BTN_TT", "default_button_action")}\
-{btn(ask, "SPEC_CLOSE_NO", f"		onclick = \"[GetVariableSystem.Clear('{CLOSING}')]\"\n", "SPEC_CLOSE_NO_TT")}}}
+{btn(ask, "SPEC_CLOSE_NO", f"			onclick = \"[GetVariableSystem.Clear('{CLOSING}')]\"\n", "SPEC_CLOSE_NO_TT")}	}}
+}}
 """ if ON else ""
 
 
@@ -319,13 +323,13 @@ def loc():
             f'It costs #N -{UPKEEP[0]:g}#! [concept_bureaucracy] to begin with."\n'
             f' alert_spec_found_alert_action: "$SPEC_FINANCE$"\n'
             f' SPEC_CLOSE_BTN: "Close the Exchange"\n'
-            f' SPEC_CLOSE_BTN_TT: "#header Close the Exchange#!\\nIts upkeep ends. Its Trust, charter, specialities and quoted goods '
-            f'are lost, and we cannot found another for #v {CLOSED_YEARS}#! years."\n'
+            f' SPEC_CLOSE_BTN_TT: "#header Close the Exchange#!\\nThe bell rings for the last time and the brokers go back to their coffee houses. '
+            f'Its upkeep ends, and its Trust, charter, specialities and quoted goods are lost with it. We could not found another for #v {CLOSED_YEARS}#! years."\n'
             f' SPEC_CLOSE_YES: "Close It"\n'
             f' SPEC_CLOSE_NO: "Keep It"\n'
             f' SPEC_CLOSE_NO_TT: "Keep our {E} open"\n'
-            + "".join(f' {m}: "Exchange Upkeep"\n {m}_desc: "Supervising our {E}: its commissioners, the register of '
-                      f'brokers and the settlement office."\n' for m in MODS)
+            + "".join(f' {m}: "Exchange Upkeep"\n {m}_desc: "The commissioners, the register of brokers and the '
+                      f'settlement office that keep our {E} in good order."\n' for m in MODS)
             + "".join(f' {m}: "Exchange Specialities"\n {m}_desc: "The clerks, correspondents and agents our {E} keeps '
                       f'for the specialities it holds."\n' for m in SPEC_MODS))
 

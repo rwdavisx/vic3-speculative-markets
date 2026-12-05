@@ -2206,7 +2206,7 @@ def loc(k):
                     f"and #N [{sv(f'spec_panic_at_{leverage.RUIN}')}|0]#! at #v {leverage.RUIN}#!, instead of #v [{sv(f'spec_panic_at_{leverage.SAFE}')}|0]#!. "
                     f"The [concept_spec_bad_debts] it leaves grow{' steeply' if leverage.STRESS_POW > 1 else ''} with [concept_spec_leverage], to #N -{bad_pts(6):g}%#! [concept_throughput] at #v 6#! months, "
                     f"#N -{bad_pts(9):g}%#! at #v 9#! and #N -{bad_pts(leverage.RUIN):g}%#! at #v {leverage.RUIN}#!.")
-        normal_line = (f"\\n\\nUnder Normal and Tight credit banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of it, #v [{normal}|1]#! months; "
+        normal_line = (f"\\n\\nUnder Normal and Tight credit banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of it, #v [{normal}|1]#! months. "
                        "only [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit lends all the way." if leverage.NORMAL_SHARE < 1 else "")
         net_loc = __import__("credit_block").loc()  # the Credit block (credit_block.py)
         net_loc += credit_ai.trait_loc()  # the financial temperament traits and the Risk Appetite lines

@@ -170,7 +170,7 @@ def _say():
            f' SPEC_SO_TRADE_UP: "Our merchants trade #P [{a("spec_so_trade")}|%0]#! more goods"',
            f' SPEC_SO_TRADE_DOWN: "Our merchants trade #N [{a("spec_so_trade")}|%0]#! fewer goods"',
            ' SPEC_SO_TRADE_FLAT: "Our merchants trade as normal"',
-           ' SPEC_SO_DASH: "#weak –#!"',
+           ' SPEC_SO_DASH: "#weak -#!"',
            f' SPEC_SO_INVEST_PCT: "{pct("spec_so_invest", "+=%0")}"', f' SPEC_SO_PCT_SPEC_SO_INVEST: "[{sv("spec_so_invest")}|+=%0]"',
            f' SPEC_SO_TP_PCT: "{pct("spec_so_tp", "+=%1")}"', f' SPEC_SO_PCT_SPEC_SO_TP: "[{sv("spec_so_tp")}|+=%1]"',
            # only booming industries: the fastest one's gain, as the row's sentence counts them

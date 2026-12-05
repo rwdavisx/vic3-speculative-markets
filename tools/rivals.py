@@ -3544,7 +3544,7 @@ def loc():
         ("SPEC_RV_YEAR_W", f"[{sel(shown('rv_is_big'), 'SPEC_RV_BAND_BIGWIN', 'SPEC_RV_BAND_WIN')}]"),
         ("SPEC_RV_YEAR_L", f"[{sel(shown('rv_is_big'), 'SPEC_RV_BAND_BIGLOSS', 'SPEC_RV_BAND_LOSS')}]"),
         ("SPEC_RV_YEAR_REST", f"[{sel(shown('rv_is_tied'), 'SPEC_RV_TIED', 'SPEC_RV_NONE')}]"),
-        ("SPEC_RV_TIED", "Draw"), ("SPEC_RV_NONE", "#weak –#!"),
+        ("SPEC_RV_TIED", "Draw"), ("SPEC_RV_NONE", "#weak -#!"),
         ("SPEC_RV_THEIR_LAST", f"[SelectLocalization({by(US, 'Country.Self')}, 'SPEC_RV_THEIRS_IS', 'SPEC_RV_NONE')]"),
         ("SPEC_RV_THEIRS_IS", f"#v {act(US)}#!, {res(US)}"),
         ("SPEC_RV_US_TT", "#header Competitor Actions on Us#!\\n$TOOLTIP_DELIMITER$\\n"
@@ -3686,7 +3686,7 @@ def loc():
         ("spec_rival.1.f10", '\\"The bear who sells what he does not own had better be right.\\"'),
         ("spec_rival.1.t21", "Our Capital Is Being Courted"),
         ("spec_rival.1.d21", f"Agents from {them} have taken rooms at our finest hotels, and our largest investors are dining with them nightly. "
-                             "Their offer is simple: a better rate, a safer harbour, and no awkward questions.\\n\\n"
+                             "Their offer is a simple one. A better rate, a safer harbour, and no awkward questions.\\n\\n"
                              f"For {LURE_MONTHS} months, #N [{num(US, 'spec_rv_lure_share')}|%0]#! of our [concept_investment_pool] income goes to them."),
         ("spec_rival.1.f21", '\\"Capital goes where it is well treated, and stays where it is well fed.\\"'),
         ("spec_rival.1.t31", "A Campaign of Whispers"),

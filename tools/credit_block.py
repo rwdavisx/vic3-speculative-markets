@@ -403,7 +403,7 @@ def loc():
  SPEC_NETB_REST_TT: "#header Target#!\\n#v +[{REST}|1]%#! Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nWhere our network ends up if we keep {months}. It grows toward this in calm months, or shrinks back if it is above it."
  SPEC_NETB_PANIC_TAG: "#b Panic#!"
  SPEC_NETB_PANIC_TT: "#header If a Panic Began Now#!\\n#N -[{LOSS}|1]%#! Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nA [concept_spec_financial_panic] would break #N [{CUT}|0]%#! of our network. The more [concept_spec_leverage], the bigger the share it breaks."
- SPEC_NETB_BAR_TT: "#header [concept_spec_credit_network]#!\\n$SPEC_NETB_NETWORK_V$ Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nThe white line is the network's target at our current [concept_spec_leverage]. Borrow more and it moves right; pay loans off and it moves left."
+ SPEC_NETB_BAR_TT: "#header [concept_spec_credit_network]#!\\n$SPEC_NETB_NETWORK_V$ Construction Efficiency\\n$TOOLTIP_DELIMITER$\\nThe white line is the network's target at our current [concept_spec_leverage]. Borrow more and it moves right. Pay loans off and it moves left."
  SPEC_NETB_PRICE: "Price of Credit $SPEC_NETB_PRICE_X$"
  SPEC_NETB_PRICE_X: "[SelectLocalization(GreaterThan_CFixedPoint({RATE}, {fx(1)}), 'SPEC_NETB_PRICE_HI', SelectLocalization(LessThan_CFixedPoint({RATE}, {fx(1)}), 'SPEC_NETB_PRICE_LO', 'SPEC_NETB_PRICE_EVEN'))]"
  SPEC_NETB_PRICE_HI: "#N x[{RATE}|2]#!"

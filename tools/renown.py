@@ -121,21 +121,22 @@ def loc():
     ring = f"[{P}.Var('spec_renown_ring').GetValueWithDefault('(CFixedPoint)0')|0]"
     return (' SPEC_H_RENOWN: "[concept_spec_renown]"\n'
             ' concept_spec_renown: "Renown"\n'
-            ' concept_spec_renown_desc: "What the world says of a [concept_country]\'s [concept_spec_exchange]. It is earned each month, faster at a higher '
-            f'Standing and with more [concept_spec_trust], and spent to take a speciality, raise one a level or change the charter. An Exchange can hold #v {BANK:g}#!."\n'
+            ' concept_spec_renown_desc: "The name a [concept_country]\'s [concept_spec_exchange] has made for itself in the counting houses of the world. '
+            'It grows month by month, and sooner for a house of high Standing that keeps its [concept_spec_trust]. $concept_spec_renown$ is spent to take up a '
+            f'speciality, to raise one a level or to trade under a new charter. No Exchange can keep more than #v {BANK:g}#! in hand."\n'
             f' SPEC_RENOWN_NUM: "#v {bank}#!/{BANK:g}"\n'
             f' SPEC_RENOWN_NEXT: "#grey {ring}% to the next#!"\n'
-            f' SPEC_RENOWN_LINE: "We hold #v {bank}#! Renown of #v {BANK:g}#!, and the next is #v {ring}%#! earned."\n'
+            f' SPEC_RENOWN_LINE: "We hold #v {bank}#! Renown of #v {BANK:g}#!, and the next is #v {ring}%#! won."\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'
-            f"What the world says of our [concept_spec_exchange]. Taking a speciality or raising its level spends #v {COST_SPECIALITY}#! Renown, and a new charter "
-            f"#v {COST_CHARTER}#!. We can hold #v {BANK:g}#!, and earn no more while we do.\\n\\n"
-            f"The next is #v {ring}%#! earned, and grows by #P [{P}.ScriptValue('spec_renown_month')|+=1]%#! a month. "
-            "A higher Standing and more [concept_spec_trust] earn it faster.#indent_newline:3 "
-            f"\\n#P +{QUOTE_GOOD:g}%#! when a quoted good's boom ends in a [concept_spec_correction]"
-            f"\\n#N {QUOTE_BAD:g}%#! when one ends in a [concept_spec_collapse]"
-            f"\\n#P +{CALM_PANIC:g}%#! when a [concept_spec_financial_panic] ends leaving no [concept_spec_bad_debts]"
-            f"\\n#P +{LOAN:g}%#! when a foreign power repays our loan#!\"\n"
-            + "".join(f' spec_renown_need_{n}_tt: "We hold #v {n}#! [concept_spec_renown]"\n' for n in sorted({COST_SPECIALITY, COST_CHARTER, COST_LEVEL})))
+            f"The name our [concept_spec_exchange] has made for itself abroad. A speciality taken up or raised a level costs us #v {COST_SPECIALITY}#! Renown, and a new charter "
+            f"#v {COST_CHARTER}#!. We can keep #v {BANK:g}#! in hand, and win no more until some is spent.\\n\\n"
+            f"The next is #v {ring}%#! won and grows by #P [{P}.ScriptValue('spec_renown_month')|+=1]%#! a month. "
+            "A higher Standing and greater [concept_spec_trust] bring it sooner.#indent_newline:3 "
+            f"\\n#P +{QUOTE_GOOD:g}%#! when a boom in a quoted good ends in a [concept_spec_correction]"
+            f"\\n#N {QUOTE_BAD:g}%#! when it ends in a [concept_spec_collapse]"
+            f"\\n#P +{CALM_PANIC:g}%#! when a [concept_spec_financial_panic] passes and leaves no [concept_spec_bad_debts]"
+            f"\\n#P +{LOAN:g}%#! when a foreign power repays what we lent#!\"\n"
+            + "".join(f' spec_renown_need_{n}_tt: "We have #v {n}#! [concept_spec_renown] in hand"\n' for n in sorted({COST_SPECIALITY, COST_CHARTER, COST_LEVEL})))
 
 
 if __name__ == "__main__":

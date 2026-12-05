@@ -45,7 +45,7 @@ HOUSES = [
      "One great bank owns half the mines and mills of the kingdom, and its shares trade here.",
      "a golden lion rampant on a black shield inside a gilded oval cartouche", ""),
     ("new_york", "NEW_YORK", "New York Stock Exchange", "Railroad Bonds", {"blue": 1.15, "burst": 1.15},
-     "Under a buttonwood tree two dozen brokers once agreed their terms; now a continent's railroads are sold on Wall Street.",
+     "Under a buttonwood tree two dozen brokers once agreed their terms. Now a continent's railroads are sold on Wall Street.",
      "a buttonwood tree in a round brass seal with a ring of small stars, green patina in the recesses", ""),
     ("chicago", "ILLINOIS", "Chicago Board of Trade", "Wheat Futures", {"crash": 0.85, "hype": 0.9},
      "The prairie's whole harvest is bought and sold in the pit before a single ear is cut.",
@@ -568,13 +568,13 @@ def _quote_loc():
     val = lambda name, c=P: f"{c}.Var('{name}').GetValueWithDefault('(CFixedPoint)0')"
     quoted = f"GreaterThan_CFixedPoint({P}.Var(Concatenate('spec_quote_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)0')"
     return (f' SPEC_LEVER_QUOTE_TT: "#header Quote [Goods.GetName] on Our Floor#!\\n$TOOLTIP_DELIMITER$\\n'
-            f'The trust our [concept_spec_exchange] wins or loses when a boom in [Goods.GetName] ends counts #v x{QUOTE_TRUST:g}#!: '
-            f'a [concept_spec_correction] earns more, a [concept_spec_collapse] costs more.\\n\\n'
+            f'The trust our [concept_spec_exchange] wins or loses when a boom in [Goods.GetName] ends counts #v x{QUOTE_TRUST:g}#!. '
+            f'A [concept_spec_correction] earns us more and a [concept_spec_collapse] costs us more.\\n\\n'
             f'We quote #v [{val("spec_quote_n")}|0]#! of #v [{val(hall.SLOTS)}|0]#! goods, one for each level of our Hall above the first. '
             f'Dropping a quote while [concept_spec_investor_interest] is #v Eager#! or hotter costs #N {UNQUOTE_TRUST:g}#! trust for each step above #v Keen#!.'
             f"[AddLocalizationIf({quoted}, 'SPEC_QUOTE_DROP')]\\n\\n[GetScriptedGui('spec_sgui_quote').IsValidTooltip(GuiScope.SetRoot({P}).AddScope('spec_good', Goods.MakeScope).End)]\"\n"
             ' SPEC_QUOTE_DROP: "\\n\\n#instruction Click to drop the quote#!"\n'
-            ' spec_quote_slot_tt: "Our [concept_spec_exchange] has a free place on its Board: one for each level of our Hall above the first"\n'
+            ' spec_quote_slot_tt: "Our [concept_spec_exchange] has a free place on its Board, one for each level of our Hall above the first"\n'
             f' spec_quote_traded_tt: "It makes up at least #v {QUOTE_SHARE:.0%}#! of our market\'s trade"\n'
             f' SPEC_QUOTE_LINE: "We quote #v [{val("spec_quote_n", "GetPlayer.MakeScope")}|0]#! of #v [{val(hall.SLOTS, "GetPlayer.MakeScope")}|0]#! goods on our floor. '
             f'Their booms\' ends move our trust #v x{QUOTE_TRUST:g}#!."\n'
@@ -671,11 +671,11 @@ def _fin_head():
             ' SPEC_FIN_HEAD2_NONE: "[GetPlayer.GetNameNoFlag]"\n')
 
 
-def hero(w, edit=True):
+def hero(w, edit=True, stats=True):
     """Exchange tab, top: the banner, as vanilla's power bloc overview (power_bloc_panel.gui:966): the trading floor
     painting edge to edge under its fade and frame, our emblem standing where the bloc's rulers stand, the world rank
     badge in the corner, the pencil to the designer, and the name plate at its foot (lore in the name's tooltip).
-    edit=False: the designer's own preview, the same banner without the pencil."""
+    edit=False: no pencil (the designer's own preview, another's Exchange). stats=False: without the score and Trust."""
     import icons
     # the painting cropped to the banner (icons.py <name>_banner): the charter's building from its square, else (no
     # charter, or its painting not made) the trading floor
@@ -730,12 +730,31 @@ def hero(w, edit=True):
 	tooltip = "SPEC_HERO_SEAT_ZOOM_TT"
 }}
 """ for vis, ctx in ((f"{seat}.IsSet", f"{seat}.GetState"), (f"Not({seat}.IsSet)", "GetPlayer.GetCapital")))
-    # owner 2026-12-03 "adjust the layout of the background building picture so you can see the whole picture": the
-    # painting at its own shape (icons.BANNER) above the band, not under it
+    # the painting at its own shape (icons.BANNER), whole (owner 2026-12-03: "so you can see the whole picture")
     pic_h = round(w * icons.BANNER[1] / icons.BANNER[0])
+    top = pic_h - RING_UP  # the ring's top
+    name_y = pic_h + (SIDE_H + BAR_H + 4 if stats else RING - RING_UP + 2)
+    line = lambda mask: f"""icon = {{
+	parentanchor = vcenter
+	size = {{ 70 3 }}
+	texture = "gfx/interface/backgrounds/divider_gold.dds"
+	modify_texture = {{
+		texture = "gfx/interface/masks/fade_horizontal_{mask}.dds"
+		spriteType = Corneredstretched
+		spriteborder = {{ 0 0 }}
+		blend_mode = alphamultiply
+	}}
+}}
+"""
     return f"""widget = {{
-	size = {{ {w} {pic_h + FOOT_H} }}
+	size = {{ {w} {name_y + NAME_H} }}
 	parentanchor = hcenter
+	### one plaque, laid out as a coat of arms (owner 2026-12-05: "combine the icon, name, location, background, and
+	### anything else into more of one component"): the plate runs behind the painting, whose foot fades into it, so
+	### nothing meets at a seam; the crest stands at the centre, the score and Trust at its sides, the name under them
+	background = {{
+		using = default_header_bg
+	}}
 	widget = {{
 		size = {{ {w} {pic_h} }}
 {_ind(back, 1)}	}}
@@ -751,56 +770,54 @@ def hero(w, edit=True):
 			text = "SPEC_HERO_RANK_N"
 		}}
 	}}
-{pencil if edit else ""}	### the foot of the banner (owner 2026-12-03: "keep that row on the bottom like that"; "put the location under the
-	### name"): vanilla's header band under the painting, our emblem at its left over a soft shadow (icons.SHADOW), the
-	### name in the header font beside it over the gold divider, the seat by the market capital icon under them. The
-	### Famous Instrument left the banner ("we need a different section for the special ability/perk")
+{pencil if edit else ""}{_ind(_stats(w, pic_h), 1) if stats else ""}	### our emblem in vanilla's gold ring (round_frame_dec, as the charter's under it), standing into the painting
 	widget = {{
-		size = {{ {w} {FOOT_H} }}
-		parentanchor = bottom|left
-		background = {{
-			using = default_header_bg
-		}}
+		size = {{ {RING} {RING} }}
+		position = {{ 0 {top} }}
+		parentanchor = top|hcenter
 		icon = {{
-			size = {{ 136 136 }}
-			position = {{ -10 5 }}
-			parentanchor = vcenter|left
+			size = {{ {RING + 44} {RING + 44} }}
+			parentanchor = center
 			texture = "{icons.DIR}/{icons.SHADOW}.dds"
 		}}
-{_ind(emblem("GetPlayer", 84, 16, "SPEC_HERO_EMBLEM_TT", "vcenter|left"), 2)}		flowcontainer = {{
-			position = {{ {FOOT_X} 0 }}
-			parentanchor = vcenter|left
-			direction = vertical
-			spacing = 2
-			textbox = {{
-				autoresize = yes
-				max_width = {w - FOOT_X - 16}
-				elide = right
-				align = left|nobaseline
-				default_format = "#header"
-				using = header_font
-				using = fontsize_xxl
-				fontsize_min = 16
-				text = "SPEC_FOUND_NAME_NOW"
-				tooltip = "SPEC_HOUSE_LORE"
-			}}
-			icon = {{
-				size = {{ 120 14 }}
-				texture = "gfx/interface/backgrounds/divider_gold_center.dds"
-			}}
-			flowcontainer = {{
-				spacing = 6
-				ignoreinvisible = yes
-				textbox = {{
-					parentanchor = vcenter
-					autoresize = yes
-					max_width = {w - FOOT_X - 46}
-					elide = right
-					align = nobaseline
-					text = "SPEC_HERO_SEAT"
-				}}
-{_ind(zoom, 4)}			}}
+		icon = {{
+			size = {{ 100% 100% }}
+			texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 		}}
+{_ind(emblem("GetPlayer", round(RING * 0.64), 0, "SPEC_HERO_EMBLEM_TT", "center"), 2)}	}}
+	### the name in the header font (lore in its tooltip), and under it the seat with its map finder between two
+	### gold lines (owner 2026-12-03: "put the location under the name")
+	flowcontainer = {{
+		position = {{ 0 {name_y} }}
+		parentanchor = top|hcenter
+		direction = vertical
+		spacing = 2
+		textbox = {{
+			parentanchor = hcenter
+			autoresize = yes
+			max_width = {w - 40}
+			elide = right
+			align = center|nobaseline
+			default_format = "#header"
+			using = header_font
+			using = fontsize_xxl
+			fontsize_min = 16
+			text = "SPEC_FOUND_NAME_NOW"
+			tooltip = "SPEC_HOUSE_LORE"
+		}}
+		flowcontainer = {{
+			parentanchor = hcenter
+			spacing = 8
+			ignoreinvisible = yes
+{_ind(line("left"), 3)}			textbox = {{
+				parentanchor = vcenter
+				autoresize = yes
+				max_width = {w - 240}
+				elide = right
+				align = nobaseline
+				text = "SPEC_HERO_SEAT"
+			}}
+{_ind(zoom, 3)}{_ind(line("right"), 3)}		}}
 	}}
 	widget = {{
 		size = {{ 100% 100% }}
@@ -813,86 +830,109 @@ def hero(w, edit=True):
 """
 
 
-FOOT_H, FOOT_X = 100, 114  # the banner's foot band, and where its text starts right of the emblem
+RING, RING_UP = 132, 56  # the emblem's gold ring, and how far it stands into the painting
+SIDE_H, BAR_H = 80, 52  # beside the ring: a figure with its medal; under it its levels bar in the ornate frame
+NAME_H = 76  # the name, the seat under it, and the plaque's foot
 
 
-def strip(w):
-    """Under the banner, as vanilla's cohesion strip: Trust's emblem at the left over our map colour fading right,
-    then its name and the level held, its value at the right, and the levels bar in the ornate cohesion frame."""
-    import centres as exch
-    import icons
-    rw = w - 100
+def _stat_side(right, w, y, medal, label, level, num, move, bar, tt):
+    """One of the crest's two supporters: a medal at the plaque's edge, beside it the figure's name, its number with
+    the month's change and the level held, and under them its levels bar in vanilla's ornate cohesion frame
+    (power_bloc_panel.gui:1440). right: mirrored, for the plaque's right half. bar: a width -> the bar."""
+    sw = (w - RING) // 2 - 14  # the room beside the ring
+    bw = w // 2 - 50
+    a = "right" if right else "left"
+    sign = -1 if right else 1
+    figures = [f"""textbox = {{
+	parentanchor = vcenter
+	autoresize = yes
+	align = nobaseline
+	using = fontsize_xxl
+	text = "{num}"
+}}
+""", f"""textbox = {{
+	parentanchor = vcenter
+	autoresize = yes
+	align = nobaseline
+	text = "{move}"
+}}
+"""]
     return f"""widget = {{
-	size = {{ {w} 100 }}
-	parentanchor = hcenter
-	background = {{
-		using = fade_right_simple
-	}}
-	background = {{
-		using = fade_right_colored
-		color = "[GetPlayer.GetMapColor]"
-	}}
-	icon = {{
-		size = {{ 72 72 }}
-		position = {{ 16 0 }}
-		parentanchor = vcenter|left
-		texture = "{icons.path('concept_trust')}"
-		tooltip = "SPEC_EXCH_G_TRUST_TT"
-	}}
-	widget = {{
-		size = {{ {rw} 84 }}
-		parentanchor = vcenter|right
-		position = {{ -6 0 }}
-		widget = {{
-			size = {{ {rw - 24} 36 }}
-			parentanchor = top|hcenter
-			tooltip = "SPEC_EXCH_G_TRUST_TT"
-			flowcontainer = {{
-				parentanchor = vcenter
-				spacing = 10
-				textbox = {{
-					autoresize = yes
-					parentanchor = vcenter
-					align = nobaseline
-					using = fontsize_xl
-					text = "SPEC_EXCH_TRUST_LBL"
-				}}
-{_ind(exch.trust_level_now(), 4)}			}}
-			flowcontainer = {{
-				parentanchor = right|vcenter
-				spacing = 8
-				textbox = {{
-					autoresize = yes
-					parentanchor = vcenter
-					align = nobaseline
-					using = fontsize_xl
-					text = "SPEC_EXCH_TRUST_MOVE"
-				}}
-				textbox = {{
-					autoresize = yes
-					parentanchor = vcenter
-					align = nobaseline
-					using = fontsize_xxl
-					text = "SPEC_EXCH_TRUST_NUM"
-				}}
-			}}
+	position = {{ {sign * 10} {y + 2} }}
+	parentanchor = top|{a}
+	size = {{ {sw} {SIDE_H - 4} }}
+{_ind(medal(a), 1)}	widget = {{
+		position = {{ {sign * 64} 0 }}
+		parentanchor = top|{a}
+		size = {{ {sw - 64} 100% }}
+		tooltip = "{tt}"
+		textbox = {{
+			parentanchor = top|{a}
+			autoresize = yes
+			max_width = {sw - 64}
+			fontsize_min = 12
+			elide = right
+			align = nobaseline
+			using = fontsize_large
+			text = "{label}"
 		}}
 		flowcontainer = {{
-			position = {{ 0 -17 }}
-			parentanchor = bottom|hcenter
-			direction = vertical
-{_ind(exch.trust_bar(rw - 20), 3)}		}}
-		### vanilla's ornate frame over the cohesion bar (power_bloc_panel.gui:1440), here over Trust's; the level
-		### names live in the segments' tooltips, as cohesion's do
-		icon = {{
-			size = {{ {rw + 10} 52 }}
-			position = {{ 0 4 }}
-			parentanchor = bottom|hcenter
-			texture = "gfx/interface/progressbar/cohesion_bar.dds"
-		}}
+			position = {{ 0 21 }}
+			parentanchor = top|{a}
+			spacing = 6
+			ignoreinvisible = yes
+{_ind("".join(figures[::sign]), 3)}		}}
+		flowcontainer = {{
+			position = {{ 0 53 }}
+			parentanchor = top|{a}
+{_ind(level, 3)}		}}
+	}}
+}}
+widget = {{
+	position = {{ {sign * 6} {y + SIDE_H} }}
+	parentanchor = top|{a}
+	size = {{ {bw + 30} {BAR_H} }}
+	flowcontainer = {{
+		position = {{ 0 -5 }}
+		parentanchor = center
+		direction = vertical
+{_ind(bar(bw), 2)}	}}
+	icon = {{
+		size = {{ 100% 100% }}
+		texture = "gfx/interface/progressbar/cohesion_bar.dds"
 	}}
 }}
 """
+
+
+def _stats(w, y):
+    """The score with our Standing (owner 2026-12-02: "probably the most important stat") at the crest's left and Trust
+    with its level at its right, from y down. Read for the datacontext's Country, so the view popup can show another's."""
+    import centres as exch
+    import icons
+    from market_tab import v, fx
+    stand = v("spec_exch_stand")
+    held = lambda t: f"EqualTo_CFixedPoint({stand}, {fx(t)})"
+    # a Standing below ours shows full, ours full and lit, those above empty
+    segs = [(f"Subtract_CFixedPoint({stand}, {fx(t - 1)})", held(t), f"SPEC_EXCH_TIER_TT_{t}") for t in range(4)]
+    medal = lambda vis, tex, tt: lambda a: ("icon = {\n" + (f'\tvisible = "[{vis}]"\n' if vis else "")
+                                            + f'\tsize = {{ 58 58 }}\n\tparentanchor = vcenter|{a}\n\ttexture = "{tex}"\n\ttooltip = "{tt}"\n}}\n')
+    tiers = lambda a: "".join(medal(held(t), icons.path(f"exch_tier_{t}"), f"SPEC_EXCH_TIER_TT_{t}")(a) for t in range(4))
+    names = "".join(f"""textbox = {{
+	visible = "[{held(t)}]"
+	autoresize = yes
+	parentanchor = vcenter
+	align = nobaseline
+	using = fontsize_large
+	text = "SPEC_EXCH_STAND_LV_{t}"
+	tooltip = "SPEC_EXCH_TIER_TT_{t}"
+}}
+""" for t in range(4))
+    return (_stat_side(False, w, y, tiers, "SPEC_EXCH_SCORE_LBL", names, "SPEC_EXCH_SCORE_NUM", "SPEC_EXCH_SCORE_MOVE",
+                       lambda bw: exch.levels_bar(segs, bw), "SPEC_EXCH_CALC_TT")
+            + _stat_side(True, w, y, medal("", icons.path("concept_trust"), "SPEC_EXCH_G_TRUST_TT"), "SPEC_EXCH_TRUST_LBL",
+                         exch.trust_level_now(), "SPEC_EXCH_TRUST_NUM", "SPEC_EXCH_TRUST_MOVE", exch.trust_bar,
+                         "SPEC_EXCH_G_TRUST_TT"))
 
 
 def stat_strip(w, icon, label, name, num, segs, tt, below=""):
@@ -964,104 +1004,6 @@ def stat_strip(w, icon, label, name, num, segs, tt, below=""):
 	}}
 }}
 {below}"""
-
-
-def score_strip(w):
-    """Overview, under the banner (owner 2026-12-02: "the exchange score could be its own unique look and section kind
-    of like trust.. its probably the most important stat"): Trust's strip in gold, the score large at the right with its
-    monthly change, our world place under its name, and the four Standings as the levels bar, ours lit."""
-    import centres as exch
-    import icons
-    from market_tab import v, fx
-    rw = w - 100
-    stand = v("spec_exch_stand")
-    held = lambda t: f"EqualTo_CFixedPoint({stand}, {fx(t)})"
-    # a Standing below ours shows full, ours full and lit, those above empty
-    segs = [(f"Subtract_CFixedPoint({stand}, {fx(t - 1)})", held(t), f"SPEC_EXCH_TIER_TT_{t}") for t in range(4)]
-    # owner 2026-12-03: no world place or Standing names here ("we can see that if we just hover over the bar"); the
-    # icon is our Standing's, as the Exchanges tab's tier heads
-    tier = "".join(f"""	icon = {{
-		visible = "[{held(t)}]"
-		size = {{ 76 76 }}
-		position = {{ 14 0 }}
-		parentanchor = vcenter|left
-		texture = "{icons.path(f'exch_tier_{t}')}"
-		tooltip = "SPEC_EXCH_TIER_TT_{t}"
-	}}
-""" for t in range(4))
-    # owner 2026-12-03: our Standing's name beside the label, "like how trust shows what its at"
-    name = "".join(f"""textbox = {{
-	visible = "[{held(t)}]"
-	autoresize = yes
-	parentanchor = vcenter
-	align = nobaseline
-	using = fontsize_large
-	text = "SPEC_EXCH_STAND_LV_{t}"
-	tooltip = "SPEC_EXCH_TIER_TT_{t}"
-}}
-""" for t in range(4))
-    return f"""widget = {{
-	size = {{ {w} 100 }}
-	parentanchor = hcenter
-	background = {{
-		using = fade_right_simple
-	}}
-	background = {{
-		using = fade_right_colored
-		color = {{ 0.80 0.62 0.28 0.55 }}
-	}}
-{tier}	widget = {{
-		size = {{ {rw} 84 }}
-		parentanchor = vcenter|right
-		position = {{ -6 0 }}
-		widget = {{
-			size = {{ {rw - 24} 36 }}
-			parentanchor = top|hcenter
-			tooltip = "SPEC_EXCH_CALC_TT"
-			flowcontainer = {{
-				parentanchor = vcenter
-				spacing = 10
-				textbox = {{
-					autoresize = yes
-					parentanchor = vcenter
-					align = nobaseline
-					using = fontsize_xl
-					text = "SPEC_EXCH_SCORE_LBL"
-				}}
-{_ind(name, 4)}			}}
-			flowcontainer = {{
-				parentanchor = right|vcenter
-				spacing = 8
-				textbox = {{
-					autoresize = yes
-					parentanchor = vcenter
-					align = nobaseline
-					using = fontsize_xl
-					text = "SPEC_EXCH_SCORE_MOVE"
-				}}
-				textbox = {{
-					autoresize = yes
-					parentanchor = vcenter
-					align = nobaseline
-					using = fontsize_xxl
-					text = "SPEC_EXCH_SCORE_NUM"
-				}}
-			}}
-		}}
-		flowcontainer = {{
-			position = {{ 0 -17 }}
-			parentanchor = bottom|hcenter
-			direction = vertical
-{_ind(exch.levels_bar(segs, rw - 20), 3)}		}}
-		icon = {{
-			size = {{ {rw + 10} 52 }}
-			position = {{ 0 4 }}
-			parentanchor = bottom|hcenter
-			texture = "gfx/interface/progressbar/cohesion_bar.dds"
-		}}
-	}}
-}}
-"""
 
 
 def conf_chart(w):
@@ -1384,7 +1326,7 @@ def _preview():
     """The Identity tab's preview: the Overview's own banner (owner 2026-12-03: the old portrait card "looks weird"
     with the painting cut off halfway and the emblem across the seam), so what we pick is what the tab shows."""
     import centres as exch
-    return hero(exch.W, edit=False)
+    return hero(exch.W, edit=False, stats=False)
 
 
 def _option(title, inner, tt=""):
@@ -1659,7 +1601,7 @@ def popup_type():
 		scrollwidget = {{
 {_ind(_grid(PW), 3)}		}}
 	}}
-{_ind(__import__("founding").close_row(PW), 1)}}}
+}}
 """)
     seat = (f"""flowcontainer = {{
 	visible = "[{SEAT_TAB}]"
@@ -1708,7 +1650,7 @@ def view_popup_type():
     swap = (("GetPlayer", "Country"), ('"SPEC_FOUND_NAME_NOW"', '"SPEC_EXCH_NAME"'),
             ('"SPEC_HERO_SEAT_ZOOM_TT"', '"SPEC_VIEW_ZOOM_TT"'), ('"SPEC_HERO_SEAT"', '"SPEC_VIEW_SEAT"'),
             ('"SPEC_HOUSE_LORE"', '"SPEC_VIEW_LORE"'), ('"SPEC_HERO_EMBLEM_TT"', '"SPEC_VIEW_EMBLEM_TT"'))
-    body = hero(exch.W, edit=False) + score_strip(exch.W) + strip(exch.W)
+    body = hero(exch.W, edit=False)
     for a, b in swap:
         body = body.replace(a, b)
     assert "GetPlayer" not in body
@@ -1754,7 +1696,7 @@ def overview(w):
     import centres as exch
     import renown
     from market_tab import block, header, vhead
-    out = hero(w) + score_strip(w) + strip(w)
+    out = hero(w)
     if exch.NAMES_ON:
         out += (block(vhead("SPEC_H_CHARTER"), exch.charter_card())
                 + block(vhead("SPEC_H_KNOWN"), exch.names_ring())
@@ -1768,8 +1710,10 @@ def overview(w):
     if founding.ON:  # without an Exchange, the card that founds one (D-012)
         out = (f'flowcontainer = {{\n\tvisible = "[{founding.FOUNDED}]"\n\tdirection = vertical\n\tparentanchor = hcenter\n'
                f'{_ind(out, 1)}}}\n' + founding.card(w))
+    # closing it is the page's last word, as leaving a power bloc is at the foot of its panel (owner 2026-12-05: not
+    # "in the customization panel")
     return (out + block(vhead("SPEC_H_CONF_CHART"), conf_chart(w), gap=4)
-            + block(vhead("SPEC_H_GLANCE"), _glance(w), gap=4))
+            + block(vhead("SPEC_H_GLANCE"), _glance(w), gap=4) + founding.close_row(w))
 
 
 def floor(w):
@@ -1873,7 +1817,7 @@ def found_loc():
                   f' SPEC_HERO_SEAT_ZOOM_TT: "#header $SPEC_EXCH_CITY_ME$#!\\n$TOOLTIP_DELIMITER$\\nThe seat of our {E_}'
                   f"[AddLocalizationIf({__import__('centres').MC_GUI}, 'SPEC_HERO_SEAT_MC')].\\n\\n"
                   '#weak Click to show it on the map#!"\n'
-                  ' SPEC_HERO_SEAT_MC: ". It is also our [concept_market_capital]: move one and the other moves with it"\n'
+                  ' SPEC_HERO_SEAT_MC: ". It is also our [concept_market_capital], and moving one moves the other with it"\n'
                   f' SPEC_HERO_EMBLEM_TT: "The emblem of the $SPEC_EXCH_NAME_ME$. Choose another when shaping our {E_}."\n'
                   ' SPEC_DESIGN_NAME_TT: "Click for the next name our Exchange can take. Past the last it returns to its own."\n'
                   ' SPEC_DESIGN_NAME_H: "Name"\n'

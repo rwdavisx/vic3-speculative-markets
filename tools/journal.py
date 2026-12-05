@@ -1108,13 +1108,13 @@ def loc(k):
         news_chain = f"SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({gp}.ScriptValue('spec_stage'), '(CFixedPoint){n}'), 'SPEC_JE_NEWS_{n}', {news_chain})"
     hot, city = f"[{gp}.Var('spec_top1').GetGoods.GetName]", "[GetPlayer.GetCapital.GetCityHubName]"
     news = {
-        6: "Another Lean Year: Mills Stand Silent and the Banks Will Not Lend",
+        6: "Another Lean Year. Mills Stand Silent and the Banks Will Not Lend",
         5: f"RUN ON THE BANKS! Crowds Besiege the Counting Houses of {city}",
         4: "Exchange Reopens to Thin Trading as Creditors Count the Cost",
-        3: f"Fever on the {city} Exchange: Clerks and Widows Buy {hot} on Borrowed Money",
+        3: f"Fever on the {city} Exchange. Clerks and Widows Buy {hot} on Borrowed Money",
         2: f"New {hot} Issue Oversubscribed Within the Hour as Banks Lend Freely",
-        1: f"Quiet Day in {city}: {hot} Shares Firm, the Rest Unchanged",
-        0: f"Money Shy in {city}: Brokers Idle as Investors Keep Their Purses Shut",
+        1: f"Quiet Day in {city}. {hot} Shares Firm, the Rest Unchanged",
+        0: f"Money Shy in {city}. Brokers Idle as Investors Keep Their Purses Shut",
     }
     ig_tt = lambda key: next(f"{n:+d}" for k2, _, n, _ in IG_MODIFIERS if k2 == key)
     # the map's tooltip: the stage's short name, by the same chain as the entry's text, on the state's owner
