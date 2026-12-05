@@ -13,6 +13,7 @@ and confidence; a loan repudiated writes the pool money off as Bad Debts, by mon
 panic at that leverage would. The SD_ log lines (log builds) feed tools/debt.py and the tuner's Debt tab."""
 import centres
 import journal
+import renown
 import leverage
 import tuning
 
@@ -361,6 +362,8 @@ def effects(log):
     t2 = "\t\t"
     repaid_trust = (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_centre_trust }}\n"
                     + record(centres._gain(REPAID_TRUST, t2), "lending", t2) + "\t}\n") if centres.ON else ""
+    repaid_renown = (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_centre_trust }}\n" + renown.add(renown.LOAN, t2) + "\t}\n"
+                     if centres.ON and renown.ON and renown.LOAN else "")
     # a panic's trust cut at this leverage, foreign loans counted (centres.PANIC_CUT)
     cut = f"var:spec_centre_trust multiply = {{ value = spec_lev_stress multiply = {centres.PANIC_CUT[1]:g} add = {centres.PANIC_CUT[0]:g} }}"
     lost_trust = (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_centre_trust }}\n"
@@ -591,7 +594,7 @@ spec_sd_lender_repaid = {{
 		root = {{ save_scope_as = spec_note_src }}
 		post_notification = spec_loan_repaid
 	}}
-{repaid_trust}	if = {{
+{repaid_trust}{repaid_renown}	if = {{
 		limit = {{ has_variable = spec_conf }}
 		if = {{
 			limit = {{ NOT = {{ has_variable = spec_c_total }} }}

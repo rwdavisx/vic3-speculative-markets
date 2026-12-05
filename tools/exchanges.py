@@ -1677,11 +1677,13 @@ def overview(w):
     """Overview tab, as vanilla's power bloc overview (D-009): the banner, Trust, the charter and the specialities,
     then a row for each other tab with its key figures."""
     import centres as exch
+    import renown
     from market_tab import block, header, vhead
     out = hero(w) + score_strip(w) + strip(w)
     if exch.NAMES_ON:
         out += (block(vhead("SPEC_H_CHARTER"), exch.charter_card())
-                + block(vhead("SPEC_H_KNOWN"), exch.names_ring()))
+                + block(vhead("SPEC_H_KNOWN"), exch.names_ring())
+                + (block(vhead("SPEC_H_RENOWN"), renown.row(w)) if renown.ON else ""))
     elif exch.EARN:
         out += block(header("SPEC_H_KNOWN", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
     # the seat is set in the "Our Exchange" popup's Seat tab (owner, 2026-12-02); the banner names it

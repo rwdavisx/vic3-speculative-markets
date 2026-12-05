@@ -23,6 +23,7 @@ import leverage
 import levers
 import monetary
 import power_bloc
+import renown
 import stories
 import tuning
 import vanilla_ties
@@ -289,6 +290,7 @@ def boom_end(g, sev, share, t="\t\t\t\t"):
     apply = lambda d, t: _record_trust(_gain(d, t) if d > 0 else _lose(-d, t), "goods", t, f"end{sev}")
     # a quoted good (exchanges.py): the result counts QUOTE_TRUST times
     quoted = (f"{t}\tif = {{\n{t}\t\tlimit = {{ has_variable = spec_quote_{g} }}\n" + apply(round(d * (exchanges.QUOTE_TRUST - 1), 4), t + "\t\t")
+              + renown.add({1: renown.QUOTE_GOOD, 3: renown.QUOTE_BAD}.get(sev, 0), t + "\t\t")
               + f"{t}\t}}\n") if exchanges.QUOTE_ON else ""
     if not levers.ISSUE_ON:
         return f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_centre_trust spec_weight_{g} >= {share:.3f} }}\n" + apply(d, t + "\t") + quoted + f"{t}}}\n"
@@ -308,7 +310,10 @@ PANIC = (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_centre_trust }}\n"
 PANIC_OVER = ("\tif = {\n\t\tlimit = {\n\t\t\thas_variable = spec_centre_trust\n\t\t\tNOT = { has_variable = spec_rescued }\n"
               "\t\t\tvar:spec_panic <= 0\n\t\t}\n"
               f"{_record_trust(_lose(HALF, chr(9) * 2), 'panics', chr(9) * 2, 'panic_over')}" + ("\t\tset_variable = { name = spec_exch_sound value = 0 }\n" if EARN else "")
-              + "\t}\n") if ON else ""
+              + "\t}\n"
+              # Renown (renown.py): a panic that ends leaving no Bad Debts
+              + ("\tif = {\n\t\tlimit = {\n\t\t\thas_variable = spec_centre_trust\n\t\t\tNOT = { has_variable = spec_crunch }\n\t\t}\n"
+                 + renown.add(renown.CALM_PANIC, "\t\t") + "\t}\n" if renown.ON and renown.CALM_PANIC else "")) if ON else ""
 # a quiet month under sound Lending Standards counts towards Deposit Banks
 SOUND = lambda t: f"{t}set_variable = {{ name = spec_exch_sound value = {{ value = spec_log_ksnd add = 1 }} }}\n" if EARN else ""
 
@@ -460,7 +465,7 @@ def _regions(t="\t"):
 
 def values():
     return ("spec_log_issue = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_issue }\n\t\tvalue = 1\n\t}\n}\n\n"
-            if levers.ISSUE_ON else "") + rest_values() + f"""# the Financial Centres (centres.py)
+            if levers.ISSUE_ON else "") + rest_values() + renown.values(CALM) + f"""# the Financial Centres (centres.py)
 spec_centre_calm_mult = {{
 	value = 0
 	if = {{
@@ -953,7 +958,7 @@ spec_can_charter_{n} = {{
 		text = spec_charter_locked_tt
 		NOT = {{ has_variable = spec_charter_lock }}
 	}}
-}}
+{renown.need(renown.COST_CHARTER, free="NOT = { has_variable = spec_exch_known }")}}}
 """ for n in (1, 2, 3)) + _pursue_triggers()
 
 
@@ -1088,7 +1093,7 @@ spec_can_pursue_{k} = {{
 			spec_pursue_slots > var:spec_pursue_n
 		}}
 	}}
-""" + (f"""	custom_tooltip = {{
+{renown.need(renown.COST_SPECIALITY)}""" + (f"""	custom_tooltip = {{
 		text = spec_pursue_charter_tt_{ch}
 		var:spec_exch_known ?= {ch}
 	}}
@@ -2515,7 +2520,7 @@ def _trust(t="\t\t\t"):
             f"{t}\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_calm min = {CALM / 2:g} max = {CALM} }} }}\n{t}}}\n"
             + _trust_review(t)
             + f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_panic }} }}\n{month}{t}}}\n"
-            + levers.TR("pledge", t) + _pledge_month(t) + levers.TR("trustdone", t) + _pursue_month(t) + _trust_mods(t) + _shares(t) + _seat(t) + exchanges.month(t) + founding.month(t))
+            + levers.TR("pledge", t) + _pledge_month(t) + levers.TR("trustdone", t) + _pursue_month(t) + _trust_mods(t) + _shares(t) + _seat(t) + exchanges.month(t) + founding.month(t) + renown.month(t))
 
 
 SEAT_MARGIN = tuning.get("EXCH_SEAT_MARGIN", 2)  # Financial District levels another state needs beyond the seat's
@@ -2940,7 +2945,7 @@ def effects():
         pre += _mc_switch() + ("spec_exch_move = {\n\tset_variable = { name = spec_exch_seat value = scope:target }\n\tset_variable = spec_exch_chosen\n"
                 f"\tset_variable = {{ name = spec_exch_moved years = {MOVE_YEARS} }}\n"
                 + _record_trust(cut, "charter", "\t", "move") + _mc_move("\t") + _seat_mod("\t") + _seat_cands("\t") + exchanges.month("\t") + "}\n\n")
-    return pre + founding.effects() + f"""# the Financial Centres (centres.py): once a month, for the whole world
+    return pre + renown.effects() + founding.effects() + f"""# the Financial Centres (centres.py): once a month, for the whole world
 spec_rank_centres = {{
 {founding.migrate() if ON else ''}{_xs_world() if ON else ''}	every_country = {{
 		if = {{
@@ -3188,12 +3193,22 @@ spec_sgui_exch_view = {
 """
 
 
+def _renown_cost(k):
+    """What a button spends (renown.py): a speciality taken, or a charter after the first (before spec_exch_known is set)."""
+    if k.startswith("charter_"):
+        return ("\t\tif = {\n\t\t\tlimit = { has_variable = spec_exch_known }\n" + renown.spend(renown.COST_CHARTER, "\t\t\t") + "\t\t}\n"
+                if renown.ON else "")
+    return renown.spend(renown.COST_SPECIALITY) if k.startswith("pursue_") and not k.startswith(("pursue_stop_", "pursue_left_", "pursue_right_")) else ""
+
+
 def sguis():
     return VIEW_SGUI + "".join(f"""
 spec_sgui_{k} = {{
 	scope = country
 	is_valid = {{ spec_can_{k} = yes }}
-	effect = {{ spec_{e} = yes }}
+	effect = {{
+{_renown_cost(k)}		spec_{e} = yes
+	}}
 }}
 """ for k, e in [x for x in (("pledge", "pledge_make"), ("pledge_leave", "pledge_withdraw")) if PLEDGE_ON]
               + [(f"charter_{n}", f"charter_to_{n}") for n in (1, 2, 3) if NAMES_ON]
@@ -4483,7 +4498,7 @@ def _exch_loc(score, rank, centres):
                       f"'SPEC_EXCH_CAPITAL{me}')]\"\n"
                       f" SPEC_EXCH_SEAT{me}: \"[{c}.MakeScope.Var('spec_exch_seat').GetState.GetCityHubName]\"\n"
                       f' SPEC_EXCH_CAPITAL{me}: "[{c}.GetCapital.GetCityHubName]"\n' for me, c in (("", "Country"), ("_ME", "GetPlayer")))
-            + exchanges.loc() + founding.loc() + ' SPEC_EFFECT_EXCH: "$SPEC_EXCH_NAME$"\n'
+            + exchanges.loc() + founding.loc() + renown.loc() + ' SPEC_EFFECT_EXCH: "$SPEC_EXCH_NAME$"\n'
             f" SPEC_EFFECT_EXCH_VALUE: \"$SPEC_CENTRE_STAND$[AddLocalizationIf({P}.Var('spec_centre_rank').IsSet, 'SPEC_EXCH_PLACE')]\"\n"
             f' SPEC_EXCH_PLACE: ", #v ##{rank}#!"\n'
             f' SPEC_EFFECT_EXCH_TT: "#header $SPEC_EFFECT_EXCH$ $SPEC_EFFECT_EXCH_VALUE$#!\\n'
