@@ -310,8 +310,9 @@ spec_sd_may_borrow = {{
 	NOT = {{ has_variable = spec_sd_lender }}
 }}
 
-# the AI's half-yearly search: one that needs the money
+# the AI's half-yearly search: one that needs the money (a player asks with Seek a Loan)
 spec_sd_can_borrow = {{
+	is_player = no
 	spec_sd_may_borrow = yes
 	NOT = {{ has_variable = spec_sd_offer_pending }}
 	OR = {{
@@ -405,24 +406,17 @@ spec_sd_look_for_lender = {{
 		limit = {{
 			spec_sd_can_lend = {{ BORROWER = root }}
 			relations:root >= relations_threshold:neutral
+			# owner 2026-12-03 "i get spammed with loan events all at once": every borrower looks on the same
+			# half-yearly pulse, so a lender is asked by one borrower a round (spec_sd_asked). AI lenders too: each
+			# borrower saw the lender's reserves and pool before any loan was made, and together overdrew them
+			NOT = {{ has_variable = spec_sd_asked }}
 			OR = {{
-				# owner 2026-12-03 "i get spammed with loan events all at once": every borrower looks on the same
-				# half-yearly pulse, so a player is asked by one borrower a round (spec_sd_asked), AI lenders as before
-				AND = {{
-					is_player = yes
-					NOT = {{ has_variable = spec_sd_asked }}
-				}}
-				AND = {{
-					is_player = no
-					spec_sd_ai_will_lend = yes
-				}}
+				is_player = yes
+				spec_sd_ai_will_lend = yes
 			}}
 		}}
 		save_scope_as = spec_sd_lender
-		if = {{
-			limit = {{ is_player = yes }}
-			set_variable = {{ name = spec_sd_asked days = 30 }}
-		}}
+		set_variable = {{ name = spec_sd_asked days = 30 }}
 		root = {{
 			set_variable = {{ name = spec_sd_offer_pending days = 60 }}
 		}}
@@ -432,6 +426,13 @@ spec_sd_look_for_lender = {{
 
 # this is the borrower, saved as scope:spec_sd_borrower; scope:spec_sd_lender the lender
 spec_sd_make_loan = {{
+	if = {{
+		limit = {{ NOT = {{ has_variable = spec_sd_lender }} }}
+		spec_sd_make_loan_now = yes
+	}}
+}}
+
+spec_sd_make_loan_now = {{
 	set_variable = {{ name = spec_sd_lender value = scope:spec_sd_lender }}
 	set_variable = {{ name = spec_sd_lender_cash value = spec_sd_lender_part }}
 	set_variable = {{ name = spec_sd_pool_cash value = spec_sd_pool_part }}
@@ -532,7 +533,16 @@ spec_sd_make_loan = {{
 spec_sd_monthly_ledger = {{
 	if = {{
 		limit = {{ spec_sd_has_loan_treaty = no }}
-{ev("lost")}		spec_sd_clear_loan = yes
+{ev("lost")}		# the treaty ended some other way (a war with the lender): the lender writes its pool money off as it
+		# would a repudiation, and the borrower's rating falls; no infamy, it broke no promise by choice
+		if = {{
+			limit = {{ exists = var:spec_sd_lender has_variable = spec_sd_owed var:spec_sd_owed > 0 }}
+			set_variable = {{ name = spec_sd_lost value = spec_sd_pool_left }}
+			var:spec_sd_lender = {{ spec_sd_write_off = yes }}
+			remove_variable = spec_sd_lost
+			set_variable = {{ name = spec_sd_rating value = {{ value = spec_sd_rating_now add = -20 min = 5 }} }}
+		}}
+		spec_sd_clear_loan = yes
 	}}
 	else_if = {{
 		limit = {{ in_default = yes }}

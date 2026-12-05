@@ -785,7 +785,9 @@ def values():
         sv.append(f"spec_mv_{g} = {{\n\tvalue = 0\n\tmarket ?= {{\n\t\tmg:{g} ?= {{\n\t\t\tadd = market_goods_sell_orders\n\t\t}}\n\t}}\n"
                   f"\tmultiply = {cost[g]:g}\n}}")
         # how much this good moves confidence: its share of the market's trade, full at EXPOSURE_FULL
-        sv.append(f"spec_weight_{g} = {{\n" + "".join(f"\t{l}\n" for l in weight_ops(g, f"spec_mv_{g}")) + "}")
+        # no goods weights yet (a light market, a save's first month): 0, not a Div/0
+        sv.append(f"spec_weight_{g} = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ has_variable = spec_mv_total var:spec_mv_total > 0 }}\n"
+                  + "".join(f"\t\t{l}\n" for l in weight_ops(g, f"spec_mv_{g}")) + "\t}\n}")
         sv += [f"spec_{k}_next_{g} = {{\n" + "".join(f"\t{l}\n" for l in ema_ops(g, k, rate, f"spec_dev_{g}")) + "}"
                for k, rate in (("fast", FAST), ("slow", SLOW))]
         # raw: what the market alone makes of it; next: after the speculation levers (levers.py)

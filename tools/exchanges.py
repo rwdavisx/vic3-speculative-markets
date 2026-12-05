@@ -20,6 +20,9 @@ QUOTE_TRUST = tuning.get("EXCH_QUOTE_TRUST", 1.5)     # times a quoted good's bo
 UNQUOTE_TRUST = tuning.get("EXCH_UNQUOTE_TRUST", 3)   # trust lost dropping a quote, for each Investor Interest step above Keen
 QUOTE_SHARE = tuning.get("CENTRES_MAIN_SHARE", 0.01)  # centres.MAIN_SHARE: a good must be this much of our trade to quote
 AI_QUOTE_W = tuning.get("EXCH_AI_QUOTE_W", 0.08)      # the AI quotes goods of at least this share of its trade
+# spec_weight_<g> is the share over EXPOSURE_FULL, capped at 1: the thresholds in its units (the AI's caps at full weight)
+_FULL = tuning.get("EXPOSURE_FULL", 0.03)
+QUOTE_W, AI_W = QUOTE_SHARE / _FULL, min(AI_QUOTE_W / _FULL, 1)
 GOODS = []  # generate.main fills it before the Exchange's script is written
 
 # key, state, name, Famous Instrument, its hooks, lore (vanilla's #lore line), emblem to paint, extra condition
@@ -305,7 +308,7 @@ spec_quote_free = {{
 		}}
 		custom_tooltip = {{
 			text = spec_quote_traded_tt
-			spec_weight_$G$ >= {QUOTE_SHARE:g}
+			spec_weight_$G$ >= {QUOTE_W:.4g}
 		}}
 	}}
 }}
@@ -320,7 +323,7 @@ spec_can_quote = {{
 		remove_list_variable = {{ name = spec_quoted target = g:$G$ }}
 		change_variable = {{ name = spec_quote_n add = -1 }}
 		if = {{
-			limit = {{ has_variable = spec_centre_trust var:spec_word_$G$ >= 5 }}
+			limit = {{ has_variable = spec_centre_trust has_variable = spec_word_$G$ var:spec_word_$G$ >= 5 }}
 {lose}		}}
 	}}
 	else = {{
@@ -358,8 +361,8 @@ def ai_quote(t):
     u = t + "\t"
     one = lambda g, extra: (f"{u}if = {{\n{u}\tlimit = {{ {extra}{SLOT_FREE} NOT = {{ has_variable = spec_quote_{g} }} "
                             f"spec_weight_{g} >= {{w}} }}\n{u}\tspec_quote_toggle = {{ G = {g} }}\n{u}}}\n")
-    body = "".join(one(g, f"var:spec_exch_house ?= {N[k]} ").replace("{w}", f"{QUOTE_SHARE:g}") for k, g in INSTR_GOOD.items())
-    body += "".join(one(g, "").replace("{w}", f"{AI_QUOTE_W:g}") for g in GOODS)
+    body = "".join(one(g, f"var:spec_exch_house ?= {N[k]} ").replace("{w}", f"{QUOTE_W:.4g}") for k, g in INSTR_GOOD.items())
+    body += "".join(one(g, "").replace("{w}", f"{AI_W:.4g}") for g in GOODS)
     return (f"{t}# the AI's quoted goods (exchanges.py)\n{t}every_country = {{\n"
             # spec_weight_<g> divides by spec_mv_total: without it 362 Div/0 a year (2026-12-02 log)
             f"{u}limit = {{ is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 "
@@ -592,7 +595,7 @@ def quote_item():
     key, stand, n = "Concatenate('spec_quote_', Goods.GetKey)", "'spec_exch_stand'", "'spec_quote_n'"
     quoted = f"GreaterThan_CFixedPoint({num(key)}, '(CFixedPoint)0')"
     free = f"GreaterThan_CFixedPoint({num(stand)}, {num(n)})"
-    traded = f"GreaterThanOrEqualTo_CFixedPoint({P}.ScriptValue(Concatenate('spec_weight_', Goods.GetKey)), '(CFixedPoint){QUOTE_SHARE:g}')"
+    traded = f"GreaterThanOrEqualTo_CFixedPoint({P}.ScriptValue(Concatenate('spec_weight_', Goods.GetKey)), '(CFixedPoint){QUOTE_W:.4g}')"
     can = f"And(Country.IsLocalPlayer, Or({quoted}, And({free}, {traded})))"
     run = f"GetScriptedGui('spec_sgui_quote').Execute(GuiScope.SetRoot({P}).AddScope('spec_good', Goods.MakeScope).End)"
     return levers._item("SPEC_LEVER_QUOTE_TT", icons.path("lever_quote"), can, run, quoted, "increase_button_sound")
@@ -642,7 +645,7 @@ def emblem(c, size, x=0, tooltip="", anchor="vcenter", y=0):
 
 DESIGN = "spec_exch_design"  # GetVariableSystem: the "Our Exchange" popup is open
 GRID = "spec_exch_grid"  # GetVariableSystem: the popup's emblem grid open
-OPEN_DESIGN = f"[GetVariableSystem.Set('{DESIGN}', '1')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]"  # an onclick's value
+OPEN_DESIGN = f"[GetVariableSystem.Set('{DESIGN}', '1')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('spec_exch_closing')]"  # an onclick's value
 
 
 def _sg(name):

@@ -76,6 +76,7 @@ spec_can_exch_found = {{
 	custom_tooltip = {{
 		text = spec_found_have_tt
 		NOT = {{ has_variable = spec_exch_on }}
+		NOT = {{ has_variable = spec_centre_trust }}  # an older save's Exchange in the month before migrate
 	}}
 	custom_tooltip = {{
 		text = spec_found_market_tt
@@ -113,6 +114,13 @@ def effects():
 		set_variable = {{ name = spec_centre_trust value = {{ value = var:spec_calm min = {calm / 2:g} max = {calm:g} }} }}
 	}}
 	set_variable = {{ name = spec_exch_stand value = 0 }}
+	# the ranking pass keeps an Exchange only with spec_conf, which the country's own monthly pulse sets: a starter
+	# founded at the game's start would be cleared if the global pulse came first
+	if = {{
+		limit = {{ NOT = {{ has_variable = spec_conf }} }}
+		set_variable = {{ name = spec_conf value = {tuning.get("CONF_START", 55):g} }}
+		set_variable = {{ name = spec_stance value = 0 }}
+	}}
 }}
 
 spec_exch_close = {{
