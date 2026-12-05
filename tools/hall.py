@@ -171,64 +171,95 @@ def seat_name(scope):
     return _name(f"{scope}.ScriptValue('spec_hall_lv')", "SPEC_HALL_A_")
 
 
-PED_W, PED_H = 108, 100  # the Hall under the crest; exchanges.hero leaves this room between the two bars
+SEAL, SEAL_BOX = 76, 150  # the Hall's medallion, and the room its name may take under it
 
 
-def pedestal(y, own=True):
-    """The Hall we trade under, standing beneath the crest of the Exchange's plaque between the score's and Trust's bars,
-    as the ground a coat of arms stands on (exchanges.hero; owner 2026-12-05: the Hall "integrated into the top panel",
-    then a band at its foot "disconnected" and a row of all five "isn't good"). The seat line names it, its tooltip
-    tells what each grander Hall gives and calls for. While the masons work a badge counts the months; otherwise
-    vanilla's upgrade arrow raises it, dimmed while something stands in the way (own). own=False: another's Exchange,
-    seen in its popup, the picture alone."""
+def medallion(own=True):
+    """The Hall in the painting's top right corner beside the pencil, across from the world rank badge (exchanges.hero;
+    owner 2026-12-05: "put it up top near the edit button ... look at other vanilla components"). Vanilla's state banner
+    keeps its status in that corner (states_panel.gui:1160): the Hall we have in the gold ring vanilla frames an
+    identity with (power_bloc_panel.gui:2643), its name under it on a dark pill, as vanilla chips text over art
+    (power_bloc_panel.gui:1117). While the masons work, a building tile's bar counts down the months
+    (states_panel.gui:4622); otherwise vanilla's plus button, as on a building, raises it (own). own=False: another's
+    Exchange, its Hall and name alone."""
     import icons
     lv = f"{P}.ScriptValue('spec_hall_lv')"
     build = f"{P}.Var('spec_hall_build')"
     at = lambda i: (f"And(GreaterThan_CFixedPoint({lv}, '(CFixedPoint){i - 0.5:g}'), "
                     f"LessThan_CFixedPoint({lv}, '(CFixedPoint){i + 0.5:g}'))")
     gui = lambda f: f"GetScriptedGui('spec_sgui_hall_raise').{f}(GuiScope.SetRoot({P}).End)"
-    pics = "".join(f"""	icon = {{
-		visible = "[{at(i)}]"
-		size = {{ {PED_H} {PED_H} }}
-		parentanchor = center
-		texture = "{icons.path(f'hallicon_{i}')}"
-	}}
+    pics = "".join(f"""			icon = {{
+				visible = "[{at(i)}]"
+				size = {{ 70% 70% }}
+				parentanchor = center
+				texture = "{icons.path(f'hallicon_{i}')}"
+			}}
 """ for i in range(1, TOP + 1))
-    if not own:
-        return f"widget = {{\n\tposition = {{ 0 {y} }}\n\tsize = {{ {PED_W} {PED_H} }}\n\tparentanchor = top|hcenter\n{pics}}}\n"
+    plus = f"""			button_icon_plus_action = {{
+				visible = "[And(Country.IsLocalPlayer, And(Not({build}.IsSet), LessThan_CFixedPoint({lv}, '(CFixedPoint){TOP - 0.5:g}')))]"
+				size = {{ 26 26 }}
+				position = {{ -4 4 }}
+				parentanchor = left|bottom
+				enabled = "[{gui('IsValid')}]"
+				onclick = "[{gui('Execute')}]"
+				tooltip = "SPEC_HALL_RAISE_TT"
+			}}
+""" if own else ""
+    share = f"FixedPointToFloat(Subtract_CFixedPoint({P}.ScriptValue('spec_hall_bar'), {lv}))"
+    bar = f"""		default_progressbar_horizontal = {{
+			visible = "[{build}.IsSet]"
+			parentanchor = hcenter
+			size = {{ 100 12 }}
+			tooltip = "SPEC_HALL_RISING_TT"
+			blockoverride "values" {{
+				value = "[{share}]"
+				min = 0
+				max = 1
+			}}
+			alpha = 1
+			alwaystransparent = no
+			textbox = {{
+				size = {{ 100% 100% }}
+				align = center|nobaseline
+				fontsize_min = 11
+				text = "SPEC_HALL_RISING_N"
+			}}
+		}}
+""" if own else ""
+    tt = '			tooltip = "SPEC_H_HALL_TT"\n' if own else ""
     return f"""widget = {{
-	position = {{ 0 {y} }}
-	size = {{ {PED_W} {PED_H} }}
-	parentanchor = top|hcenter
-	tooltip = "SPEC_H_HALL_TT"
-{pics}	widget = {{
-		visible = "[{build}.IsSet]"
-		size = {{ 26 26 }}
-		position = {{ -6 -12 }}
-		parentanchor = right|bottom
-		tooltip = "SPEC_HALL_RISING_TT"
-		icon = {{
-			size = {{ 100% 100% }}
-			texture = "gfx/interface/backgrounds/round_button_bg.dds"
-		}}
+	position = {{ -3 8 }}
+	parentanchor = top|right
+	size = {{ {SEAL_BOX} {SEAL + 44} }}
+	flowcontainer = {{
+		parentanchor = hcenter
+		direction = vertical
+		spacing = 4
+		ignoreinvisible = yes
+		widget = {{
+			parentanchor = hcenter
+			size = {{ {SEAL} {SEAL} }}
+{tt}			icon = {{
+				size = {{ 100% 100% }}
+				texture = "gfx/interface/backgrounds/round_frame_dec.dds"
+			}}
+{pics}{plus}		}}
 		textbox = {{
-			size = {{ 100% 100% }}
-			align = center|nobaseline
-			fontsize = 13
-			text = "SPEC_HALL_RISING_N"
+			parentanchor = hcenter
+			autoresize = yes
+			max_width = {SEAL_BOX - 10}
+			elide = right
+			align = nobaseline
+			default_format = "#header"
+			text = "SPEC_HALL_NAME"
+			background = {{
+				texture = "gfx/interface/backgrounds/round_button_bg.dds"
+				spriteType = Corneredstretched
+				spriteborder = {{ 12 12 }}
+				margin = {{ 9 3 }}
+			}}
 		}}
-	}}
-	button = {{
-		visible = "[And(Country.IsLocalPlayer, And(Not({build}.IsSet), LessThan_CFixedPoint({lv}, '(CFixedPoint){TOP - 0.5:g}')))]"
-		size = {{ 28 28 }}
-		position = {{ -6 -12 }}
-		parentanchor = right|bottom
-		texture = "gfx/interface/icons/generic_icons/upgrade_arrow.dds"
-		alpha = "[Select_float({gui('IsValid')}, '(float)1', '(float)0.4')]"
-		enabled = "[{gui('IsValid')}]"
-		onclick = "[{gui('Execute')}]"
-		tooltip = "SPEC_HALL_RAISE_TT"
-	}}
+{bar}	}}
 }}
 """
 
@@ -253,7 +284,9 @@ def loc():
             f' concept_spec_hall_desc: "The roof a [concept_country]\'s [concept_spec_exchange] trades under. Most begin in the back room of a #v {NAMES[0]}#!, '
             f'and the greatest end in a #v {NAMES[-1]}#!. Each grander Hall gives the Board room for one more quoted good and raises the resting point of its [concept_spec_trust]."\n'
             + "".join(f' SPEC_HALL_A_{i}: "{"An" if n[0] in "AEIOU" else "A"} {n}"\n' for i, n in enumerate(NAMES, 1))
-            + f' SPEC_HALL_RISING_N: "#v [{build}.GetValue|0]#!"\n'
+            + f' SPEC_HALL_NAME: "{_name(lv)}"\n'
+            f' SPEC_HALL_RISING_N: "#bold [{build}.GetValue|0] [SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, \'(CFixedPoint)1\'), \'SPEC_HALL_MONTHS\', \'SPEC_HALL_MONTH\')]#!"\n'
+            ' SPEC_HALL_MONTHS: "months"\n SPEC_HALL_MONTH: "month"\n'
             f' SPEC_HALL_RISING_TT: "#header {_name(nxt)}#!\\n$TOOLTIP_DELIMITER$\\nThe masons are at work, and its doors open in #v [{build}.GetValue|0]#! months."\n'
             + f' SPEC_HALL_SEG_TT_1: "#header {NAMES[0]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(0)}\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[0]}#!"\n'
             + "".join(f' SPEC_HALL_SEG_TT_{i + 1}: "#header {NAMES[i]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(i)}\\n#P +{REST * i:g}#! to the resting point of our [concept_spec_trust]'
@@ -279,12 +312,13 @@ def loc():
 
 
 if __name__ == "__main__":
-    for s in (values(), triggers(), effects(), month("\t"), sgui(), pedestal(0), pedestal(0, False)):
+    for s in (values(), triggers(), effects(), month("\t"), sgui(), medallion(), medallion(False)):
         assert s.count("{") == s.count("}"), s
     assert triggers().count("trigger_else_if") == TOP - 2 and "spec_hall_stand_0_tt" not in triggers() + loc()
     assert values().count("multiply = ") == TOP + 1 and month("").count("value = spec_hall_lv add = 1") == 1
     assert loc().count("SPEC_HALL_N_") >= TOP and "[[" not in loc()
-    assert "spec_sgui_hall_raise" not in pedestal(0, False) and "tooltip" not in pedestal(0, False)
-    assert pedestal(0).count("hallicon_") == TOP and pedestal(0).count("upgrade_arrow") == 1
+    assert "spec_sgui_hall_raise" not in medallion(False) and "tooltip" not in medallion(False)
+    assert medallion().count("hallicon_") == TOP and medallion().count("button_icon_plus_action") == 1
+    assert "SPEC_HALL_MONTHS" in loc() and "SPEC_HALL_NAME:" in loc()
     assert "SPEC_HALL_A_2: \"An Exchange Hall\"" in loc() and "'SPEC_HALL_A_5'" in seat_name("GetPlayer.MakeScope")
     print("hall ok")

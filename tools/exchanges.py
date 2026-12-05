@@ -782,7 +782,7 @@ def hero(w, edit=True, stats=True):
     """Exchange tab, top: the banner, as vanilla's power bloc overview (power_bloc_panel.gui:966): the trading floor
     painting edge to edge under its fade and frame, our emblem standing where the bloc's rulers stand, the world rank
     badge in the corner, the pencil to the designer, the name plate under it (lore in the name's tooltip), the seat line
-    naming our Hall, which stands under the crest (hall.pedestal). edit=False: no pencil and no arrow that raises the
+    naming our Hall, whose medallion stands by the pencil (hall.medallion). edit=False: no pencil and no button that raises the
     Hall (the designer's own preview, another's Exchange). stats=False: without the score, Trust and the Hall."""
     import icons
     # the painting cropped to the banner (icons.py <name>_banner): the charter's building from its square, else (no
@@ -841,11 +841,10 @@ def hero(w, edit=True, stats=True):
     # the painting at its own shape (icons.BANNER), whole (owner 2026-12-03: "so you can see the whole picture")
     pic_h = round(w * icons.BANNER[1] / icons.BANNER[0])
     top = pic_h - RING_UP  # the ring's top
-    # under the bars, or under the Hall where it stands lower (its picture's foot is clear)
-    name_y = pic_h + (max(SIDE_H + BAR_H, RING - RING_UP - 6 + hall.PED_H * 7 // 8 * bool(hall.ON)) + 4 if stats else RING - RING_UP + 2)
+    name_y = pic_h + (SIDE_H + BAR_H + 4 if stats else RING - RING_UP + 2)
     line = _gold_line
-    # the Hall stands under the crest (owner 2026-12-05: "the hall should be integrated into the top panel")
-    ped = _ind(hall.pedestal(top + RING - 6, edit), 1) if stats and hall.ON else ""
+    # the Hall in the corner by the pencil (owner 2026-12-05: "put it up top near the edit button")
+    med = _ind(hall.medallion(edit), 1) if stats and hall.ON else ""
     return f"""widget = {{
 	size = {{ {w} {name_y + NAME_H} }}
 	parentanchor = hcenter
@@ -870,7 +869,7 @@ def hero(w, edit=True, stats=True):
 			text = "SPEC_HERO_RANK_N"
 		}}
 	}}
-{pencil if edit else ""}{_ind(_stats(w, pic_h), 1) if stats else ""}	### our emblem in vanilla's gold ring (round_frame_dec, as the charter's under it), standing into the painting
+{med}{pencil if edit else ""}{_ind(_stats(w, pic_h), 1) if stats else ""}	### our emblem in vanilla's gold ring (round_frame_dec, as the charter's under it), standing into the painting
 	widget = {{
 		size = {{ {RING} {RING} }}
 		position = {{ 0 {top} }}
@@ -885,7 +884,7 @@ def hero(w, edit=True, stats=True):
 			texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 		}}
 {_ind(emblem("GetPlayer", round(RING * 0.64), 0, "SPEC_HERO_EMBLEM_TT", "center"), 2)}	}}
-{ped}	### the name in the header font (lore in its tooltip), and under it the seat with its map finder between two
+	### the name in the header font (lore in its tooltip), and under it the seat with its map finder between two
 	### gold lines (owner 2026-12-03: "put the location under the name")
 	flowcontainer = {{
 		position = {{ 0 {name_y} }}
@@ -940,7 +939,7 @@ def _stat_side(right, w, y, medal, label, level, num, move, bar, tt):
     the month's change and the level held, and under them its levels bar in vanilla's ornate cohesion frame
     (power_bloc_panel.gui:1440). right: mirrored, for the plaque's right half. bar: a width -> the bar."""
     sw = (w - RING) // 2 - 14  # the room beside the ring
-    bw = w // 2 - 50 - (hall.PED_W - 28) // 2 * bool(hall.ON)  # the Hall's room between the bars
+    bw = w // 2 - 50
     a = "right" if right else "left"
     sign = -1 if right else 1
     figures = [f"""textbox = {{
@@ -2150,7 +2149,7 @@ def found_loc():
     E_ = "[concept_spec_exchange]"
     return out + (' SPEC_DESIGN_TITLE: "Our Exchange"\n'
                   ' SPEC_FOUND_NAME_NOW: "$SPEC_EXCH_NAME_ME$"\n'
-                  # the seat line names the Hall the Exchange trades in (hall.pedestal stands under the crest)
+                  # the seat line names the Hall the Exchange trades in (hall.medallion shows it by the pencil)
                   f' SPEC_HERO_SEAT: "{hall.seat_name("GetPlayer.MakeScope") if hall.ON else "Seated"} in #v $SPEC_EXCH_CITY_ME$#!"\n'
                   # view_popup_type: the same lines for the Exchange viewed
                   f' SPEC_VIEW_SEAT: "{hall.seat_name("Country.MakeScope") if hall.ON else "Seated"} in #v $SPEC_EXCH_CITY$#!"\n'
