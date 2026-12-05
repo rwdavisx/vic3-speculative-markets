@@ -980,7 +980,7 @@ def _action(key, icon, selectable, potential, possible, effect, accept):
 		accept_score = {{
 			add = {{
 				desc = "DIPLOMATIC_ACCEPTANCE_BASE"
-				value = -10
+				value = -25  # owner 2026-12-05 (D-030), was -10: Amicable relations alone no longer carry a loan the AI does not need
 			}}
 {accept}			if = {{
 				limit = {{

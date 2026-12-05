@@ -200,9 +200,9 @@ Left for later:
 - generate.py: the side bar's Finance buttons also close the other-Exchange view and the charter popup
 - exchanges.py: SPEC_BOARD_RISING says month or months, as the Hall's tooltip does
 
-## Balance, not applied
+## Balance proposals
 
-- foreign_loans.py:936 AI accepts loans it does not need when relations are Amicable. DIPLOMATIC_ACCEPTANCE_BASE in _action: -10 -> -25. Amicable alone then gives -5. Need (+50) or a safe lender (+40) still carries acceptance. Declined by the owner 2026-12-05 (D-030).
+- foreign_loans.py:936 AI accepts loans it does not need when relations are Amicable. DIPLOMATIC_ACCEPTANCE_BASE in _action: -10 -> -25. Amicable alone then gives -5. Need (+50) or a safe lender (+40) still carries acceptance. Applied at the owner's request 2026-12-05 (D-030).
 
 ## Refuted by the skeptics
 

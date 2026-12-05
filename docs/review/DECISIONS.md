@@ -147,7 +147,7 @@ Each entry: What / Why (owner's words) / Source item / Kind (tune, change, remov
 - Why: asked to keep the intended 8% or restore 3%, the owner said "Yes" to keeping it.
 - Source: POLISH_1.5.md (exchanges.py fix 3), owner 2026-12-05. Kind: change. Status: implemented 2026-12-05 (2079396); not measured in AI games.
 
-## D-030 AI loan acceptance left as it is
-- What: the polish pass proposed DIPLOMATIC_ACCEPTANCE_BASE -10 -> -25 in foreign_loans._action, so an AI on Amicable terms stops taking loans it does not need. Not applied.
-- Why: "don't loan fix".
-- Source: POLISH_1.5.md (balance, foreign_loans.py:936), owner 2026-12-05. Kind: declined. Status: closed.
+## D-030 The AI takes a loan only when it needs one
+- What: DIPLOMATIC_ACCEPTANCE_BASE -10 -> -25 in foreign_loans._action (the polish pass's proposal). Amicable relations (+20) alone now leave -5; need (+50) or a safe lender (+40) still carries acceptance.
+- Why: "I mean do the loan fix" (correcting "don't loan fix").
+- Source: POLISH_1.5.md (balance, foreign_loans.py:936), owner 2026-12-05. Kind: tune. Status: implemented 2026-12-05; not seen in game.
