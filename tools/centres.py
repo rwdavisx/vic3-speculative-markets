@@ -118,6 +118,57 @@ TRUST_MONTH = CALM / 100  # one point of the 0-100 trust the bar shows (was a fl
 # Tuner keys, on a 0.5 grid
 TRUST_BY_LAX = (tuning.get("TRUST_STRICT", 2), tuning.get("TRUST_CAUTIOUS", 1.5), tuning.get("TRUST_SOUND", 1),
                 tuning.get("TRUST_LAX", 0), tuning.get("TRUST_RECKLESS", -1))  # each by name, for the tuner's parity check
+# D-002 (owner 2026-12-05 "Yes", the replan's draft): trust drifts a point a month toward a resting point, not by the
+# Lending Standards' flat TRUST_BY_LAX. In the bar's 0-100 points; shocks (endings, panics, loans) still land at once.
+# old -> new: Strict +2 / Cautious +1.5 / Sound +1 / Lax 0 / Reckless -1 a month -> resting point 40 +25 / +15 / +5 / -10 / -25;
+# Bad Debts -LINK_CRUNCH a month -> -3 a point; new: leverage -4 a month above 6, +6 a reform, +10 pledged, +1 a calm year to +15
+REST_ON = ON and tuning.get("TRUST_REST_ON", 1)
+REST_BASE = tuning.get("TRUST_REST_BASE", 40)
+REST_LAX = (tuning.get("TRUST_REST_STRICT", 25), tuning.get("TRUST_REST_CAUTIOUS", 15), tuning.get("TRUST_REST_SOUND", 5),
+            tuning.get("TRUST_REST_LAX", -10), tuning.get("TRUST_REST_RECKLESS", -25))  # each by name, for the tuner's parity check
+REST_LEV, REST_LEV_FROM = tuning.get("TRUST_REST_LEV", 4), tuning.get("TRUST_REST_LEV_FROM", 6)
+REST_BAD = tuning.get("TRUST_REST_BAD", 3)
+REST_REFORM = tuning.get("TRUST_REST_REFORM", 6)
+REST_PLEDGE = tuning.get("TRUST_REST_PLEDGE", 10)
+REST_CALM, REST_CALM_MAX = tuning.get("TRUST_REST_CALM", 1), tuning.get("TRUST_REST_CALM_MAX", 15)
+REST_STEP = tuning.get("TRUST_REST_STEP", 1)  # points a month toward it
+
+
+def rest_parts():
+    """The resting point's causes, in the bar's points: (key, limit, the script value lines that give its points).
+    One list for the script value, the tooltip's lines and the tuner's mirror."""
+    c = cycle.LAX_CUTS
+    lax = lambda i: ("NOT = { has_variable = spec_lax }" if i is None else
+                     f"has_variable = spec_lax var:spec_lax {'<' if i < 4 else '>='} {c[min(i, 3)]:g}"
+                     + (f" var:spec_lax >= {c[i - 1]:g}" if 0 < i < 4 else ""))
+    out = [("base", "", f"value = {REST_BASE:g}")]
+    if cycle.ON:
+        out += [("lax", lax(i), f"value = {REST_LAX[i]:g}") for i in range(5)] + [("lax", lax(None), f"value = {REST_LAX[2]:g}")]
+    if leverage.ON:
+        out += [("lev", f"spec_lev_risk > {REST_LEV_FROM:g}", f"value = spec_lev_risk subtract = {REST_LEV_FROM:g} multiply = {-REST_LEV:g}"),
+                ("bad", "has_variable = spec_crunch", f"value = var:spec_crunch multiply = {-REST_BAD:g}")]
+    out += [("reform", "spec_reform_count > 0", f"value = spec_reform_count multiply = {REST_REFORM:g}")]
+    if PLEDGE_ON:
+        out += [("pledge", "has_variable = spec_pledge", f"value = {REST_PLEDGE:g}")]
+    out += [("calm", "has_variable = spec_centre_calm", f"value = var:spec_centre_calm divide = 12 floor = yes multiply = {REST_CALM:g} max = {REST_CALM_MAX:g}")]
+    return out
+
+
+def rest_values():
+    """spec_trust_rest: the resting point in spec_centre_trust's units (CALM is 100 points); spec_trust_rest_<key>: one
+    cause's points, for the tooltip."""
+    if not REST_ON:
+        return ""
+    body = "".join(f"\tif = {{\n\t\tlimit = {{ {lim} }}\n\t\tadd = {{ {v} }}\n\t}}\n" if lim else f"\tadd = {{ {v} }}\n"
+                   for _, lim, v in rest_parts())
+    one = {}
+    for key, lim, v in rest_parts():
+        one.setdefault(key, []).append(f"\tif = {{\n\t\tlimit = {{ {lim} }}\n\t\tadd = {{ {v} }}\n\t}}\n" if lim else f"\tadd = {{ {v} }}\n")
+    return (f"spec_trust_rest = {{\n\tvalue = 0\n{body}\tmin = 0\n\tmax = 100\n\tmultiply = {TRUST_MONTH:g}\n}}\n\n"
+            "spec_trust_rest_pts = {\n\tvalue = spec_trust_rest\n\tdivide = " + f"{TRUST_MONTH:g}" + "\n}\n\n"
+            + "".join(f"spec_trust_rest_{k} = {{\n\tvalue = 0\n{''.join(ls)}}}\n\n" for k, ls in one.items()))
+
+
 PLEDGE_FLIGHT = tuning.get("EXCH_PLEDGE_FLIGHT", 1.5)   # capital flight received while pledged
 PLEDGE_SHARE = tuning.get("EXCH_PLEDGE_COST", 0.75)     # the rescue's cost while pledged
 PLEDGE_NOTICE = tuning.get("EXCH_PLEDGE_NOTICE", 24)    # months of notice to withdraw
@@ -409,7 +460,7 @@ def _regions(t="\t"):
 
 def values():
     return ("spec_log_issue = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_issue }\n\t\tvalue = 1\n\t}\n}\n\n"
-            if levers.ISSUE_ON else "") + f"""# the Financial Centres (centres.py)
+            if levers.ISSUE_ON else "") + rest_values() + f"""# the Financial Centres (centres.py)
 spec_centre_calm_mult = {{
 	value = 0
 	if = {{
@@ -2444,7 +2495,18 @@ def _trust(t="\t\t\t"):
               f"{u}else_if = {{\n{v_}limit = {{ has_variable = spec_lax var:spec_lax < {cycle.LAX_CUTS[1]:g} }}\n"
               + _record_trust(_gain(round(TRUST_BY_LAX[1] * TRUST_MONTH, 4), v_ + "\t"), "lending", v_ + "\t") + f"{u}}}\n"
               f"{u}else = {{\n" + _record_trust(_gain(round(TRUST_BY_LAX[2] * TRUST_MONTH, 4), v_), "lending", v_) + f"{u}}}\n")
-    month = (f"{t}\tif = {{\n{u}limit = {{ has_variable = spec_lax var:spec_lax >= {cycle.LAX_CUTS[3]:g} }}\n{lose}{t}\t}}\n"
+    step = REST_STEP * TRUST_MONTH
+    toward = lambda sign, w: _record_trust(
+        f"{w}set_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust add = {sign * step:g} min = 0 max = {CALM} }} }}\n", "lending", w)
+    rest = (f"{t}\tset_local_variable = {{ name = spec_trust_gap value = {{ value = spec_trust_rest subtract = var:spec_centre_trust }} }}\n"
+            f"{t}\tif = {{\n{u}limit = {{ local_var:spec_trust_gap >= {step:g} }}\n{toward(1, u)}{t}\t}}\n"
+            f"{t}\telse_if = {{\n{u}limit = {{ local_var:spec_trust_gap <= {-step:g} }}\n{toward(-1, u)}{t}\t}}\n"
+            f"{t}\telse_if = {{\n{u}limit = {{ NOT = {{ local_var:spec_trust_gap = 0 }} }}\n"
+            + _record_trust(f"{u}set_variable = {{ name = spec_centre_trust value = spec_trust_rest }}\n", "lending", u) + f"{t}\t}}\n"
+            # the Deposit Banks tally still counts quiet months under sound Lending Standards
+            + (f"{t}\tif = {{\n{u}limit = {{ {calm}OR = {{ NOT = {{ has_variable = spec_lax }} var:spec_lax < {cycle.LAX_CUTS[2]:g} }} }}\n{SOUND(u)}{t}\t}}\n"
+               if SOUND(u) else ""))
+    month = rest if REST_ON else (f"{t}\tif = {{\n{u}limit = {{ has_variable = spec_lax var:spec_lax >= {cycle.LAX_CUTS[3]:g} }}\n{lose}{t}\t}}\n"
              f"{t}\telse_if = {{\n{u}limit = {{ {calm}OR = {{ NOT = {{ has_variable = spec_lax }} var:spec_lax < {cycle.LAX_CUTS[2]:g} }} }}\n"
              f"{graded}{SOUND(u)}{t}\t}}\n"
              if cycle.ON else f"{t}\tif = {{\n{u}limit = {{ {calm}always = yes }}\n{gain}{SOUND(u)}{t}\t}}\n")
@@ -2744,7 +2806,7 @@ def _crunch(t):
     """Under Bad Debts the Standing cannot rise above last month's, and trust falls each month."""
     if not CRUNCH:
         return ""
-    loss = _record_trust(_lose(LINK_CRUNCH, t + "\t"), "debts", t + "\t")
+    loss = "" if REST_ON else _record_trust(_lose(LINK_CRUNCH, t + "\t"), "debts", t + "\t")
     return (f"{t}if = {{\n{t}\tlimit = {{ has_variable = spec_crunch }}\n{loss}"
             f"{t}\tif = {{\n{t}\t\tlimit = {{ var:spec_exch_stand > local_var:spec_exch_was }}\n"
             f"{t}\t\tset_variable = {{ name = spec_exch_stand value = local_var:spec_exch_was }}\n{t}\t}}\n{t}}}\n")
@@ -4245,17 +4307,33 @@ def _exch_loc(score, rank, centres):
     held_pts = pts(held)
     panic_now = f"Multiply_CFixedPoint(Multiply_CFixedPoint({P}.ScriptValue('spec_exch_panic_cut'), {loss}), {held_pts})"
     panic_rest = f"Multiply_CFixedPoint(Multiply_CFixedPoint({fx(PANIC_OVER_CUT)}, {loss}), Subtract_CFixedPoint({held_pts}, {panic_now}))"
+    # D-002: the resting point and what sets it (rest_parts), in place of the month's flat changes
+    rest_words = {"base": "a chartered Exchange", "lax": "[concept_spec_lending_standards]",
+                  "lev": f"[concept_spec_leverage] above #v {REST_LEV_FROM:g}#! months", "bad": "[concept_spec_bad_debts]",
+                  "reform": "[concept_spec_banking_reforms]", "pledge": "our gold pledge",
+                  "calm": "years without a [concept_spec_financial_panic]"}
+    rest_keys = list(dict.fromkeys(k for k, _, _ in rest_parts())) if REST_ON else []
+    rsv = lambda k: f"{P}.ScriptValue('spec_trust_rest_{k}')"
+    rest_now = (f"It drifts #v {REST_STEP:g}#! a month toward its resting point of #v [{P}.ScriptValue('spec_trust_rest_pts')|0]#!.#indent_newline:3 "
+                + "".join(f"[AddLocalizationIf({nonzero(rsv(k))}, 'SPEC_TRUST_R_{k.upper()}')]" for k in rest_keys) + "#!")
+    rest_why = ("Stricter [concept_spec_lending_standards], [concept_spec_banking_reforms], a gold pledge and years without a "
+                "[concept_spec_financial_panic] raise the resting point. " +
+                (f"Every month of [concept_spec_leverage] above #v {REST_LEV_FROM:g}#! takes #N {REST_LEV:g}#! from it and every point of "
+                 f"[concept_spec_bad_debts] #N {REST_BAD:g}#!, without limit. " if leverage.ON else "") +
+                "A shock moves Trust at once, and it then heals back toward the resting point.\\n\\n")
+    rest_loc = "".join(f' SPEC_TRUST_R_{k.upper()}: "\\n[{rsv(k)}|+=0] from {rest_words[k]}"\n' for k in rest_keys)
     trust_loc = (' SPEC_EXCH_G_TRUST_TT: "#header [concept_spec_trust]#!\\n$TOOLTIP_DELIMITER$\\n'
                  f"Investors trust our [concept_spec_exchange] #v $SPEC_EXCH_TRUST$#! out of #v 100#!, so it is {TRUST_PICK()}. "
                  f"Trust multiplies {does}.\\n\\n"
-                 f"It changes by #v [{pts(total)}|+=1]#! a month as things stand.#indent_newline:3 "
-                 + "".join(f"[AddLocalizationIf({cond}, 'SPEC_TRUST_M_{key}')]" for key, cond, _, _ in month)
-                 + f"[AddLocalizationIf({month_cut}, 'SPEC_TRUST_M_CUT')]#!"
+                 + (rest_now if REST_ON else
+                    f"It changes by #v [{pts(total)}|+=1]#! a month as things stand.#indent_newline:3 "
+                    + "".join(f"[AddLocalizationIf({cond}, 'SPEC_TRUST_M_{key}')]" for key, cond, _, _ in month)
+                    + f"[AddLocalizationIf({month_cut}, 'SPEC_TRUST_M_CUT')]#!")
                  + f"[AddLocalizationIf({P}.Var('spec_trust_change').IsSet, 'SPEC_TRUST_LAST_REVIEW')]"
                  + "\\n$TOOLTIP_DELIMITER$\\n"
                  # 1.4.1: as the monthly rule runs (_trust_month): it grows unless Reckless, or Lax with Bad Debts, and
                  # falls while Reckless only if TRUST_RECKLESS is below 0 (tuned to 0); Loose credit's cost was not named
-                 + ((f"Trust grows in calm months while [concept_spec_lending_standards] are #v {lx[2]}#! or stricter, and falls while "
+                 + (rest_why if REST_ON else (f"Trust grows in calm months while [concept_spec_lending_standards] are #v {lx[2]}#! or stricter, and falls while "
                      f"they are #v {lx[-1]}#!." if TRUST_BY_LAX[-1] < 0 else
                      f"Trust grows in calm months, faster the stricter [concept_spec_lending_standards] are. It does not grow while they are "
                      f"#v {lx[-1]}#!, or #v {lx[3]}#! with [concept_spec_bad_debts].")
@@ -4271,6 +4349,7 @@ def _exch_loc(score, rank, centres):
                  + f"#!\\n\\nChanging our charter costs #N {CHARTER_COST:.0%}#! of it. Contests with rival Exchanges, their Press "
                  "Campaigns and our blue chip companies also move it."
                  + '\\n\\n#instruction Hover a level on the bar to see what it does.#!"\n'
+                 + rest_loc
                  + "".join(f' SPEC_TRUST_M_{key}: "\\n[{pts(val)}|+=1] from {label}"\n' for key, _, val, label in month)
                  + f' SPEC_TRUST_M_CUT: "\\n[{pts(cut)}|+=1] as it nears its limit"\n'
                  + f' SPEC_TRUST_LAST_REVIEW: "\\n\\nLast month it changed by #v [{net}|+=1]#!.#indent_newline:3 '

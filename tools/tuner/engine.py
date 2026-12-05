@@ -44,6 +44,8 @@ import vanilla_ties as vt  # noqa: E402
 # A key means generate.py and friends read it through tuning.get(key, default), so the tuner can write it back.
 TRUST_KEYS = ("TRUST_STRICT", "TRUST_CAUTIOUS", "TRUST_SOUND", "TRUST_LAX", "TRUST_RECKLESS")
 _TRUST = SimpleNamespace(**dict(zip(TRUST_KEYS, centres.TRUST_BY_LAX)))  # centres keeps them as one tuple
+REST_KEYS = ("TRUST_REST_STRICT", "TRUST_REST_CAUTIOUS", "TRUST_REST_SOUND", "TRUST_REST_LAX", "TRUST_REST_RECKLESS")
+_REST = SimpleNamespace(**dict(zip(REST_KEYS, centres.REST_LAX)))  # centres.REST_LAX, one tuple (D-002: trust's resting point)
 SPEC = [
     ("CONF_START", g, "CONF_START", "Confidence", "Resting confidence"),
     ("CONF_RECOVER", g, "CONF_RECOVER", "Confidence", "Drift back a month"),
@@ -168,6 +170,17 @@ SPEC = [
     ("PANIC_THROUGHPUT", g, "PANIC_THROUGHPUT", "Panic", "Panic throughput"), ("PANIC_INVEST", g, "PANIC_INVEST", "Panic", "Panic investment"), ("PANIC_BUILD", g, "PANIC_BUILD", "Panic", "Panic construction"),
     *((k, _TRUST, k, "Exchange", f"Trust a calm month, {w}") for k, w in
       (("TRUST_STRICT", "Strict"), ("TRUST_CAUTIOUS", "Cautious"), ("TRUST_SOUND", "Sound"), ("TRUST_LAX", "Lax"), ("TRUST_RECKLESS", "Reckless (x loss)"))),
+    # D-002: trust drifts toward a resting point (centres.rest_parts), in the bar's 0-100 points
+    ("TRUST_REST_BASE", centres, "REST_BASE", "Exchange", "Trust resting point, base"),
+    *((k, _REST, k, "Exchange", f"Trust resting point, {w} lending") for k, w in zip(REST_KEYS, ("Strict", "Cautious", "Sound", "Lax", "Reckless"))),
+    ("TRUST_REST_LEV", centres, "REST_LEV", "Exchange", "Trust resting point lost a month of leverage above the line"),
+    ("TRUST_REST_LEV_FROM", centres, "REST_LEV_FROM", "Exchange", "... the line, months of leverage"),
+    ("TRUST_REST_BAD", centres, "REST_BAD", "Exchange", "Trust resting point lost a point of Bad Debts"),
+    ("TRUST_REST_REFORM", centres, "REST_REFORM", "Exchange", "Trust resting point a banking reform"),
+    ("TRUST_REST_PLEDGE", centres, "REST_PLEDGE", "Exchange", "Trust resting point while pledged"),
+    ("TRUST_REST_CALM", centres, "REST_CALM", "Exchange", "Trust resting point a year without a panic"),
+    ("TRUST_REST_CALM_MAX", centres, "REST_CALM_MAX", "Exchange", "... at most"),
+    ("TRUST_REST_STEP", centres, "REST_STEP", "Exchange", "Trust moves this far a month toward its resting point"),
     # trust's level effects (centres.TRUST_FX) added on top of the released ones; minting and prestige are not modeled
     ("TRUST_ALLOC_STEP", centres, "TRUST_ALLOC_STEP", "Exchange", "Private construction allocation a trust level step"),
     ("TRUST_IND_DISTRUST", centres, "TRUST_IND_DISTRUST", "Exchange", "Industrialists' approval lost when Distrusted"),
@@ -2135,6 +2148,16 @@ class Economies:
         month = np.where(self.lax >= cycle.LAX_CUTS[3], by[4] * centres.TRUST_MONTH * loss,
                          np.where((self.crunch <= 0) & (self.lax < cycle.LAX_CUTS[2]), gain, 0))
         tr = self.trust + np.where(self.in_panic, 0, month) - (self.crunch > 0) * centres.LINK_CRUNCH * centres.CRUNCH * loss
+        if centres.REST_ON:  # D-002 (centres.rest_parts, _trust): a step a month toward the resting point, no flat changes
+            c = cycle.LAX_CUTS
+            rest = (K["TRUST_REST_BASE"]
+                    + _first([self.lax < c[0], self.lax < c[1], self.lax < c[2], self.lax < c[3]], [K[k] for k in REST_KEYS[:4]], K[REST_KEYS[4]])
+                    - np.maximum(lev3 - K["TRUST_REST_LEV_FROM"], 0) * K["TRUST_REST_LEV"] - np.maximum(self.crunch, 0) * K["TRUST_REST_BAD"]
+                    + sum(self.enacted[r] for r in journal.REFORMS) * K["TRUST_REST_REFORM"] + self.pledge * K["TRUST_REST_PLEDGE"]
+                    + np.minimum(np.floor(self.calm_m / 12) * K["TRUST_REST_CALM"], K["TRUST_REST_CALM_MAX"]))
+            self.trust_rest = rest = _clip(rest, 0, 100) * centres.TRUST_MONTH
+            step = K["TRUST_REST_STEP"] * centres.TRUST_MONTH
+            tr = self.trust + np.where(self.in_panic, 0, _clip(rest - self.trust, -step, step))
         tr = tr - self.rival_trust / 12  # INPUTS rival_trust: the rivals' press and contests
         te = {int(k): d for k, d in centres.TRUST_END.items()}
         move = _first([sev == s for s in te], list(te.values()), 0)
