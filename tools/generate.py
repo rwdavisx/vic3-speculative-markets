@@ -675,7 +675,8 @@ def values():
     sv.append(f"spec_credit = {{\n{base}\tmultiply = spec_credit_rate\n{capped}}}")
     # display only: this month's credit under Normal and Loose, for the tab's stance tooltips
     preview = (f"{base}\tmultiply = spec_law_mult\n\tmultiply = spec_tech_credit\n\tmultiply = spec_reform_credit\n{cycle.CREDIT}{centres.CREDIT}{leverage.CREDIT}"
-               "{loose}\tif = {\n\t\tlimit = { " + leverage.BLOCKED + " }\n\t\tvalue = 0\n\t}\n" + capped)
+               "{loose}\tif = {\n\t\tlimit = { " + leverage.BLOCKED + " }\n\t\tvalue = 0\n\t}\n" + capped
+               + "\tif = {\n\t\tlimit = { var:spec_ld ?= 2 }\n\t\tmultiply = " + f"{depression.HALF_CREDIT:g}" + "\n\t}\n")  # depression.LESS_CREDIT, as spec_monthly lends
     sv.append("spec_credit_preview = {\n" + preview.replace("{loose}", "").replace("max = spec_credit_room\n", "max = spec_credit_room_normal\n") + "}")
     sv.append("spec_credit_preview_loose = {\n" + preview.replace("{loose}", f"\tmultiply = {STANCE_CREDIT['loose']:g}\n").replace("max = spec_credit_room\n", "max = spec_credit_room_loose\n") + "}")
     sv.append("spec_reach = {\n\tvalue = " + f"{REACH_MINOR:g}\n" + "".join(
@@ -2668,7 +2669,8 @@ def information_panel_bar(k):
     unpick = "[GetVariableSystem.Clear('spec_pick_slot')]"
     sub(r'^(\s*)(onclick = "\[InformationPanelBar\.Open[^\n]*)$',
         lambda m: (f"{m[0]}\n{m[1]}onclick = \"[GetVariableSystem.Clear('{market_tab.FIN}')]\"\n{m[1]}onclick = \"{unpick}\""
-                   f"\n{m[1]}onclick = \"[GetVariableSystem.Clear('{market_tab.DESIGN}')]\""), None, re.M)
+                   + "".join(f"\n{m[1]}onclick = \"[GetVariableSystem.Clear('{v}')]\""
+                             for v in (market_tab.DESIGN, market_tab.VIEWING, market_tab.CHARTER))), None, re.M)
     # each click the next tab, as vanilla's side bar buttons cycle their panels' tabs
     # two of each button, by whether the journal entry has saved itself: only then open its panel under the window
     # for its map mode (market_tab.JE_OK)

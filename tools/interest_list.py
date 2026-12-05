@@ -637,7 +637,7 @@ def row(g=None):
     # an interest group's button closes Finance before its panel opens, as the row does for the goods panel
     fav, dis = ig_stances.slot(rd, g, f"\t\tonclick = \"[GetVariableSystem.Clear('{FIN}')]\"\n")
     lever = interest_board.small_strip().replace("parentanchor = hcenter", "parentanchor = center", 1)
-    if g:  # the lever flags (and the Great Issue's) by name too
+    if g:  # the lever flags by name too
         named = lambda x: re.sub(r"Concatenate\('(\w+_)', Goods\.GetKey\)", rf"'\g<1>{g}'", x)
         lever = named(lever)
     # on every row with a loss to show, whatever the sort. The tooltip is a plain key, built on hover: as a
@@ -1071,10 +1071,9 @@ def loc(k):
         'first, then the most traded\\n\\nThe marker shows the level, from @spec_interest_fleeing! '
         '#v Fleeing#! to @spec_interest_feverish! #v Feverish#!\\nThe arrow shows this month\'s change$SPEC_IL_SORT_OFF$"\n'
         ' SPEC_IL_SORT_OFF: "\\n\\n#instruction Click again to return to the goods order#!"\n'
-        ' SPEC_IL_SORT_LEVER_TT: "$SPEC_IL_SORT_LEVER_BASE_TT$"\n'
         ' SPEC_IL_COL_FAV_TT: "$SPEC_IL_COL_IGS_TT$\\n\\n#instruction Click to show only goods a group supports, click again to show all#!"\n'
         ' SPEC_IL_COL_DIS_TT: "$SPEC_IL_COL_IGS_TT$\\n\\n#instruction Click to show only goods a group opposes, click again to show all#!"\n'
-        ' SPEC_IL_SORT_LEVER_BASE_TT: "#header Show Interventions#!\\n$TOOLTIP_DELIMITER$\\nShows only goods with an '
+        ' SPEC_IL_SORT_LEVER_TT: "#header Show Interventions#!\\n$TOOLTIP_DELIMITER$\\nShows only goods with an '
         '[concept_spec_intervention]\\n\\n#instruction Click to show only these goods, click again to show all#!"\n'
         ' SPEC_IL_DANGER_TT: "#header Collapse Zone#!\\n$TOOLTIP_DELIMITER$\\n'
         'If [concept_spec_investor_interest] falls this far, the boom ends in a [concept_spec_collapse], '

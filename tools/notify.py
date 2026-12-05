@@ -1,6 +1,7 @@
-"""Toasts telling a player that a country tied to them (spec_every_tied's ties) has panicked or turned greedy."""
+"""The mod's toasts: tied-country panics and manias, our own market's warnings, boom endings, loans between powers and Exchange news."""
 
 import centres  # its switches decide which Exchange toasts exist; it does not import this module
+import founding
 import ig_stances
 import market_news
 import leverage
@@ -74,19 +75,28 @@ NOTES |= {
     "spec_loan_repaid": (
         "spec_warning_notification_group", "rank_up", "good",
         f"{SRC} repays our loan",
-        "Our [concept_spec_exchange] gains [concept_spec_trust], and [concept_spec_market_confidence] rises."),
+        "[concept_spec_market_confidence] rises.[AddLocalizationIf(GetPlayer.MakeScope.Var('spec_centre_trust').IsSet, 'SPEC_LOAN_TRUST_UP')]"),
     "spec_loan_missed": (
         "spec_warning_notification_group", "rank_down", "bad",
         f"{SRC} misses a payment on our loan",
-        "Its default has shaken our markets as a [concept_spec_foreign_panic] would. It must now keep paying or repudiate the debt."),
+        "Its default has shaken our markets as a [concept_spec_foreign_panic] would. When the default ends, it must keep paying or repudiate the debt."),
     "spec_loan_repudiated": (
         "spec_warning_notification_group", "rank_down", "bad",
         f"{SRC} repudiates our loan",
-        "What our [concept_investment_pool] lent is written off as [concept_spec_bad_debts], and our [concept_spec_exchange] loses [concept_spec_trust]."),
+        "What our [concept_investment_pool] lent is written off as [concept_spec_bad_debts].[AddLocalizationIf(GetPlayer.MakeScope.Var('spec_centre_trust').IsSet, 'SPEC_LOAN_TRUST_DOWN')]"),
+    # the borrower's answer to our offer (foreign_loans.events, spec_loans.2)
+    "spec_loan_taken": (
+        "spec_warning_notification_group", "rank_up", "good",
+        f"{SRC} takes our loan",
+        "Our [concept_investment_pool] lends the sum, and it will repay us with interest."),
+    "spec_loan_declined": (
+        "spec_warning_notification_group", "rank_down", "neutral",
+        f"{SRC} declines our loan",
+        "Our money stays at home for now."),
     "spec_loan_lost": (
         "spec_warning_notification_group", "rank_down", "bad",
         f"Our loan to {SRC} is lost",
-        "The treaty behind it has ended. What our [concept_investment_pool] lent is written off as [concept_spec_bad_debts]."),
+        "The treaty behind it has ended, and what our [concept_investment_pool] lent is written off as [concept_spec_bad_debts].[AddLocalizationIf(GetPlayer.MakeScope.Var('spec_centre_trust').IsSet, 'SPEC_LOAN_TRUST_DOWN')]"),
 }
 GROUPS = {"spec_foreign_panic_notification_group": "Foreign Panics",
           "spec_foreign_mania_notification_group": "Foreign Speculative Mania",
@@ -103,8 +113,8 @@ if centres.ON:  # its Standing toasts replace the Financial Centre ones
         "spec_exch_up": (
             NEWS, "rank_up", "good",
             "Our exchange rises in standing",
-            f"The {EXCH} now stands #v $SPEC_EXCH_STAND_ME$#!, and its booms will run hotter and fall harder. "
-            "It costs more [concept_bureaucracy]."),
+            f"The {EXCH} now stands #v $SPEC_EXCH_STAND_ME$#!, and its booms will run hotter and fall harder."
+            + (" It costs more [concept_bureaucracy]." if founding.ON else "")),
         # founding.py: ours from the Found button, and a major power's or greater's Exchange opening abroad
         "spec_exch_founded": (
             NEWS, "rank_up", "good",
@@ -237,6 +247,7 @@ def loc(panic_at):
     out = f' SPEC_PANIC_AT: "{panic_at}"\n' + "".join(f' {g}: "{name}"\n' for g, name in GROUPS.items())
     if leverage.ON:  # the burst's losses past the confidence there was (leverage.ON_BURST)
         out += ' SPEC_BURST_BAD: " What it could not take became [concept_spec_bad_debts]."\n'
+    out += ' SPEC_LOAN_TRUST_UP: " Our [concept_spec_exchange] gains [concept_spec_trust]."\n SPEC_LOAN_TRUST_DOWN: " Our [concept_spec_exchange] loses [concept_spec_trust]."\n'
     for key, (*_, name, desc) in NOTES.items():
         n = f"notification_{key}"
         tip = f"#header ${n}_name$#!" + (f"\\n$TOOLTIP_DELIMITER$\\n${n}_desc$" if desc else "")

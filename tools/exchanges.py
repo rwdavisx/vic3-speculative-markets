@@ -22,10 +22,10 @@ QUOTE_TRUST = tuning.get("EXCH_QUOTE_TRUST", 1.5)     # times a quoted good's bo
 UNQUOTE_TRUST = tuning.get("EXCH_UNQUOTE_TRUST", 3)   # trust lost dropping a quote, for each Investor Interest step above Keen
 QUOTE_SHARE = tuning.get("CENTRES_MAIN_SHARE", 0.01)  # centres.MAIN_SHARE: a good must be this much of our trade to quote
 AI_QUOTE_W = tuning.get("EXCH_AI_QUOTE_W", 0.08)      # the AI quotes goods of at least this share of its trade
-# spec_weight_<g> is the share over EXPOSURE_FULL, capped at 1: the thresholds in its units (the AI's caps at full weight)
+# spec_weight_<g> is the share over EXPOSURE_FULL, capped at 1: the player's threshold in its units
 _FULL = tuning.get("EXPOSURE_FULL", 0.03)
 FREEPORT_SHARE = tuning.get("EXCH_FREEPORT_SHARE", 0.5)  # a Free Port Exchange (charter 5) quotes goods of this much of QUOTE_SHARE
-QUOTE_W, AI_W = round(QUOTE_SHARE / _FULL, 3), round(min(AI_QUOTE_W / _FULL, 1), 3)  # 3 decimals: the engine fails to compare longer ones
+QUOTE_W = round(QUOTE_SHARE / _FULL, 3)  # 3 decimals: the engine fails to compare longer ones
 GOODS = []  # generate.main fills it before the Exchange's script is written
 EAGER = 5  # the Investor Interest word from which a good runs hot (market_tab.WORDS, levers.ISSUE_WORD)
 
@@ -266,14 +266,23 @@ def month(t):
     """Monthly, after the seat: which house the Exchange is, and whether it holds its Famous Instrument."""
     u = t + "\t"
     # the Board's list of quoted goods, rebuilt so old saves and the AI's quotes have it too
-    out = (f"{t}clear_variable_list = spec_quoted\n" + "".join(
+    trim = "".join(
+        f"{t}if = {{\n{u}limit = {{ has_variable = spec_quote_{g} NOT = {{ has_variable = spec_issue_{g} }} "
+        f"has_variable = {hall.SLOTS} var:spec_quote_n > var:{hall.SLOTS} }}\n"
+        f"{u}remove_variable = spec_quote_{g}\n{u}change_variable = {{ name = spec_quote_n add = -1 }}\n{t}}}\n"
+        # a Board left with fewer places (the seat moved, the Merchants' Bourse left, Standing fell) lets its surplus
+        # quotes go, an instrument's good last; one carrying a Great Issue stays until the Issue ends
+        for g in sorted(reversed(GOODS), key=lambda g: g in INSTR_GOOD.values()))
+    out = ((trim + f"{t}clear_variable_list = spec_quoted\n" + "".join(
         f"{t}if = {{\n{u}limit = {{ has_variable = spec_quote_{g} }}\n{u}add_to_variable_list = {{ name = spec_quoted target = g:{g} }}\n{t}}}\n"
-        for g in GOODS) if QUOTE_ON else "")
+        for g in GOODS)) if QUOTE_ON else "")
     out += f"{t}if = {{\n{u}limit = {{ exists = var:spec_exch_seat }}\n"
     for i, (k, state, *_) in enumerate(HOUSES):
         out += (f"{u}{'if' if i == 0 else 'else_if'} = {{\n{u}\tlimit = {{ var:spec_exch_seat = {{ state_region = s:STATE_{state} }} }}\n"
                 f"{u}\tset_variable = {{ name = spec_exch_house value = {N[k]} }}\n{u}}}\n")
     out += f"{u}else = {{\n{u}\tremove_variable = spec_exch_house\n{u}}}\n{t}}}\n{t}else = {{\n{u}remove_variable = spec_exch_house\n{t}}}\n"
+    # the landmark name (style 1) belongs to the house; a seat moved to a house without one keeps the Exchange's own name
+    out += f"{t}if = {{\n{u}limit = {{ var:spec_exch_style ?= 1 NOT = {{ {HAS_LAND} }} }}\n{u}remove_variable = spec_exch_style\n{t}}}\n"
     out += building_default(t)
     # the seat's marker on the speculation map (map_markers) reads its Exchange here; refreshed monthly, it lapses
     # within days = 40 once the seat moves or the Exchange closes
@@ -303,7 +312,8 @@ CLEAR_MODS = ["spec_exch_instrument"]
 
 SLOT_FREE = (f"has_variable = {hall.SLOTS} OR = {{ NOT = {{ has_variable = spec_quote_n }} var:spec_quote_n < var:{hall.SLOTS} }}")
 # a Free Port Exchange quotes goods of FREEPORT_SHARE of the usual share. ponytail: any good, not only those we import
-TRADED = (f"OR = {{ spec_weight_$G$ >= {QUOTE_W:.4g} AND = {{ var:spec_exch_known ?= 5 spec_weight_$G$ >= {round(QUOTE_W * FREEPORT_SHARE, 3):g} }} }}")
+QUOTE_W_FP = round(QUOTE_W * FREEPORT_SHARE, 3)
+TRADED = (f"OR = {{ spec_weight_$G$ >= {QUOTE_W:.4g} AND = {{ var:spec_exch_known ?= 5 spec_weight_$G$ >= {QUOTE_W_FP:g} }} }}")
 
 
 def _chain(body, trigger=False):
@@ -326,9 +336,18 @@ spec_quote_free = {{
 			text = spec_quote_slot_tt
 			{SLOT_FREE}
 		}}
-		custom_tooltip = {{
-			text = spec_quote_traded_tt
-			{TRADED}
+		trigger_if = {{
+			limit = {{ var:spec_exch_known ?= 5 }}
+			custom_tooltip = {{
+				text = spec_quote_traded_fp_tt
+				spec_weight_$G$ >= {QUOTE_W_FP:g}
+			}}
+		}}
+		trigger_else = {{
+			custom_tooltip = {{
+				text = spec_quote_traded_tt
+				spec_weight_$G$ >= {QUOTE_W:.4g}
+			}}
 		}}
 		# a good is quoted before it runs hot, not once its boom's end can be read (owner 2026-12-05 "move and rules")
 		custom_tooltip = {{
@@ -397,12 +416,14 @@ def ai_quote(t):
     if not QUOTE_ON:
         return ""
     u = t + "\t"
-    one = lambda g, extra: (f"{u}if = {{\n{u}\tlimit = {{ {extra}{SLOT_FREE} NOT = {{ has_variable = spec_quote_{g} }} "
-                            f"spec_weight_{g} >= {{w}} var:spec_word_{g} < {EAGER} }}\n{u}\tspec_quote_toggle = {{ G = {g} }}\n{u}}}\n")
-    body = "".join(one(g, f"var:spec_exch_house ?= {N[k]} ").replace("{w}", f"{QUOTE_W:.4g}") for k, g in INSTR_GOOD.items())
-    body += "".join(one(g, "").replace("{w}", f"{AI_W:.4g}") for g in GOODS)
+    one = lambda g, extra, test: (f"{u}if = {{\n{u}\tlimit = {{ {extra}{SLOT_FREE} NOT = {{ has_variable = spec_quote_{g} }} "
+                                  f"{test} var:spec_word_{g} < {EAGER} }}\n{u}\tspec_quote_toggle = {{ G = {g} }}\n{u}}}\n")
+    body = "".join(one(g, f"var:spec_exch_house ?= {N[k]} ", f"spec_weight_{g} >= {QUOTE_W:.4g}") for k, g in INSTR_GOOD.items())
+    # spec_weight_<g> stops at EXPOSURE_FULL's share, so the AI's larger share reads the trade value itself
+    body += f"{u}set_local_variable = {{ name = spec_ai_quote_min value = {{ value = var:spec_mv_total multiply = {AI_QUOTE_W:g} }} }}\n"
+    body += "".join(one(g, "", f"spec_mv_{g} >= local_var:spec_ai_quote_min") for g in GOODS)
     return (f"{t}# the AI's quoted goods (exchanges.py)\n{t}every_country = {{\n"
-            # spec_weight_<g> divides by spec_mv_total: without it 362 Div/0 a year (2026-12-02 log)
+            # no trade measured yet (no spec_mv_total): every spec_weight_<g> is 0, so skip the Exchange outright
             f"{u}limit = {{ is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 "
             f"has_variable = spec_mv_total var:spec_mv_total > 0 }}\n{body}{t}}}\n")
 
@@ -422,13 +443,11 @@ MODIFIER = f"""spec_exch_instrument = {{
 
 def custom_loc():
     """Customizable localization by the Exchange's house (vanilla's GetCustom): its name, emblem, lore and instrument."""
-    def one(name, keyf, generic=None):
+    def one(name, keyf, fallback=None):
         out = f"spec_exch_{name} = {{\n\ttype = country\n\trandom_valid = no\n"
         out += "".join(f"\ttext = {{\n\t\ttrigger = {{ var:spec_exch_house ?= {N[k]} }}\n\t\tlocalization_key = {keyf(k)}\n\t}}\n" for k in KEYS)
-        if generic:
-            out += "".join(f"\ttext = {{\n\t\ttrigger = {{ var:spec_xs_reg ?= {r} }}\n\t\tlocalization_key = {generic(r)}\n\t}}\n"
-                           for r in range(1, len(GENERIC)))
-            out += f"\ttext = {{\n\t\tlocalization_key = {generic(len(GENERIC))}\n\t}}\n"
+        if fallback:
+            out += f"\ttext = {{\n\t\tlocalization_key = {fallback}\n\t}}\n"
         return out + "}\n"
     def style(part):
         return (f"spec_exch_{part} = {{\n\ttype = country\n\trandom_valid = no\n"
@@ -452,7 +471,7 @@ def custom_loc():
                       for t, k in (("var:spec_exch_style ?= 1", "LAND"), ("has_variable = spec_exch_style", "STYLED"),
                                    ("has_variable = spec_exch_house", "HOUSE")))
             + "\ttext = {\n\t\tlocalization_key = SPEC_EXCH_FULL_GENERIC\n\t}\n}\n")
-    return (one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", lambda r: "SPEC_HOUSE_LORE_G")
+    return (one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", "SPEC_HOUSE_LORE_G")
             + one("instr", lambda k: f"SPEC_HOUSE_INSTR_{k}") + one("instr_tt", lambda k: f"SPEC_HOUSE_INSTR_TT_{k}")
             + style("pre") + style("post") + lang("pre") + lang("post") + land + full + hall)
 
@@ -528,7 +547,7 @@ def found_script():
                   f"\t\telse = {{\n\t\t\tchange_variable = {{ name = spec_exch_building add = {step} }}\n"
                   f"\t\t\tif = {{\n\t\t\t\tlimit = {{ {wrap} }}\n"
                   f"\t\t\t\tif = {{\n\t\t\t\t\tlimit = {{ has_variable = spec_exch_house }}\n\t\t\t\t\tremove_variable = spec_exch_building\n\t\t\t\t}}\n"
-                  f"\t\t\t\telse = {{\n\t\t\t\t\tset_variable = {{ name = spec_exch_building value = {nb + 1 - first} }}\n\t\t\t\t}}\n"
+                  f"\t\t\t\telse = {{\n\t\t\t\t\tset_variable = {{ name = spec_exch_building value = {first} }}\n\t\t\t\t}}\n"
                   f"\t\t\t}}\n\t\t}}\n")
     # the building grid's own buttons (_bgrid): 0 our house's own hall, then each general one
     out += sg("spec_sgui_exch_building_0", "\t\tremove_variable = spec_exch_building\n")
@@ -647,7 +666,8 @@ def _quote_loc():
     locks = ("".join(f' SPEC_BOARD_LOCK_{L}: "Opens with {an(hall.NAMES[L - 1])} #v {hall.NAMES[L - 1]}#!"\n'
                      f" SPEC_BOARD_LOCK_SUB_{L}: \"[SelectLocalization({rising(L)}, 'SPEC_BOARD_RISING', 'SPEC_HALL_CALLS_{L}')]\"\n"
                      for L in range(2, hall.TOP + 1))
-             + f' SPEC_BOARD_RISING: "The masons are at work, and its doors open in #v [{build}.GetValue|0]#! months."\n') if hall.ON else ""
+             + f' SPEC_BOARD_RISING: "The masons are at work, and its doors open in #v [{build}.GetValue|0]#! '
+                f"[SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, '(CFixedPoint)1'), 'SPEC_HALL_MONTHS', 'SPEC_HALL_MONTH')].\"\n") if hall.ON else ""
     return (f' SPEC_BOARD_QUOTE_TT: "#header Quote [Goods.GetName] on Our Board#!\\n$TOOLTIP_DELIMITER$\\n'
             f'Our name stands behind every good our brokers quote. {stakes}{issue}\\n\\n{drop}\\n\\n{valid}"\n'
             f' SPEC_BOARD_DROP_TT: "#header Drop [Goods.GetName] from Our Board#!\\n$TOOLTIP_DELIMITER$\\n'
@@ -656,11 +676,12 @@ def _quote_loc():
             f' SPEC_QUOTE_X_MERCHANT: "x{centres.CHARTER_QUOTE:g}"\n'
             ' spec_quote_slot_tt: "Our Board has an open place"\n'
             f' spec_quote_traded_tt: "It makes up at least #v {QUOTE_SHARE:.0%}#! of our market\'s trade"\n'
+            f' spec_quote_traded_fp_tt: "It makes up at least #v {QUOTE_SHARE * FREEPORT_SHARE * 100:g}%#! of our market\'s trade"\n'
             ' spec_quote_cool_tt: "[concept_spec_investor_interest] in it is #v Keen#! or cooler"\n'
             ' spec_quote_no_issue_tt: "No Great Issue runs in it"\n'
             ' SPEC_H_BOARD: "Our Board"\n'
             ' SPEC_H_BOARD_TT: "#header Our Board#!\\n$TOOLTIP_DELIMITER$\\nThe goods our brokers quote, with our name behind each. When a boom in one of '
-            f'them ends, the [concept_spec_trust] our [concept_spec_exchange] wins or loses counts #v x{QUOTE_TRUST:g}#!.{roof}{levers.ISSUE_CONCEPT}"\n'
+            f'them ends, the [concept_spec_trust] our [concept_spec_exchange] wins or loses counts #v {times}#!.{roof}{levers.ISSUE_CONCEPT}"\n'
             f' SPEC_BOARD_RIGHT: "#v [{val("spec_quote_n")}|0]#! of #v [{val(hall.SLOTS)}|0]#! quoted"\n'
             ' SPEC_BOARD_OPEN: "Quote a Good"\n'
             ' SPEC_BOARD_OPEN_TT: "An open place on our Board. Our brokers will quote the good we choose."\n'
@@ -671,7 +692,7 @@ def _quote_loc():
             f' SPEC_BOARD_SHARE: "#v [{share}|%1]#! of our trade"\n'
             f' SPEC_MARK_QUOTED_TT: "#header [Goods.GetName] Is Quoted on Our Board#!\\n$TOOLTIP_DELIMITER$\\n{stakes}\\n\\n'
             '#weak Our Board is kept on the Trading Floor.#!"\n'
-            ' SPEC_BOARD_NONE: "#weak Our floor quotes its first good once our Hall is raised.#!"\n' + locks)
+            ' SPEC_BOARD_NONE: "#weak Our Board quotes its first good once our [concept_spec_exchange] reaches #v National#! Standing.#!"\n' + locks)
 
 
 def board_marks(rd, pos=None):
@@ -779,7 +800,7 @@ def _gold_line(mask, w=70):
 
 
 def hero(w, edit=True, stats=True):
-    """Exchange tab, top: the banner, as vanilla's power bloc overview (power_bloc_panel.gui:966): the trading floor
+    """Overview, top: the banner, as vanilla's power bloc overview (power_bloc_panel.gui:966): the trading floor
     painting edge to edge under its fade and frame, our emblem standing where the bloc's rulers stand, the world rank
     badge in the corner, the pencil to the designer, the name plate under it (lore in the name's tooltip), the seat line
     naming our Hall, and the five Halls down the painting's left edge (hall.track). edit=False: no pencil and no button that raises the
@@ -1036,7 +1057,7 @@ def _stats(w, y):
 
 def conf_chart(w):
     """Overview: the last three years of Market Confidence (market_tab.history_chart, as on Speculation), its oldest and
-    newest months under it; a click opens Speculation (owner 2026-12-02: "a chart related to the market confidence")."""
+    newest months under it (owner 2026-12-02: "a chart related to the market confidence")."""
     import market_tab as mt
     cw = w - 40
     return f"""widget = {{
@@ -1332,7 +1353,7 @@ def _name_row(w):
 		size = {{ 30 30 }}
 		parentanchor = {anchor}|vcenter
 		onclick = "{_sg(f'spec_sgui_exch_style_{d}')}"
-		tooltip = "SPEC_DESIGN_NAME_TT"
+		tooltip = "{'SPEC_DESIGN_NAME_PREV_TT' if d == 'prev' else 'SPEC_DESIGN_NAME_TT'}"
 	}}
 """
     # owner 2026-12-02: "i dont see where I can edit name of exchange": titled as the other options, and the field is
@@ -1388,7 +1409,7 @@ textbox = {{
 
 
 def _grid(w):
-    """The emblem grid, open under the cards: its own first, then the Exchanges of history, the nations, the regions and
+    """The emblem grid, shown in place of the preview and its options: its own first, then the Exchanges of history, the nations, the regions and
     symbols, five a row; a click takes one and closes the grid."""
     cell = lambda i, tex, tt: f"""widget = {{
 	size = {{ 96 96 }}
@@ -1637,7 +1658,7 @@ def _preview():
 
 
 def _option(title, inner, tt=""):
-    """A titled row beside the preview, as vanilla's customization_option, for what has no arrows."""
+    """A titled cell under the preview, as vanilla's customization_option, for what has no arrows."""
     tip = f'\ttooltip = "{tt}"\n' if tt else ""
     return f"""flowcontainer = {{
 	direction = vertical
@@ -1654,7 +1675,7 @@ def _option(title, inner, tt=""):
 
 
 def _options():
-    """Beside the preview: the emblem with arrows and the full grid, the seat (to the Seat tab), the charter held."""
+    """Under the preview, two by two: the emblem with arrows and the full grid, the seat (to the Seat tab), the charter held."""
     import centres as exch
     from market_tab import fx, v
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
@@ -1884,7 +1905,7 @@ empty_state = {{
 def popup_type():
     """'Our Exchange', vanilla's power bloc customization popup for the Exchange (power_bloc_formation_panel.gui:823),
     over the screen while GetVariableSystem has DESIGN (the banner's pencil, the seat line): Identity (name, emblem,
-    with a preview) and Seat (the market capital browser). Shown by generate.information_panel_bar."""
+    building, with a preview) and Seat (the market capital browser). Shown by generate.information_panel_bar."""
     import centres as exch
     close = (f"[GetVariableSystem.Clear('{DESIGN}')]\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]"
              f"\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{BGRID}')]")
@@ -2038,14 +2059,14 @@ def known(w):
 
 
 def overview(w):
-    """Overview tab, as vanilla's power bloc overview (D-009): the Exchange's plaque with the Hall at its foot (hero),
+    """Overview tab, as vanilla's power bloc overview (D-009): the Exchange's banner with the five Halls down the painting's left edge (hero),
     the plaque of what it is known for (known), the Confidence chart, then a row for each other tab with its figures."""
     import centres as exch
     from market_tab import block, header, vhead
     out = block(vhead("SPEC_H_OUR_EXCH"), hero(w))
     if exch.NAMES_ON:
         out += known(w)
-    if exch.EARN and not hall.ON:
+    elif exch.EARN:  # without the charters, the three cards of what the Exchange is earning a name for
         out += block(header("SPEC_H_KNOWN", "SPEC_H_KNOWN_RIGHT"), exch.known_block())
     # the seat is set in the "Our Exchange" popup's Seat tab (owner, 2026-12-02); the banner names it
     import founding
@@ -2165,16 +2186,17 @@ def found_loc():
                   ' SPEC_HERO_SEAT_MC: ". It is also our [concept_market_capital], and moving one moves the other with it"\n'
                   f' SPEC_HERO_EMBLEM_TT: "The emblem of the $SPEC_EXCH_NAME_ME$. Choose another when shaping our {E_}."\n'
                   ' SPEC_DESIGN_NAME_TT: "Click for the next name our Exchange can take. Past the last it returns to its own."\n'
+                  ' SPEC_DESIGN_NAME_PREV_TT: "Click for the name before this one. Before the first it returns to its own."\n'
                   ' SPEC_DESIGN_NAME_H: "Name"\n'
                   ' SPEC_DESIGN_BUILDING: "Building"\n'
-                  ' SPEC_DESIGN_BUILDING_TT: "The hall our Exchange trades in, painted on its banner"\n'
+                  ' SPEC_DESIGN_BUILDING_TT: "The building painted on our Exchange\'s banner"\n'
                   f' SPEC_DESIGN_BUILDING_NOW: "{_building_now()}"\n'
                   + "".join(f' SPEC_BUILDING_{i}: "{n}"\n' for i, n in enumerate(BUILDINGS, 1))
                   + "".join(f' SPEC_HALL_{k}: "{n}"\n' for k, n in HALLS.items())
-                  + ' SPEC_HALL_NONE: "Exchange Hall"\n'
+                  + ' SPEC_HALL_NONE: "Counting House"\n'
                   ' SPEC_BUILDING_OWN: "[GetPlayer.GetCustom(\'spec_exch_hall\')]"\n'
                   ' SPEC_BUILDING_OWN_OF: "The home of the $SPEC_EXCH_OWN_ME$"\n'
-                  ' SPEC_DESIGN_BUILDING_ALL_TT: "Show every hall our Exchange could trade in"\n'
+                  ' SPEC_DESIGN_BUILDING_ALL_TT: "Show every building we could paint on our banner"\n'
                   +
                   ' SPEC_DESIGN_NAME_HINT: "#weak The arrows step through the names, the die picks one#!"\n'
                   ' SPEC_DESIGN_RANDOM_TT: "Pick a name at random"\n'
@@ -2185,9 +2207,9 @@ def found_loc():
                   ' SPEC_DESIGN_G_NATIONS: "Nations"\n'
                   ' SPEC_DESIGN_G_SYMBOLS: "Symbols of Trade"\n'
                   f'{_fin_head()}'
-                  f' SPEC_DESIGN_OPEN_TT: "Choose our {E_}\'s name, emblem and seat."\n'
+                  f' SPEC_DESIGN_OPEN_TT: "Choose our {E_}\'s name, emblem, building and seat."\n'
                   ' SPEC_DESIGN_TAB_ID: "Identity"\n'
-                  f' SPEC_DESIGN_TAB_ID_TT: "The name and emblem of our {E_}"\n'
+                  f' SPEC_DESIGN_TAB_ID_TT: "The name, emblem and building of our {E_}"\n'
                   ' SPEC_DESIGN_TAB_SEAT: "Seat"\n'
                   f' SPEC_DESIGN_TAB_SEAT_TT: "The city our {E_} sits in"\n'
                   ' SPEC_DESIGN_EMBLEM_TT: "Show every emblem our Exchange could take"\n'
@@ -2195,7 +2217,7 @@ def found_loc():
                   ' SPEC_DESIGN_SEAT_H: "Seat"\n'
                   ' SPEC_DESIGN_SEAT_BTN: "$SPEC_EXCH_CITY_ME$"\n'
                   ' SPEC_DESIGN_CHARTER: "Charter"\n'
-                  f' SPEC_DESIGN_CHARTER_TT: "Our {E_}\'s charter is granted or changed on the Exchange tab."\n'
+                  f' SPEC_DESIGN_CHARTER_TT: "Our {E_}\'s charter is granted or changed on the $SPEC_FIN_TAB_OVERVIEW$ tab."\n'
                   ' SPEC_MAP_EXCH_TT: "#header $SPEC_EXCH_NAME$#!\\n[Country.GetNameNoFlag] trades here, in [State.GetName]."\n')
 
 

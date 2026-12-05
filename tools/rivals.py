@@ -899,18 +899,10 @@ def effects():
     done = " ".join(f"is_target_in_variable_list = {{ name = {l} target = scope:spec_rival_me }}" for l in lists)
     # the player keeps each Exchange it beat or lost to this year, and gets one toast per contest that names it
     note = lambda key, other: f"\tif = {{\n\t\tlimit = {{ is_player = yes }}\n\t\tadd_to_variable_list = {{ name = spec_rival_vs_{key} target = scope:{other} }}\n\t}}\n"
-    # named as the Exchange is (centres SPEC_EXCH_CITY): its seat, else its capital. Picked here, as SelectLocalization
-    # in a toast cannot read SCOPE (notify.py)
+    # the toast names the rival by spec_exch_full on spec_note_src (exchanges.custom_loc)
     flush = "".join(f"""		every_in_list = {{
 			variable = spec_rival_vs_{k}
 			save_scope_as = spec_note_src
-			if = {{
-				limit = {{ has_variable = spec_exch_seat exists = var:spec_exch_seat }}
-				var:spec_exch_seat = {{ save_scope_as = spec_note_state }}
-			}}
-			else = {{
-				capital = {{ save_scope_as = spec_note_state }}
-			}}
 			prev = {{ post_notification = spec_rival_{k} }}
 		}}
 		clear_variable_list = spec_rival_vs_{k}

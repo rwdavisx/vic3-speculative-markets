@@ -142,7 +142,6 @@ def path(name):
     return f"{DIR}/{name}.dds" if has(name) else (SLOTS[name][1] if name in SLOTS else None)
 
 
-# a blue chip company (companies.BLUE_*): its badge on the Companies rows, and @spec_blue_chip! in text
 # the Commodity Exchange charter (centres.CARDS 1), an object like vanilla's Banking safe and Stock Exchanges
 # certificates beside it (owner 2026-12-03: "the commodity exchange icon is a vanilla square.. i want a custom icon")
 SLOTS["charter_commodity"] = (256, f"{V}/building_icons/building_trade_center.dds",
@@ -161,8 +160,8 @@ SLOTS["charter_freeport"] = (256, f"{V}/invention_icons/international_trade.dds"
                              "many nations, a brass ship's lantern and a coil of rope beside it, a broken red wax "
                              "customs seal on the lid; a single free-standing group of objects seen from slightly "
                              "above, no building, no frame, no square tile")
-# the Hall's five levels (hall.NAMES), one family growing grander; the Overview's Hall strip shows the level held.
-# Free-standing buildings, not medallions: the Standing's medals (exch_tier) sit just above them
+# the Hall's five levels (hall.NAMES), one family growing grander, as discs on the Overview's track down the
+# painting's left edge under the world rank badge (hall.track)
 SLOTS.update({f"hallicon_{i}": (128, f"{V}/building_icons/building_financial_district.dds",
                                 d + "; one small free-standing building seen from the front and slightly above, on a little "
                                 "patch of cobbles, no people, no frame, no medallion, no square tile")
@@ -173,6 +172,7 @@ SLOTS.update({f"hallicon_{i}": (128, f"{V}/building_icons/building_financial_dis
                   "a grand stone bourse with a long colonnade, a pediment full of sculpture and a low copper dome behind it",
                   "a palace of commerce: a vast pale stone palace front with a tall gilded dome, corner pavilions, statues along "
                   "its roofline and a great arched entrance"], 1)})
+# a blue chip company (companies.BLUE_*): its badge on the Companies rows, and @spec_blue_chip! in text
 SLOTS["blue_chip"] = (64, f"{V}/company_charter_icons/investment_charter.dds",
                       "a round deep blue enamel medal with a polished gold rim and a small gold five-pointed star in its "
                       "centre, hanging from a short deep blue silk ribbon" + _OUTLINE)
@@ -384,6 +384,7 @@ SLOTS.update({f"concept_{c}": (128, f"{V}/{fb}.dds", d + _OUTLINE) for c, fb, d 
     ("lending_standards", "invention_icons/investment_banks", "a banker's brass magnifying glass held over a loan bill with a red seal"),
     ("trust", "generic_icons/legitimacy", "a gentleman's firm handshake over a closed leather ledger with a brass clasp"),
     ("exchange", "invention_icons/stock_exchanges", "the columned front of a small classical stock exchange with a pediment and a flag on its roof"),
+    ("renown", "generic_icons/prestige", "a gilded laurel wreath around a small gold medal"),
 ]})
 # 1.4.0: the Credit Network, the Finance tab's Credit block and its concept (CONCEPT_ICON), as the mod_* slots
 SLOTS["credit_network"] = (120, f"{V}/timed_modifier_icons/modifier_coins_positive.dds",

@@ -27,7 +27,6 @@ MIN_INCOME, RATING_MIN = 3000, 40               # a borrower's least weekly inco
 REPAID_TRUST = tuning.get("LOAN_REPAID_TRUST", 3)   # the lender's trust when a loan is repaid (out of centres.CALM)
 REPAID_CONF = tuning.get("LOAN_REPAID_CONF", 2)     # and its confidence
 WRITE_OFF = tuning.get("LOAN_WRITE_OFF", 1)         # Bad Debts points for each month of pool income written off
-RATING_DESC = "#v 0#! to #v 100#!"
 
 
 def _log(text, log):
@@ -158,6 +157,7 @@ spec_sd_pool_left = {{
 		multiply = var:spec_sd_owed
 		divide = var:spec_sd_total
 		min = 0
+		max = var:spec_sd_pool_cash
 	}}
 }}
 
@@ -258,7 +258,12 @@ spec_sd_world_running = {{
 spec_sd_dlc_now = {{
 	value = 0
 	if = {{
-		limit = {{ has_dlc_feature = foreign_investment }}
+		limit = {{
+			OR = {{
+				has_dlc_feature = foreign_investment
+				has_dlc_feature = mp1_treaties
+			}}
+		}}
 		value = 1
 	}}
 }}
@@ -305,10 +310,16 @@ spec_sd_may_borrow = {{
 	fixed_income >= {MIN_INCOME}
 	is_revolutionary = no
 	is_secessionist = no
-	spec_sd_loans_out_now < 1
+	custom_tooltip = {{
+		text = spec_sd_no_loan_tt
+		spec_sd_loans_out_now < 1
+		NOT = {{ has_variable = spec_sd_lender }}
+	}}
 	in_default = no
-	spec_sd_rating_now >= {RATING_MIN}
-	NOT = {{ has_variable = spec_sd_lender }}
+	custom_tooltip = {{
+		text = spec_sd_rating_tt
+		spec_sd_rating_now >= {RATING_MIN}
+	}}
 }}
 
 # the AI's half-yearly search: one that needs the money (a player asks with Seek a Loan)
@@ -339,10 +350,16 @@ spec_sd_can_lend = {{
 	country_rank > $BORROWER$.country_rank
 	in_default = no
 	is_at_war = no
-	NOT = {{ has_variable = spec_sd_lender }}
-	spec_sd_loans_out_now < {MAX_OUT}
+	custom_tooltip = {{
+		text = spec_sd_free_to_lend_tt
+		NOT = {{ has_variable = spec_sd_lender }}
+		spec_sd_loans_out_now < {MAX_OUT}
+	}}
 	gold_reserves >= {MIN_RESERVES}
-	gold_reserves >= $BORROWER$.spec_sd_need
+	custom_tooltip = {{
+		text = spec_sd_reserves_tt
+		gold_reserves >= $BORROWER$.spec_sd_need
+	}}
 }}
 
 # the AI lends only while calm and its leverage, foreign loans counted, is safe (a Lender to Nations pursuer: dangerous)
@@ -535,8 +552,15 @@ spec_sd_make_loan_now = {{
 
 spec_sd_monthly_ledger = {{
 	if = {{
+		limit = {{
+			spec_sd_has_loan_treaty = no
+			has_variable = spec_sd_broke
+		}}
+		spec_sd_repudiate = yes
+	}}
+	else_if = {{
 		limit = {{ spec_sd_has_loan_treaty = no }}
-{ev("lost")}		# the treaty ended some other way (a war with the lender): the lender writes its pool money off as it
+{ev("lost")}		# the treaty ended some other way (the lender broke it, or a war with the lender): the lender writes its pool money off as it
 		# would a repudiation, and the borrower's rating falls; no infamy, it broke no promise by choice
 		if = {{
 			limit = {{ exists = var:spec_sd_lender has_variable = spec_sd_owed var:spec_sd_owed > 0 }}
@@ -575,8 +599,7 @@ spec_sd_monthly_ledger = {{
 		}}
 		if = {{
 			limit = {{ var:spec_sd_owed <= 0 }}
-{ev("repaid")}			set_variable = {{ name = spec_sd_rating value = spec_sd_rating_now }}
-			change_variable = {{ name = spec_sd_rating add = 10 }}
+{ev("repaid")}			set_variable = {{ name = spec_sd_rating value = {{ value = spec_sd_rating_now add = 10 max = 100 }} }}
 			if = {{
 				limit = {{ exists = var:spec_sd_lender }}
 				var:spec_sd_lender = {{ spec_sd_lender_repaid = yes }}
@@ -645,6 +668,7 @@ spec_sd_clear_loan = {{
 	remove_variable = spec_sd_pool_cash
 	remove_variable = spec_sd_bond_cut
 	remove_variable = spec_sd_crisis
+	remove_variable = spec_sd_broke
 }}
 
 # keep paying: the missed money stays owed, plus a 10% penalty on it
@@ -745,8 +769,7 @@ spec_sd_on_default = {{
 				spec_sd_has_loan_treaty = yes
 			}}
 			set_variable = spec_sd_crisis
-			set_variable = {{ name = spec_sd_rating value = spec_sd_rating_now }}
-			change_variable = {{ name = spec_sd_rating add = -15 }}
+			set_variable = {{ name = spec_sd_rating value = {{ value = spec_sd_rating_now add = -15 min = 0 }} }}
 			# the lender's market takes it as it would a panic here
 			set_variable = {{ name = spec_src_gdp value = gdp }}
 			var:spec_sd_lender = {{
@@ -794,6 +817,16 @@ spec_sd_loan = {
 	}
 
 	possible = {
+	}
+
+	# a borrower that breaks its loan treaty has repudiated; the monthly ledger charges it as one
+	on_break = {
+		scope:withdrawing_country = {
+			if = {
+				limit = { var:spec_sd_lender ?= scope:non_withdrawing_country }
+				set_variable = { name = spec_sd_broke days = 60 }
+			}
+		}
 	}
 
 	quantity_min_value = {
@@ -883,15 +916,29 @@ spec_loans.{n} = {{
 """
 
 
+def _tell_lender(key, cond=""):
+    return ("\t\tscope:spec_sd_lender = {\n\t\t\tif = {\n"
+            f"\t\t\t\tlimit = {{ is_player = yes{cond} }}\n"
+            "\t\t\t\troot = { save_scope_as = spec_note_src }\n"
+            f"\t\t\t\tpost_notification = {key}\n\t\t\t}}\n\t\t}}\n")
+
+
 def events():
     offer = ("\t\tscope:spec_sd_borrower = {\n\t\t\tset_variable = { name = spec_sd_offer value = spec_sd_offer_size }\n"
              "\t\t\tset_variable = { name = spec_sd_offer_week value = spec_sd_weekly_payment }\n"
              "\t\t\ttrigger_event = { id = spec_loans.2 days = 0 popup = yes }\n\t\t}\n")
     refuse = "\t\tremove_variable = spec_sd_offer\n\t\tremove_variable = spec_sd_offer_week\n"
+    # the lender may have spent, borrowed or gone to war while the offer sat open, and the borrower may have changed too
+    take = ("\t\tsave_scope_as = spec_sd_borrower\n"
+            "\t\tif = {\n\t\t\tlimit = {\n\t\t\t\tspec_sd_may_borrow = yes\n"
+            "\t\t\t\tscope:spec_sd_lender = { spec_sd_can_lend = { BORROWER = root } }\n\t\t\t}\n"
+            "\t\t\tspec_sd_make_loan = yes\n\t\t}\n"
+            "\t\telse = {\n" + refuse.replace("\t\t", "\t\t\t") + "\t\t}\n")
     return ("namespace = spec_loans\n"
             + _event(1, "The lender decides whether to make an offer. Root is the lender.", [("a", 80, offer), ("b", 20, "")])
             + _event(2, "The borrower accepts or refuses. Root is the borrower.",
-                     [("a", 75, "\t\tsave_scope_as = spec_sd_borrower\n\t\tspec_sd_make_loan = yes\n"), ("b", 25, refuse)])
+                     [("a", 75, take + _tell_lender("spec_loan_taken", " root.var:spec_sd_lender ?= this")),
+                      ("b", 25, refuse + _tell_lender("spec_loan_declined"))])
             + _event(3, "After a default ends, the borrower chooses. Root is the borrower.",
                      [("a", 70, "\t\tcustom_tooltip = spec_loans_3a_tt\n\t\tspec_sd_keep_paying = yes\n"),
                       ("b", 30, "\t\tcustom_tooltip = spec_loans_3b_tt\n\t\tspec_sd_repudiate = yes\n")]))
@@ -1004,32 +1051,49 @@ def loc():
     our_rate = "[ROOT.GetCountry.MakeScope.ScriptValue('spec_sd_rate_pct')|1]%"
     pool = "[concept_investment_pool]"
     trust = "[concept_spec_exchange] trust" if centres.ON else "standing"
+    own = "[AddLocalizationIf(ROOT.GetCountry.MakeScope.Var('spec_centre_trust').IsSet, 'SPEC_SD_REPUDIATE_TRUST')]" if centres.ON else ""
+
+    def rights(key):
+        return f"[AddLocalizationIf(GreaterThan_CFixedPoint(GetPlayer.MakeScope.ScriptValue('spec_sd_dlc_now'), '(CFixedPoint)0'), '{key}')]"
+
     actions = {
         "spec_offer_loan": ("Offer a Loan", "Offer a Loan", "Lends money to another government, repaid weekly with interest.",
                             f"[{tc}.GetName] borrows up to #v {size}#!, a year of its income, and repays it with #v {rate}#! interest a year over #v {TERM}#! years. "
                             f"Our treasury lends up to #v {STAKE:.0%}#! of our reserves and our {pool} the rest. "
-                            f"Until it is repaid, that money counts toward our [concept_spec_leverage]. If they repudiate the debt, we write it off as Bad Debts and lose {trust}.",
+                            f"Until it is repaid, what our {pool} lent counts toward our [concept_spec_leverage]. If they repudiate the debt, we write that sum off as Bad Debts and lose {trust}.",
                             "accepts our loan", "refuses our loan", "A loan offered",
-                            "[INITIATOR_COUNTRY.GetName] offers to lend us money, repaid weekly with interest."),
+                            "[INITIATOR_COUNTRY.GetName] offers to lend us money, repaid weekly with interest.",
+                            "[TARGET_COUNTRY.GetName] accepts a loan from [INITIATOR_COUNTRY.GetName]",
+                            "[TARGET_COUNTRY.GetName] refuses a loan from [INITIATOR_COUNTRY.GetName]"),
         "spec_seek_loan": ("Seek a Loan", "Seek a Loan", "Asks another government to lend us money, repaid weekly with interest.",
-                           f"We borrow up to #v {our_size}#!, a year of our income, and repay it with #v {our_rate}#! interest a year over #v {TERM}#! years. "
-                           "Their investors gain the right to build here.",
+                           f"We borrow up to #v {our_size}#!, a year of our income, and repay it with #v {our_rate}#! interest a year over #v {TERM}#! years."
+                           f"{rights('SPEC_SD_RIGHTS_SEEK')}",
                            "agrees to lend to us", "refuses to lend to us", "A loan requested",
-                           "[INITIATOR_COUNTRY.GetName] asks us to lend them money, repaid weekly with interest."),
+                           "[INITIATOR_COUNTRY.GetName] asks us to lend them money, repaid weekly with interest.",
+                           "[TARGET_COUNTRY.GetName] lends to [INITIATOR_COUNTRY.GetName]",
+                           "[TARGET_COUNTRY.GetName] refuses to lend to [INITIATOR_COUNTRY.GetName]"),
     }
     out = ""
-    for key, (name, propose, desc, tt, yes, no, note, note_desc) in actions.items():
+    for key, (name, propose, desc, tt, yes, no, note, note_desc, tp_yes, tp_no) in actions.items():
         out += (f' {key}: "{name}"\n {key}_action_name: "{name}"\n {key}_action_propose_name: "{propose}"\n'
                 f' {key}_desc: "{desc}"\n {key}_tt: "{tt}"\n'
                 f' {key}_proposal_accepted_name: "[TARGET_COUNTRY.GetName] {yes}"\n'
                 f' {key}_proposal_accepted_desc: "[TARGET_COUNTRY.GetName] {yes}."\n'
                 f' {key}_proposal_declined_name: "[TARGET_COUNTRY.GetName] {no}"\n'
                 f' {key}_proposal_declined_desc: "[TARGET_COUNTRY.GetName] {no}."\n'
-                f' {key}_proposal_notification_name: "{note}"\n {key}_proposal_notification_desc: "{note_desc}"\n')
+                f' {key}_proposal_notification_name: "{note}"\n {key}_proposal_notification_desc: "{note_desc}"\n'
+                f' {key}_proposal_third_party_accepted_name: "{tp_yes}"\n {key}_proposal_third_party_accepted_desc: "{tp_yes}."\n'
+                f' {key}_proposal_third_party_declined_name: "{tp_no}"\n {key}_proposal_third_party_declined_desc: "{tp_no}."\n')
     borrower, lender = "SCOPE.sCountry('spec_sd_borrower')", "SCOPE.sCountry('spec_sd_lender')"
+    b_size = f"£[{borrower}.MakeScope.ScriptValue('spec_sd_loan_size')|0]"
+    b_rate = f"[{borrower}.MakeScope.ScriptValue('spec_sd_rate_pct')|1]%"
     return out + f""" SPEC_SD_ACCEPT_NEED: "from #b needing the money#!"
  SPEC_SD_ACCEPT_SAFE: "from #b sound finances#!"
  SPEC_SD_ACCEPT_RISK: "from #b too much risk on their books#!"
+ spec_sd_no_loan_tt: "Has no foreign loan to repay or collect"
+ spec_sd_rating_tt: "Has a credit rating of at least #v {RATING_MIN}#! out of 100"
+ spec_sd_free_to_lend_tt: "Owes no foreign loan and has fewer than #v {MAX_OUT}#! loans out"
+ spec_sd_reserves_tt: "Has gold reserves of at least #v {NEED:.0%}#! of the loan"
  spec_sd_loan: "Foreign Loan"
  spec_sd_loan_desc: "A loan from one government to another, repaid through weekly payments."
  spec_sd_loan_effects_desc: "• The borrower received the money when the treaty was signed. Weekly payments continue until the loan is repaid."
@@ -1037,12 +1101,12 @@ def loc():
  je_spec_sd_foreign_loan: "Foreign Loan"
  je_spec_sd_foreign_loan_reason: "We owe a foreign government #bold £[GetPlayer.MakeScope.ScriptValue('spec_sd_owed_now')|0]#!, paid at #bold £[GetPlayer.MakeScope.ScriptValue('spec_sd_payment_now')|0]#! a week. Our credit rating is #bold [GetPlayer.MakeScope.ScriptValue('spec_sd_rating_now')|0]#! out of 100."
  spec_loans.1.t: "[{borrower}.GetName] Seeks a Loan"
- spec_loans.1.d: "The government of [{borrower}.GetName] needs money. Our treasury would lend what it can spare and our investors would put up the rest from the {pool}. A loan would bring steady payments and open its economy to our investors, but until it is repaid that money counts toward our [concept_spec_leverage], and a default there would be felt here."
+ spec_loans.1.d: "The government of [{borrower}.GetName] needs money and would borrow up to #bold {b_size}#!, repaying it with #bold {b_rate}#! interest a year over {TERM} years. Our treasury would lend what it can spare and our investors would put up the rest from the {pool}. A loan would bring steady payments{rights('SPEC_SD_RIGHTS_LEND')}, but until it is repaid what our investors lent counts toward our [concept_spec_leverage], and a default there would be felt here."
  spec_loans.1.f: "Money buys more friends than cannon."
  spec_loans.1.a: "Make them an offer."
  spec_loans.1.b: "We will not lend."
  spec_loans.2.t: "An Offer from [{lender}.GetName]"
- spec_loans.2.d: "[{lender}.GetName] offers us a loan of #bold £[ROOT.GetCountry.Var('spec_sd_offer').GetValue|0]#!. We would repay #bold £[ROOT.GetCountry.Var('spec_sd_offer_week').GetValue|0]#! a week for {TERM} years, and their investors would gain the right to build here."
+ spec_loans.2.d: "[{lender}.GetName] offers us a loan of #bold £[ROOT.GetCountry.Var('spec_sd_offer').GetValue|0]#!. We would repay #bold £[ROOT.GetCountry.Var('spec_sd_offer_week').GetValue|0]#! a week for {TERM} years{rights('SPEC_SD_RIGHTS_OFFER')}."
  spec_loans.2.f: "Every loan has a price, and not all of it is interest."
  spec_loans.2.a: "We need the money."
  spec_loans.2.b: "We will not sell ourselves."
@@ -1052,5 +1116,10 @@ def loc():
  spec_loans.3.a: "We will keep paying."
  spec_loans.3.b: "Repudiate the debt."
  spec_loans_3a_tt: "What we missed stays owed, with #N 10%#! added to it."
- spec_loans_3b_tt: "Our lender writes the loan off, its investors lose their rights here, and our credit rating falls so low that no power will lend to us for years."
+ spec_loans_3b_tt: "Our lender writes the loan off{rights('SPEC_SD_RIGHTS_LOSE')} and our credit rating falls so low that no power will lend to us for years.{own}"
+ SPEC_SD_REPUDIATE_TRUST: " Our [concept_spec_exchange] loses #N {centres.PANIC_OVER_CUT:.0%}#! of its [concept_spec_trust]."
+ SPEC_SD_RIGHTS_SEEK: " Their investors gain the right to build here."
+ SPEC_SD_RIGHTS_LEND: " and open its economy to our investors"
+ SPEC_SD_RIGHTS_OFFER: ", and their investors would gain the right to build here"
+ SPEC_SD_RIGHTS_LOSE: ", its investors lose their rights here,"
 """

@@ -9,14 +9,14 @@ WINDOW_DAYS: those countries join when it starts, with the countries strongly ti
 Global variables hold the phase (1 Crash, 2 Depression, 3 Recovery), the months left in it and the world's recovery
 (0 to 100). The Depression ends when world recovery is full or after DEPRESSION_MAX months.
 During the Crash it spreads in chains: each month every country that joined the month before passes it on once to
-the countries tied to it at SPREAD_MIN or more (spec_every_tied: market and subject ties always, investment, trade and
+the countries tied to it at SPREAD_MIN or more (spec_every_tied: market, subject and government loan ties always, investment, trade and
 ownership ties when strong enough), marked by var:spec_ld_spreading. Countries joining after the Crash do not pass it on. Each keeps
 var:spec_ld, its own phase (3 early once its own recovery var:spec_ld_own is full), and gets the phase's modifier,
 the phase's monthly pull on confidence (driver spec_c_world), the events and, for players, the journal entry.
 Choices in the events add to the country's own recovery and the world's; a Great Power's count six times as much.
 
 generate.py places ON_PANIC in spec_start_panic, MONTHLY in spec_monthly after the foreign panics, NO_CREDIT in the
-credit limit, adds var:spec_c_world to spec_conf_pre, and calls build() and loc().
+credit limit, LESS_CREDIT after this month's credit, adds var:spec_c_world to spec_conf_pre, and calls build() and loc().
 Console test (debug builds only): `event spec_depression.90 TAG` starts it now with TAG among the affected,
 `event spec_depression.91 TAG` moves to the next phase, `event spec_depression.92 TAG` adds 25 world recovery.
 """
@@ -37,11 +37,17 @@ MAX_PER_GAME = tuning.get("DEPRESSION_MAX_PER_GAME", 2)
 COOLDOWN_YEARS = tuning.get("DEPRESSION_COOLDOWN_YEARS", 25)     # after the Recovery ends before another can start
 CRASH_MONTHS = tuning.get("DEPRESSION_CRASH_MONTHS", 4)
 # a tie at least this strong passes the crash on (generate.LINKS, scaled by vanilla_ties): market 1 and subject 0.8
-# always, investment 0.6 always, trade 0.4 only under free trade (0.6); protectionism 0.28 and isolationism 0.04 never
+# always, investment 0.6 and loan 0.7 always, trade 0.4 only under free trade (0.6); protectionism 0.28 and isolationism 0.04 never
 SPREAD_MIN = tuning.get("SPREAD_MIN", 0.5)
 DEPRESSION_MAX = tuning.get("DEPRESSION_MAX", 60)     # a backstop: WORLD_DRIFT alone takes 50 months
 RECOVERY_MONTHS = tuning.get("DEPRESSION_RECOVERY_MONTHS", 24)    # 12 until 1.3: the Recovery's bounce erased the Depression's GDP loss within the year
 PHASES = {1: "World Crash", 2: "Depression", 3: "Recovery"}
+
+
+def span(months):
+    n, unit = (months // 12, "year") if months % 12 == 0 else (months, "month")
+    return f"#v {n}#! {unit}{'' if n == 1 else 's'}"
+
 # confidence a month by phase, against the drift back to 55.
 # At -5 and -1 a 20 year run had half its panics come from the Long Depression; at -3 and -0.5 (0.9) confidence only
 # fell from the mid 50s to the mid 40s and players found it too easy. At -4 and -0.75 (sweep cmp1) it fell to 25-31, the
@@ -121,10 +127,10 @@ NOTES = {
                         "[Concept('concept_spec_financial_panic','$concept_spec_financial_panics$')] have spread across the world economy, "
                         "and the World Crash has begun. The [concept_spec_long_depression] will follow."),
     "spec_ld_deepens": ("rank_down", "bad", "The World Crash deepens",
-                        "The World Crash has become the [concept_spec_long_depression]. Investment, construction and trade will stay weak until "
+                        "The World Crash has become the [concept_spec_long_depression]. Output, investment, construction and trade will stay weak until "
                         "the world recovers."),
     "spec_ld_lifts": ("rank_up", "good", "The depression lifts",
-                      "The world has recovered from the [concept_spec_long_depression], and [concept_spec_market_confidence] will return over the coming two years."),
+                      f"The world has recovered from the [concept_spec_long_depression], and [concept_spec_market_confidence] will return over the coming {span(RECOVERY_MONTHS)}."),
     "spec_ld_over": ("rank_up", "neutral", "The world economy recovers",
                      "The world's recovery from the [concept_spec_long_depression] is complete."),
     "spec_ld_recovered": ("rank_up", "good", "Our economy recovers",
@@ -879,11 +885,6 @@ def phase_effects(m):
                      for label, key in EFFECT_LABELS if key in lines)
 
 
-def span(months):
-    n, unit = (months // 12, "year") if months % 12 == 0 else (months, "month")
-    return f"#v {n}#! {unit}{'' if n == 1 else 's'}"
-
-
 def loc():
     gv = lambda name: f"GetGlobalVariable('{name}').GetValue"
     world = market_tab.v("spec_c_world")
@@ -894,7 +895,7 @@ def loc():
         ' concept_spec_long_depression_desc: "A crisis of the whole world economy. It '
         "begins when a [concept_great_power] falls into a [concept_spec_financial_panic], then reaches every country "
         "already in a panic and spreads along close ties such as a shared [concept_market], subjects and overlords, investment "
-        "rights, heavy trade and foreign ownership.\\n\\n"
+        "rights, loans between governments, heavy trade and foreign ownership.\\n\\n"
         f"It opens with a {PHASES[1]} of {span(CRASH_MONTHS)}, in which credit freezes and [concept_spec_market_confidence] drains away. "
         f"The {PHASES[2]} follows for up to {span(DEPRESSION_MAX)}, cutting output, slowing investment, construction and trade, "
         "raising [concept_loans] interest, halving new credit and turning some pops "

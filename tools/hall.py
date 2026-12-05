@@ -7,7 +7,7 @@ places, read by exchanges.py). Global: spec_fd_top, spec_hall_fd_1..4 (the level
 Owner 2026-12-05: "Yes" to building the Hall next; the numbers are the replan's draft (5.1).
 An Exchange first seen without a Hall gets 1 + its Standing, so a save keeps its Board slots.
 The AI raises its Hall under the same rules and cost, once its savings cover it. ponytail: no toast when a Hall is
-finished. No paintings yet."""
+finished."""
 import tuning
 
 ON = tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_HALL_ON", 1)
@@ -97,6 +97,7 @@ def triggers():
     return f"""
 spec_can_hall_raise = {{
 	has_variable = spec_centre_trust
+	has_variable = spec_hall
 	custom_tooltip = {{
 		text = spec_hall_idle_tt
 		NOT = {{ has_variable = spec_hall_build }}
@@ -340,21 +341,19 @@ def loc():
             + f"'SPEC_HALL_W_{TOP - 2}'" + ")" * (TOP - 2) + "]"
     fd = "[GetBuildingType('building_financial_district').GetName]"
     share = lambda i: f"{SHARE_WORDS.get(FD_SHARE[i], f'{FD_SHARE[i] * 100:g} percent of')} the world's largest"
-    needs = lambda i: (f"#v {NEED_FD(i + 1)}#! levels of {fd} in our seat ({share(i)})"
+    needs = lambda i: (f"a {fd} of level #v {NEED_FD(i + 1)}#! or more in our seat ({share(i)})"
                        + (f", #v {STAND_WORDS[NEED_STAND[i]]}#! Standing" if NEED_STAND[i] else "") + f" and #v {WEEKS[i]:g}#! weeks of our income")
     steps = "".join(f"\\n#v {NAMES[i + 1]}#! calls for {needs(i)}" for i in range(TOP - 1))
     goods = lambda n: f"#v {n}#! good{'s' * (n != 1)} quoted on our Board"
     return ("".join(f' SPEC_HALL_N_{i}: "{n}"\n' for i, n in enumerate(NAMES, 1))
             + "".join(f' SPEC_HALL_W_{i}: "{w:g}"\n' for i, w in enumerate(WEEKS))
-            + " SPEC_H_HALL: \"[Concept('concept_spec_hall','The Hall')]\"\n"
-            ' concept_spec_hall: "Hall"\n'
+            + ' concept_spec_hall: "Hall"\n'
             f' concept_spec_hall_desc: "The roof a [concept_country]\'s [concept_spec_exchange] trades under. Most begin in the back room of a #v {NAMES[0]}#!, '
             f'and the greatest end in a #v {NAMES[-1]}#!. Each grander Hall gives the Board room for one more quoted good and raises the resting point of its [concept_spec_trust]."\n'
             + "".join(f' SPEC_HALL_A_{i}: "{"An" if n[0] in "AEIOU" else "A"} {n}"\n' for i, n in enumerate(NAMES, 1))
-            + f' SPEC_HALL_NAME: "{_name(lv)}"\n'
-            f' SPEC_HALL_RISING_N: "#bold [{build}.GetValue|0] [SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, \'(CFixedPoint)1\'), \'SPEC_HALL_MONTHS\', \'SPEC_HALL_MONTH\')]#!"\n'
+            + f' SPEC_HALL_RISING_N: "#bold [{build}.GetValue|0] [SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, \'(CFixedPoint)1\'), \'SPEC_HALL_MONTHS\', \'SPEC_HALL_MONTH\')]#!"\n'
             ' SPEC_HALL_MONTHS: "months"\n SPEC_HALL_MONTH: "month"\n'
-            f' SPEC_HALL_RISING_TT: "#header {_name(nxt)}#!\\n$TOOLTIP_DELIMITER$\\nThe masons are at work, and its doors open in #v [{build}.GetValue|0]#! months."\n'
+            f' SPEC_HALL_RISING_TT: "#header {_name(nxt)}#!\\n$TOOLTIP_DELIMITER$\\nThe masons are at work, and its doors open in #v [{build}.GetValue|0]#! [SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, \'(CFixedPoint)1\'), \'SPEC_HALL_MONTHS\', \'SPEC_HALL_MONTH\')]."\n'
             + f' SPEC_HALL_SEG_TT_1: "#header {NAMES[0]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(0)}\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[0]}#!"\n'
             + "".join(f' SPEC_HALL_SEG_TT_{i + 1}: "#header {NAMES[i]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(i)}\\n#P +{REST * i:g}#! to the resting point of our [concept_spec_trust]'
                       f'\\n$TOOLTIP_DELIMITER$\\nIt calls for {needs(i - 1)}.\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[i]}#!"\n'
@@ -363,9 +362,9 @@ def loc():
             + "".join(f' SPEC_HALL_CALLS_{i + 1}: "It calls for {needs(i - 1)}."\n' for i in range(1, TOP)) +
             f' SPEC_H_HALL_TT: "#header {_name(lv)}#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each Hall grander than a '
             f'#v {NAMES[0]}#! gives our Board room for one more quoted good and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust].\\n\\n'
-            f'A new Hall takes #v {MONTHS}#! months to raise. Should the Exchange move its seat, the old building stays behind and the Hall falls a level.'
+            f'A new Hall takes #v {MONTHS}#! months to raise. Should our Exchange move its seat, the old building stays behind with any work the masons have begun, and our Hall falls a level.'
             f'#indent_newline:3 {steps}#!"\n'
-            f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nThe masons need #v {MONTHS}#! months to raise a #v {_name(nxt)}#!. When its doors open our Board gains room for one more quoted good, '
+            f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nThe masons need #v {MONTHS}#! months to raise our #v {_name(nxt)}#!. When its doors open our Board gains room for one more quoted good, '
             f'and the resting point of our [concept_spec_trust] rises by #P {REST:g}#!. The work costs #v {weeks}#! weeks of our income, '
             f"#v @money![{P}.ScriptValue('spec_hall_cost')|D]#!."
             # what stands in the way, only while something does: the cost is in the sentence, and the engine's own line
@@ -374,7 +373,7 @@ def loc():
             f" SPEC_HALL_RAISE_WHY: \"\\n$TOOLTIP_DELIMITER$\\n[GetScriptedGui('spec_sgui_hall_raise').IsValidTooltip(GuiScope.SetRoot({P}).End)]\"\n"
             ' spec_hall_idle_tt: "We are not already raising a Hall"\n'
             f' spec_hall_top_tt: "Our Hall is not yet a #v {NAMES[-1]}#!"\n'
-            + "".join(f' spec_hall_fd_{i + 1}_tt: "Our seat has at least #v {NEED_FD(i + 1)}#! levels of {fd} ({share(i)})"\n' for i in range(TOP - 1))
+            + "".join(f' spec_hall_fd_{i + 1}_tt: "Our seat has a {fd} of level #v {NEED_FD(i + 1)}#! or more ({share(i)})"\n' for i in range(TOP - 1))
             + "".join(f' spec_hall_stand_{s}_tt: "Our [concept_spec_exchange] holds #v {STAND_WORDS[s]}#! Standing or better"\n' for s in sorted(set(NEED_STAND)) if s))
 
 
@@ -388,6 +387,6 @@ if __name__ == "__main__":
     assert loc().count("SPEC_HALL_N_") >= TOP and "[[" not in loc()
     assert "spec_sgui_hall_raise" not in track(70, 332, False) and "tooltip" not in track(70, 332, False)
     assert track(70, 332).count("hallicon_") == 4 * TOP and track(70, 332).count("button_icon_plus_action") == TOP - 1
-    assert "SPEC_HALL_MONTHS" in loc() and "SPEC_HALL_NAME:" in loc()
+    assert "SPEC_HALL_MONTHS" in loc()
     assert "SPEC_HALL_A_2: \"An Exchange Hall\"" in loc() and "'SPEC_HALL_A_5'" in seat_name("GetPlayer.MakeScope")
     print("hall ok")

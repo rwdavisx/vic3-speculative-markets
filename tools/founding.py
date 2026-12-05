@@ -1,7 +1,8 @@
 """Founding an Exchange (D-012). An Exchange exists only once founded: fourteen stand at the 1836 start, others are
-founded from the Overview tab (Banking and a Financial District in the seat state) and cost bureaucracy by Standing
-while they last, as a power bloc costs its leader influence. Closing ends the upkeep and resets the Exchange; founding
-again waits CLOSED_YEARS. Saves from before this keep every Exchange they had (migrate)."""
+founded from the Overview tab (Banking, a law that lets private markets trade, and a Financial District in our capital
+or in our market's capital if we own it) and cost bureaucracy by Standing while they last, as a power bloc costs its
+leader influence. Closing ends the upkeep and resets the Exchange; founding again waits CLOSED_YEARS. Saves from
+before this keep every Exchange they had (migrate)."""
 import tuning
 
 ON = tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_FOUND_ON", 1)
@@ -304,21 +305,20 @@ def loc():
     if not ON:
         return ""
     E = "[concept_spec_exchange]"
-    up = " ".join(f"#N -{n:g}#!" for n in UPKEEP)
     return (f' SPEC_FOUND_H: "No Exchange"\n'
             f' SPEC_FOUND_D: "Our merchants still settle their bills in coffee houses and counting rooms. A chartered {E} '
             f'would give them a floor, a list of quoted goods and a name the world can trust."\n'
             f' SPEC_FOUND_UPKEEP: "An {E} costs #N -{UPKEEP[0]:g}#! [concept_bureaucracy] while it stands #v Provincial#!, '
             f'and more as its Standing rises, to #N -{UPKEEP[3]:g}#! as a #v World Centre#!."\n'
             f' SPEC_FOUND_BTN: "Found an Exchange"\n'
-            f' SPEC_FOUND_BTN_TT: "#header Found an Exchange#!\\nIts upkeep by Standing is {up} [concept_bureaucracy].'
+            f' SPEC_FOUND_BTN_TT: "#header Found an Exchange#!\\n$SPEC_FOUND_UPKEEP$'
             f'\\n\\n[GetScriptedGui(\'spec_sgui_exch_found\').BuildTooltip(GuiScope.SetRoot(Country.MakeScope).End)]"\n'
             f' spec_found_have_tt: "We have no {E} yet"\n'
             f' spec_found_market_tt: "Our economy lets private markets trade"\n'
             f' spec_found_fd_tt: "A $building_financial_district$ in our capital, or in our market\'s capital if it is ours"\n'
             f' spec_found_wait_tt: "We did not close an {E} in the last #v {CLOSED_YEARS}#! years"\n'
             f' alert_spec_found_alert_name: "Can Found an Exchange"\n spec_found_alert_setting_name: "Can Found an Exchange"\n'
-            f' alert_spec_found_alert_desc: "We have the Banking, the $building_financial_district$ and the spare [concept_bureaucracy] to found an {E}."\n'
+            f' alert_spec_found_alert_desc: "We have researched $banking$, built a $building_financial_district$ and have the spare [concept_bureaucracy] to found an {E}."\n'
             f' alert_spec_found_alert_hint: "Use #v Found an Exchange#! on the #bold Overview#! tab of the #bold $SPEC_FINANCE$#! window. '
             f'It costs #N -{UPKEEP[0]:g}#! [concept_bureaucracy] to begin with."\n'
             f' alert_spec_found_alert_action: "$SPEC_FINANCE$"\n'

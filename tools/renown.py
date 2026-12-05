@@ -1,9 +1,9 @@
 """Renown (EXCHANGE_REPLAN 2.3, step 3 of the build order): the Exchange's currency. A ring fills each month by its
 Standing and Trust, and by how its quoted goods' booms end; a full ring banks a point (at most BANK). Points buy a
-speciality or a new charter. Country variables: spec_renown (the bank), spec_renown_ring (0 to RING).
+speciality, a speciality's next level or a new charter. Country variables: spec_renown (the bank), spec_renown_ring (0 to RING).
 Owner 2026-12-05: "yes, bugs, then polish, then batch 3"; the numbers are the replan's draft (5.1).
-ponytail: the AI is asked for a point but never charged one (its yearly picks call the effects directly); charge it
-when its Renown is worth watching. Swapping a speciality and Call on Our Name are not built."""
+ponytail: the AI pays for its specialities and their levels as the player does (centres._pursue_ai), but its charter
+moves (centres._charter_balance) cost it no Renown. Swapping a speciality and Call on Our Name are not built."""
 import tuning
 
 ON = tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_RENOWN_ON", 1)
@@ -27,13 +27,7 @@ def values(calm):
     bands = "".join(f"\t{'if' if i == 3 else 'else_if'} = {{\n\t\tlimit = {{ has_variable = spec_centre_trust var:spec_centre_trust >= {calm * i / 4:g} }}\n"
                     f"\t\tmultiply = {BAND[i]:g}\n\t}}\n" for i in (3, 2, 1)) + f"\telse = {{\n\t\tmultiply = {BAND[0]:g}\n\t}}\n"
     return (f"spec_renown_month = {{\n\tvalue = {BASE:g}\n\tif = {{\n\t\tlimit = {{ has_variable = spec_exch_stand }}\n"
-            f"\t\tadd = {{ value = var:spec_exch_stand multiply = {PER_STAND:g} }}\n\t}}\n{bands}}}\n\n") + bar_value()
-
-
-def bar_value():
-    """spec_renown_bar: the bank and the share of the next point earned, for the Overview's bar."""
-    return (f"spec_renown_bar = {{\n\tvalue = {START:g}\n\tif = {{\n\t\tlimit = {{ has_variable = spec_renown }}\n"
-            f"\t\tvalue = var:spec_renown\n\t\tadd = {{ value = var:spec_renown_ring divide = {RING} }}\n\t}}\n}}\n\n") if ON else ""
+            f"\t\tadd = {{ value = var:spec_exch_stand multiply = {PER_STAND:g} }}\n\t}}\n{bands}}}\n\n")
 
 
 def effects():
@@ -146,15 +140,14 @@ def loc():
         return ""
     bank = f"[{P}.Var('spec_renown').GetValueWithDefault('(CFixedPoint){START:g}')|0]"
     ring = f"[{P}.Var('spec_renown_ring').GetValueWithDefault('(CFixedPoint)0')|0]"
-    return (' SPEC_H_RENOWN: "[concept_spec_renown]"\n'
-            ' concept_spec_renown: "Renown"\n'
+    return (' concept_spec_renown: "Renown"\n'
             ' concept_spec_renown_desc: "The name a [concept_country]\'s [concept_spec_exchange] has made for itself in the counting houses of the world. '
             'It grows month by month, and sooner for a house of high Standing that keeps its [concept_spec_trust]. $concept_spec_renown$ is spent to take up a '
             f'speciality, to raise one a level or to trade under a new charter. No Exchange can keep more than #v {BANK:g}#! in hand."\n'
             f' SPEC_RENOWN_PCT: "#v {ring}%#!"\n'
             f' SPEC_RENOWN_HAND: "We hold #v {bank}#! of #v {BANK:g}#! [concept_spec_renown]"\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'
-            f"The name our [concept_spec_exchange] has made for itself abroad. A speciality taken up or raised a level costs us #v {COST_SPECIALITY}#! Renown, and a new charter "
+            f"The name our [concept_spec_exchange] has made for itself abroad. A speciality costs us #v {COST_SPECIALITY}#! Renown to take up and #v {COST_LEVEL}#! to raise a level, and a new charter "
             f"#v {COST_CHARTER}#!. We can keep #v {BANK:g}#! in hand, and win no more until some is spent.\\n\\n"
             f"The next is #v {ring}%#! won and grows by #P [{P}.ScriptValue('spec_renown_month')|+=1]%#! a month. "
             "A higher Standing and greater [concept_spec_trust] bring it sooner.#indent_newline:3 "

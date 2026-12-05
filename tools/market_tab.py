@@ -812,7 +812,7 @@ def needs_loc(k):
                             f"[AddLocalizationIf({calc.shows(sv('spec_pl_lev'))}, 'SPEC_LEV_PL')][AddLocalizationIf({calc.shows(sv('spec_crunch_tp_if_pct'))}, 'SPEC_LEV_IF_PANIC_LINE')]",
                             "DO_TIGHT", "DO_POOL", after=carry_it),
             "NOTHING": tip("Nothing Needs Us", f"If every risk struck at once, {mc} would fall to #v [{sv('spec_after_risks')}|1]#!. A {fp} starts below #v [{sv('spec_panic_at')}|1]#!.{bad_line}")}
-    extra = {"PL": f"\\n\\nOur [concept_spec_leverage] of #v [{sv('spec_lev')}|1]#! months raised the Panic Threshold by #N [{sv('spec_pl_lev')}|1]#!.", "HURTS": f"Until then, [concept_private_construction] is #N [{sv('spec_panic_cut_shown')}|%0]#! lower.",
+    extra = {"PL": f"\\n\\nOur [concept_spec_leverage] of #v [{sv('spec_lev_risk')}|1]#! months[AddLocalizationIf({gt(sv('spec_sd_lev'), 0.05)}, 'SPEC_PL_LEV_ABROAD')] raised the Panic Threshold by #N [{sv('spec_pl_lev')}|1]#!.", "HURTS": f"Until then, [concept_private_construction] is #N [{sv('spec_panic_cut_shown')}|%0]#! lower.",
              "BAD": "$SPEC_LEV_BAD_NOW$", "RESCUED": "We have already stepped in, so it has to run its course.",
              "NO_BANKS": "Once we have [GetTechnology('banking').GetName], we can lend to the banks to end a panic sooner.",
              "PANIC_DO": "\\n\\n#v What We Can Do#!$SPEC_NEEDS_DO_BAILOUT$",
@@ -1961,11 +1961,15 @@ JE_CONTEXT = "datacontext = \"[GetPlayer.MakeScope.Var('spec_je').GetJournalEntr
 # only then: an empty panel, opened before the entry first saved itself, checked its triggers on no country every
 # frame (error.log, 2026-11-16)
 DESIGN = "spec_exch_design"  # exchanges.DESIGN: the "Our Exchange" popup is open (exchanges.popup_type)
+VIEWING = "spec_exch_viewing"  # exchanges.VIEWING: another Exchange's view is open (exchanges.view_popup_type)
+CHARTER = "spec_charter_pick"  # centres.CHARTER_POP: the charter popup is open (centres.charter_popup_type)
 JE_OK = "GetPlayer.MakeScope.Var('spec_je').GetJournalEntry.IsValid"
 JE_PANEL_OPEN = "InformationPanelBar.IsPanelOpen('journal_entry')"
 JOURNAL_MAP = f"GetVariableSystem.HasValue('{FIN}', 'journal_map')"
 CLOSE = (f"[GetVariableSystem.Clear('{FIN}')]\"\n\t\t\t\tonclick = \"[GetVariableSystem.Clear('{PICK}')]\"\n"
          f"\t\t\t\tonclick = \"[GetVariableSystem.Clear('{DESIGN}')]\"\n"
+         f"\t\t\t\tonclick = \"[GetVariableSystem.Clear('{VIEWING}')]\"\n"
+         f"\t\t\t\tonclick = \"[GetVariableSystem.Clear('{CHARTER}')]\"\n"
          "\t\t\t\tonclick = \"[InformationPanelBar.ClosePanel]")
 
 
@@ -2036,6 +2040,8 @@ blockoverride "{n}_button_tooltip" {{
 blockoverride "{n}_button_click" {{
 	onclick = "[GetVariableSystem.Set('{FIN_TAB}', '{name}')]"
 	onclick = "[GetVariableSystem.Clear('{DESIGN}')]"
+	onclick = "[GetVariableSystem.Clear('{VIEWING}')]"
+	onclick = "[GetVariableSystem.Clear('{CHARTER}')]"
 }}
 blockoverride "{n}_button_visibility" {{
 	visible = "[{on(i)}]"
@@ -2104,10 +2110,12 @@ def loc(k):
     panic, mania, credit_from, tight_pull, tight_from = k["PANIC"], k["MANIA"], k["CREDIT_FROM"], k["TIGHT_PULL"], k["TIGHT_FROM"]
     # the Panic Threshold as vanilla's Liberty Desire: the base, then a line a part (leverage.values' spec_pl_*)
     pl_rows = [("spec_pl_lev", "SPEC_PL_LEV"), ("spec_pl_shallow", "SPEC_PL_SHALLOW")] if leverage.ON else []
+    abroad = f"[AddLocalizationIf({gt(sv('spec_sd_lev'), 0.05)}, 'SPEC_PL_LEV_ABROAD')]"  # risk leverage counts loans abroad
     panic_tt = (f' SPEC_PANIC_LINE_TT: "#header Panic Threshold [{sv("spec_panic_at")}|1]#!\\n$TOOLTIP_DELIMITER$\\n'
                 f'A [concept_spec_financial_panic] will begin if [concept_spec_market_confidence] falls below this.\\n\\n'
                 f'#v {panic:.1f}#! base{calc.lines(pl_rows, sv)}"\n'
-                + (f' SPEC_PL_LEV: "{calc.line(sv("spec_pl_lev"), "-=1", f"[concept_spec_leverage] (#v [{sv("spec_lev_risk")}|1]#! months)")}"\n'
+                + (f' SPEC_PL_LEV: "{calc.line(sv("spec_pl_lev"), "-=1", f"[concept_spec_leverage] (#v [{sv("spec_lev_risk")}|1]#! months{abroad})")}"\n'
+                   f' SPEC_PL_LEV_ABROAD: " counting our loans to other governments"\n'
                    f' SPEC_PL_SHALLOW: "{calc.line(sv("spec_pl_shallow"), "-=1", "few $building_financial_district$")}"\n'
                    if leverage.ON else ""))
     panic_months = -(-k["PANIC_DAYS"] // 30)  # rounded up, as spec_panic_months is
@@ -2158,6 +2166,11 @@ def loc(k):
     def pc(h):
         return f"{round((h - 1) * 100):+d}%"
     no_credit, no_credit_end, no_credit_tt, lev_loc, no_rescue, panic_bad, owed_lev, owed_lim = "", "", "", "", "", "", "", ""
+    split_room = leverage.ON and leverage.NORMAL_SHARE < 1  # Normal (Tight never gets here) stops at its share of the limit, Loose at the limit
+    no_room = (f"SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(1)}), 'SPEC_CREDIT_NO_ROOM', 'SPEC_CREDIT_NO_ROOM_NORMAL')"
+               if split_room else "'SPEC_CREDIT_NO_ROOM'")
+    normal_cap = f" They lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of our Lending Limit, #v [{sv('spec_normal_limit')}|1]#! months." if split_room else ""
+    loose_all = ", all the way to our Lending Limit" if split_room else ""
     if leverage.ON:
         crunch = f"{P}.Var('spec_crunch').IsSet"
         # 1.4.1: the tuned share (was "can halve them", LEV_BAILOUT_CUT's old 0.5)
@@ -2206,10 +2219,11 @@ def loc(k):
                     f"The [concept_spec_bad_debts] it leaves grow{' steeply' if leverage.STRESS_POW > 1 else ''} with [concept_spec_leverage], to #N -{bad_pts(6):g}%#! [concept_throughput] at #v 6#! months, "
                     f"#N -{bad_pts(9):g}%#! at #v 9#! and #N -{bad_pts(leverage.RUIN):g}%#! at #v {leverage.RUIN}#!.")
         normal_line = (f"\\n\\nUnder Normal and Tight credit banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of it, #v [{normal}|1]#! months. "
-                       "only [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit lends all the way." if leverage.NORMAL_SHARE < 1 else "")
+                       "Only [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit lends all the way." if leverage.NORMAL_SHARE < 1 else "")
         net_loc = __import__("credit_block").loc()  # the Credit block (credit_block.py)
         net_loc += credit_ai.trait_loc()  # the financial temperament traits and the Risk Appetite lines
         net_loc += "" if not leverage.NORMAL_SHARE < 1 else f""" SPEC_EFFECT_NORMAL_TT: "#header Normal Credit Lends Up To #v [{normal}|1]#! Months#!\\n$TOOLTIP_DELIMITER$\\nUnder Normal and Tight credit our banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of our Lending Limit of #v [{limit}|0]#! months, so a country left alone stops at moderate [concept_spec_leverage]. Only [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit lends all the way to the limit{', and the Carrying Cost rises with each month of leverage past this ceiling' if leverage.CARRY_HI and leverage.CARRY_HI_FROM < 0 else ''}."
+ SPEC_CREDIT_NO_ROOM_NORMAL: "Not lending past #v {leverage.NORMAL_SHARE:.0%}#! of the Lending Limit under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal$')]"
 """
         strain_loc = "" if not STRAIN else f""" SPEC_DRIVER_STRAIN: "Banking Strain"
  SPEC_DRIVER_STRAIN_TT: "#header Banking Strain [{v('spec_c_strain')}|+=1]#!\\n$TOOLTIP_DELIMITER$\\nAt the end of each month, {'a running [concept_spec_financial_panic] takes #N ' + format(tuning.get('CONF_PANIC_CUT', 0), '.1f') + '#! [concept_spec_market_confidence]' if tuning.get('CONF_PANIC_CUT', 0) else ''}{' and ' if tuning.get('CONF_PANIC_CUT', 0) and tuning.get('CONF_BAD_CUT', 0) else ''}{'[concept_spec_bad_debts] take up to #N ' + format(tuning.get('CONF_BAD_CUT', 0), '.1f') + '#!, in proportion to how much of them is felt' if tuning.get('CONF_BAD_CUT', 0) else ''}."
@@ -2606,10 +2620,10 @@ def loc(k):
  SPEC_POLICY_UPPER_TIGHT: "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')]"
  SPEC_POLICY_UPPER_NORMAL: "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal$')]"
  SPEC_POLICY_UPPER_LOOSE: "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')]"
- SPEC_POLICY_LOWER: "[SelectLocalization({IN_PANIC}, 'SPEC_CREDIT_NO_PANIC', {no_credit}SelectLocalization({ld_crash}, 'SPEC_CREDIT_NO_CRASH', SelectLocalization({tight}, 'SPEC_CREDIT_NO_TIGHT', SelectLocalization(Not({gt(CONF, credit_from)}), 'SPEC_CREDIT_NO_CONF', SelectLocalization(LessThan_CFixedPoint({CONF}, {sv('spec_panic_at')}), 'SPEC_CREDIT_NO_LINE', SelectLocalization(Not({gt(sv('spec_credit_room'))}), 'SPEC_CREDIT_NO_ROOM', SelectLocalization(Not({banking}), 'SPEC_CREDIT_LENDING_LOCKED', SelectLocalization({gt(cd)}, 'SPEC_POLICY_COOLDOWN', 'SPEC_CREDIT_LENDING')))))))){no_credit_end}]"
+ SPEC_POLICY_LOWER: "[SelectLocalization({IN_PANIC}, 'SPEC_CREDIT_NO_PANIC', {no_credit}SelectLocalization({ld_crash}, 'SPEC_CREDIT_NO_CRASH', SelectLocalization({tight}, 'SPEC_CREDIT_NO_TIGHT', SelectLocalization(Not({gt(CONF, credit_from)}), 'SPEC_CREDIT_NO_CONF', SelectLocalization(LessThan_CFixedPoint({CONF}, {sv('spec_panic_at')}), 'SPEC_CREDIT_NO_LINE', SelectLocalization(Not({gt(sv('spec_credit_room'))}), {no_room}, SelectLocalization(Not({banking}), 'SPEC_CREDIT_LENDING_LOCKED', SelectLocalization({gt(cd)}, 'SPEC_POLICY_COOLDOWN', 'SPEC_CREDIT_LENDING')))))))){no_credit_end}]"
  SPEC_CREDIT_NO_LINE: "Not lending while below the Panic Threshold"
  SPEC_CREDIT_NO_ROOM: "Not lending while at the Lending Limit"
- SPEC_CREDIT_LENDING_LOCKED: "Lending up to #v [{sv('spec_credit_limit')}|0]#! months. Policy requires [GetTechnology('central_banking').GetName]"
+ SPEC_CREDIT_LENDING_LOCKED: "Lending up to #v [{sv('spec_lend_limit')}|0]#! months. Policy requires [GetTechnology('central_banking').GetName]"
  SPEC_CREDIT_NO_PANIC: "Not lending during a [concept_spec_financial_panic]"
  SPEC_CREDIT_NO_CRASH: "Not lending in the World Crash"
  SPEC_CREDIT_NO_TIGHT: "Not lending under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')]"
@@ -2619,8 +2633,8 @@ def loc(k):
  SPEC_POLICY_COOLDOWN_ONE: "Can be changed in #v 1#! month"
  SPEC_POLICY_COOLDOWN_MANY: "Can be changed in #v [{cd}|0]#! months"
  SPEC_STANCE_TIGHT_TT: "#header Tight Credit#!\\n$TOOLTIP_DELIMITER$\\nBanks stop lending. Each month, up to #P {k['CREDIT_RUNOFF_TIGHT']:.0%}#! of our [concept_spec_outstanding_credit] is paid back instead of #v {k['CREDIT_RUNOFF'] * 100:.2g}%#!, and #N {tight_pull:.0%}#! of our [concept_spec_market_confidence] above #v {tight_from}#! drains away.\\n\\nInvestor Reaction #N -{1 - k['STANCE_HYPE']['tight']:.0%}#!\\n{credit_ai.ig_lines('tight')}\\n\\n#weak Booms grow smaller, and their endings and panics are softer.#!{lock['tight']}"
- SPEC_STANCE_NORMAL_TT: "#header Normal Credit#!\\n$TOOLTIP_DELIMITER$\\nBanks lend into the [concept_investment_pool] while [concept_spec_market_confidence] is above #v {credit_from}#!. This month they would lend #v @money![{sv('spec_credit_preview')}|D]#!.{lock['normal']}"
- SPEC_STANCE_LOOSE_TT: "#header Loose Credit#!\\n$TOOLTIP_DELIMITER$\\nBanks lend freely into the [concept_investment_pool]. This month they would lend #v @money![{sv('spec_credit_preview_loose')}|D]#!.\\n\\nLending Rate #P +{k['STANCE_CREDIT']['loose'] - 1:.0%}#!\\nInvestor Reaction to rising prices #P +{k['STANCE_HYPE']['loose'] - 1:.0%}#!\\n{credit_ai.ig_lines('loose')}\\n\\n#weak Booms grow bigger, and so do the losses when they end.#!{lock['loose']}"
+ SPEC_STANCE_NORMAL_TT: "#header Normal Credit#!\\n$TOOLTIP_DELIMITER$\\nBanks lend into the [concept_investment_pool] while [concept_spec_market_confidence] is above #v {credit_from}#!.{normal_cap} This month they would lend #v @money![{sv('spec_credit_preview')}|D]#!.{lock['normal']}"
+ SPEC_STANCE_LOOSE_TT: "#header Loose Credit#!\\n$TOOLTIP_DELIMITER$\\nBanks lend freely into the [concept_investment_pool]{loose_all}. This month they would lend #v @money![{sv('spec_credit_preview_loose')}|D]#!.\\n\\nLending Rate #P +{k['STANCE_CREDIT']['loose'] - 1:.0%}#!\\nInvestor Reaction to rising prices #P +{k['STANCE_HYPE']['loose'] - 1:.0%}#!\\n{credit_ai.ig_lines('loose')}\\n\\n#weak Booms grow bigger, and so do the losses when they end.#!{lock['loose']}"
  SPEC_CREDIT_CURRENT: ""
 {why_loc} SPEC_CREDIT_LOCK: "\\n\\nLocks [concept_spec_credit_policy] for #v {k['STANCE_COOLDOWN']}#! months"
  SPEC_EFFECT_GIVEN_TT: "#header Credit Lent This Month #v @money![{v('spec_credit_given')}|D]#!#!\\n$TOOLTIP_DELIMITER$\\nMoney our banks add to our [concept_investment_pool]. They lend every month while [concept_spec_market_confidence] is above #v {credit_from}#!, more the higher it goes, until they reach our Lending Limit.\\n\\nLending Rate #v x[{credit_rate}|2]#! (#v {word(credit_rate, 'SPEC_CREDITW', [0.01, 0.5, 1.15, 1.8])}#!)#indent_newline:3 {rate_lines}#!\\n$TOOLTIP_DELIMITER$\\n#weak The rate is how freely our banks lend, not interest we pay. The [concept_investment_pool] shows the lending week by week.#!"

@@ -741,7 +741,7 @@ if __name__ == "__main__":
     out = script(["fruit", "grain", "steel", "wine"], made, {"grain": 500}, {"fruit": 30, "grain": 20, "steel": 50, "wine": 50})
     v, m = (tuning.plain(out[k]) for k in ("common/script_values/spec_values_levers.txt", "common/static_modifiers/spec_lever_modifiers.txt"))
     # costs in tens: the share of the tax in steps, rounded, then back up
-    assert "multiply = 25\n\tround = yes\n\tmultiply = 10\n" in v and "multiply = 5\n\tround = yes\n\tmultiply = 10\n" in v
+    assert "multiply = 25\n" not in v and "multiply = 5\n\tround = yes\n\tmultiply = 10\n" in v  # grain's 500 is capped at DEFAULT_TAX_COST
     assert "add = spec_lever_cost_wine" in v
     assert "sg:steel ?= {\n\t\t\tadd = state_goods_production" in v and "multiply = 50\n}" in v
     assert SUBSIDY_SHARE > LEVY_SHARE, "Restrain must not pay more than Encourage costs"
