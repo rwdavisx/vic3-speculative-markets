@@ -65,8 +65,11 @@ spec_exch_upkeep_one = {{
 	}}
 	divide = 100000
 	multiply = {UPKEEP_PER:g}
+	# to the nearest ten (owner 2026-12-06 "Round to tens": the odd figures read as random)
+	divide = 10
 	round = yes
-	min = 1
+	multiply = 10
+	min = 10
 }}
 
 spec_exch_upkeep_v = {{
