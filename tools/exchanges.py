@@ -906,15 +906,17 @@ def _gold_line(mask, w=70):
 """
 
 
-def hero(w, edit=True, stats=True, full=False):
+def hero(w, edit=True, stats=True, full=False, ring=None):
     """Overview, top: the banner, as vanilla's power bloc overview (power_bloc_panel.gui:966): the trading floor
     painting edge to edge under its fade and frame, our emblem standing where the bloc's rulers stand, the world rank
     badge in the corner, the pencil to the designer, the name plate under it (lore in the name's tooltip), the seat line
     naming our Hall, and the five Halls down the painting's left edge (hall.track). edit=False: no pencil and no button that raises the
     Hall (the designer's own preview, another's Exchange). stats=False: without the score, Trust and the Hall.
     full: the Overview's, across the whole panel without plate or frame, and no name (owner 2026-12-05: the window's
-    header names it)."""
+    header names it). ring: Market Confidence's ring at the right edge (_conf_ring), the Overview's by default and
+    another Exchange's view (owner 2026-12-06)."""
     import icons
+    ring = full if ring is None else ring
     # the painting cropped to the banner (icons.py <name>_banner): the charter's building from its square, else (no
     # charter, or its painting not made) the trading floor
     import centres as exch
@@ -1013,7 +1015,7 @@ def hero(w, edit=True, stats=True, full=False):
 			text = "SPEC_HERO_RANK_N"
 		}}
 	}}
-{pencil if edit else ""}{_ind(_conf_ring(), 1) if full else ""}{_ind(_stats(w, pic_h), 1) if stats else ""}	### our emblem in vanilla's gold ring (round_frame_dec, as the charter's under it), standing into the painting
+{pencil if edit else ""}{_ind(_conf_ring(), 1) if ring else ""}{_ind(_stats(w, pic_h), 1) if stats else ""}	### our emblem in vanilla's gold ring (round_frame_dec, as the charter's under it), standing into the painting
 	widget = {{
 		size = {{ {RING} {RING} }}
 		position = {{ 0 {top} }}
@@ -2136,7 +2138,7 @@ def view_popup_type():
     swap = (("GetPlayer", "Country"), ('"SPEC_FOUND_NAME_NOW"', '"SPEC_EXCH_NAME"'),
             ('"SPEC_HERO_SEAT_ZOOM_TT"', '"SPEC_VIEW_ZOOM_TT"'), ('"SPEC_HERO_SEAT"', '"SPEC_VIEW_SEAT"'),
             ('"SPEC_HOUSE_LORE"', '"SPEC_VIEW_LORE"'), ('"SPEC_HERO_EMBLEM_TT"', '"SPEC_VIEW_EMBLEM_TT"'))
-    body = hero(exch.W, edit=False)
+    body = hero(exch.W, edit=False, ring=True)  # owner 2026-12-06: its Market Confidence ring, as our Overview shows ours
     for a, b in swap:
         body = body.replace(a, b)
     assert "GetPlayer" not in body
