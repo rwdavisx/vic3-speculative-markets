@@ -698,7 +698,7 @@ def NET_LOC():
     eff = sv("spec_credit_net_effect")
     return (' SPEC_H_NET_HISTORY: "Credit Effect"\n'
             f' SPEC_H_NET_HISTORY_TT: "#header Credit Effect#!\\n$TOOLTIP_DELIMITER$\\nWhat credit does to our construction efficiency each month over the last #v {HISTORY}#! months, '
-            'newest on the right, our [concept_spec_credit_network] less the debt service our [concept_spec_leverage] ties up (the Carrying Cost). '
+            f"newest on the right, our [concept_spec_credit_network] less the {'[concept_spec_debt_service]' if leverage.CARRY_ON else 'debt service'} our [concept_spec_leverage] ties up (the Carrying Cost). "
             '#P Green#! while the network is ahead, #N red#! while debt service is.\\n\\nThe network grows in calm months and a [concept_spec_financial_panic] breaks it. '
             'Debt service grows with every month of [concept_spec_leverage] carried."\n'
             f' SPEC_H_NET_HISTORY_RIGHT: "Now [SelectLocalization(LessThan_CFixedPoint({eff}, {fx(0)}), \'SPEC_NET_EFFECT_NEG\', \'SPEC_NET_EFFECT_POS\')]"\n'

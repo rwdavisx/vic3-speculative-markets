@@ -514,13 +514,15 @@ def _preview_loc(E):
     """The Found an Exchange card's previews (_previews): the Halls, the charters and paths, the speculation."""
     import centres
     T = centres.TITLE
+    CHARTERS = "[Concept('concept_spec_charter','$concept_spec_charters|q$')]" if centres.NAMES_ON else "charters"
+    SPECIALITIES = "[Concept('concept_spec_speciality','$concept_spec_specialities|q$')]" if centres.NAMES_ON else "specialities"
     out = (' SPEC_FOUND_H_HALLS: "Halls"\n'
            f' SPEC_FOUND_H_HALLS_TT: "#header Halls#!\\nEvery country\'s merchants meet in a Coffee House. Founding an {E} '
            f'raises ours to an Exchange Hall, and each grander [concept_spec_hall] is raised from there."\n'
            ' SPEC_FOUND_HALL_NOW: "Ours now"\n SPEC_FOUND_HALL_NEXT: "With founding"\n'
            ' SPEC_FOUND_H_SPECS: "Specialities"\n'
-           f' SPEC_FOUND_H_SPECS_TT: "#header Specialities#!\\nAn {E} is granted one of five charters. Each favours two '
-           f'specialities and bars a third, and every speciality is a path to Renown."\n'
+           f' SPEC_FOUND_H_SPECS_TT: "#header Specialities#!\\nAn {E} is granted one of five {CHARTERS}. Each favours two '
+           f'{SPECIALITIES} and bars a third, and every speciality is a path to {"[concept_spec_renown]" if __import__("renown").ON else "Renown"}."\n'
            f' SPEC_FOUND_SPECS_D: "None of this is open to us until we found an {E}."\n'
            ' SPEC_FOUND_H_SPECU: "Speculation"\n'
            f' SPEC_FOUND_H_SPECU_TT: "#header Speculation#!\\nConfidence in our market rises and falls with or without an {E}."\n')
@@ -538,7 +540,7 @@ def loc():
     E = "[concept_spec_exchange]"
     return (f' SPEC_FOUND_H: "No Exchange"\n'
             f' SPEC_FOUND_D: "Our merchants still settle their bills in coffee houses and counting rooms. A chartered {E} '
-            f'would give them a floor, a list of quoted goods and a name the world can trust."\n'
+            f'would give them a floor, a list of {__import__("exchanges").QGS} and a name the world can trust."\n'
             f' SPEC_FOUND_UPKEEP: "An {E} costs [concept_bureaucracy] as an [concept_institution] does, more in a more populous country. '
             f"Each [concept_spec_hall] grander than a Coffee House costs us #N -[Country.MakeScope.ScriptValue('spec_exch_upkeep_one')|0]#!.\"\n"
             f' SPEC_FOUND_BTN: "Found an Exchange"\n'
@@ -556,7 +558,7 @@ def loc():
             f' SPEC_CLOSE_BTN: "Close the Exchange"\n'
             f' SPEC_CLOSE_BTN_TT: "#header Close the Exchange#!\\n$SPEC_CLOSE_POP_D$"\n'
             f' SPEC_CLOSE_POP_D: "The bell rings for the last time and the brokers go back to their coffee houses. '
-            f'Its upkeep ends, and its Trust, charter, specialities and quoted goods are lost with it. We could not found another for #v {CLOSED_YEARS}#! years."\n'
+            f'Its upkeep ends, and its [concept_spec_trust], charter, specialities and {__import__("exchanges").QGS} are lost with it. We could not found another for #v {CLOSED_YEARS}#! years."\n'
             f' SPEC_CLOSE_YES: "Close It"\n'
             f' SPEC_CLOSE_NO: "Keep It"\n'
             f' SPEC_CLOSE_NO_TT: "Keep our {E} open"\n'

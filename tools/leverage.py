@@ -1039,7 +1039,7 @@ CARRY_TEXT = "" if not CARRY_ON else (
     "Servicing the country's debts ties up builders and money, "
     + (f"#N -{pct(CARRY, 1)}#! construction efficiency for each month of [concept_spec_leverage] past #v {CARRY_FROM:g}#!" if CARRY else "")
     + (((", and " if CARRY else "") if CARRY_ANY else ", and under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit " if CARRY else "under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit ")
-       + f"#N -{pct(CARRY_HI, 1)}#! for the first month past what Normal credit would lend, {'and as much again for each month more' if CARRY_HI_POW == 1 else 'rising with the square of the months past it' if CARRY_HI_POW == 2 else f'rising steeply with the months past it (to the power #v {CARRY_HI_POW:.1f}#!)'}"
+       + f"#N -{pct(CARRY_HI, 1)}#! for the first month past what [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal|q$')] would lend, {'and as much again for each month more' if CARRY_HI_POW == 1 else 'rising with the square of the months past it' if CARRY_HI_POW == 2 else f'rising steeply with the months past it (to the power #v {CARRY_HI_POW:.1f}#!)'}"
        if CARRY_HI and CARRY_HI_FROM < 0 else f", and #N -{pct(CARRY_HI, 1)}#! more for each month past #v {CARRY_HI_FROM:g}#!" if CARRY_HI else "") + ".")
 NET_LOC = ("" if not NETWORK else f' spec_credit_net_mod: "Credit Network"\n spec_credit_net_mod_desc: "{NET_TEXT}"\n'
            ' concept_spec_credit_network: "Credit Network"\n'

@@ -585,7 +585,7 @@ def loc():
              "spec_igs_bust": ("Supported Trade Bust", "A trade this group holds dear has gone bust, and they blame the government that let it happen."),
              "spec_igs_backed": ("Government Backs Their Trade", "The government has stepped into a market this group cares about, as they wished."),
              "spec_igs_crossed": ("Government Crosses Their Trade", "The government has stepped into a market this group cares about, against their wishes."),
-             "spec_igs_issue": ("Shares in Their Trade", "Our Exchange has floated a Great Issue in a trade this group holds dear, and they have bought in."),
-             "spec_igs_issue_against": ("Great Issue in a Trade They Oppose", "Our Exchange has floated a Great Issue in a trade this group opposes.")}
+             "spec_igs_issue": ("Shares in Their Trade", "Our [concept_spec_exchange] has floated a Great Issue in a trade this group holds dear, and they have bought in."),
+             "spec_igs_issue_against": ("Great Issue in a Trade They Oppose", "Our [concept_spec_exchange] has floated a Great Issue in a trade this group opposes.")}
     out += "".join(f' {m}: "{n}"\n {m}_desc: "{d}"\n' for m, (n, d) in names.items())
     return out

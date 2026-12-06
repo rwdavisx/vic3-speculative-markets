@@ -385,13 +385,13 @@ def loc():
                        + (f", #v {STAND_WORDS[NEED_STAND[i]]}#! Standing" if NEED_STAND[i] else "")
                        + f", #v {WEEKS[i]:g}#! weeks of our income and {upkeep(1)} more")
     steps = "".join(f"\\n#v {NAMES[i + 1]}#! calls for {needs(i)}" for i in range(TOP - 1))
-    from exchanges import QG, QGS
-    goods = lambda n: f"#v {n}#! {QG if n == 1 else QGS} on our Board"
+    from exchanges import QG, QGS, BOARD
+    goods = lambda n: f"#v {n}#! {QG if n == 1 else QGS} on our {BOARD}"
     return ("".join(f' SPEC_HALL_N_{i}: "{n}"\n' for i, n in enumerate(NAMES, 1))
             + "".join(f' SPEC_HALL_W_{i}: "{w:g}"\n' for i, w in enumerate(WEEKS))
             + ' concept_spec_hall: "Hall"\n'
             f' concept_spec_hall_desc: "The roof a [concept_country]\'s [concept_spec_exchange] trades under. Most begin in the back room of a #v {NAMES[0]}#!, '
-            f'and the greatest end in a #v {NAMES[-1]}#!. Each grander Hall gives the Board room for one more {QG} and raises the resting point of its [concept_spec_trust]."\n'
+            f'and the greatest end in a #v {NAMES[-1]}#!. Each grander Hall gives the {BOARD} room for one more {QG} and raises the resting point of its [concept_spec_trust]."\n'
             + "".join(f' SPEC_HALL_A_{i}: "{"An" if n[0] in "AEIOU" else "A"} {n}"\n' for i, n in enumerate(NAMES, 1))
             + f' SPEC_HALL_RISING_N: "#bold [{build}.GetValue|0] [SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, \'(CFixedPoint)1\'), \'SPEC_HALL_MONTHS\', \'SPEC_HALL_MONTH\')]#!"\n'
             ' SPEC_HALL_MONTHS: "months"\n SPEC_HALL_MONTH: "month"\n'
@@ -412,12 +412,12 @@ def loc():
             + "".join(f' SPEC_HALL_CALLS_{i + 1}: "Needs {tech(i - 1)}, a level #v {NEED_FD(i)}#! {fd}'
                       + (f" and #v {STAND_WORDS[NEED_STAND[i - 1]]}#! Standing" if NEED_STAND[i - 1] else "") + '"\n'
                       for i in range(1, TOP)) +
-            f' SPEC_H_HALL_TT: "#header {_name(lv)}#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each Hall grander than a '
-            f'#v {NAMES[0]}#! gives our Board room for one more {QG} and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust], '
+            f' SPEC_H_HALL_TT: "#header {_name(lv)}#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each [concept_spec_hall] grander than a '
+            f'#v {NAMES[0]}#! gives our {BOARD} room for one more {QG} and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust], '
             f'and costs {upkeep(1)}, as much as a level of an [concept_institution].\\n\\n'
             f'A new Hall takes #v {MONTHS}#! months to raise. Should our Exchange move its seat, the old building stays behind with any work the masons have begun, and our Hall falls a level.'
             f'#indent_newline:3 {steps}#!"\n'
-            f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nThe masons need #v {MONTHS}#! months to raise our #v {_name(nxt)}#!. When its doors open our Board gains room for one more {QG}, '
+            f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nThe masons need #v {MONTHS}#! months to raise our #v {_name(nxt)}#!. When its doors open our {BOARD} gains room for one more {QG}, '
             f'and the resting point of our [concept_spec_trust] rises by #P {REST:g}#!. The work costs #v {weeks}#! weeks of our income, '
             f"#v @money![{P}.ScriptValue('spec_hall_cost')|D]#!, and the new Hall costs {upkeep(1)} more for as long as it stands."
             # what stands in the way, only while something does: the cost is in the sentence, and the engine's own line

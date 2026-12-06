@@ -734,7 +734,7 @@ def _quote_loc():
              + f' SPEC_BOARD_RISING: "Its doors open in #v [{build}.GetValue|0]#! '
                 f"[SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, '(CFixedPoint)1'), 'SPEC_HALL_MONTHS', 'SPEC_HALL_MONTH')]\"\n") if hall.ON else ""
     concept = (' concept_spec_quoted_good: "Quoted Good"\n concept_spec_quoted_goods: "Quoted Goods"\n'
-               ' concept_spec_quoted_good_desc: "A [concept_good] whose price a [concept_country]\'s [concept_spec_exchange] calls on its Board, '
+               ' concept_spec_quoted_good_desc: "A [concept_good] whose price a [concept_country]\'s [concept_spec_exchange] calls on its [concept_spec_board], '
                "with the house's good name standing behind it."
                + (f" Each [concept_spec_hall] grander than a #v {hall.NAMES[0]}#! gives the Board room for one more." if hall.ON else "")
                + f" A good can be quoted once it makes up #v {QUOTE_SHARE:.0%}#! of the market's trade, and only while "
@@ -742,7 +742,7 @@ def _quote_loc():
                f"When a boom in a $concept_spec_quoted_good$ ends, the [concept_spec_trust] the Exchange wins or loses counts #v x{QUOTE_TRUST:g}#!"
                + (", and a [concept_spec_correction] or [concept_spec_collapse] wins or costs it [concept_spec_renown]" if renown.ON else "")
                + ". Dropping one while [concept_spec_investor_interest] in it runs #v Eager#! or hotter costs [concept_spec_trust]."
-               + (" Only a $concept_spec_quoted_good$ can carry a Great Issue, and it stays on the Board while the Issue runs." if levers.ISSUE_ON else "")
+               + (" Only a $concept_spec_quoted_good$ can carry a [concept_spec_great_issue], and it stays on the Board while the Issue runs." if levers.ISSUE_ON else "")
                + '"\n'
                ' concept_spec_board: "Board"\n'
                f' concept_spec_board_desc: "The board on the wall of a [concept_country]\'s [concept_spec_exchange] where its brokers call the prices of its {QGS}. '
@@ -767,15 +767,15 @@ def _quote_loc():
             f'them ends, the [concept_spec_trust] our [concept_spec_exchange] wins or loses counts #v {times}#!.{roof}{levers.ISSUE_CONCEPT}"\n'
             f' SPEC_BOARD_RIGHT: "#v [{val("spec_quote_n")}|0]#! of #v [{val(hall.SLOTS)}|0]#! quoted"\n'
             ' SPEC_BOARD_OPEN: "Quote a Good"\n'
-            ' SPEC_BOARD_OPEN_TT: "An open place on our Board. Our brokers will quote the good we choose."\n'
+            f' SPEC_BOARD_OPEN_TT: "An open place on our {BOARD}. Our brokers will quote the good we choose."\n'
             ' SPEC_BOARD_PICK_HEAD: "Choose a good for our Board"\n'
             ' SPEC_BOARD_PICK_NONE: "#weak No other good makes up enough of our trade to be quoted.#!"\n'
             f" SPEC_BOARD_STATUS: \"[SelectLocalization({_issue_on()}, 'SPEC_BOARD_ISSUE', 'SPEC_BOARD_SHARE')]\"\n"
             f' SPEC_BOARD_ISSUE: "Our #v Great Issue#! runs #v {months}#! months more"\n'
             f' SPEC_BOARD_SHARE: "#v [{share}|%1]#! of our trade"\n'
             f' SPEC_MARK_QUOTED_TT: "#header [Goods.GetName] Is Quoted on Our Board#!\\n$TOOLTIP_DELIMITER$\\nIt is a {QG} of our [concept_spec_exchange]. {stakes}\\n\\n'
-            '#weak Our Board is kept on the Trading Floor.#!"\n'
-            ' SPEC_BOARD_NONE: "#weak Our Board quotes its first good once our [concept_spec_exchange] reaches #v National#! Standing.#!"\n' + locks)
+            f'#weak Our {BOARD} is kept on the Trading Floor.#!"\n'
+            f' SPEC_BOARD_NONE: "#weak Our {BOARD} quotes its first good once our [concept_spec_exchange] reaches #v National#! Standing.#!"\n' + locks)
 
 
 def board_marks(rd, pos=None):
@@ -2301,7 +2301,7 @@ def found_loc():
                   '#weak Click to show it on the map#!"\n'
                   ' SPEC_HERO_SEAT_MC: ". It is also our [concept_market_capital], and moving one moves the other with it"\n'
                   f' SPEC_HERO_EMBLEM_TT: "The emblem of the $SPEC_EXCH_NAME_ME$. Choose another when shaping our {E_}."\n'
-                  ' SPEC_DESIGN_NAME_TT: "The name our Exchange trades under\\n\\n#instruction Click to choose another#!"\n'
+                  ' SPEC_DESIGN_NAME_TT: "The name our [concept_spec_exchange] trades under\\n\\n#instruction Click to choose another#!"\n'
                   ' SPEC_DESIGN_NAME_H: "Name"\n'
                   ' SPEC_DESIGN_BUILDING: "Building"\n'
                   ' SPEC_DESIGN_BUILDING_TT: "The building painted on our Exchange\'s banner"\n'

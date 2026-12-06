@@ -274,8 +274,8 @@ def loc():
                            ("MORE", " more stance changed", " more stances changed")):
         out += f' SPEC_NEWS_SUM_{key}_ONE: "{one}"\n SPEC_NEWS_SUM_{key}_MANY: "{many}"\n'
     out += ' SPEC_NEWS_COMMA: ", "\n SPEC_NEWS_AND: " and "\n SPEC_NEWS_L_HOT: " turned #v feverish#!."\n SPEC_NEWS_L_THE: "\\nThe "\n'
-    for code, one, many in (("3", "a #N Collapse#!", "#N Collapses#!"), ("2", "a #N Bust#!", "#N Busts#!"),
-                            ("1", "a Correction", "Corrections")):
+    for code, one, many in (("3", "a #N [concept_spec_collapse]#!", "#N Collapses#!"), ("2", "a #N [concept_spec_bust]#!", "#N Busts#!"),
+                            ("1", "a [concept_spec_correction]", "Corrections")):
         out += f' SPEC_NEWS_L_{code}_ONE: " boom ended in {one}."\n SPEC_NEWS_L_{code}_MANY: " booms ended in {many}."\n'
     return out + ''' SPEC_NEWS_HEAD_PRIOR: "\\n\\n#b Earlier News#!\\nSome of this news came in before the update, which did not record names."
  SPEC_NEWS_HEAD_IG: "\\n\\n#b Interest Groups#!"

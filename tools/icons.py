@@ -388,6 +388,10 @@ SLOTS.update({f"concept_{c}": (128, f"{V}/{fb}.dds", d + _OUTLINE) for c, fb, d 
     ("trust", "generic_icons/legitimacy", "a gentleman's firm handshake over a closed leather ledger with a brass clasp"),
     ("exchange", "invention_icons/stock_exchanges", "the columned front of a small classical stock exchange with a pediment and a flag on its roof"),
     ("renown", "generic_icons/prestige", "a gilded laurel wreath around a small gold medal"),
+    # 2026-12-06: unpainted until art/paint.sh concept_<name>; the vanilla icon shows meanwhile
+    ("speciality", "invention_icons/international_exchange_standards", "a small brass signpost with three pointed arms on a round wooden base"),
+    ("charter", "company_charter_icons/investment_charter", "a rolled parchment charter tied with a red ribbon and hung with a large red wax seal"),
+    ("investor_reaction", "timed_modifier_icons/modifier_coins_positive", "a brass stock ticker machine under a glass dome with a curl of paper tape spilling from it"),
 ]})
 # 1.4.0: the Credit Network, the Finance tab's Credit block and its concept (CONCEPT_ICON), as the mod_* slots
 SLOTS["credit_network"] = (120, f"{V}/timed_modifier_icons/modifier_coins_positive.dds",
@@ -457,6 +461,7 @@ CONCEPT_ICON = {"market_sector": "je_markets", "market_confidence": "je_markets"
                 "blue_chip": "blue_chip", "investor_sentiment": "so_invest", "credit_network": "credit_network",
                 "debt_service": "credit_debt_service", "renown": "concept_renown", "hall": "hallicon_3", "quoted_good": "lever_quote",
                 "board": "lever_quote", "bubble_burst": "excess_alert", "bear_raid": "rival_raid", "press_campaign": "rival_press",
+                "boom": "driver_boom", "bank_rescue": "bank_rescue", "standing": "exch_tier_2", "contest": "rival_out", "great_issue": "lever_issue",
                 **{n[8:]: n for n in SLOTS if n.startswith("concept_")}}
 
 TEXT_ICONS = [n for n in SLOTS if n.startswith(("interest_", "ending_", "blue_", "sector_"))]  # in loc as @spec_<name>!

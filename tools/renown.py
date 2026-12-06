@@ -118,14 +118,16 @@ def loc():
         return ""
     bank = f"[{P}.Var('spec_renown').GetValueWithDefault('(CFixedPoint){START:g}')|0]"
     ring = f"[{P}.Var('spec_renown_ring').GetValueWithDefault('(CFixedPoint)0')|0]"
+    names = __import__("centres").NAMES_ON  # Speciality and Charter are concepts only with the Paths to Renown
+    term = lambda key: f"[concept_spec_{key}]" if names else key
     return (' concept_spec_renown: "Renown"\n'
             ' concept_spec_renown_desc: "The name a [concept_country]\'s [concept_spec_exchange] has made for itself in the counting houses of the world. '
-            'It grows month by month, and sooner for a house of high Standing that keeps its [concept_spec_trust]. $concept_spec_renown$ is spent to take up a '
-            'speciality, to campaign for a better place in its race, to give one up early or to trade under a new charter."\n'
+            'It grows month by month, and sooner for a house of high [concept_spec_standing] that keeps its [concept_spec_trust]. $concept_spec_renown$ is spent to take up a '
+            f'{term("speciality")}, to campaign for a better place in its race, to give one up early or to trade under a new {term("charter")}."\n'
             f' SPEC_RENOWN_PCT: "{ring}%"\n'
             f' SPEC_RENOWN_HAND: "#v {bank}#! [concept_spec_renown]"\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'
-            f"The name our [concept_spec_exchange] has made for itself abroad. A speciality costs us #v {COST_SPECIALITY}#! Renown to take up and #v {COST_RELEASE}#! to give up "
+            f"The name our [concept_spec_exchange] has made for itself abroad. A speciality costs us #v {COST_SPECIALITY}#! [concept_spec_renown] to take up and #v {COST_RELEASE}#! to give up "
             f"before its years are out, a Campaign #v {COST_CAMPAIGN}#! and a new charter #v {COST_CHARTER}#!.\\n\\n"
             f"The next is #v {ring}%#! won and grows by #P [{P}.ScriptValue('spec_renown_month')|+=1]%#! a month. "
             "A higher Standing and greater [concept_spec_trust] bring it sooner.#indent_newline:3 "

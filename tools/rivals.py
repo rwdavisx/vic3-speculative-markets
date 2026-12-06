@@ -3273,8 +3273,8 @@ def loc():
     stand_w = ("Provincial", "National", "International", "World Centre")
     opens = [f"#v {CONTESTS[t]}#! at {stand_w[t]}" for t in range(1, 4)]  # "2 at National, 4 at International and 6 at World Centre"
     opens = ", ".join(opens[:-1]) + " and " + opens[-1]
-    rule = ("Our [concept_spec_exchange] can contest others for trust. This is separate from diplomatic rivalries.\\n"
-            f"Each contest costs #N {UPKEEP[0]}#! to #N {UPKEEP[-1]}#! influence in upkeep, more against a higher Standing, and cannot be ended in its first year.\\n$TOOLTIP_DELIMITER$\\n"
+    rule = ("Our [concept_spec_exchange] can contest others for [concept_spec_trust]. This is separate from diplomatic rivalries.\\n"
+            f"Each [concept_spec_contest] costs #N {UPKEEP[0]}#! to #N {UPKEEP[-1]}#! influence in upkeep, more against a higher Standing, and cannot be ended in its first year.\\n$TOOLTIP_DELIMITER$\\n"
             f"A contest starts at #v {EVEN}#! and settles after #v {ROUND}#! years, at #v 100#! if all ours and #v 0#! if all theirs. "
             f"Each month the gap between the two scores moves it up to #v {STEP:.2f}#!, and each {bcs}, up to #v {BC.CAP}#! a side, by #v {BC.PULL_MONTH:.2f}#!. "
             f"Each action that works moves it #v {pts(PUSH)}#!, up to #v {PUSHES}#! times a side.\\n"
@@ -3390,8 +3390,8 @@ def loc():
     gain = lambda w, l, k: f"Divide_CFixedPoint(Multiply_CFixedPoint({stake(w, l)}, {fx(k)}), {fx(CALM)})"
     loss = lambda w, l, k: (f"Multiply_CFixedPoint(Multiply_CFixedPoint({gain(w, l, k)}, {l}.ScriptValue('spec_exch_loss')), "
                             f"Select_CFixedPoint({shown('rv_is_bitter')}, {fx(BITTER)}, {fx(1)}))")
-    swing = lambda k, we_win: (f"Our [concept_spec_exchange] gains #P {trust(gain(US, THEM, k))}#! trust, and [Country.GetNameNoFormatting]'s loses #N {trust(loss(US, THEM, k))}#!." if we_win else
-                               f"Our [concept_spec_exchange] loses #N {trust(loss(THEM, US, k))}#! trust, and [Country.GetNameNoFormatting]'s gains #P {trust(gain(THEM, US, k))}#!.")
+    swing = lambda k, we_win: (f"Our [concept_spec_exchange] gains #P {trust(gain(US, THEM, k))}#! [concept_spec_trust], and [Country.GetNameNoFormatting]'s loses #N {trust(loss(US, THEM, k))}#!." if we_win else
+                               f"Our [concept_spec_exchange] loses #N {trust(loss(THEM, US, k))}#! [concept_spec_trust], and [Country.GetNameNoFormatting]'s gains #P {trust(gain(THEM, US, k))}#!.")
     def lure_outcome(loser, free, held):
         active = f"GetScriptedGui('spec_sgui_rv_is_active_lure').IsShown(GuiScope.SetRoot({loser}).End)"
         return f"[SelectLocalization({active}, '{held}', '{free}')]"
@@ -3399,7 +3399,7 @@ def loc():
     win_income = lure_outcome(THEM, "SPEC_RV_LURE_WIN", "SPEC_RV_LURE_THEIRS_HELD")
     loss_income = lure_outcome(US, "SPEC_RV_LURE_LOSS", "SPEC_RV_LURE_OURS_HELD")
     effect = {"BIGWIN": swing(BIG_X, True) + "\\n" + win_income,
-              "WIN": swing(WIN_X, True), "DRAW": "Neither side gains or loses trust.",
+              "WIN": swing(WIN_X, True), "DRAW": "Neither side gains or loses [concept_spec_trust].",
               "LOSS": swing(WIN_X, False), "BIGLOSS": swing(BIG_X, False) + "\\n" + loss_income}
     marks = dict(zip(BANDS, zip((0, at_pts(-DECISIVE), at_pts(-DRAW), at_pts(DRAW), at_pts(DECISIVE)),
                                 (at_pts(-DECISIVE), at_pts(-DRAW), at_pts(DRAW), at_pts(DECISIVE), 100))))
@@ -3494,7 +3494,7 @@ def loc():
         ("SPEC_RV_US_LAST", f"#b {act(US)}#! by [{var(US, 'spec_rv_hit_by')}.GetCountry.GetNameNoFormatting]"),
         ("SPEC_RV_US_LAST_FX", f"[SelectLocalization({_hit(1)}, 'SPEC_RV_LAST_FAILED', SelectLocalization({_hit_ok(1)}, 'SPEC_RV_LAST_PRESS', 'SPEC_RV_LAST_EXPOSED'))]"),
         ("SPEC_RV_LAST_FAILED", "#P It failed#! and hurt their own market"),
-        ("SPEC_RV_LAST_PRESS", "Our [concept_spec_exchange] lost trust"),
+        ("SPEC_RV_LAST_PRESS", "Our [concept_spec_exchange] lost [concept_spec_trust]"),
         ("SPEC_RV_LAST_EXPOSED", "#P It was exposed#!, costing them trust and goodwill"),
         ("SPEC_RV_US_LAST_WHEN", "#weak In the last year#!"),
         ("SPEC_RV_DID", "#b Our Last Move#! $SPEC_RV_DID_WHAT$"),
@@ -3512,9 +3512,9 @@ def loc():
         ("SPEC_RV_DID_FX10", f"$SPEC_RV_DID_S10$, contest #N -{pts(PUSH)}#!"),
         ("SPEC_RV_DID_S2", f"We take #P [{num(US, 'spec_rv_did_amt')}|%0]#! of their [concept_investment_pool] income for {LURE_MONTHS} months"),
         ("SPEC_RV_DID_FX2", f"$SPEC_RV_DID_S2$, contest #P +{pts(PUSH)}#!"),
-        ("SPEC_RV_DID_S31", f"Their trust #P -[Divide_CFixedPoint({num(US, 'spec_rv_did_amt')}, {fx(CALM / 100)})|1]#!"),
+        ("SPEC_RV_DID_S31", f"Their [concept_spec_trust] #P -[Divide_CFixedPoint({num(US, 'spec_rv_did_amt')}, {fx(CALM / 100)})|1]#!"),
         ("SPEC_RV_DID_FX31", f"$SPEC_RV_DID_S31$, contest #P +{pts(PUSH)}#!"),
-        ("SPEC_RV_DID_S3N", f"Relations #N -{PRESS_REL}#!, our trust #N -[Divide_CFixedPoint({num(US, 'spec_rv_did_amt')}, {fx(CALM / 100)})|1]#!"),
+        ("SPEC_RV_DID_S3N", f"Relations #N -{PRESS_REL}#!, our [concept_spec_trust] #N -[Divide_CFixedPoint({num(US, 'spec_rv_did_amt')}, {fx(CALM / 100)})|1]#!"),
         ("SPEC_RV_DID_FX3N", f"$SPEC_RV_DID_S3N$, contest #N -{pts(PUSH)}#!"),
         ("SPEC_RV_DID_FX4", "One of their pushes on the contest undone"),
         ("SPEC_RV_DID_SHORE", f"Protected against [{US}.Var('spec_rv_did_on').GetCountry.GetName] for #v [{num(US, 'spec_rv_did_amt')}|0]#! days"),
@@ -3548,12 +3548,12 @@ def loc():
                                 "For now, our actions against them do #N half#! as much."),
         ("spec_rv_shield_tt", "We are not already shored up against them"),
         ("SPEC_RV_TOGGLE_TT", f"[SelectLocalization({shown('rv_is_out')}, 'SPEC_RV_TOGGLE_TT_ON', 'SPEC_RV_TOGGLE_TT_OFF')]{why('rv_toggle')}"),
-        ("SPEC_RV_TOGGLE_TT_OFF", head("Compete With [Country.GetNameNoFormatting]") + "We contest their [concept_spec_exchange] for trust.\\n\\n"
+        ("SPEC_RV_TOGGLE_TT_OFF", head("Compete With [Country.GetNameNoFormatting]") + "We contest their [concept_spec_exchange] for [concept_spec_trust].\\n\\n"
                                   f"Costs {tier_cost} @inf! influence in upkeep.{world_free}\\n"
                                   + (f"[concept_relations] fall by #N {REL_HIT}#! at once, then by #N {REL_DRIFT}#! a month until they reach Poor.\\n\\n"
                                      if REL_DRIFT else f"[concept_relations] fall by #N {REL_HIT}#!.\\n\\n")
                                   + "It takes one of our contest slots, and cannot be ended in its first year."),  # KEEP_DAYS
-        ("SPEC_RV_TOGGLE_TT_ON", head("Competing With [Country.GetNameNoFormatting]") + "We are contesting their [concept_spec_exchange] for trust.\\n\\n"
+        ("SPEC_RV_TOGGLE_TT_ON", head("Competing With [Country.GetNameNoFormatting]") + "We are contesting their [concept_spec_exchange] for [concept_spec_trust].\\n\\n"
                                  f"Costs {tier_cost} @inf! influence in upkeep.{world_free}\\n"
                                  + (f"[concept_relations] fall by #N {REL_DRIFT}#! a month until they reach Poor.\\n\\n" if REL_DRIFT else "\\n")
                                  + "Ending it before it settles counts as losing it, a $SPEC_RV_BAND_BIGLOSS$ if it is heading for one."),
@@ -3573,11 +3573,11 @@ def loc():
         ("SPEC_RV_EMPTY_OUT_PLAYER", "#weak None yet. Fill a free contest slot above.#!"),
         # the contest slots strip (_slots) and the map's diplomatic actions (diplo)
         ("SPEC_RV_SLOTS", f"Our Contests #v [GetDataModelSize({OUTGOING})]#! of #v [{US}.ScriptValue('spec_rv_slots')|0]#!"),
-        ("SPEC_RV_HOW", "Click a free slot and choose from the list, use the round button beside an Exchange in the Exchanges list, "
+        ("SPEC_RV_HOW", "Click a free slot and choose from the list, use the round button beside an [concept_spec_exchange] in the Exchanges list, "
                         "or right-click its country on the map and choose #v Compete With Their Exchange#!."),
         ("SPEC_RV_SLOTS_TT", f"#header Contest Slots#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] can run #v {NAMED}#! contest at Provincial "
                              f"Standing, {opens}.\\n\\n$SPEC_RV_NEED$\\n\\n$SPEC_RV_HOW$"),
-        ("SPEC_RV_NEED", "We can only contest an Exchange where our [concept_interest] is at least #v $interest_tier_engaged$#! "
+        ("SPEC_RV_NEED", "We can only contest an [concept_spec_exchange] where our [concept_interest] is at least #v $interest_tier_engaged$#! "
                          "in the [concept_strategic_region] of its capital, and not one already contesting us."),
         ("SPEC_RV_SLOT_USED_TT", "#header Contest With [Country.GetNameNoFormatting]#!\\n$TOOLTIP_DELIMITER$\\n"
                                  f"[SelectLocalization({PAIR}, 'SPEC_RV_ROW_NOW', 'SPEC_RV_SLOT_SETTLES')]"
@@ -3588,7 +3588,7 @@ def loc():
                                    "if it is heading for one.\\n\\n"
                                    # trust as a share of CALM, as the result tooltips show it (spec_rv_ui_forfeit is in points)
                                    f"Our [concept_spec_exchange] loses #N [Divide_CFixedPoint(Multiply_CFixedPoint({THEM}.Var('spec_rv_ui_forfeit').GetValueWithDefault({fx(0)}), "
-                                   f"Multiply_CFixedPoint({US}.ScriptValue('spec_exch_loss'), Select_CFixedPoint({shown('rv_is_bitter')}, {fx(BITTER)}, {fx(1)}))), {fx(CALM / 100)})|1]#! trust, "
+                                   f"Multiply_CFixedPoint({US}.ScriptValue('spec_exch_loss'), Select_CFixedPoint({shown('rv_is_bitter')}, {fx(BITTER)}, {fx(1)}))), {fx(CALM / 100)})|1]#! [concept_spec_trust], "
                                    f"and theirs gains #N [Divide_CFixedPoint({THEM}.Var('spec_rv_ui_forfeit').GetValueWithDefault({fx(0)}), {fx(CALM / 100)})|1]#!.\\n"
                                    f"[SelectLocalization(LessThan_CFixedPoint({proj}, {fx(-DECISIVE + 0.0001)}), 'SPEC_RV_SLOT_CANCEL_LURE', 'SPEC_RV_EV_NONE')]"
                                    "The contest slot is freed."
@@ -3615,7 +3615,7 @@ def loc():
                                "Their contests take none of our slots."),
         ("SPEC_RV_AGAINST_NONE", "#weak No one#!"),
         *((f"spec_rv_compete{s}", "Compete With Their Exchange") for s in ("", "_action_name", "_action_propose_name")),
-        ("spec_rv_compete_desc", "Pick their [concept_spec_exchange] as a competitor and fight it for trust. It takes one of our contest slots, "
+        ("spec_rv_compete_desc", "Pick their [concept_spec_exchange] as a competitor and fight it for [concept_spec_trust]. It takes one of our contest slots, "
                                  "and raises our [concept_involvement] in the [concept_strategic_region] of their capital while it runs."),
         ("spec_rv_compete_action_notification_name", "A New Competitor"),
         ("spec_rv_compete_action_notification_desc", "[INITIATOR_COUNTRY.GetName] has picked our [concept_spec_exchange] as a competitor."),
@@ -3631,7 +3631,7 @@ def loc():
         ("spec_rv_lure_fx", f"For #v {LURE_MONTHS}#! months, #P {share(EV)}#! of their [concept_investment_pool] income comes to ours, "
                             f"and our [concept_spec_outstanding_credit] grows by {lure_m(EV)} a month.{lure_lev(EV, 'SPEC_RV_LURE_WARN')}"),
         ("SPEC_RV_LURE_WARN", " #N Its debt would lift our Panic Threshold above our [concept_spec_market_confidence], and a [concept_spec_financial_panic] would follow.#!"),
-        ("spec_rv_press_fx", f"Their [concept_spec_exchange] loses #P {dent(EV)}#! trust. "
+        ("spec_rv_press_fx", f"Their [concept_spec_exchange] loses #P {dent(EV)}#! [concept_spec_trust]. "
                              f"If exposed, relations fall by #N {PRESS_REL}#! and our trust by #N {trust_hit(US, fx(PRESS_TRUST))}#!. Costs #N {PRESS_INFL}#! influence for #v {PRESS_MONTHS}#! months."),
         ("spec_rv_hold_fx", f"One of their pushes in our contest is undone. Costs #N {cost_ev}#! from our [concept_treasury]."),
         ("spec_rv_pushed_tt", "They have pushed our contest their way"),
@@ -3666,7 +3666,7 @@ def loc():
         ("spec_rv_infl_tt", f"We have #v {PRESS_INFL}#! influence to spare"),
         ("spec_rv_slots_tt", f"We run fewer than #v {SLOTS}#! press campaigns"),
         ("spec_rv_press_1", "Press Campaign"), ("spec_rv_press_2", "Second Press Campaign"), ("spec_rv_press_3", "Third Press Campaign"),
-        *((f"spec_rv_press_{n}_desc", "Newspapers abroad are paid to doubt a competing Exchange.") for n in range(1, SLOTS + 1)),
+        *((f"spec_rv_press_{n}_desc", "Newspapers abroad are paid to doubt a competing [concept_spec_exchange].") for n in range(1, SLOTS + 1)),
         # the scene: who struck (their Standing against ours), our market's state, the move, then what it costs
         ("SPEC_RV_EV_PANIC", "Our market was already in a panic, and our competitors chose their moment with care.\\n\\n"),
         ("SPEC_RV_EV_MANIA", "Our boom was at its height, and every investor already lay awake fearing the fall.\\n\\n"),
@@ -3689,7 +3689,7 @@ def loc():
         ("spec_rival.1.t31", "A Campaign of Whispers"),
         ("spec_rival.1.d31", f"The morning papers of {them} carry long columns on forged balance sheets and tottering banks in {us_city}. "
                              "None are signed and few are true, but they are read in every counting house on the continent.\\n\\n"
-                             f"Our [concept_spec_exchange] lost #N [Divide_CFixedPoint(SCOPE.GetValue('spec_rv_event_amount'), {fx(CALM / 100)})|1]#! trust."),
+                             f"Our [concept_spec_exchange] lost #N [Divide_CFixedPoint(SCOPE.GetValue('spec_rv_event_amount'), {fx(CALM / 100)})|1]#! [concept_spec_trust]."),
         ("spec_rival.1.f31", '\\"A lie travels halfway around the world while the truth is still putting on its boots.\\"'),
         ("spec_rival.1.t3n", "A Paid Campaign Exposed"),
         ("spec_rival.1.d3n", f"The papers of {them} have been full of doubts about our [concept_spec_exchange]. But a clerk talked, and now "
@@ -3705,7 +3705,7 @@ def loc():
         ("spec_rival.1.c", "Carry on as if nothing happened."),
         ("spec_rival.1.c_tt", f"Our [concept_spec_exchange] gains #P [Multiply_CFixedPoint({fx(round(CALM_GAIN / CALM * 100, 4))}, "
                               f"Add_CFixedPoint({fx(1)}, Multiply_CFixedPoint({fx(CALM_STAND)}, SCOPE.sCountry('target').MakeScope.Var('spec_exch_stand').GetValueWithDefault({fx(0)}))))|1]#! "
-                              f"trust for keeping its head. The bigger the Exchange we shrug off, the more it counts."),
+                              f"[concept_spec_trust] for keeping its head. The bigger the Exchange we shrug off, the more it counts."),
         ("spec_rival.1.d", "Buy into the panic."),
         ("spec_rival.1.d_tt", f"Our banks buy what the raiders sell. The raid takes #P half#! as much [concept_spec_market_confidence]. "
                               f"Costs #N @money![ROOT.GetCountry.MakeScope.ScriptValue('spec_rv_counter_cost')|D]#! (#v {COUNTER_GDP:.0%}#! of our GDP)."),
@@ -3713,13 +3713,13 @@ def loc():
         ("spec_rival.1.e_tt", f"We pay our investors to stay. They take #P half#! as much of our [concept_investment_pool]. "
                               f"Costs #N @money![ROOT.GetCountry.MakeScope.ScriptValue('spec_rv_counter_cost')|D]#! (#v {COUNTER_GDP:.0%}#! of our GDP)."),
         ("spec_rival.1.g", "Answer in our own papers."),
-        ("spec_rival.1.g_tt", f"Our papers print the figures. Our [concept_spec_exchange] wins back #P {num1(round(PRESS_TRUST * PRESS_COUNTER, 2) / CALM)}#! trust. "
+        ("spec_rival.1.g_tt", f"Our papers print the figures. Our [concept_spec_exchange] wins back #P {num1(round(PRESS_TRUST * PRESS_COUNTER, 2) / CALM)}#! [concept_spec_trust]. "
                               f"Costs #N @money![ROOT.GetCountry.MakeScope.ScriptValue('spec_rv_counter_cost')|D]#! (#v {COUNTER_GDP:.0%}#! of our GDP)."),
     ]
     lines += [
         ("SPEC_DRIVER_RIVAL", "Competitor Actions"),
         ("SPEC_DRIVER_RIVAL_TT", "#header Competitor Actions [Country.MakeScope.Var('spec_c_rival').GetValueWithDefault('(CFixedPoint)0')|+=2]#!\\n$TOOLTIP_DELIMITER$\\n"
-                                 f"A competitor's Bear Raid on our market takes [concept_spec_market_confidence] each month for #v {RAID_MONTHS}#! months. "
+                                 f"A competitor's [concept_spec_bear_raid] on our market takes [concept_spec_market_confidence] each month for #v {RAID_MONTHS}#! months. "
                                  f"Raids take at most #N {RAID_CAP:g}#! of it a year, however many come.\\n\\n"
                                  "#instruction Shore Up against a competitor in the Competition section to halve its next moves.#!"),
     ]
@@ -3770,7 +3770,7 @@ def loc():
                f"#P +{share(THEM)}#! of their [concept_investment_pool] income for #v {LURE_MONTHS}#! months{N}{ours_way}{D}"
                f"Adds {lure_m(THEM)} a month to our [concept_spec_outstanding_credit].{lure_lev(THEM, 'SPEC_RV_LURE_WARN')}{used}{once(CD_DAYS // 365)}")
     out += tip("press", "Press Campaign",
-               f"#P -{dent(THEM)}#! of their [concept_spec_exchange] trust{N}"
+               f"#P -{dent(THEM)}#! of their [concept_spec_exchange] [concept_spec_trust]{N}"
                f"#P [Subtract_CFixedPoint({fx(100)}, {THEM}.ScriptValue('spec_rv_press_expose'))|0]%#! chance it works" + ind(ours_way) + N +
                f"#N [{THEM}.ScriptValue('spec_rv_press_expose')|0]%#! chance it is exposed"
                + ind(f"#N -{trust_hit(US, fx(PRESS_TRUST))}#! of our [concept_spec_exchange] trust", f"#N -{PRESS_REL}#! [concept_relations]", theirs_way) +

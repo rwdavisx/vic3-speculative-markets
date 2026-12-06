@@ -1200,7 +1200,7 @@ def loc():
     our_size = "@money![ROOT.GetCountry.MakeScope.ScriptValue('spec_sd_loan_size')|D]"
     our_rate = "[ROOT.GetCountry.MakeScope.ScriptValue('spec_sd_rate_pct')|1]%"
     pool = "[concept_investment_pool]"
-    trust = "[concept_spec_exchange] trust" if centres.ON else "standing"
+    trust = "[concept_spec_exchange] [concept_spec_trust]" if centres.ON else "standing"
     own = "[AddLocalizationIf(ROOT.GetCountry.MakeScope.Var('spec_centre_trust').IsSet, 'SPEC_SD_REPUDIATE_TRUST')]" if centres.ON else ""
 
     def rights(key):
@@ -1210,7 +1210,7 @@ def loc():
         "spec_offer_loan": ("Offer a Loan", "Offer a Loan", "Lends money to another government, repaid weekly with interest.",
                             f"[{tc}.GetName] borrows up to #v {size}#!, a year of its income, and repays it with #v {rate}#! interest a year over #v {TERM}#! years. "
                             f"Our treasury lends up to #v {STAKE:.0%}#! of our reserves and our {pool} the rest. "
-                            f"Until it is repaid, what our {pool} lent counts toward our [concept_spec_leverage]. If they repudiate the debt, we write that sum off as Bad Debts and lose {trust}.",
+                            f"Until it is repaid, what our {pool} lent counts toward our [concept_spec_leverage]. If they repudiate the debt, we write that sum off as [concept_spec_bad_debts] and lose {trust}.",
                             "accepts our loan", "refuses our loan", "A loan offered",
                             "[INITIATOR_COUNTRY.GetName] offers to lend us money, repaid weekly with interest.",
                             "[TARGET_COUNTRY.GetName] accepts a loan from [INITIATOR_COUNTRY.GetName]",

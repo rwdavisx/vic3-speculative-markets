@@ -1099,8 +1099,8 @@ def loc(k):
            "\\n\\nGood times are also the moment to convert our national debt to a lower rate.",
         1: f"Trade on the exchange in {cap} is orderly. Investors favor {top} and shun {low}. "
            "The market needs nothing from us in ordinary times.",
-        0: f"Investors in {cap} are wary. Burned by recent losses, they keep their money close and shun {low}. Loose "
-           "credit, or encouragement to invest in a good, may coax them back.",
+        0: f"Investors in {cap} are wary. Burned by recent losses, they keep their money close and shun {low}. "
+           "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose|q$')], or encouragement to invest in a good, may coax them back.",
     }
     # the headline above the status: as the stage chain, read on the player (the widgets' context)
     gp = "GetPlayer.MakeScope"
