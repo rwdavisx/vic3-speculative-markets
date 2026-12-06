@@ -1426,7 +1426,7 @@ def charter_popup_type():
     """The charters to choose from, as vanilla's power bloc identity selection: a tall card each, the round framed
     picture, the name, what it does and the specialities it opens, its button (the cost and reasons in its tooltip)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
-    cw, ch = 200, 520  # five cards (was 240 x 400 for three); tall enough for four lines of effects
+    cw, ch = 220, 560  # five cards (was 200 x 520); tall enough for the four parts of desc (loc)
     card = lambda n, tex: f"""widget = {{
 	size = {{ {cw} {ch} }}
 	tooltip = "SPEC_EXCH_CARD_TT_{n}"
@@ -1442,8 +1442,8 @@ def charter_popup_type():
 		using = highlighted_square_selection
 	}}
 	icon = {{
-		size = {{ 150 150 }}
-		position = {{ 0 18 }}
+		size = {{ 130 130 }}
+		position = {{ 0 14 }}
 		parentanchor = top|hcenter
 		texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 		icon = {{
@@ -1453,7 +1453,7 @@ def charter_popup_type():
 		}}
 	}}
 	flowcontainer = {{
-		position = {{ 0 178 }}
+		position = {{ 0 154 }}
 		parentanchor = top|hcenter
 		direction = vertical
 		spacing = 8
@@ -1474,18 +1474,10 @@ def charter_popup_type():
 		}}
 		textbox = {{
 			parentanchor = hcenter
-			size = {{ {cw - 24} 130 }}
-			align = top|hcenter|nobaseline
+			size = {{ {cw - 28} {ch - 154 - 50 - 70} }}
+			align = top|left|nobaseline
 			multiline = yes
 			text = "SPEC_CHARTER_DESC_{n}"
-		}}
-		textbox = {{
-			parentanchor = hcenter
-			size = {{ {cw - 24} 84 }}
-			align = top|hcenter|nobaseline
-			multiline = yes
-			using = fontsize_small
-			text = "SPEC_CHARTER_PATHS_{n}"
 		}}
 	}}
 	button = {{
@@ -2172,6 +2164,30 @@ def _names_loc(ui, known):
         return "\\n".join([one(h, x) for h, x in CHARTER_FX.get(n, {}).items()] + own.get(n, []))
     full = [charter_lines(n) for n in CH]
     short = full
+
+    # the picker's card, every charter in the same four parts and order so they compare line for line (owner 2026-12-05
+    # "more apples to apples between options so you can see what each one uniquely brings"): the two paths it favours,
+    # the one it forgoes, what it gains, what it costs. The +20% the favoured share is said once, in the intro.
+    def desc(n):
+        gain, cost = [], []
+        for hook, x in CHARTER_FX.get(n, {}).items():
+            good = FX_WORDS[hook][1]
+            (gain if (x > 1) == (good > 0) else cost).append(f"#{'P' if (x > 1) == (good > 0) else 'N'} {x - 1:+.0%}#! {FX_LINE[hook]}")
+        if n == 1:
+            gain += [f"#P +1#! {exchanges.QG} on our Board"] * bool(hall.ON and hall.MERCHANT)
+            gain.append(f"#v x{CHARTER_QUOTE:g}#! [concept_spec_trust] moved by a boom ending in a {exchanges.QG}, not #v x{exchanges.QUOTE_TRUST:g}#!")
+        if n == 5 and exchanges.QUOTE_ON:
+            gain.append(f"#P {exchanges.FREEPORT_SHARE - 1:+.0%}#! share of our trade a good needs to be quoted")
+        if n == 2 and REST_ON:
+            cost.append(f"#N -{REST_BAD_BANKERS:g}#! resting [concept_spec_trust] for each point of [concept_spec_bad_debts], not #v -{REST_BAD:g}#!")
+        if n == 4 and REST_ON:
+            cost.append(f"#N -{REST_LEV_CURB:g}#! resting [concept_spec_trust] for each month of [concept_spec_leverage] above #v {REST_LEV_FROM:g}#!, not #v -{REST_LEV:g}#!")
+        part = lambda head, lines: f"#header {head}#!\\n" + "\\n".join(lines)
+        return "\\n\\n".join([
+            part("Favours", [f"@green_checkmark! {TITLE[k]}" for k in CHARTERS[n][1]]),
+            part("Forgoes", [f"@red_cross! {TITLE[CHARTERS[n][2]]}"]),
+            part("Gains", gain or ["#grey Nothing more#!"]),
+            part("Costs", cost or ["#grey Nothing beyond the path it forgoes#!"])])
     only = {n: "#! and #v ".join(TITLE[k] for k in CHARTERS[n][1]) for n in CH}
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     for n in CH:
@@ -2182,8 +2198,8 @@ def _names_loc(ui, known):
         drops = "".join(f"[AddLocalizationIf({gt(v(f'spec_plv_{k}'), 2.5)}, 'SPEC_CHARTER_DROPS_{k}')]"
                         for k, *_ in NAMES if LEVELS_ON and k not in CHARTERS[n][1] and k != CHARTERS[n][2])
         out += (f' SPEC_EXCH_CARD_N_{n}: "{short[n - 1]}"\n'
-                f' SPEC_CHARTER_DESC_{n}: "{full[n - 1]}"\n'
-                f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n#lore {CHARTER_LORE[n]}#!\\n$TOOLTIP_DELIMITER$\\n{full[n - 1]}\\n$SPEC_CHARTER_PATHS_{n}$'
+                f' SPEC_CHARTER_DESC_{n}: "{desc(n)}"\n'
+                f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n#lore {CHARTER_LORE[n]}#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_CHARTER_DESC_{n}$'
                 f"[AddLocalizationIf({switching}, 'SPEC_CHARTER_CHANGE_{n}')]"
                 f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_{key}').IsValid(GuiScope.SetRoot({P}).End)), "
                 f"'SPEC_CHARTER_WHY_{n}')]\"\n"
@@ -2202,7 +2218,7 @@ def _names_loc(ui, known):
             ' SPEC_CHARTER_PICK_TT: "#instruction Click to see the charters our [concept_spec_exchange] could trade under#!"\n'
             ' SPEC_CHARTER_MED_TT_0: "$SPEC_CHARTER_NONE_D$\\n\\n$SPEC_CHARTER_PICK_TT$"\n'
             ' SPEC_CHARTER_POP_H: "Exchange Charters"\n'
-            ' SPEC_CHARTER_POP_INTRO: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each names two specialities in whose races our house counts for more, and one it must forgo. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')
+            f' SPEC_CHARTER_POP_INTRO: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each favours two specialities, whose races count our score #P +{SIGNATURE_BOOST:.0%}#!, and forgoes one. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')
     out += "".join(f' SPEC_CHARTER_MED_TT_{n}: "$SPEC_EXCH_CARD_TT_{n}$\\n\\n$SPEC_CHARTER_PICK_TT$"\n' for n, _ in CARDS)
     out += "".join(f' SPEC_CHARTER_DOC_H_{n}: "Charter of the {CHARTERS[n][0]}"\n SPEC_CHARTER_LORE_{n}: "#lore {CHARTER_LORE[n]}#!"\n' for n in CH)
     out += "".join(f' SPEC_CHARTER_PATHS_{n}: "Our score in the races for #v {only[n]}#! counts #P +{SIGNATURE_BOOST:.0%}#!. #v {TITLE[CHARTERS[n][2]]}#! is barred to us."\n' for n in CH)
