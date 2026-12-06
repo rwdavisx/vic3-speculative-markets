@@ -139,7 +139,8 @@ def strings():
             if has_words(masked):
                 found.setdefault(masked, (key, tokens))
                 for n, t in enumerate(tokens, 1):
-                    if t.startswith("#tooltippable"):
+                    if t.startswith("#tooltippable") or t == "[State.GetMarketCapitalEffectsDesc]":
+                        # ponytail: vanilla's capital-effects text opens two styles its caller closes; name others as they come
                         OPENS[masked, str(n)] = 2
     return found
 
