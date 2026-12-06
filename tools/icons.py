@@ -675,6 +675,7 @@ ICON_TAG = re.compile(r"@spec_(\w+)! (?=\[concept_spec_|\[Concept\('concept_spec
 # loc keys shown as panel text (generate.panel_keys): concept icons belong in tooltips only, where they tie a link to
 # its picture; panel text keeps plain links
 PANEL_KEYS = set()
+PANEL_ICONS = {"SPEC_FIN_HEAD2_EXCH"}  # but the Finance window's header line, the Exchange with its icon (owner 2026-12-05)
 
 
 def concept_icons(key, value, allow=None):
@@ -683,7 +684,7 @@ def concept_icons(key, value, allow=None):
     def lead(m):
         c = m[1] or m[2] or m[3]
         return f"@spec_{c}! " if c in CONCEPT_ICON and (allow is None or c in allow) else ""
-    if key in PANEL_KEYS:
+    if key in PANEL_KEYS - PANEL_ICONS:
         return strip_concept_icons(value)
     own = re.fullmatch(r"concept_spec_(\w+)_desc", key)
     if own:  # a concept's text: no icon for itself, one before the first link to each other concept
