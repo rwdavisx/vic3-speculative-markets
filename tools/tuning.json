@@ -124,5 +124,24 @@
   "PANIC_INVEST": -0.5,
   "PANIC_THROUGHPUT": -0.1,
   "PROVINCIAL_LIGHT": 1,
-  "QUIET_FAST": 1
+  "QUIET_FAST": 1,
+  "HALL_FD_SHARE": [
+    0.25,
+    0.5,
+    0.75,
+    0.9
+  ],
+  "HALL_NEED_STAND": [
+    1,
+    2,
+    3,
+    3
+  ],
+  "HALL_WEEKS": [
+    15,
+    25,
+    40,
+    50
+  ],
+  "HALL_MONTHS": 24
 }

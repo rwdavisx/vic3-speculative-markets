@@ -1,6 +1,6 @@
 """The Hall (EXCHANGE_REPLAN 2.5): the Exchange's building, five levels. Each level above the first is a place on the
-Board (a quoted good) and raises where Trust rests. Raising it costs weeks of income, takes MONTHS, and needs a Standing
-and, in the seat, a share of the Financial District levels of the world's largest (world(); owner 2026-12-05: districts
+Board (a quoted good) and raises where Trust rests. Raising it costs weeks of income, takes MONTHS, and needs a finance
+technology (TECH), a Standing and, in the seat, a share of the Financial District levels of the world's largest (world(); owner 2026-12-05: districts
 grow on their own over the game and no one builds them, so a share of the largest, not a fixed count). Moving the seat
 drops it a level. Country variables: spec_hall (1 to 5), spec_hall_build (months left), spec_board_slots (the Board's
 places, read by exchanges.py). Global: spec_fd_top, spec_hall_fd_1..4 (the levels each raise calls for).
@@ -13,8 +13,13 @@ import tuning
 ON = tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_HALL_ON", 1)
 NAMES = ["Coffee House", "Exchange Hall", "Bourse", "Grand Bourse", "Palace of Commerce"]
 TOP = len(NAMES)
+# owner 2026-12-05: "much harder to obtain and also locked behind finance technologies to help pace / gate it with
+# game progress", then "make the requirements harder" (tuned in tuning.json, "They should be added to tuning"). Each
+# raise needs a finance technology, an era apart (the first three are the Lending Limit's, leverage.LADDER_TECHS)
+TECH = tuning.get("HALL_TECH", ("central_banking", "investment_banks", "international_exchange_standards",
+                                "modern_financial_instruments"))
 FD_SHARE = tuning.get("HALL_FD_SHARE", (0.1, 0.25, 0.5, 0.75))  # the seat's Financial Districts as a share of the world's largest, to raise from level 1, 2, 3, 4
-SHARE_WORDS = {0.1: "a tenth of", 0.25: "a quarter of", 0.5: "half", 0.75: "three quarters of"}
+SHARE_WORDS = {0.1: "a tenth of", 0.25: "a quarter of", 0.5: "half", 0.75: "three quarters of", 0.9: "nine tenths of"}
 NEED_FD = lambda i: f"[GetGlobalVariable('spec_hall_fd_{i}').GetValue|0]"  # the levels to raise from level i, for the loc
 NEED_STAND = tuning.get("HALL_NEED_STAND", (0, 1, 2, 3))    # the Standing each needs
 WEEKS = tuning.get("HALL_WEEKS", (8, 12, 16, 20))           # weeks of income each costs
@@ -82,6 +87,10 @@ def triggers():
         return ""
     by = "".join(f"""	{'trigger_if' if i == 0 else 'trigger_else_if'} = {{
 		limit = {{ spec_hall_lv = {i + 1} }}
+		custom_tooltip = {{
+			text = spec_hall_tech_{i + 1}_tt
+			has_technology_researched = {TECH[i]}
+		}}
 		custom_tooltip = {{
 			text = spec_hall_fd_{i + 1}_tt
 			exists = var:spec_exch_seat
@@ -352,7 +361,8 @@ def loc():
             + f"'SPEC_HALL_W_{TOP - 2}'" + ")" * (TOP - 2) + "]"
     fd = "[GetBuildingType('building_financial_district').GetName]"
     share = lambda i: f"{SHARE_WORDS.get(FD_SHARE[i], f'{FD_SHARE[i] * 100:g} percent of')} the world's largest"
-    needs = lambda i: (f"a {fd} of level #v {NEED_FD(i + 1)}#! or more in our seat ({share(i)})"
+    tech = lambda i: f"[GetTechnology('{TECH[i]}').GetName]"
+    needs = lambda i: (f"{tech(i)}, a {fd} of level #v {NEED_FD(i + 1)}#! or more in our seat ({share(i)})"
                        + (f", #v {STAND_WORDS[NEED_STAND[i]]}#! Standing" if NEED_STAND[i] else "") + f" and #v {WEEKS[i]:g}#! weeks of our income")
     steps = "".join(f"\\n#v {NAMES[i + 1]}#! calls for {needs(i)}" for i in range(TOP - 1))
     from exchanges import QG, QGS
@@ -372,7 +382,7 @@ def loc():
                       for i in range(1, TOP))
             # each level's needs in one short line, for the Board's locked places (exchanges.board); the share, the cost
             # and the seat are in its tooltip (owner 2026-12-05: "way too long when locked")
-            + "".join(f' SPEC_HALL_CALLS_{i + 1}: "Needs a level #v {NEED_FD(i)}#! {fd}'
+            + "".join(f' SPEC_HALL_CALLS_{i + 1}: "Needs {tech(i - 1)}, a level #v {NEED_FD(i)}#! {fd}'
                       + (f" and #v {STAND_WORDS[NEED_STAND[i - 1]]}#! Standing" if NEED_STAND[i - 1] else "") + '"\n'
                       for i in range(1, TOP)) +
             f' SPEC_H_HALL_TT: "#header {_name(lv)}#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each Hall grander than a '
@@ -388,6 +398,7 @@ def loc():
             f" SPEC_HALL_RAISE_WHY: \"\\n$TOOLTIP_DELIMITER$\\n[GetScriptedGui('spec_sgui_hall_raise').IsValidTooltip(GuiScope.SetRoot({P}).End)]\"\n"
             ' spec_hall_idle_tt: "We are not already raising a Hall"\n'
             f' spec_hall_top_tt: "Our Hall is not yet a #v {NAMES[-1]}#!"\n'
+            + "".join(f' spec_hall_tech_{i + 1}_tt: "We have researched {tech(i)}"\n' for i in range(TOP - 1))
             + "".join(f' spec_hall_fd_{i + 1}_tt: "Our seat has a {fd} of level #v {NEED_FD(i + 1)}#! or more ({share(i)})"\n' for i in range(TOP - 1))
             + "".join(f' spec_hall_stand_{s}_tt: "Our [concept_spec_exchange] holds #v {STAND_WORDS[s]}#! Standing or better"\n' for s in sorted(set(NEED_STAND)) if s))
 
@@ -398,6 +409,7 @@ if __name__ == "__main__":
     assert world().count("name = spec_hall_fd_") == TOP - 1 and triggers().count("global_var:spec_hall_fd_") == TOP - 1
     assert "(half the world's largest)" in loc() and "spec_hall_fd_4_tt" in loc()
     assert triggers().count("trigger_else_if") == TOP - 2 and "spec_hall_stand_0_tt" not in triggers() + loc()
+    assert triggers().count("has_technology_researched") == TOP - 1 == len(TECH) and loc().count("spec_hall_tech_") == TOP - 1
     assert values().count("multiply = ") == TOP + 1 and month("").count("value = spec_hall_lv add = 1") == 1
     assert loc().count("SPEC_HALL_N_") >= TOP and "[[" not in loc()
     assert "spec_sgui_hall_raise" not in track(70, 332, False) and "tooltip" not in track(70, 332, False)
