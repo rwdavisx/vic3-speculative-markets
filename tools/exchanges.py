@@ -1142,8 +1142,10 @@ def _conf_ring():
     help give a view into market confidence in the exchange")."""
     import icons
     from market_tab import conf_gauge
-    # owner 2026-12-05 ("hard to see it against the background image"): set as the emblem is, in vanilla's gold ring
-    # on a dark disc with the emblem's soft shadow under it
+    # owner 2026-12-05 ("hard to see it against the background image"): the emblem's soft shadow under the gauge's dark
+    # disc. No gold ring: round_frame_dec's solid centre covered the gauge once its texture loaded ("for a split second
+    # as the panel loads but then it just is a blank circle"; interest_list.py hit the same), and "those circle frames
+    # spammed everywhere"
     return f"""flowcontainer = {{
 	position = {{ -10 44 }}
 	parentanchor = top|right
@@ -1157,16 +1159,7 @@ def _conf_ring():
 			parentanchor = center
 			texture = "{icons.DIR}/{icons.SHADOW}.dds"
 		}}
-		icon = {{
-			size = {{ 100% 100% }}
-			texture = "gfx/interface/backgrounds/round_button_bg.dds"
-		}}
-{_ind(conf_gauge(88, chr(9) + "parentanchor = center" + chr(10)), 2)}		icon = {{
-			size = {{ 100% 100% }}
-			alwaystransparent = yes
-			texture = "gfx/interface/backgrounds/round_frame_dec.dds"
-		}}
-	}}
+{_ind(conf_gauge(104, chr(9) + "parentanchor = center" + chr(10)), 2)}	}}
 	textbox = {{
 		parentanchor = hcenter
 		autoresize = yes

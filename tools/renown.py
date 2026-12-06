@@ -1,5 +1,6 @@
 """Renown (EXCHANGE_REPLAN 2.3, step 3 of the build order): the Exchange's currency. A ring fills each month by its
-Standing and Trust, and by how its quoted goods' booms end; a full ring banks a point (at most BANK). Points buy a
+Standing and Trust, and by how its quoted goods' booms end; a full ring banks a point (no cap, owner 2026-12-05: "you can
+have as many as you achieve"; it was 3). Points buy a
 speciality, a speciality's next level or a new charter. Country variables: spec_renown (the bank), spec_renown_ring (0 to RING).
 Owner 2026-12-05: "yes, bugs, then polish, then batch 3"; the numbers are the replan's draft (5.1).
 ponytail: the AI pays for its specialities and their levels as the player does (centres._pursue_ai), but its charter
@@ -8,7 +9,6 @@ import tuning
 
 ON = tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_RENOWN_ON", 1)
 RING = 100
-BANK = tuning.get("RENOWN_BANK", 3)
 START = tuning.get("RENOWN_START", 1)                 # a new Exchange's bank: its first speciality
 BASE, PER_STAND = tuning.get("RENOWN_BASE", 1), tuning.get("RENOWN_PER_STAND", 1)   # the ring's gain a month
 BAND = tuning.get("RENOWN_BAND", (0.5, 0.75, 1, 1.25))  # times this by Trust level, Distrusted to Trusted
@@ -47,7 +47,7 @@ spec_renown_add = {{
 	spec_renown_init = yes
 	change_variable = {{ name = spec_renown_ring add = $AMOUNT$ }}
 	if = {{
-		limit = {{ var:spec_renown_ring >= {RING} var:spec_renown < {BANK:g} }}
+		limit = {{ var:spec_renown_ring >= {RING} }}
 		change_variable = {{ name = spec_renown add = 1 }}
 		change_variable = {{ name = spec_renown_ring add = -{RING} }}
 	}}
@@ -148,12 +148,12 @@ def loc():
     return (' concept_spec_renown: "Renown"\n'
             ' concept_spec_renown_desc: "The name a [concept_country]\'s [concept_spec_exchange] has made for itself in the counting houses of the world. '
             'It grows month by month, and sooner for a house of high Standing that keeps its [concept_spec_trust]. $concept_spec_renown$ is spent to take up a '
-            f'speciality, to raise one a level or to trade under a new charter. No Exchange can keep more than #v {BANK:g}#! in hand."\n'
+            'speciality, to raise one a level or to trade under a new charter."\n'
             f' SPEC_RENOWN_PCT: "{ring}%"\n'
-            f' SPEC_RENOWN_HAND: "#v {bank}#! of #v {BANK:g}#! [concept_spec_renown]"\n'
+            f' SPEC_RENOWN_HAND: "#v {bank}#! [concept_spec_renown]"\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'
             f"The name our [concept_spec_exchange] has made for itself abroad. A speciality costs us #v {COST_SPECIALITY}#! Renown to take up and #v {COST_LEVEL}#! to raise a level, and a new charter "
-            f"#v {COST_CHARTER}#!. We can keep #v {BANK:g}#! in hand, and win no more until some is spent.\\n\\n"
+            f"#v {COST_CHARTER}#!.\\n\\n"
             f"The next is #v {ring}%#! won and grows by #P [{P}.ScriptValue('spec_renown_month')|+=1]%#! a month. "
             "A higher Standing and greater [concept_spec_trust] bring it sooner.#indent_newline:3 "
             f"\\n#P +{QUOTE_GOOD:g}%#! when a boom in a {__import__('exchanges').QG} ends in a [concept_spec_correction]"
