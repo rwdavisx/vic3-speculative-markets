@@ -518,7 +518,7 @@ def custom_loc():
     # cannot read SCOPE
     full = ("spec_exch_full = {\n\ttype = country\n\trandom_valid = no\n"
             + "".join(f"\ttext = {{\n\t\ttrigger = {{ {t} }}\n\t\tlocalization_key = SPEC_EXCH_FULL_{k}\n\t}}\n"
-                      for t, k in (("var:spec_exch_style ?= 1", "LAND"), ("has_variable = spec_exch_style", "STYLED"),
+                      for t, k in (("has_variable = spec_exch_typed", "TYPED"), ("var:spec_exch_style ?= 1", "LAND"),("has_variable = spec_exch_style", "STYLED"),
                                    ("has_variable = spec_exch_house", "HOUSE")))
             + "\ttext = {\n\t\tlocalization_key = SPEC_EXCH_FULL_GENERIC\n\t}\n}\n")
     return (one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", "SPEC_HOUSE_LORE_G")
@@ -528,7 +528,6 @@ def custom_loc():
 
 H, G, E = len(HOUSES), len(GENERIC), len(EXTRA)
 EMBLEMS = H + G + E + len(NATIONS)  # the picker's order: houses, regions, symbols, nations
-NSTYLE = len(STYLES) + 1  # 1 the landmark, then STYLES
 # the building painted on our banner, chosen in the popup (owner 2026-12-02: "12 options to let players and AI choose
 # from"; then "for all of the unique exchanges we have in game we should have a unique exchange building image"):
 # unset is a house's own hall (icons hall_<key>, named by HALLS); 1..12 the general buildings (icons backdrop_<i>). An
@@ -569,21 +568,19 @@ HAS_LAND = "OR = { " + " ".join(f"var:spec_exch_house ?= {N[k]}" for k in LANDMA
 
 
 def found_script():
-    """{mod path: text}: the designer's pickers. Name and emblem arrows cycle a variable through 1..n and back to unset
-    (the Exchange's own); a name past the landmark it lacks steps on; each emblem in the grid has its own button."""
-    def cyc(var, n, step, skip=""):
+    """{mod path: text}: the designer's pickers. Emblem arrows cycle a variable through 1..n and back to unset (the
+    Exchange's own); each emblem in the grid has its own button; the name is typed or drawn by the die."""
+    def cyc(var, n, step):
         first, back = (1, f"var:{var} > {n}") if step > 0 else (n, f"var:{var} < 1")
-        hop = (f"\t\tif = {{\n\t\t\tlimit = {{ has_variable = {var} {skip} }}\n\t\t\tchange_variable = {{ name = {var} add = {step} }}\n\t\t}}\n"
-               if skip else "")
         return (f"\t\tif = {{\n\t\t\tlimit = {{ NOT = {{ has_variable = {var} }} }}\n\t\t\tset_variable = {{ name = {var} value = {first} }}\n\t\t}}\n"
-                f"\t\telse = {{\n\t\t\tchange_variable = {{ name = {var} add = {step} }}\n\t\t}}\n{hop}"
+                f"\t\telse = {{\n\t\t\tchange_variable = {{ name = {var} add = {step} }}\n\t\t}}\n"
                 f"\t\tif = {{\n\t\t\tlimit = {{ has_variable = {var} {back} }}\n\t\t\tremove_variable = {var}\n\t\t}}\n")
     sg = lambda name, body: f"{name} = {{\n\tscope = country\n\teffect = {{\n{body}\t}}\n}}\n"
-    no_land = f"var:spec_exch_style = 1 NOT = {{ {HAS_LAND} }}"
-    out = ""
-    for d, step in (("next", 1), ("prev", -1)):
-        out += sg(f"spec_sgui_exch_style_{d}", cyc("spec_exch_style", NSTYLE, step, no_land))
-    pick = lambda i: (f"\t\tset_variable = {{ name = spec_exch_style value = {i} }}\n" if i else "\t\tremove_variable = spec_exch_style\n")
+    # owner 2026-12-05: "free form like power blocks": the typed name, made a flag in the GUI (MakeScopeFlag, saved
+    # quoted as flag="..."), kept in spec_exch_typed; the die drops it
+    out = ("spec_sgui_exch_name_typed = {\n\tscope = country\n\tsaved_scopes = { spec_name }\n\teffect = {\n"
+           "\t\tset_variable = { name = spec_exch_typed value = scope:spec_name }\n\t}\n}\n")
+    pick =lambda i: (f"\t\tset_variable = {{ name = spec_exch_style value = {i} }}\n" if i else "\t\tremove_variable = spec_exch_style\n")
     # the die draws only names that suit us (STYLES): our own name and the plain English forms once, our language's
     # own forms four times, Royal and Imperial only under a monarchy
     def suits(langs):
@@ -594,7 +591,7 @@ def found_script():
         speak = " ".join(f"has_discrimination_trait = language_{t}" for t in langs)
         return 4, f"any_primary_culture = {{ OR = {{ {speak} }} }}"
     draws = [(1, "", 0)] + [(*suits(st[3]), s) for s, st in enumerate(STYLES, 2)]
-    out += sg("spec_sgui_exch_style_random", "\t\trandom_list = {\n" + "".join(
+    out += sg("spec_sgui_exch_style_random", "\t\tremove_variable = spec_exch_typed\n\t\trandom_list = {\n" + "".join(
         f"\t\t\t{wt} = {{\n" + (f"\t\t\t\ttrigger = {{ {tr} }}\n" if tr else "") + f"\t{pick(i)}\t\t\t}}\n"
         for wt, tr, i in draws) + "\t\t}\n")
     for d, step in (("next", 1), ("prev", -1)):
@@ -640,13 +637,18 @@ def _lines(fx):
 
 
 def name_keys():
-    """SPEC_EXCH_NAME (the tab's Country) and SPEC_EXCH_NAME_ME (the player): the designer's pick (the house's landmark,
-    or a style around the city), else the Exchange's own: its house's name, else the city in its country's language."""
+    """SPEC_EXCH_NAME (the tab's Country) and SPEC_EXCH_NAME_ME (the player): the typed name, else the die's pick (the
+    house's landmark, or a style around the city), else the Exchange's own: its house's name, else the city in its
+    country's language."""
     out = ""
     for me, c in (("", "Country"), ("_ME", "GetPlayer")):
         var = lambda n: f"{c}.MakeScope.Var('{n}')"
         land = f"EqualTo_CFixedPoint({var('spec_exch_style')}.GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1')"
-        out += (f" SPEC_EXCH_NAME{me}: \"[SelectLocalization({var('spec_exch_style')}.IsSet, 'SPEC_EXCH_PICKED{me}', 'SPEC_EXCH_OWN{me}')]\"\n"
+        typed = f"{var('spec_exch_typed')}.GetFlagName"
+        # ponytail: an empty name (Enter on a cleared field) falls back here; spec_exch_full's trigger cannot see it
+        out += (f" SPEC_EXCH_NAME{me}: \"[SelectLocalization(And({var('spec_exch_typed')}.IsSet, Not(StringIsEmpty({typed}))), 'SPEC_EXCH_TYPED{me}', 'SPEC_EXCH_ROLLED{me}')]\"\n"
+                f" SPEC_EXCH_TYPED{me}: \"[{typed}]\"\n"
+                f" SPEC_EXCH_ROLLED{me}: \"[SelectLocalization({var('spec_exch_style')}.IsSet, 'SPEC_EXCH_PICKED{me}', 'SPEC_EXCH_OWN{me}')]\"\n"
                 f" SPEC_EXCH_PICKED{me}: \"[SelectLocalization({land}, 'SPEC_EXCH_LAND{me}', 'SPEC_EXCH_STYLED{me}')]\"\n"
                 f" SPEC_EXCH_LAND{me}: \"[{c}.GetCustom('spec_exch_landmark')]\"\n"
                 f" SPEC_EXCH_STYLED{me}: \"[{c}.GetCustom('spec_exch_pre')][{c}.GetCustom('spec_exch_place')][{c}.GetCustom('spec_exch_post')]\"\n"
@@ -657,7 +659,8 @@ def name_keys():
     out += ' SPEC_EXCH_LPRE: ""\n SPEC_EXCH_LPOST: " Exchange"\n SPEC_EXCH_NO_LAND: ""\n'
     # spec_exch_full's keys (custom_loc), read on another country, so ROOT is that country
     c, city = "ROOT.GetCountry", "[ROOT.GetCountry.MakeScope.Var('spec_exch_seat').GetState.GetCityHubName]"
-    out += (f" SPEC_EXCH_FULL_LAND: \"[{c}.GetCustom('spec_exch_landmark')]\"\n"
+    out += (f" SPEC_EXCH_FULL_TYPED: \"[{c}.MakeScope.Var('spec_exch_typed').GetFlagName]\"\n"
+            f" SPEC_EXCH_FULL_LAND: \"[{c}.GetCustom('spec_exch_landmark')]\"\n"
             f" SPEC_EXCH_FULL_STYLED: \"[{c}.GetCustom('spec_exch_pre')][{c}.GetCustom('spec_exch_place')][{c}.GetCustom('spec_exch_post')]\"\n"
             f" SPEC_EXCH_FULL_HOUSE: \"[{c}.GetCustom('spec_exch_name')]\"\n"
             f" SPEC_EXCH_FULL_GENERIC: \"[{c}.GetCustom('spec_exch_lpre')]{city}[{c}.GetCustom('spec_exch_lpost')]\"\n")
@@ -839,7 +842,8 @@ def emblem(c, size, x=0, tooltip="", anchor="vcenter", y=0):
 DESIGN = "spec_exch_design"  # GetVariableSystem: the "Our Exchange" popup is open
 GRID = "spec_exch_grid"  # GetVariableSystem: the popup's emblem grid open
 BGRID = "spec_exch_bgrid"  # GetVariableSystem: the popup's building grid open
-OPEN_DESIGN = f"[GetVariableSystem.Set('{DESIGN}', '1')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{BGRID}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('spec_exch_closing')]"  # an onclick's value
+DRAFT = "spec_exch_name_draft"  # GetVariableSystem: the name being typed, not yet kept
+OPEN_DESIGN = f"[GetVariableSystem.Set('{DESIGN}', '1')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{BGRID}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{DRAFT}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('spec_exch_closing')]"  # an onclick's value
 
 
 def _sg(name):
@@ -1463,18 +1467,16 @@ def board(w):
 
 
 def _name_row(w):
-    """The designer's name: a field showing it, arrows through the styles inside it, a die beside it."""
+    """The designer's name, typed as a power bloc's (power_bloc_formation_panel.gui:56): the field holds the draft
+    (GetVariableSystem DRAFT) and shows the name while it is empty; Enter or the tick keeps the draft as a flag in
+    spec_exch_typed; the die beside it draws a name that suits us and drops the typed one."""
     fw = w - 100
-    move = lambda kind, d, x, anchor: f"""	{kind} = {{
-		position = {{ {x} 0 }}
-		size = {{ 30 30 }}
-		parentanchor = {anchor}|vcenter
-		onclick = "{_sg(f'spec_sgui_exch_style_{d}')}"
-		tooltip = "{'SPEC_DESIGN_NAME_PREV_TT' if d == 'prev' else 'SPEC_DESIGN_NAME_TT'}"
-	}}
-"""
-    # owner 2026-12-02: "i dont see where I can edit name of exchange": titled as the other options, and the field is
-    # a button (no typing: the engine cannot read typed text into script), a hint under it
+    draft = f"GetVariableSystem.Get('{DRAFT}')"
+    keep = (f"[GetScriptedGui('spec_sgui_exch_name_typed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope)"
+            f".AddScope('spec_name', MakeScopeFlag({draft})).End)]")
+    kept = f"GetVariableSystem.HasValue('{DRAFT}', GetPlayer.MakeScope.Var('spec_exch_typed').GetFlagName)"
+    # owner 2026-12-02: "i dont see where I can edit name of exchange": titled as the other options, a hint under it.
+    # 2026-12-05: "free form like power blocks", typed (PdxGuiEditboxGetText to MakeScopeFlag, data_types_gui.txt)
     return f"""textbox = {{
 	parentanchor = hcenter
 	autoresize = yes
@@ -1484,27 +1486,49 @@ def _name_row(w):
 }}
 widget = {{
 	size = {{ {w} 52 }}
-	button = {{
+	editbox = {{
+		name = "spec_exch_name_edit"
 		position = {{ 20 0 }}
 		size = {{ {fw} 44 }}
 		parentanchor = vcenter
-		using = default_button
-		onclick = "{_sg('spec_sgui_exch_style_next')}"
+		maxcharacters = 30
+		margin_left = 10
+		margin_right = 44
+		alwaystransparent = no
+		focuspolicy = click
+		focus_on_visible = no
+		align = nobaseline
 		tooltip = "SPEC_DESIGN_NAME_TT"
+		background = {{
+			using = text_edit_bg
+		}}
+		text = "[{draft}]"
+		ontextedited = "[GetVariableSystem.Set('{DRAFT}', PdxGuiEditboxGetText(PdxGuiWidget.AccessSelf))]"
+		onreturnpressed = "{keep}"
 		textbox = {{
-			position = {{ 0 0 }}
-			size = {{ {fw - 90} 44 }}
-			parentanchor = center
-			align = center|nobaseline
+			visible = "[StringIsEmpty({draft})]"
+			position = {{ 10 0 }}
+			size = {{ {fw - 54} 44 }}
+			parentanchor = vcenter
+			align = nobaseline
 			elide = right
-			fontsize = 18
+			default_format = "#title"
 			text = "SPEC_FOUND_NAME_NOW"
 		}}
-{move("button_icon_move_left", "prev", 6, "left")}{move("button_icon_move_right", "next", -6, "right")}	}}
+	}}
+	button_icon_check = {{
+		visible = "[And(Not(StringIsEmpty({draft})), Not({kept}))]"
+		position = {{ {20 + fw - 38} 0 }}
+		size = {{ 32 32 }}
+		parentanchor = vcenter
+		onclick = "{keep}"
+		tooltip = "SPEC_DESIGN_NAME_KEEP_TT"
+	}}
 	button_icon_round_action = {{
 		position = {{ -24 0 }}
 		size = {{ 44 44 }}
 		parentanchor = right|vcenter
+		onclick = "[GetVariableSystem.Clear('{DRAFT}')]"
 		onclick = "{_sg('spec_sgui_exch_style_random')}"
 		tooltip = "SPEC_DESIGN_RANDOM_TT"
 		blockoverride "icon" {{
@@ -2237,8 +2261,8 @@ def found_loc():
                   '#weak Click to show it on the map#!"\n'
                   ' SPEC_HERO_SEAT_MC: ". It is also our [concept_market_capital], and moving one moves the other with it"\n'
                   f' SPEC_HERO_EMBLEM_TT: "The emblem of the $SPEC_EXCH_NAME_ME$. Choose another when shaping our {E_}."\n'
-                  ' SPEC_DESIGN_NAME_TT: "Click for the next name our Exchange can take. Past the last it returns to its own."\n'
-                  ' SPEC_DESIGN_NAME_PREV_TT: "Click for the name before this one. Before the first it returns to its own."\n'
+                  ' SPEC_DESIGN_NAME_TT: "The name our Exchange trades under\\n\\n#instruction Click to type a new one and press Enter to keep it#!"\n'
+                  ' SPEC_DESIGN_NAME_KEEP_TT: "Keep this name"\n'
                   ' SPEC_DESIGN_NAME_H: "Name"\n'
                   ' SPEC_DESIGN_BUILDING: "Building"\n'
                   ' SPEC_DESIGN_BUILDING_TT: "The building painted on our Exchange\'s banner"\n'
@@ -2250,7 +2274,7 @@ def found_loc():
                   ' SPEC_BUILDING_OWN_OF: "The home of the $SPEC_EXCH_OWN_ME$"\n'
                   ' SPEC_DESIGN_BUILDING_ALL_TT: "Show every building we could paint on our banner"\n'
                   +
-                  ' SPEC_DESIGN_NAME_HINT: "#weak The arrows step through every name, the die draws one that suits us#!"\n'
+                  ' SPEC_DESIGN_NAME_HINT: "#weak Type any name, or roll the die for one that suits us#!"\n'
                   ' SPEC_DESIGN_RANDOM_TT: "Pick a name at random"\n'
                   ' SPEC_DESIGN_EMBLEM: "Emblem"\n'
                   ' SPEC_DESIGN_OWN_TT: "The emblem of the $SPEC_EXCH_OWN_ME$"\n'
