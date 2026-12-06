@@ -379,6 +379,15 @@ spec_sd_can_lend = {{
 		NOT = {{ has_variable = spec_sd_lender }}
 		spec_sd_loans_out_now < {MAX_OUT}
 	}}
+	# the contest rule (rivals.INTEREST_TIER): Interest in the borrower's capital region (owner 2026-12-06 "need active interest in the area")
+	custom_tooltip = {{
+		text = spec_sd_interest_tt
+		$BORROWER$ = {{ exists = capital }}
+		has_strategic_region_interest_tier = {{
+			strategic_region = $BORROWER$.capital.region
+			value >= {__import__('rivals').INTEREST_TIER}
+		}}
+	}}
 	gold_reserves >= {MIN_RESERVES}
 	custom_tooltip = {{
 		text = spec_sd_reserves_tt
@@ -1255,6 +1264,7 @@ def loc():
  spec_sd_no_loan_tt: "Has no foreign loan to repay or collect"
  spec_sd_rating_tt: "Has a credit rating of at least #v {RATING_MIN}#! out of 100"
  spec_sd_free_to_lend_tt: "Owes no foreign loan and has fewer than #v {MAX_OUT}#! loans out"
+ spec_sd_interest_tt: "Has [concept_interest] of at least #v $interest_tier_engaged$#! in the [concept_strategic_region] of the borrower's capital"
  spec_sd_reserves_tt: "Has gold reserves of at least #v {NEED:.0%}#! of the loan"
  spec_sd_loan: "Foreign Loan"
  spec_sd_loan_desc: "A loan from one government to another, repaid through weekly payments."
