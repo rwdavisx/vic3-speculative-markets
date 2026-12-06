@@ -98,6 +98,60 @@ CARDS = {
                 ("Banking", "Credit, leverage, bad debts and rescues."),
                 ("Exchanges", "Rank and compete against every Exchange in the world."),
                 ("Blue Chips", "Your most prosperous companies steady the market.")]),
+    # 1.5 (shot list workshop/shot_list_1.5.md, raw_1.5): 4K boxes from the dev game, USA 1846 and Serbia
+    "v15_found": dict(
+        bg="load_2", eyebrow="New in 1.5", title="Found Your<br>Own Exchange",
+        lead="Every country starts in the coffee houses. Found an Exchange when your merchants are ready for one.",
+        row=[("found_exchange", (79, 119, 918, 1780)), ("designer", (1472, 330, 2368, 1830))],
+        points=[("Found an Exchange", "It costs Bureaucracy like an institution, and more as your country grows.", 0, 0.83, 0.51),
+                ("A Name That Suits You", "Choose from names drawn from your cities and your history, or roll the die.", 1, 0.45, 0.21),
+                ("Emblem and Building", "Pick the emblem on its seal and the hall painted on its banner.", 1, 0.5, 0.83),
+                ("Seat and Charter", "Choose the city it trades in and the promise it makes to the world.", 1, 0.5, 0.95)]),
+    "v15_exchange": dict(
+        bg="load_4", eyebrow="New in 1.5", title="An Exchange<br>of Your Own",
+        lead="Raise its Hall, earn the world's Trust and make its name in the trades you choose.",
+        row=[("exchange_overview", (79, 119, 918, 2136))],
+        points=[("Five Halls", "From a Coffee House to a Palace of Commerce. Each needs a finance technology and opens room on your Board.", 0, 0.05, 0.24),
+                ("Score and Trust", "Standing comes from your score. Trust settles toward a resting point your Hall and your conduct set.", 0, 0.5, 0.41),
+                ("Your Charter", "Two Specialities it favours and one it forgoes.", 0, 0.12, 0.6),
+                ("Renown", "Earned by Standing, Trust and booms in your quoted goods, and spent on Paths and Campaigns.", 0, 0.09, 0.82)]),
+    "v15_charters": dict(
+        bg="load_6", eyebrow="New in 1.5", title="Five Charters",
+        lead="A Charter is the promise your Exchange makes to the world about the business it means to do.",
+        row=[("charters", (944, 501, 2906, 1662))],
+        points=[("Favours and Forgoes", "Each favours two Specialities, whose races count your score higher, and bars one.", 0, 0.157, 0.47),
+                ("Gains and Costs", "Every charter brings its own advantage and its own price.", 0, 0.157, 0.665),
+                ("A Change of Heart", "The first charter is granted freely. A later change costs you Trust.", 0, 0.157, 0.9)]),
+    "v15_renown": dict(
+        bg="load_8", eyebrow="New in 1.5", title="Paths<br>to Renown",
+        lead="Race the world's Exchanges in the trades your house is known for.",
+        row=[("renown_paths", (79, 1002, 918, 2136)), ("hall_tooltip", (174, 475, 1018, 804))],
+        points=[("Renown", "A ring that fills each month. Each full ring is a point to spend.", 0, 0.0, 0.35),
+                ("Paths and Places", "Each path is a race. Hold first, second or third place to keep its reward.", 0, 0.6, 0.47),
+                ("Campaigns", "Spend Renown to press your name in a race for two years.", 0, 0.07, 0.53),
+                ("Raise the Hall", "Every Hall shows what it calls for and what it costs before you build.", 1, 0.7, 0.3)]),
+    "v15_contests": dict(
+        bg="load_6", eyebrow="Exchanges", title="Contest the<br>World's Exchanges",
+        lead="Fight rival Exchanges for Trust where your country has real Interest.",
+        row=[("contests", (79, 369, 918, 1925)), ("other_exchange", (1472, 554, 2368, 1598))],
+        points=[("Leading Exchanges", "Every Exchange ranked by score, from Provincial to World Centre.", 0, 0.5, 0.07),
+                ("Contest Slots", "Contest an Exchange where your Interest reaches its capital's region.", 0, 0.81, 0.53),
+                ("Competitor Moves", "Bear Raids, Press Campaigns and Lures, and how each one landed.", 0, 0.67, 0.68),
+                ("Their Exchange", "Open any Exchange to see its Hall, Trust and Market Confidence.", 1, 0.5, 0.5)]),
+    "v15_board": dict(
+        bg="load_9", eyebrow="Trading Floor and Banking", title="Your Board<br>and Your Loans",
+        lead="Quote the goods your Exchange trades, and lend to nations within your reach.",
+        row=[("board", (79, 356, 918, 1319)), ("loans", (79, 356, 918, 1899))],
+        points=[("Quoted Goods", "Your Board quotes your largest trades. Their booms earn Renown.", 0, 0.5, 0.18),
+                ("Room on the Board", "Each grander Hall opens one more place.", 0, 0.5, 0.62),
+                ("Credit Policy", "Set how freely your banks lend, and watch your leverage.", 1, 0.5, 0.33),
+                ("Loans Between Powers", "Lend to nations where you hold Interest, and collect a little every week.", 1, 0.5, 0.96)]),
+    "v15_map": dict(
+        bg="load_1", eyebrow="Finance Map", title="Every Exchange<br>on the Map",
+        lead="Open Finance and the world's Exchanges appear over their seats.",
+        row=[("map_exchanges_near", (923, 0, 3302, 2160))],
+        points=[("One Marker per Seat", "Each Exchange stands over its city with its own emblem.", 0, 0.126, 0.28),
+                ("Click to Visit", "Click any marker to open that Exchange.", 0, 0.19, 0.42)]),
 }
 
 CSS = f"""
@@ -139,6 +193,24 @@ h1 {{ font: 84px/0.98 Victorian, serif; margin: 18px 0 22px; color: #f6efdc; tex
 """
 
 
+def row(name, c, shots, tmp):
+    """1.5's tall panels: the shots side by side at one height, centred in the panel area; a pin is (shot, x, y) as shares."""
+    ims = [Image.open(shots / f"{file}.png").convert("RGB").crop(box) for file, box in c["row"]]
+    s = min(PANEL_H / max(im.height for im in ims), (PANEL_R - PANEL_X - COL_GAP * (len(ims) - 1)) / sum(im.width for im in ims))
+    x, placed = PANEL_X + (PANEL_R - PANEL_X - sum(im.width * s for im in ims) - COL_GAP * (len(ims) - 1)) / 2, []
+    for i, im in enumerate(ims):
+        f = tmp / f"{name}_r{i}.png"
+        im.save(f)
+        w, h = im.width * s, im.height * s
+        placed.append((f, x, (1080 - h) / 2, w, h))
+        x += w + COL_GAP
+    html = "".join(f'<div class="frame" style="left:{x - 9:.0f}px;top:{y - 9:.0f}px"><img style="width:{w:.0f}px;display:block" src="{f.as_uri()}"></div>'
+                   for f, x, y, w, h in placed)
+    pins = [f'<div class="pin" style="left:{placed[si][1] + fx * placed[si][3]:.0f}px;top:{placed[si][2] + fy * placed[si][4]:.0f}px">{i}</div>'
+            for i, (_, _, *pin) in enumerate(c["points"], 1) if pin for si, fx, fy in [pin]]
+    return html, pins
+
+
 def screens(name, c, shots, tmp):
     """Free-standing shots: the first fills the panel area, later ones are insets over its lower left.
     A shot is (file, 4K box, inset width as a share of the main shot's); a point's pin is (shot, x, y) as shares."""
@@ -165,7 +237,9 @@ def screens(name, c, shots, tmp):
 
 
 def card(name, c, shots, art, tmp):
-    if "shots" in c:
+    if "row" in c:
+        panel, pins = row(name, c, shots, tmp)
+    elif "shots" in c:
         panel, pins = screens(name, c, shots, tmp)
     else:
         panel, pins = columns(name, c, shots, tmp)
