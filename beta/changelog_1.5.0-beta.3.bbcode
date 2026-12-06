@@ -1,0 +1,75 @@
+[b]Speculative Markets 1.5.0-beta.3[/b]
+
+Your Exchange grows into a house of its own. It earns Renown, raises its Hall from a Coffee House to a Palace of Commerce, trades under one of five charters and takes its specialities up to level III. Trust now settles toward a resting point. This beta also fixes a multiplayer desync and brings country names back to the Exchange map. An Exchange in an older save starts with a Hall to match its Standing, so it keeps its quoted goods. New text is English only for now.
+
+[b]Renown[/b]
+[list]
+[*]Your Exchange earns Renown. A ring fills by 1 a month, plus 1 for each Standing above Provincial, and faster at higher Trust (x0.5 when Distrusted up to x1.25 when Trusted). A full ring of 100 is one Renown.
+[*]The ring also moves when a quoted good's boom ends (+15 for a Correction, -20 for a Collapse), when a panic ends with no Bad Debts (+10) and when a foreign loan is repaid to you (+10).
+[*]A speciality costs 1 Renown, raising one a level costs 1 and changing charter costs 2. An Exchange keeps at most 3, and a new one starts with 1.
+[/list]
+
+[b]Speciality levels[/b]
+[list]
+[*]Specialities have levels I to III. A level sets how strong the speciality can grow (half, full, then one and a half times its old strength) and each level adds 10% to your score on its path.
+[*]A new speciality starts at I, and one held from an older save is II. Your charter's two signature specialities can reach III, the rest II.
+[/list]
+
+[b]Five charters[/b]
+[list]
+[*]Merchants' Bourse. One more quoted good, and a quoted good's boom ending counts x2 for Trust (x1.5 otherwise). Price Setter and Futures Pit reach III. Lender to Nations is barred.
+[*]Bankers' Exchange. +10% credit ceiling, but each point of Bad Debts lowers Trust's resting point by 4.5 instead of 3. Lender to Nations and Sound Lending reach III. Railway Mania is barred.
+[*]Share Market. +25% blue chip climb and +25% Bubble Bursts. Home of Great Companies and Railway Mania reach III. Sound Lending is barred.
+[*]Curb Market, new. +25% Bear Raids and +25% Press Campaigns, but each month of leverage above 6 lowers Trust's resting point by 6 instead of 4. Busy Floor and Deep Pockets reach III. Safe Harbor is barred.
+[*]Free Port Exchange, new. +25% capital flight received, and a good needs only half the usual share of trade to be quoted. Open Door and Safe Harbor reach III. Deep Pockets is barred.
+[*]These replace the three old charter effects (Investor Reaction x1.1, Trust losses x0.75 and credit lent x1.1).
+[/list]
+
+[b]The Hall[/b]
+[list]
+[*]Your Exchange trades in one of five Halls, the Coffee House, Exchange Hall, Bourse, Grand Bourse and Palace of Commerce. Each Hall above the Coffee House gives one place for a quoted good and raises Trust's resting point by 4.
+[*]Places for quoted goods now come from the Hall instead of Standing.
+[*]Raising the Hall costs 8, 12, 16 and then 20 weeks of income and takes 12 months. The Bourse needs National Standing, the Grand Bourse International and the Palace of Commerce World Centre.
+[*]Each raise also needs Financial District levels in the seat, a share of the most held in any state in the world (10%, 25%, 50% and then 75%), so the need grows as the world builds.
+[*]Moving the seat drops the Hall a level. AI Exchanges raise and pay for their Halls under the same rules.
+[/list]
+
+[b]Our Board[/b]
+[list]
+[*]Quoting and the Great Issue move from the Intervention strip to Our Board on the Trading Floor. Each quoted good has a row with its share of trade, its Investor Interest and the Great Issue. An open place opens a grid of the goods you can quote, and each Hall not yet raised shows what it calls for.
+[*]A Great Issue can be floated only in a good quoted on your Board. A good can be quoted only while Investor Interest is Keen or cooler, and a quote can't be dropped while a Great Issue runs in it. The AI follows the same rules.
+[/list]
+
+[b]Trust (balance, old to new)[/b]
+[list]
+[*]Trust drifts 1 point a month toward a resting point instead of moving a set amount each month. Panics, booms' endings and loans still move it at once.
+[*]The resting point starts at 40. Lending Standards move it by +25 Strict, +15 Cautious, +5 Sound, -10 Lax and -25 Reckless, where before they moved Trust by +2, +1.5, +1, 0 and -1 a month.
+[*]Each point of Bad Debts lowers it by 3, where before Bad Debts took Trust each month. Each month of leverage above 6 lowers it by 4.
+[*]Each banking reform raises it by 6, a pledge by 10, each calm year by 1 up to 15 and each Hall above the Coffee House by 4.
+[/list]
+
+[b]Credit and AI (balance, old to new)[/b]
+[list]
+[*]Banks lend above confidence 50 to 40.
+[*]AI loan acceptance base -10 to -25, so Amicable relations alone no longer carry a loan the AI does not need.
+[/list]
+
+[b]Map and windows[/b]
+[list]
+[*]The Exchange map names countries again and shows each Exchange's emblem and name out to the far zoom. At the farthest zoom steps the game draws no such marks.
+[*]The Overview shows your Exchange as one plaque with its five Halls down the painting's edge, and the charter, specialities and Renown in a plaque beneath it. Close the Exchange moves to the foot of the page.
+[*]Our Exchange picks its building from a grid of halls. Each of the 37 historic houses' halls carries its own name, such as the Royal Exchange or the Palais Brongniart.
+[*]New toasts for a loan repaid, missed or repudiated, a lost treaty, your Exchange founded or closed and a major power's Exchange opening abroad. An alert shows while you can found an Exchange.
+[/list]
+
+[b]Fixes[/b]
+[list]
+[*]Multiplayer games no longer go out of sync when a Speculative Markets event is open. Its options no longer leave anything behind on the machine that shows their tooltip.
+[*]The AI quotes goods at its intended 8% of its trade. A unit slip had made it about 3%.
+[*]A quote's threshold of 1% of trade was read as 0.03%. A second loan could be booked over the first, and a lost treaty now writes off the lender's money.
+[*]The starting Exchanges are no longer at risk in the first month's ranking.
+[*]81 smaller fixes across the Exchange, its seat, the Hall, founding, Renown, loans and the windows.
+[/list]
+
+[b]Compatibility[/b]
+The Morgenroete, Tech & Res and Better Politics Mod patches are built for 1.4.3, so test this beta without them. With the CMF patch, the new Exchange windows don't open yet. The patches are rebuilt when 1.5 reaches stable.
