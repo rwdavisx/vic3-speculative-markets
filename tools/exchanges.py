@@ -2154,12 +2154,10 @@ def view_popup_type():
 
 
 def known(w):
-    """Overview, under the Exchange's plaque: what the house is known for, as one plaque laid out as vanilla's power
-    bloc overview (power_bloc_panel.gui:1470): its charter at the head, then the four specialities two each side of the
-    ring of Renown that buys them, and what we hold of it under them (owner 2026-12-05: "combined into their own
-    section", then the charter "seems to take up too much space" and Renown "feels a bit disconnected")."""
+    """Overview, under the Exchange's plaque: what the house is known for, as one plaque: its charter at the head, then
+    our Renown and the paths we hold over the races below (centres.race_head; owner 2026-12-05 "Races + Campaigns", the
+    slots as power bloc principles and the mandate ring gone)."""
     import centres as exch
-    import renown
     rule = f"""icon = {{
 	parentanchor = hcenter
 	size = {{ {w - 80} 3 }}
@@ -2172,8 +2170,7 @@ def known(w):
 	}}
 }}
 """
-    ring, hand = (renown.ring(), renown.hand()) if renown.ON else ("", "")
-    parts = exch.charter_card() + rule + exch.names_ring(ring, hand)
+    parts = exch.charter_card() + rule + exch.race_head()
     from market_tab import block, vhead
     return block(vhead("SPEC_H_KNOWN"), f"""flowcontainer = {{
 	parentanchor = hcenter
@@ -2396,5 +2393,5 @@ if __name__ == "__main__":
     for s in (board(540), overview(540), hero(540, edit=False), known(540)):
         assert s.count("{") == s.count("}") and s.count('"') % 2 == 0, s[:200]
     assert overview(540).count("cohesion_bar.dds") == 2 and "spec_sgui_hall_raise" not in hero(540, edit=False)
-    assert known(540).count("powerbloc_progressbar_frame") == 1 and hero(540).count("hallicon_") == 25
+    assert "powerbloc_progressbar_frame" not in known(540) and "SPEC_PATHS_HELD" in known(540) and hero(540).count("hallicon_") == 25
     print(len(HOUSES), "houses ok")

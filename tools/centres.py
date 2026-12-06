@@ -631,7 +631,7 @@ CHARTER_COST = tuning.get("EXCH_CHARTER_COST", 0.25)  # share of trust a change 
 CHARTER_LOCK = tuning.get("EXCH_CHARTER_LOCK", 10)    # years before the charter can change again
 # key, title, the charter it needs (0: any); the hand-out prefers them in this order
 # the third field was the one charter a speciality needed; with the five charters every one is open (0), and a charter
-# names two that can reach level III and bars one (CHARTERS)
+# names two whose races it counts for more in (SIGNATURE_BOOST) and bars one (CHARTERS)
 NAMES = [("price", "Price Setter", 0), ("harbour", "Safe Harbor", 0), ("companies", "Home of Great Companies", 0),
          ("futures", "Futures Pit", 0), ("lender", "Lender to Nations", 0), ("railway", "Railway Mania", 0),
          ("floor", "Busy Floor", 0), ("sound", "Sound Lending", 0), ("pockets", "Deep Pockets", 0), ("door", "Open Door", 0)]
@@ -646,7 +646,7 @@ CHARTER_LORE = {1: "Founded by men who deal in cargoes, and who trust nothing th
                 4: "They trade in the street when the doors are shut, and ask no questions when they are open.",
                 5: "Every flag is welcome on this floor, and every coin is good."}
 CH = tuple(CHARTERS)
-SIGNED = lambda k: [n for n in CH if k in CHARTERS[n][1]]   # the charters under which k reaches level III
+SIGNED = lambda k: [n for n in CH if k in CHARTERS[n][1]]   # the charters that sign k (SIGNATURE_BOOST)
 BARRED = lambda k: [n for n in CH if CHARTERS[n][2] == k]   # the charters that bar k
 KNOWN_IS = lambda ns: "always = no" if not ns else ("OR = { " + " ".join(f"var:spec_exch_known ?= {n}" for n in ns) + " }") if len(ns) > 1 else f"var:spec_exch_known ?= {ns[0]}"
 TITLE = {k: title for k, title, _ in NAMES}
@@ -719,9 +719,18 @@ PURSUE_BASE = tuning.get("CENTRES_PURSUE_BASE", 1)  # specialities at Provincial
 # level, so its gains and costs grow together (II is the strength before levels), and each level adds LEVEL_SCORE to its
 # tally. A charter's two signature specialities reach III, the others II. One taken starts at I; one held from before
 # levels is II. Raising one costs renown.COST_LEVEL.
-LEVELS_ON = NAMES_ON and renown.ON and tuning.get("EXCH_LEVELS_ON", 1)
+# owner 2026-12-05 ("Races + Campaigns", "Approve all"): levels are off, every speciality at the old level II strength.
+# ponytail: the level code stays behind EXCH_LEVELS_ON; delete it once Campaigns have been played
+LEVELS_ON = NAMES_ON and renown.ON and tuning.get("EXCH_LEVELS_ON", 0)
 LEVEL_STEP = tuning.get("EXCH_LEVEL_STEP", 0.5)
 LEVEL_SCORE = tuning.get("EXCH_LEVEL_SCORE", 0.1)
+# Campaigns (var:spec_cp_<key>, months left): Renown spent on a path we pursue lifts our tally in it by CAMPAIGN_BOOST
+# for CAMPAIGN_MONTHS, one at a time on each path. A charter's two signature paths lift it by SIGNATURE_BOOST for good
+# (was: they could reach level III)
+CAMPAIGNS_ON = NAMES_ON and renown.ON
+CAMPAIGN_BOOST = tuning.get("EXCH_CAMPAIGN_BOOST", 0.25)
+CAMPAIGN_MONTHS = tuning.get("EXCH_CAMPAIGN_MONTHS", 24)
+SIGNATURE_BOOST = tuning.get("EXCH_SIGNATURE_BOOST", 0.2)
 PURSUE_TOP = PURSUE_BASE + 3  # as a World Centre
 # what a pursuit gives, by our place in its field at the yearly contest (outside the top three, third, second, first):
 # the first modifier once for each step, the second at first place only; scaled by how far the pursuit has built up
@@ -807,7 +816,10 @@ def _name_values():
                 f"\t\t\tif = {{ limit = {{ has_variable = spec_pw_{k} }} subtract = var:spec_pw_{k} }}\n"
                 f"\t\t\tmultiply = {PURSUE_COST - 1:g}\n\t\t\tadd = 1\n\t\t}}\n\t}}\n"
                 + (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_plv_{k} }}\n"
-                   f"\t\tmultiply = {{ value = var:spec_plv_{k} multiply = {LEVEL_SCORE:g} add = 1 }}\n\t}}\n" if LEVELS_ON else ""))
+                   f"\t\tmultiply = {{ value = var:spec_plv_{k} multiply = {LEVEL_SCORE:g} add = 1 }}\n\t}}\n" if LEVELS_ON else "")
+                + (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_cp_{k} }}\n\t\tmultiply = {1 + CAMPAIGN_BOOST:g}\n\t}}\n"
+                   + (f"\tif = {{\n\t\tlimit = {{ {KNOWN_IS(SIGNED(k))} }}\n\t\tmultiply = {1 + SIGNATURE_BOOST:g}\n\t}}\n"
+                      if SIGNED(k) else "") if CAMPAIGNS_ON else ""))
     # the order the places go by (2026-11-19): the tally, and on a tie the one holding the higher place keeps it, so
     # passing takes more, not as much. Its place last month while the ranking runs (spec_ldw), its place otherwise.
     rank = lambda k: (f"spec_rank_{k} = {{\n\tvalue = spec_name_{k}\n"
@@ -1125,7 +1137,10 @@ def _pursue_effects():
                    f"\tset_variable = {{ name = spec_pw_{k} value = 0 }}\n"
                    + "".join(f"\tif = {{\n\t\tlimit = {{ has_modifier = spec_pursue_{k}_{lv} }}\n\t\tremove_modifier = spec_pursue_{k}_{lv}\n\t}}\n" for lv in range(4))
                    + f"\tremove_variable = spec_pu_{k}\n\tremove_variable = spec_has_{k}\n\tif = {{\n\t\tlimit = {{ has_variable = spec_pu_lock_{k} }}\n"
-                   f"\t\tremove_variable = spec_pu_lock_{k}\n\t}}\n\tchange_variable = {{ name = spec_pursue_n add = -1 }}\n}}\n\n"
+                   f"\t\tremove_variable = spec_pu_lock_{k}\n\t}}\n"
+                   + (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_cp_{k} }}\n\t\tremove_variable = spec_cp_{k}\n\t}}\n" if CAMPAIGNS_ON else "")
+                   + f"\tchange_variable = {{ name = spec_pursue_n add = -1 }}\n}}\n\n"
+                   + (f"spec_campaign_{k} = {{\n\tset_variable = {{ name = spec_cp_{k} value = {CAMPAIGN_MONTHS} }}\n}}\n\n" if CAMPAIGNS_ON else "")
                    for k, *_ in NAMES) + "".join(
         f"spec_pursue_{d}_{k} = {{\n\tset_local_variable = {{ name = spec_to value = var:spec_pu_{k} }}\n"
         f"\tchange_local_variable = {{ name = spec_to add = {step} }}\n"
@@ -1133,6 +1148,13 @@ def _pursue_effects():
                   f"\t\tset_variable = {{ name = spec_pu_{j} value = var:spec_pu_{k} }}\n\t}}\n" for j, *_ in NAMES if j != k)
         + f"\tset_variable = {{ name = spec_pu_{k} value = local_var:spec_to }}\n}}\n\n"
         for k, *_ in NAMES for d, step in (("left", -1), ("right", 1)))
+
+
+def _release_need(k):
+    """Leaving a path we must still keep: Renown (owner 2026-12-05, was not allowed), else the lock as before."""
+    if not CAMPAIGNS_ON:
+        return f"custom_tooltip = {{\n\t\ttext = spec_pursue_locked_tt\n\t\tNOT = {{ has_variable = spec_pu_lock_{k} }}\n\t}}"
+    return f"trigger_if = {{\n\t\tlimit = {{ has_variable = spec_pu_lock_{k} }}\n{renown.need(renown.COST_RELEASE, chr(9) * 2)}\t}}"
 
 
 def _pursue_triggers():
@@ -1157,13 +1179,18 @@ spec_can_pursue_{k} = {{
 
 spec_can_pursue_stop_{k} = {{
 	has_variable = spec_pu_{k}
-	custom_tooltip = {{
-		text = spec_pursue_locked_tt
-		NOT = {{ has_variable = spec_pu_lock_{k} }}
-	}}
+	{_release_need(k)}
 }}
 
-""" + (f"""spec_can_pursue_up_{k} = {{
+""" + (f"""spec_can_campaign_{k} = {{
+	has_variable = spec_pu_{k}
+	custom_tooltip = {{
+		text = spec_campaign_running_tt
+		NOT = {{ has_variable = spec_cp_{k} }}
+	}}
+{renown.need(renown.COST_CAMPAIGN)}}}
+
+""" if CAMPAIGNS_ON else "") + (f"""spec_can_pursue_up_{k} = {{
 	has_variable = spec_pu_{k}
 	trigger_if = {{
 		limit = {{ has_variable = spec_plv_{k} }}
@@ -1267,6 +1294,11 @@ def _pursue_month(t):
                    f"{u}if = {{\n{u}\tlimit = {{ has_variable = spec_pu_lock_{k} }}\n"
                    f"{u}\tchange_variable = {{ name = spec_pu_lock_{k} add = -1 }}\n"
                    f"{u}\tif = {{\n{u}\t\tlimit = {{ var:spec_pu_lock_{k} <= 0 }}\n{u}\t\tremove_variable = spec_pu_lock_{k}\n{u}\t}}\n{u}}}\n"
+                   # a Campaign's months, the same way
+                   + (f"{u}if = {{\n{u}\tlimit = {{ has_variable = spec_cp_{k} }}\n"
+                      f"{u}\tchange_variable = {{ name = spec_cp_{k} add = -1 }}\n"
+                      f"{u}\tif = {{\n{u}\t\tlimit = {{ var:spec_cp_{k} <= 0 }}\n{u}\t\tremove_variable = spec_cp_{k}\n{u}\t}}\n{u}}}\n"
+                      if CAMPAIGNS_ON else "")
                    for k, *_ in NAMES)
     # Saves from before a path existed have spec_pw_sum but not that path's strength: start it at 0.
     each = "".join(f"{u}if = {{\n{u}\tlimit = {{ NOT = {{ has_variable = spec_pw_{k} }} }}\n"
@@ -1281,6 +1313,13 @@ def _pursue_month(t):
         each += (f"{u}if = {{\n{u}\tlimit = {{ is_player = no NOT = {{ spec_pursue_slots > var:spec_pursue_n }} }}\n"
                  + "".join(f"{u}\t{'if' if i == 0 else 'else_if'} = {{\n{u}\t\tlimit = {{ spec_can_pursue_up_{k} = yes }}\n"
                            f"{renown.spend(renown.COST_LEVEL, u + chr(9) * 2)}{u}\t\tspec_pursue_up_{k} = yes\n{u}\t}}\n" for i, (k, *_) in enumerate(NAMES))
+                 + f"{u}}}\n")
+    # an AI Exchange with no slot to fill runs a Campaign where it is not first, when it holds the Renown, one a month.
+    # ponytail: the first such path in NAMES order; weigh by how near the place above is if the AI wastes them
+    if CAMPAIGNS_ON:
+        each += (f"{u}if = {{\n{u}\tlimit = {{ is_player = no NOT = {{ spec_pursue_slots > var:spec_pursue_n }} }}\n"
+                 + "".join(f"{u}\t{'if' if i == 0 else 'else_if'} = {{\n{u}\t\tlimit = {{ spec_can_campaign_{k} = yes NOT = {{ var:spec_lead_{k} ?= 1 }} }}\n"
+                           f"{renown.spend(renown.COST_CAMPAIGN, u + chr(9) * 2)}{u}\t\tspec_campaign_{k} = yes\n{u}\t}}\n" for i, (k, *_) in enumerate(NAMES))
                  + f"{u}}}\n")
     drop = _pursue_renumber(u) + _pursue_drop(u)
     give = "".join(
@@ -1613,151 +1652,108 @@ def charter_card():
 """
 
 
-SLOT_W, SLOT_H = 190, 56  # a speciality's strip, as vanilla's principle slot (power_bloc_panel.gui:2702)
 
 
-def names_ring(center="", below=""):
-    """Overview, Specialities: the four slots as vanilla's principles (power_bloc_panel.gui:1523), two each side of
-    center (the ring of Renown that buys them, renown.ring), in the order they are held: 1 and 2 above 3 and 4. A slot
-    is a strip as vanilla's: its icon in its frame, its name over the Standing that opens it. The states are
-    names_block's: held (order arrows, drop, raise), open next (pick), open later, locked. below: under the four."""
-    cw, ch = SLOT_W, SLOT_H
-    n_held = v("spec_pursue_n")
+def race_head():
+    """Overview, above the races (contest_block): our Renown with the next point's bar, the paths we hold of those our
+    Standing opens, and the button that takes up another (it lights the races that can be chosen). Owner 2026-12-05
+    ("Races + Campaigns"): no slots laid out as power bloc principles, no mandate ring, no level badges."""
+    import renown
+    from market_tab import framed_bar, fill
     slots = f"{P}.ScriptValue('spec_pursue_slots')"
-    plain = "gfx/interface/backgrounds/round_button_bg.dds"
-    def card(vis, tt, inner, name, sub="", extra="", click="", dim=False, frames=None):
-        frames = frames or [("", plain, "")]
-        fr = "".join(f"""		icon = {{
-{chr(9) * 3 + 'visible = "[' + fv + ']"' + chr(10) if fv else ""}			size = {{ 100% 100% }}
-			texture = "{tex}"
-{chr(9) * 3 + 'tooltip = "' + ftt + '"' + chr(10) if ftt else ""}		}}
-""" for fv, tex, ftt in frames)
-        return f"""widget = {{
+    room = f"GreaterThan_CFixedPoint({slots}, {v('spec_pursue_n', 0)})"
+    picking = "GetVariableSystem.Exists('spec_pick_slot')"
+    ring = f"{P}.Var('spec_renown_ring').GetValueWithDefault('(CFixedPoint)0')"
+    bar = framed_bar(120, 14, fill("progressbar_gold", renown.RING, ring)).replace("parentanchor = hcenter", "parentanchor = vcenter", 1)
+    take = lambda vis, key: f"""button = {{
 	visible = "[{vis}]"
-	size = {{ {cw} {ch} }}
-	tooltip = "{tt}"
-{chr(9) + "alpha = 0.7" + chr(10) if dim else ""}	button = {{
-		using = default_button
-		size = {{ 100% 100% }}
-{click}	}}
-	widget = {{
-		size = {{ 46 46 }}
-		position = {{ 6 0 }}
+	parentanchor = vcenter
+	size = {{ 160 30 }}
+	using = default_button
+	text = "{key}"
+	tooltip = "SPEC_TAKE_PATH_TT"
+	onclick = "[GetVariableSystem.Toggle('spec_pick_slot')]"
+}}
+"""
+    renown_part = (f"flowcontainer = {{\n\tparentanchor = vcenter\n\tspacing = 8\n\ttooltip = \"SPEC_H_RENOWN_TT\"\n"
+                   f"{ind(renown.hand() + bar, 1)}}}\n" if renown.ON else "")
+    return f"""flowcontainer = {{
+	parentanchor = hcenter
+	spacing = 24
+{ind(renown_part, 1)}	flowcontainer = {{
 		parentanchor = vcenter
-{fr}		icon = {{
-			size = {{ 62% 62% }}
-			parentanchor = center
-			texture = "{inner}"
-		}}
-	}}
-	flowcontainer = {{
-		position = {{ 58 0 }}
-		parentanchor = vcenter
-		direction = vertical
-		ignoreinvisible = yes
+		spacing = 10
 		textbox = {{
+			parentanchor = vcenter
 			autoresize = yes
-			multiline = yes
-			max_width = {cw - 66}
-			fontsize = 14
-			fontsize_min = 11
-			elide = right
-			align = left|nobaseline
-			text = "{name}"
+			align = nobaseline
+			text = "SPEC_PATHS_HELD"
+			tooltip = "SPEC_TAKE_PATH_TT"
 		}}
-{sub}	}}
-{extra}}}
+{ind(take(f"And({room}, Not({picking}))", "SPEC_TAKE_PATH") + take(picking, "SPEC_TAKE_CANCEL"), 2)}	}}
+}}
 """
-    small = lambda key, vis="", tt="": ("		textbox = {\n" + (f'			visible = "[{vis}]"\n' if vis else "")
-                                         + "			autoresize = yes\n			align = left|nobaseline\n			using = fontsize_small\n"
-                                         + (f'			tooltip = "{tt}"\n' if tt else "") + f'			text = "{key}"\n		}}\n').replace("	", chr(9))
-    # owner 2026-12-02: "the order of specialties matters.. if you lose exchange rank.. then you can lose your last
-    # added specialty": under each name the Standing that opens its slot, the last held marked as the one a fall takes
-    def head(i):
-        if i == 1:
-            return small("SPEC_SLOT_HEAD_1", tt="SPEC_SLOT_HEAD_TT_1")
-        lost = f"And(EqualTo_CFixedPoint({n_held}, {fx(i)}), {gt(n_held, 1.5)})"
-        return small(f"SPEC_SLOT_HEAD_{i}", f"Not({lost})") + small("SPEC_SLOT_LOST_FIRST", lost, f"SPEC_SLOT_LOST_FIRST_TT_{i}")
-    ctl = lambda kind, sgk, tt, pos, anchor, k: f"""	{kind} = {{
-		visible = "[GetVariableSystem.HasValue('spec_slot_hover', '{k}')]"
-		position = {{ {pos} }}
-		parentanchor = {anchor}
-		size = {{ 20 20 }}
-		enabled = "{sg(sgk, 'IsValid')}"
-		onclick = "{sg(sgk, 'Execute')}"
-		tooltip = "{tt}"
-	}}
-"""
-    held_extra = lambda k: (f"\tonmousehierarchyenter = \"[GetVariableSystem.Set('spec_slot_hover', '{k}')]\"\n"
-                            "\tonmousehierarchyleave = \"[GetVariableSystem.Clear('spec_slot_hover')]\"\n"
-                            + ctl("close_button", f"pursue_stop_{k}", f"SPEC_PURSUE_STOP_TT_{k}", "-3 3", "right", k)
-                            + ctl("button_icon_move_left", f"pursue_left_{k}", f"SPEC_PURSUE_LEFT_TT_{k}", "-25 -3", "right|bottom", k)
-                            + ctl("button_icon_move_right", f"pursue_right_{k}", f"SPEC_PURSUE_RIGHT_TT_{k}", "-3 -3", "right|bottom", k)
-                            + (level_mark(k) if LEVELS_ON else ""))
-    # its level on the frame's corner, and on hover the arrow that raises it where vanilla's principle has its own
-    level_mark = lambda k: f"""	widget = {{
-		position = {{ 1 1 }}
+
+
+CTL_W = 84  # a held race's buttons, right of its tally
+
+
+def _row_controls(k, x, y):
+    """A race we hold, under its bar on the right: a Campaign (vanilla's Bolster icon, in its green glow with the
+    months left while one runs, as interest_group_panel.gui:1130) and giving the path up."""
+    if not CAMPAIGNS_ON:
+        return ""
+    pu, cp = f"{P}.Var('spec_pu_{k}').IsSet", f"{P}.Var('spec_cp_{k}').IsSet"
+    bolster = "gfx/interface/icons/generic_icons/ig_bolster.dds"
+    can = lambda key: sg(key, "IsValid")
+    return f"""flowcontainer = {{
+	visible = "[{pu}]"
+	position = {{ {x} {y} }}
+	spacing = 4
+	ignoreinvisible = yes
+	widget = {{
+		visible = "[{cp}]"
 		size = {{ 22 22 }}
-		tooltip = "SPEC_PLV_TT"
+		tooltip = "SPEC_CAMPAIGN_TT_{k}"
+		widget = {{
+			size = {{ 200% 200% }}
+			parentanchor = center
+			icon = {{
+				parentanchor = center
+				using = rotate_glow_animation_green
+				size = {{ 100% 100% }}
+			}}
+		}}
 		icon = {{
 			size = {{ 100% 100% }}
-			texture = "{plain}"
-		}}
-		textbox = {{
-			size = {{ 100% 100% }}
-			align = center|nobaseline
-			fontsize = 12
-			text = "SPEC_PLV_{k}"
+			texture = "{bolster}"
 		}}
 	}}
-	button = {{
-		visible = "[GetVariableSystem.HasValue('spec_slot_hover', '{k}')]"
-		position = {{ 36 -3 }}
-		parentanchor = bottom
-		size = {{ 20 20 }}
-		texture = "gfx/interface/icons/generic_icons/upgrade_arrow.dds"
-		enabled = "{sg(f'pursue_up_{k}', 'IsValid')}"
-		onclick = "{sg(f'pursue_up_{k}', 'Execute')}"
-		tooltip = "SPEC_PURSUE_UP_TT_{k}"
-	}}
-"""
-    # D-008: a held speciality's frame is our place on its path last year (var:spec_lead_<k>), as its effects step
-    # by place (PURSUE_FX x1..x4): plain, then vanilla's principle tiers 1-3 for third, second, first
-    rank = lambda k, r: f"EqualTo_CFixedPoint({v(f'spec_lead_{k}')}, {fx(r)})"
-    place = lambda k: ([(rank(k, r), f"gfx/interface/icons/principles_icons/principle_tier_{4 - r}.dds", f"SPEC_PLACE_FRAME_TT_{4 - r}")
-                        for r in (1, 2, 3)]
-                       + [(f"Not(Or({rank(k, 1)}, Or({rank(k, 2)}, {rank(k, 3)})))", plain, "SPEC_PLACE_FRAME_TT_0")])
-    lit = "\ticon = {\n\t\tvisible = \"[GetVariableSystem.Exists('spec_pick_slot')]\"\n\t\tsize = { 100% 100% }\n\t\tusing = highlighted_square_selection\n\t}\n"
-    at = lambda i: fx(i - 0.5)
-    def slot(i):
-        out = "".join(card(f"EqualTo_CFixedPoint({v(f'spec_pu_{k}')}, {fx(i)})", f"SPEC_NAME_TT_{k}", ICON(k),
-                           f"SPEC_NAME_H_{k}", head(i), held_extra(k), frames=place(k)) for k, *_ in NAMES)
-        room = f"GreaterThan_CFixedPoint({slots}, {at(i)})"
-        out += card(f"And({room}, EqualTo_CFixedPoint({n_held}, {fx(i - 1)}))", "SPEC_SLOT_OPEN_TT", GEN + "plus.dds",
-                    # owner 2026-12-05: the Paths to Renown are under the specialities on the Overview, no tab to change
-                    "SPEC_SLOT_OPEN", head(i), lit, "\t\tonclick = \"[GetVariableSystem.Toggle('spec_pick_slot')]\"\n")
-        if i > 1:
-            out += card(f"And({room}, LessThan_CFixedPoint({n_held}, {at(i - 1)}))", "SPEC_SLOT_LATER_TT", GEN + "plus.dds",
-                        "SPEC_SLOT_OPEN", head(i), dim=True)
-            out += card(f"And(LessThan_CFixedPoint({slots}, {at(i)}), LessThan_CFixedPoint({n_held}, {at(i)}))",
-                        f"SPEC_SLOT_LOCK_TT_{i - 1}", GEN + "lock.dds", f"SPEC_SLOT_LOCK_{i - 1}", dim=True)
-        return f"widget = {{\n\tsize = {{ {cw} {ch} }}\n{ind(out, 1)}}}\n"
-    col = lambda a, b: f"flowcontainer = {{\n\tdirection = vertical\n\tparentanchor = vcenter\n\tspacing = 8\n{ind(slot(a) + slot(b), 1)}}}\n"
-    mid = center or "widget = {\n\tsize = { 10 10 }\n}\n"
-    return f"""flowcontainer = {{
-	direction = vertical
-	parentanchor = hcenter
-	spacing = 6
-	flowcontainer = {{
-		spacing = 10
-		parentanchor = hcenter
-{ind(col(1, 3) + mid + col(2, 4), 2)}	}}
-{ind(below, 1)}	textbox = {{
-		parentanchor = hcenter
+	textbox = {{
+		visible = "[{cp}]"
+		parentanchor = vcenter
 		autoresize = yes
 		align = nobaseline
 		using = fontsize_small
-		text = "SPEC_SLOT_ORDER_HINT"
+		text = "SPEC_CAMPAIGN_LEFT_{k}"
+		tooltip = "SPEC_CAMPAIGN_TT_{k}"
+	}}
+	button = {{
+		visible = "[Not({cp})]"
+		size = {{ 22 22 }}
+		texture = "{bolster}"
+		alpha = "[TransparentIfFalse({can(f'campaign_{k}')[1:-1]})]"
+		enabled = "{can(f'campaign_{k}')}"
+		onclick = "{sg(f'campaign_{k}', 'Execute')}"
+		tooltip = "SPEC_CAMPAIGN_TT_{k}"
+		using = bolster_button_sound
+	}}
+	close_button = {{
+		size = {{ 22 22 }}
+		parentanchor = vcenter
+		enabled = "{can(f'pursue_stop_{k}')}"
+		onclick = "{sg(f'pursue_stop_{k}', 'Execute')}"
+		tooltip = "SPEC_PURSUE_STOP_TT_{k}"
 	}}
 }}
 """
@@ -1766,7 +1762,8 @@ def names_ring(center="", below=""):
 def contest_block():
     """Exchange tab, Paths to Renown: a row a path with its icon, our tally beside its name, last year's three
     leaders under 1st, 2nd and 3rd, and what it gives. The paths any Exchange can follow come first, the charters'
-    own after. Choosing and dropping is on the Specialities cards above."""
+    own after. Take Up a Path (race_head) lights the rows that can be chosen; a row we hold has its Campaign and
+    give-up buttons under its bar (_row_controls)."""
     from market_tab import FLAT, CLEAR, BARS
     order = [x for x in NAMES if not x[2]] + [x for x in NAMES if x[2]]
     rh = 66  # beta.12: name, then the bar across the column, then our tally under it, so nothing is squeezed
@@ -1970,9 +1967,9 @@ def contest_block():
 			scissor = yes
 {ind(bar, 3)}		}}
 	}}
-	widget = {{  # a textbox's own tooltip had no Country context (2026-11-19: FetchData failed on every hover)
+{ind(_row_controls(k, NX + NW - CTL_W, BAR_Y + BAR_H + 1), 1)}	widget = {{  # a textbox's own tooltip had no Country context (2026-11-19: FetchData failed on every hover)
 		position = {{ {NX + 3} {BAR_Y + BAR_H + 3} }}
-		size = {{ {NW - 6} 18 }}
+		size = {{ {NW - 6 - (CTL_W if CAMPAIGNS_ON else 0)} 18 }}
 		tooltip = "SPEC_NAME_VAL_TT_{k}"  # our count and what our place gives; the bar's own tooltip is the race
 		textbox = {{
 			size = {{ 100% 100% }}
@@ -2147,9 +2144,9 @@ def _names_loc(ui, known):
             ' SPEC_CHARTER_PICK_TT: "#instruction Click to see the charters our [concept_spec_exchange] could trade under#!"\n'
             ' SPEC_CHARTER_MED_TT_0: "$SPEC_CHARTER_NONE_D$\\n\\n$SPEC_CHARTER_PICK_TT$"\n'
             ' SPEC_CHARTER_POP_H: "Exchange Charters"\n'
-            ' SPEC_CHARTER_POP_INTRO: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each names two specialities the house may raise to level #v III#!, and one it must forgo. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')
+            ' SPEC_CHARTER_POP_INTRO: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each names two specialities in whose races our house counts for more, and one it must forgo. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')
     out += "".join(f' SPEC_CHARTER_MED_TT_{n}: "$SPEC_EXCH_CARD_TT_{n}$\\n\\n$SPEC_CHARTER_PICK_TT$"\n' for n, _ in CARDS)
-    out += "".join(f' SPEC_CHARTER_PATHS_{n}: "#v {only[n]}#! may rise to level #v III#!. #v {TITLE[CHARTERS[n][2]]}#! is barred to us."\n' for n in CH)
+    out += "".join(f' SPEC_CHARTER_PATHS_{n}: "Our score in the races for #v {only[n]}#! counts #P +{SIGNATURE_BOOST:.0%}#!. #v {TITLE[CHARTERS[n][2]]}#! is barred to us."\n' for n in CH)
     assert COST_SCALE == [1, 1, 1.5, 2], "SPEC_PLACE_FRAME_TT words COST_SCALE"
     out += (' SPEC_PLACE_FRAME_TT_3: "We led this path last year. Its first effect counts #P four times#! over, its second applies, and its costs #N double#!."\n'
             ' SPEC_PLACE_FRAME_TT_2: "We came second on this path last year. Its first effect counts #P three times#! over, and its costs rise #N by half#!."\n'
@@ -2200,8 +2197,9 @@ def _names_loc(ui, known):
                    f' SPEC_PLV_OURS_{k}: "#weak , ours is level#! $SPEC_PLV_{k}$"\n'
                    f' SPEC_PURSUE_UP_TT_{k}: "#header Raise {title}#!\\nOur house commits itself further to this trade. All that it brings, good and ill, grows with its level. '
                    f'It may rise to level #v II#!, or to #v III#! where our charter names it. The step costs us #v {renown.COST_LEVEL}#! [concept_spec_renown].'
-                   f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"pursue_up_{k}", "BuildTooltip")}"\n' if LEVELS_ON else "") +
-                f' SPEC_PURSUE_LEFT_{k}: "\\n#N Locked for#! #v [{v(f"spec_pu_lock_{k}")}|0]#! #N more months#!"\n'
+                   f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"pursue_up_{k}", "BuildTooltip")}"\n' if LEVELS_ON else "")
+                + (f' SPEC_PURSUE_LEFT_{k}: "\\n\\nWe promised to keep it #v [{v(f"spec_pu_lock_{k}")}|0]#! more months, and giving it up sooner costs us #v {renown.COST_RELEASE}#! [concept_spec_renown]"\n'
+                   if CAMPAIGNS_ON else f' SPEC_PURSUE_LEFT_{k}: "\\n#N Locked for#! #v [{v(f"spec_pu_lock_{k}")}|0]#! #N more months#!"\n') +
                 f' SPEC_PURSUE_LV_{k}: "{_pursue_lv(k)}"\n'
                 + _pursue_lv_keys(k) +
                 # the row: what the path gives at each place, and while a slot is being filled whether it can be chosen
@@ -2227,8 +2225,22 @@ def _names_loc(ui, known):
                 f' SPEC_PLV_TT: "#header Level#!\\n$TOOLTIP_DELIMITER$\\nHow far our house has committed itself to this speciality. At level #v I#! it brings #v {LEVEL_STEP:.0%}#! of the '
                 f'effects listed, good and ill alike. Level #v II#! brings them in full and level #v III#! brings #v {3 * LEVEL_STEP:.0%}#!. Each level also adds '
                 f'#P +{LEVEL_SCORE:.0%}#! to our score on its path.\\n\\nThe two specialities named in our charter may rise to level #v III#!, and the rest to #v II#!."\n'
-                ' spec_pursue_top_tt: "It has not reached level #v II#!, or level #v III#! where our charter names it"\n'
-                ' spec_pursue_barred_tt: "Our charter does not bar it"\n')
+                ' spec_pursue_top_tt: "It has not reached level #v II#!, or level #v III#! where our charter names it"\n')
+    out += ' spec_pursue_barred_tt: "Our charter does not bar it"\n'  # spec_can_pursue_ uses it with or without levels
+    # race_head: the paths held and the button that takes up another
+    out += (f' SPEC_PATHS_HELD: "#v [{v("spec_pursue_n", 0)}|0]#! of #v [{P}.ScriptValue(\'spec_pursue_slots\')|0]#! paths taken"\n'
+            ' SPEC_TAKE_PATH: "Take Up a Path"\n SPEC_TAKE_CANCEL: "Cancel"\n'
+            ' SPEC_TAKE_PATH_TT: "#header Paths to Renown#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_PURSUE_RULE$\\n\\n#instruction Click, then choose a race below#!"\n')
+    if CAMPAIGNS_ON:
+        out += (' spec_campaign_running_tt: "No Campaign is already under way in its race"\n'
+                + "".join(f' SPEC_CAMPAIGN_TT_{k}: "#header Campaign for {title}#!\\n$TOOLTIP_DELIMITER$\\nOur house presses its name in this trade. '
+                          f'For #v {CAMPAIGN_MONTHS}#! months our score in its race counts #P +{CAMPAIGN_BOOST:.0%}#!, to win a better place or keep the one we hold. '
+                          f'It costs us #v {renown.COST_CAMPAIGN}#! [concept_spec_renown].'
+                          f"[AddLocalizationIf({P}.Var('spec_cp_{k}').IsSet, 'SPEC_CAMPAIGN_ON_{k}')]"
+                          f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"campaign_{k}", "BuildTooltip")}"\n'
+                          f' SPEC_CAMPAIGN_ON_{k}: "\\n\\n#v [{v(f"spec_cp_{k}")}|0]#! months of our Campaign remain"\n'
+                          f' SPEC_CAMPAIGN_LEFT_{k}: "[{v(f"spec_cp_{k}")}|0]"\n'
+                          for k, title, _ in NAMES))
     # value-first lines, as the calculator tooltips (2026-11-19: the sentences were too long)
     rule = (f"#v {PURSUE_BASE}#! speciality at Provincial Standing and #v +1#! for each Standing above it, to #v {PURSUE_TOP}#! in all\\n"
             "Only Exchanges pursuing a path are ranked on it\\n"
@@ -2295,7 +2307,7 @@ def _names_loc(ui, known):
         f' spec_charter_locked_tt: "No charter has been granted in the last #v {CHARTER_LOCK}#! years"\n'
         ' SPEC_H_CHARTER_TT: "#header Exchange Charter $SPEC_H_KNOWN_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_EXCH_CARD_NOTE$\\n'
         '$TOOLTIP_DELIMITER$\\n$SPEC_CHARTER_RULE$"\n'
-        ' SPEC_EXCH_CARD_NOTE: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each brings its own advantages, names two specialities that may rise to level #v III#! and bars one."\n'
+        f' SPEC_EXCH_CARD_NOTE: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each brings its own advantages, names two specialities whose races we enter with #P +{SIGNATURE_BOOST:.0%}#! to our score, and bars one."\n'
         ' SPEC_H_KNOWN_TT: "#header Specialities $SPEC_H_NAMES_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\nThe trades our [concept_spec_exchange] has made its name in.\\n$TOOLTIP_DELIMITER$\\n$SPEC_PURSUE_RULE$"\n')
 
 
@@ -3174,6 +3186,11 @@ def _renown_cost(k):
                 if renown.ON else "")
     if k.startswith("pursue_up_"):
         return renown.spend(renown.COST_LEVEL)
+    if k.startswith("campaign_"):
+        return renown.spend(renown.COST_CAMPAIGN)
+    if k.startswith("pursue_stop_") and CAMPAIGNS_ON:  # leaving early (spec_pu_lock_ is gone after the stop)
+        return (f"\t\tif = {{\n\t\t\tlimit = {{ has_variable = spec_pu_lock_{k[len('pursue_stop_'):]} }}\n"
+                + renown.spend(renown.COST_RELEASE, "\t\t\t") + "\t\t}\n")
     return renown.spend(renown.COST_SPECIALITY) if k.startswith("pursue_") and not k.startswith(("pursue_stop_", "pursue_left_", "pursue_right_")) else ""
 
 
@@ -3191,6 +3208,7 @@ spec_sgui_{k} = {{
               + [(f"pursue_{k}", f"pursue_to_{k}") for k, *_ in NAMES if NAMES_ON]
               + [(f"pursue_stop_{k}", f"pursue_stop_{k}") for k, *_ in NAMES if NAMES_ON]
               + [(f"pursue_up_{k}", f"pursue_up_{k}") for k, *_ in NAMES if LEVELS_ON]
+              + [(f"campaign_{k}", f"campaign_{k}") for k, *_ in NAMES if CAMPAIGNS_ON]
               + [(f"pursue_{d}_{k}", f"pursue_{d}_{k}") for k, *_ in NAMES for d in ("left", "right") if NAMES_ON]
               + [("exch_move", "exch_move")] * bool(MOVE_ON)
               ) + founding.sguis() + hall.sgui()
@@ -4344,7 +4362,7 @@ def _choice_loc(city):
 if __name__ == "__main__":
     import re
     script, words = effects(), loc()
-    gui = section() + pledge_row() + ((known_block() + (charter_card() + names_ring() + charter_popup_type() + contest_block() if NAMES_ON else "")
+    gui = section() + pledge_row() + ((known_block() + (charter_card() + race_head() + charter_popup_type() + contest_block() if NAMES_ON else "")
                                        + (rival_block() if RIVAL_ON else "")) if ON else "")
     hooks = [boom_end("grain", sev, 0.333) for sev in TRUST_END] + [PANIC, PANIC_OVER, PLEDGE_COST, PLEDGE_RESCUE]
     rules = [triggers(), sguis(), PLEDGE_MESSAGE] if BUTTONS else []

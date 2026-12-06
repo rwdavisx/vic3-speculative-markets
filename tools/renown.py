@@ -1,10 +1,11 @@
 """Renown (EXCHANGE_REPLAN 2.3, step 3 of the build order): the Exchange's currency. A ring fills each month by its
 Standing and Trust, and by how its quoted goods' booms end; a full ring banks a point (no cap, owner 2026-12-05: "you can
 have as many as you achieve"; it was 3). Points buy a
-speciality, a speciality's next level or a new charter. Country variables: spec_renown (the bank), spec_renown_ring (0 to RING).
+speciality, a Campaign in its race, leaving one early or a new charter (levels went with "Races + Campaigns",
+2026-12-05). Country variables: spec_renown (the bank), spec_renown_ring (0 to RING).
 Owner 2026-12-05: "yes, bugs, then polish, then batch 3"; the numbers are the replan's draft (5.1).
-ponytail: the AI pays for its specialities and their levels as the player does (centres._pursue_ai), but its charter
-moves (centres._charter_balance) cost it no Renown. Swapping a speciality and Call on Our Name are not built."""
+ponytail: the AI pays for its specialities and Campaigns as the player does (centres._pursue_ai, _pursue_month), but its
+charter moves (centres._charter_balance) cost it no Renown. Call on Our Name is not built."""
 import tuning
 
 ON = tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_RENOWN_ON", 1)
@@ -17,6 +18,8 @@ CALM_PANIC = tuning.get("RENOWN_PANIC", 10)           # a panic that ends leavin
 LOAN = tuning.get("RENOWN_LOAN", 10)                  # a foreign loan repaid to us
 COST_SPECIALITY, COST_CHARTER = tuning.get("RENOWN_COST_SPECIALITY", 1), tuning.get("RENOWN_COST_CHARTER", 2)
 COST_LEVEL = tuning.get("RENOWN_COST_LEVEL", 1)  # raising a speciality a level (centres.LEVELS_ON)
+COST_CAMPAIGN = tuning.get("RENOWN_COST_CAMPAIGN", 1)  # a Campaign on a path (centres.CAMPAIGNS_ON)
+COST_RELEASE = tuning.get("RENOWN_COST_RELEASE", 1)    # leaving a path before its years are up
 P = "Country.MakeScope"
 
 
@@ -85,42 +88,12 @@ def spend(n, t="\t\t"):
     return f"{t}spec_renown_spend = {{ N = {n} }}\n" if ON else ""
 
 
-def ring():
-    """The middle of the specialities (centres.names_ring), as vanilla's mandate ring between the principles
-    (power_bloc_panel.gui:1556): how far the next Renown is won, the share alone in its middle (owner 2026-12-05)."""
-    pct = f"{P}.Var('spec_renown_ring').GetValueWithDefault('(CFixedPoint)0')"
-    return f"""widget = {{
-	size = {{ 120 120 }}
-	parentanchor = vcenter
-	tooltip = "SPEC_H_RENOWN_TT"
-	icon = {{
-		size = {{ 100% 100% }}
-		texture = "gfx/interface/power_blocs/powerbloc_progressbar_frame.dds"
-	}}
-	round_progress_default = {{
-		size = {{ 80% 80% }}
-		parentanchor = center
-		value = "[FixedPointToFloat(Divide_CFixedPoint({pct}, '(CFixedPoint){RING}'))]"
-		textbox = {{
-			align = hcenter|nobaseline
-			parentanchor = vcenter|hcenter
-			autoresize = yes
-			elide = right
-			fontsize_min = 14
-			using = fontsize_xl
-			text = "SPEC_RENOWN_PCT"
-		}}
-	}}
-}}
-"""
-
-
 def hand():
-    """Under the specialities, as vanilla's available mandates under the principles: the Renown icon and what we
-    hold of it."""
+    """Over the races (centres.race_head): the Renown icon and what we hold of it, the next point's bar beside it
+    (the mandate ring it sat under went with "Races + Campaigns", 2026-12-05)."""
     import icons
     return f"""flowcontainer = {{
-	parentanchor = hcenter
+	parentanchor = vcenter
 	spacing = 5
 	tooltip = "SPEC_H_RENOWN_TT"
 	icon = {{
@@ -148,19 +121,19 @@ def loc():
     return (' concept_spec_renown: "Renown"\n'
             ' concept_spec_renown_desc: "The name a [concept_country]\'s [concept_spec_exchange] has made for itself in the counting houses of the world. '
             'It grows month by month, and sooner for a house of high Standing that keeps its [concept_spec_trust]. $concept_spec_renown$ is spent to take up a '
-            'speciality, to raise one a level or to trade under a new charter."\n'
+            'speciality, to campaign for a better place in its race, to give one up early or to trade under a new charter."\n'
             f' SPEC_RENOWN_PCT: "{ring}%"\n'
             f' SPEC_RENOWN_HAND: "#v {bank}#! [concept_spec_renown]"\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'
-            f"The name our [concept_spec_exchange] has made for itself abroad. A speciality costs us #v {COST_SPECIALITY}#! Renown to take up and #v {COST_LEVEL}#! to raise a level, and a new charter "
-            f"#v {COST_CHARTER}#!.\\n\\n"
+            f"The name our [concept_spec_exchange] has made for itself abroad. A speciality costs us #v {COST_SPECIALITY}#! Renown to take up and #v {COST_RELEASE}#! to give up "
+            f"before its years are out, a Campaign #v {COST_CAMPAIGN}#! and a new charter #v {COST_CHARTER}#!.\\n\\n"
             f"The next is #v {ring}%#! won and grows by #P [{P}.ScriptValue('spec_renown_month')|+=1]%#! a month. "
             "A higher Standing and greater [concept_spec_trust] bring it sooner.#indent_newline:3 "
             f"\\n#P +{QUOTE_GOOD:g}%#! when a boom in a {__import__('exchanges').QG} ends in a [concept_spec_correction]"
             f"\\n#N {QUOTE_BAD:g}%#! when it ends in a [concept_spec_collapse]"
             f"\\n#P +{CALM_PANIC:g}%#! when a [concept_spec_financial_panic] passes and leaves no [concept_spec_bad_debts]"
             f"\\n#P +{LOAN:g}%#! when a foreign power repays what we lent#!\"\n"
-            + "".join(f' spec_renown_need_{n}_tt: "We have #v {n}#! [concept_spec_renown] in hand"\n' for n in sorted({COST_SPECIALITY, COST_CHARTER, COST_LEVEL})))
+            + "".join(f' spec_renown_need_{n}_tt: "We have #v {n}#! [concept_spec_renown] in hand"\n' for n in sorted({COST_SPECIALITY, COST_CHARTER, COST_LEVEL, COST_CAMPAIGN, COST_RELEASE})))
 
 
 if __name__ == "__main__":
