@@ -955,18 +955,32 @@ template spec_topbar_confidence {{
 """, item
 
 
-def mood_card():
-    # the ring fills with confidence in the map mode's colour for our stage (icons.rings)
+def conf_gauge(size, place=""):
+    """Market Confidence's ring around the state's icon, as the law enactment gauge: the ring fills in the map mode's
+    colour for our stage (icons.rings). The Speculation card's at 128, the Overview banner's smaller (owner 2026-12-05).
+    place: the widget's position lines."""
     import journal  # imports this module
-    gauge = "".join(f"""		round_progress_default = {{
-			size = {{ 112 112 }}
-			parentanchor = center
-			visible = "[EqualTo_CFixedPoint({P}.ScriptValue('spec_stage'), {fx(n)})]"
-			texture = "{icons.DIR}/ring_{stage}.dds"
-			value = "[{share(SHOWN)}]"
-		}}
+    g, ic = size * 7 // 8, size * 45 // 64
+    gauge = "".join(f"""	round_progress_default = {{
+		size = {{ {g} {g} }}
+		parentanchor = center
+		visible = "[EqualTo_CFixedPoint({P}.ScriptValue('spec_stage'), {fx(n)})]"
+		texture = "{icons.DIR}/ring_{stage}.dds"
+		value = "[{share(SHOWN)}]"
+	}}
 """ for n, stage in journal.STAGES)
-    state_icons = ind(stage_icons(90), 2)
+    return f"""widget = {{
+	size = {{ {size} {size} }}
+{place}	tooltip = "SPEC_CARD_RING_TT"
+	background = {{
+		using = circle_bg_simple_dark
+	}}
+{gauge}{ind(stage_icons(ic), 1)}}}
+"""
+
+
+def mood_card():
+    gauge = conf_gauge(128, "\tposition = { 14 12 }\n")
     fresh = f"""widget = {{
 	size = {{ {W} 90 }}
 	visible = "[{FRESH}]"
@@ -1009,15 +1023,7 @@ def mood_card():
 		size = {{ {W} {150 + SCALE_H + 6} }}
 
 		### gauge: the ring around an icon, as the law enactment gauge does
-		widget = {{
-			size = {{ 128 128 }}
-			position = {{ 14 12 }}
-			tooltip = "SPEC_CARD_RING_TT"
-			background = {{
-				using = circle_bg_simple_dark
-			}}
-{gauge}{state_icons}		}}
-
+{ind(gauge, 2)}
 		### state, the number, and what it means
 		textbox = {{
 			position = {{ {TEXT_X} 16 }}
@@ -1294,13 +1300,8 @@ def policy():
 	blockoverride "text_upper" {{
 		text = "SPEC_POLICY_UPPER"
 	}}
-	### owner 2026-12-05: the line under the policy shows Market Confidence, which credit turns on; what the banks
-	### are doing and why moved into the policy's tooltip (SPEC_POLICY_TT)
-	blockoverride "text_lower" {{
-		text = "SPEC_CONF_LINE"
-		tooltip = "SPEC_CARD_CHANGE_TT"
-		max_width = 245
-		fontsize_min = 11
+	### owner 2026-12-05: no line under the policy; what the banks are doing and why is in its tooltip (SPEC_POLICY_TT)
+	blockoverride "second_line" {{
 	}}
 	blockoverride "text_money" {{
 	}}

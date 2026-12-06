@@ -986,7 +986,7 @@ def hero(w, edit=True, stats=True, full=False):
 			text = "SPEC_HERO_RANK_N"
 		}}
 	}}
-{pencil if edit else ""}{_ind(_stats(w, pic_h), 1) if stats else ""}	### our emblem in vanilla's gold ring (round_frame_dec, as the charter's under it), standing into the painting
+{pencil if edit else ""}{_ind(_conf_ring(), 1) if full else ""}{_ind(_stats(w, pic_h), 1) if stats else ""}	### our emblem in vanilla's gold ring (round_frame_dec, as the charter's under it), standing into the painting
 	widget = {{
 		size = {{ {RING} {RING} }}
 		position = {{ 0 {top} }}
@@ -1132,34 +1132,26 @@ def _stats(w, y):
                          "SPEC_EXCH_G_TRUST_TT"))
 
 
-def conf_chart(w):
-    """Overview: the last three years of Market Confidence (market_tab.history_chart, as on Speculation), its oldest and
-    newest months under it (owner 2026-12-02: "a chart related to the market confidence")."""
-    import market_tab as mt
-    cw = w - 40
-    return f"""widget = {{
-	size = {{ {w} {mt.CHART_H + 40} }}
-	parentanchor = hcenter
-	background = {{
-		using = entry_bg_simple
-	}}
-	widget = {{
-		position = {{ 20 10 }}
-		size = {{ {cw} {mt.CHART_H} }}
-		tooltip = "SPEC_HISTORY_TT"
-{_ind(mt.history_chart(cw), 2)}	}}
-	textbox = {{
-		position = {{ 20 {mt.CHART_H + 14} }}
+def _conf_ring():
+    """The Overview banner's right edge under the pencil, across from the Halls: Market Confidence's ring and state
+    icon as on Speculation (market_tab.conf_gauge), the figure and its month's change under it (owner 2026-12-05: "to
+    help give a view into market confidence in the exchange")."""
+    from market_tab import conf_gauge
+    return f"""flowcontainer = {{
+	position = {{ -14 46 }}
+	parentanchor = top|right
+	direction = vertical
+	spacing = 4
+{_ind(conf_gauge(96, chr(9) + "parentanchor = hcenter" + chr(10)), 1)}	textbox = {{
+		parentanchor = hcenter
 		autoresize = yes
-		using = fontsize_small
-		text = "SPEC_LHIST_OLDEST"
-	}}
-	textbox = {{
-		position = {{ {20 + cw - 100} {mt.CHART_H + 14} }}
-		size = {{ 100 16 }}
-		align = right|nobaseline
-		using = fontsize_small
-		text = "SPEC_LHIST_NOW"
+		align = nobaseline
+		text = "SPEC_HERO_CONF"
+		tooltip = "SPEC_CARD_CHANGE_TT"
+		background = {{
+			using = blurry_dark_background
+			margin = {{ 6 3 }}
+		}}
 	}}
 }}
 """
@@ -2179,8 +2171,8 @@ def overview(w):
                f'{_ind(out, 1)}}}\n' + founding.card(w))
     # closing it is the page's last word, as leaving a power bloc is at the foot of its panel (owner 2026-12-05: not
     # "in the customization panel")
-    return (out + block(vhead("SPEC_H_CONF_CHART"), conf_chart(w), gap=4)
-            + block(vhead("SPEC_H_GLANCE"), _glance(w), gap=4) + founding.close_row(w))
+    # owner 2026-12-05: the Confidence chart is gone, its ring stands on the banner (hero)
+    return out + block(vhead("SPEC_H_GLANCE"), _glance(w), gap=4) + founding.close_row(w)
 
 
 def floor(w):
@@ -2242,7 +2234,7 @@ def _glance(w):
 def glance_loc():
     """The Overview's rows: what each other tab shows now, in a line."""
     import journal
-    from market_tab import CONF, STANCE, P, fx
+    from market_tab import CONF, STANCE, P, fx, SHOWN, nonzero, v
     stage = "'SPEC_MAP_STAGE_0'"
     for n, _ in reversed(journal.STAGES[:-1]):
         stage = (f"SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({P}.ScriptValue('spec_stage'), {fx(n)}), "
@@ -2250,9 +2242,8 @@ def glance_loc():
     stance = (f"SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(-1)}), 'SPEC_OV_TIGHT', "
               f"SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(1)}), 'SPEC_OV_LOOSE', 'SPEC_OV_NORMAL'))")
     rank = f"{P}.Var('spec_centre_rank').IsSet"
-    return (' SPEC_H_CONF_CHART: "[concept_spec_market_confidence]"\n'
-            ' SPEC_H_CONF_CHART_TT: "Our [concept_spec_market_confidence] over the last three years, each column a month"\n'
-            ' SPEC_H_GLANCE: "Our Markets"\n'
+    return (' SPEC_H_GLANCE: "Our Markets"\n'
+            f' SPEC_HERO_CONF: "#v [{SHOWN}|0]#![SelectLocalization({nonzero(v("spec_c_total"))}, \'SPEC_CONF_CHANGE\', \'SPEC_CONF_NO_CHANGE\')]"\n'
             ' SPEC_H_GLANCE_TT: "The other tabs of this window, and where each stands now. Click a row to open its tab."\n'
             ' SPEC_FIN_TAB_OVERVIEW: "Overview"\n'
             ' SPEC_FIN_TAB_OVERVIEW_TT: "Our [concept_spec_exchange] at a glance, and how our markets stand"\n'
