@@ -1624,8 +1624,8 @@ modify_texture = {
 def charter_card():
     """Overview, the head of the house's plaque (exchanges.known): the charter held as a document on vanilla's concept
     tooltip card, its icon, title and #lore line, the two paths it favours ticked and the one it forgoes crossed. The
-    card is the button that opens the charters, a faded blank document for the icon while none is held (the plus
-    disliked 2026-12-05) (owner 2026-12-05: of six
+    card is the button that opens the charters, the emblem's empty gold ring with a plus in it while none is held
+    (owner 2026-12-05 "do A with a plus inside of it", after a bare plus and a faded document) (owner 2026-12-05: of six
     mock layouts "I kind of like 6", the document, then "I dont like the signatuve part.. but i like B", this card)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
@@ -1663,7 +1663,12 @@ def charter_card():
 			size = {{ 46 46 }}
 			alwaystransparent = yes
 			alpha = {alpha}
-			texture = "{tex}"
+			texture = "{tex}"{'' if n else f'''
+			icon = {{
+				size = {{ 24 24 }}
+				parentanchor = center
+				texture = "{GEN}plus.dds"
+			}}'''}
 		}}
 		textbox = {{
 			position = {{ 80 16 }}
@@ -1689,7 +1694,7 @@ def charter_card():
     return f"""widget = {{
 	parentanchor = hcenter
 	size = {{ {pw} {ph} }}
-{"".join(card(held(n), n, f"gfx/interface/icons/{tex}.dds", 1, f"SPEC_CHARTER_DOC_H_{n}", f"SPEC_CHARTER_LORE_{n}") for n, tex in CARDS)}{card(none, 0, "gfx/interface/icons/invention_icons/identification_documents.dds", 0.5, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D")}}}
+{"".join(card(held(n), n, f"gfx/interface/icons/{tex}.dds", 1, f"SPEC_CHARTER_DOC_H_{n}", f"SPEC_CHARTER_LORE_{n}") for n, tex in CARDS)}{card(none, 0, "gfx/interface/backgrounds/round_frame_dec.dds", 1, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D")}}}
 """
 
 
