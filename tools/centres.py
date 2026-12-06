@@ -1810,65 +1810,53 @@ def race_head():
 """
 
 
-CTL_W = 84  # a held race's buttons, right of its tally
+OPEN_PATH = "spec_path_open"  # GetVariableSystem: the held path whose row is open (_path_strip)
+RUN_W = 120  # a held row's running-Campaign note, at the tally line's right
 
 
-def _row_controls(k, x, y):
-    """A race we hold, under its bar on the right: a Campaign (vanilla's Bolster icon, in its green glow with the
-    months left while one runs, as interest_group_panel.gui:1130) and giving the path up."""
-    if not CAMPAIGNS_ON:
-        return ""
-    pu, cp = f"{P}.Var('spec_pu_{k}').IsSet", f"{P}.Var('spec_cp_{k}').IsSet"
-    bolster = "gfx/interface/icons/generic_icons/ig_bolster.dds"
-    can = lambda key: sg(key, "IsValid")
-    return f"""flowcontainer = {{
-	visible = "[{pu}]"
-	position = {{ {x} {y} }}
-	spacing = 4
-	ignoreinvisible = yes
+def _path_strip(k):
+    """A held path's row, clicked open: what a Campaign does or how long ours runs, then Run a Campaign and Give Up the
+    Path as labelled buttons (owner 2026-12-05 chose "Expand the row" over the up-arrow and the X on the row)."""
+    pu = f"{P}.Var('spec_pu_{k}').IsSet"
+    vis = f"And({pu}, And(GetVariableSystem.HasValue('{OPEN_PATH}', '{k}'), Not(GetVariableSystem.Exists('spec_pick_slot'))))"
+    btn = lambda key, sgk, tt, extra="": f"""button = {{
+	parentanchor = vcenter
+	size = {{ 170 34 }}
+	using = default_button
+	text = "{key}"
+	tooltip = "{tt}"
+	enabled = "{sg(sgk, 'IsValid')}"
+	onclick = "{sg(sgk, 'Execute')}"
+{extra}}}
+"""
+    campaign = btn("SPEC_PATH_CAMPAIGN", f"campaign_{k}", f"SPEC_CAMPAIGN_TT_{k}") if CAMPAIGNS_ON else ""
+    give_up = btn("SPEC_PATH_GIVE_UP", f"pursue_stop_{k}", f"SPEC_PURSUE_STOP_TT_{k}",
+                  f"\tonclick = \"[GetVariableSystem.Clear('{OPEN_PATH}')]\"\n")
+    return f"""widget = {{
+	visible = "[{vis}]"
+	size = {{ {W} 50 }}
+	background = {{
+		using = dark_area
+	}}
 	widget = {{
-		visible = "[{cp}]"
-		size = {{ 22 22 }}
-		tooltip = "SPEC_CAMPAIGN_TT_{k}"
-		widget = {{
-			size = {{ 200% 200% }}
-			parentanchor = center
-			icon = {{
-				parentanchor = center
-				using = rotate_glow_animation_green
-				size = {{ 100% 100% }}
-			}}
-		}}
-		icon = {{
+		position = {{ 14 0 }}
+		size = {{ {W - 2 * 170 - 50} 46 }}
+		parentanchor = vcenter
+		tooltip = "{f'SPEC_CAMPAIGN_TT_{k}' if CAMPAIGNS_ON else f'SPEC_PURSUE_STOP_TT_{k}'}"
+		textbox = {{
 			size = {{ 100% 100% }}
-			texture = "{bolster}"
+			multiline = yes
+			align = left|vcenter|nobaseline
+			alwaystransparent = yes
+			using = fontsize_small
+			text = "{f'SPEC_PATH_STRIP_{k}' if CAMPAIGNS_ON else 'SPEC_PATH_STRIP_NONE'}"
 		}}
 	}}
-	textbox = {{
-		visible = "[{cp}]"
-		parentanchor = vcenter
-		autoresize = yes
-		align = nobaseline
-		using = fontsize_small
-		text = "SPEC_CAMPAIGN_LEFT_{k}"  # no tooltip of its own: a textbox's has no Country (error.log, 2026-12-05)
-	}}
-	button = {{
-		visible = "[Not({cp})]"
-		size = {{ 22 22 }}
-		texture = "{bolster}"
-		alpha = "[TransparentIfFalse({can(f'campaign_{k}')[1:-1]})]"
-		enabled = "{can(f'campaign_{k}')}"
-		onclick = "{sg(f'campaign_{k}', 'Execute')}"
-		tooltip = "SPEC_CAMPAIGN_TT_{k}"
-		using = bolster_button_sound
-	}}
-	close_button = {{
-		size = {{ 22 22 }}
-		parentanchor = vcenter
-		enabled = "{can(f'pursue_stop_{k}')}"
-		onclick = "{sg(f'pursue_stop_{k}', 'Execute')}"
-		tooltip = "SPEC_PURSUE_STOP_TT_{k}"
-	}}
+	flowcontainer = {{
+		parentanchor = right|vcenter
+		position = {{ -12 0 }}
+		spacing = 8
+{ind(campaign + give_up, 2)}	}}
 }}
 """
 
@@ -1876,8 +1864,8 @@ def _row_controls(k, x, y):
 def contest_block():
     """Exchange tab, Paths to Renown: a row a path with its icon, our tally beside its name, last year's three
     leaders under 1st, 2nd and 3rd, and what it gives. The paths any Exchange can follow come first, the charters'
-    own after. Take Up a Path (race_head) lights the rows that can be chosen; a row we hold has its Campaign and
-    give-up buttons under its bar (_row_controls)."""
+    own after. Take Up a Path (race_head) lights the rows that can be chosen; a row we hold opens on a click to its
+    Campaign and give-up buttons (_path_strip)."""
     from market_tab import FLAT, CLEAR, BARS
     order = [x for x in NAMES if not x[2]] + [x for x in NAMES if x[2]]
     rh = 66  # beta.12: name, then the bar across the column, then our tally under it, so nothing is squeezed
@@ -2006,6 +1994,34 @@ def contest_block():
         # off (TransparentIfFalse): a dark overlay on top hid the bar's, tally's and flags' tooltips (2026-11-19)
         bright = f"Or(Not({picking}), {ok})"
         bar = zones + ours + div(tp(3)) + div(tp(2)) + div(at(fx(1)))
+        # a held row opens and closes its strip (_path_strip) on a click; under the bar, tally and flags, so their
+        # tooltips stay
+        is_open = f"GetVariableSystem.HasValue('{OPEN_PATH}', '{k}')"
+        toggle = "".join(f"""button = {{
+	visible = "[And({pu}, And(Not({picking}), {cond}))]"
+	size = {{ 100% 100% }}
+	tooltip = "SPEC_ROW_TT_{k}"
+	onclick = "[{click}]"
+	using = select_button_sound
+}}
+""" for cond, click in ((f"Not({is_open})", f"GetVariableSystem.Set('{OPEN_PATH}', '{k}')"),
+                        (is_open, f"GetVariableSystem.Clear('{OPEN_PATH}')")))
+        # while our Campaign runs, a short note at the tally line's right (the glowing up-arrow is gone, owner 2026-12-05)
+        cp = f"{P}.Var('spec_cp_{k}').IsSet"
+        running = f"""widget = {{
+	visible = "[{cp}]"
+	position = {{ {NX + NW - RUN_W} {BAR_Y + BAR_H + 3} }}
+	size = {{ {RUN_W - 4} 18 }}
+	tooltip = "SPEC_CAMPAIGN_TT_{k}"
+	textbox = {{
+		size = {{ 100% 100% }}
+		align = right|nobaseline
+		alwaystransparent = yes
+		using = fontsize_small
+		text = "SPEC_CAMPAIGN_ROW_{k}"
+	}}
+}}
+""" if CAMPAIGNS_ON else ""
         pick = f"""button = {{
 	visible = "[And({picking}, {ok})]"
 	size = {{ 100% 100% }}
@@ -2031,7 +2047,7 @@ def contest_block():
 		visible = "[And({pu}, Not({picking}))]"
 		using = highlighted_square_selection
 	}}
-{ind(lit, 1)}	icon = {{
+{ind(toggle, 1)}{ind(lit, 1)}	icon = {{
 		position = {{ 10 0 }}
 		size = {{ 48 48 }}
 		parentanchor = vcenter
@@ -2081,9 +2097,9 @@ def contest_block():
 			scissor = yes
 {ind(bar, 3)}		}}
 	}}
-{ind(_row_controls(k, NX + NW - CTL_W, BAR_Y + BAR_H + 1), 1)}	widget = {{  # a textbox's own tooltip had no Country context (2026-11-19: FetchData failed on every hover)
+{ind(running, 1)}	widget = {{  # a textbox's own tooltip had no Country context (2026-11-19: FetchData failed on every hover)
 		position = {{ {NX + 3} {BAR_Y + BAR_H + 3} }}
-		size = {{ {NW - 6 - (CTL_W if CAMPAIGNS_ON else 0)} 18 }}
+		size = {{ {NW - 6 - (RUN_W if CAMPAIGNS_ON else 0)} 18 }}
 		tooltip = "SPEC_NAME_VAL_TT_{k}"  # our count and what our place gives; the bar's own tooltip is the race
 		textbox = {{
 			size = {{ 100% 100% }}
@@ -2094,7 +2110,7 @@ def contest_block():
 		}}
 	}}
 {ind(flag(k, 1) + flag(k, 2) + flag(k, 3), 1)}{ind(pick, 1)}}}
-"""
+{_path_strip(k)}"""
     # the column heads as every other table's in the window (market_tab.heads); the places' cells are as narrow as
     # their flags, so their words sit without the usual margin
     cols = heads([(0, FX0 - 2, "SPEC_CONTEST_COL_NAME", "left", False)]
@@ -2358,7 +2374,8 @@ def _names_loc(ui, known):
                 + _pursue_lv_keys(k) +
                 # the row: what the path gives at each place, and while a slot is being filled whether it can be chosen
                 f" SPEC_ROW_TT_{k}: \"$SPEC_NAME_TT_{k}$"
-                f"[AddLocalizationIf(And(Not({pu}), GetVariableSystem.Exists('spec_pick_slot')), 'SPEC_ROW_CHOOSE_{k}')]\"\n"
+                f"[AddLocalizationIf(And(Not({pu}), GetVariableSystem.Exists('spec_pick_slot')), 'SPEC_ROW_CHOOSE_{k}')]"
+                f"[AddLocalizationIf(And({pu}, Not(GetVariableSystem.Exists('spec_pick_slot'))), 'SPEC_ROW_OPEN_HINT')]\"\n"
                 f" SPEC_ROW_CHOOSE_{k}: \"\\n$TOOLTIP_DELIMITER$\\n[SelectLocalization({sg(f'pursue_{k}', 'IsValid')[1:-1]}, "
                 f"'SPEC_ROW_CLICK', 'SPEC_ROW_CANNOT')]\\n{sg(f'pursue_{k}', 'BuildTooltip')}\"\n"
                 + "".join(f' SPEC_PURSUE_{d.upper()}_TT_{k}: "#header Move {w}#!\\n$SPEC_PURSUE_ORDER$\\n$TOOLTIP_DELIMITER$\\n'
@@ -2397,7 +2414,17 @@ def _names_loc(ui, known):
                           f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"campaign_{k}", "BuildTooltip")}"\n'
                           f' SPEC_CAMPAIGN_ON_{k}: "\\n\\n#v [{v(f"spec_cp_{k}")}|0]#! months of our Campaign remain"\n'
                           f' SPEC_CAMPAIGN_LEFT_{k}: "[{v(f"spec_cp_{k}")}|0]"\n'
-                          for k, title, _ in NAMES))
+                          # the held row's note and its open strip (_path_strip)
+                          f' SPEC_CAMPAIGN_ROW_{k}: "#P Campaigning#! #v [{v(f"spec_cp_{k}")}|0]#! months"\n'
+                          f" SPEC_PATH_STRIP_{k}: \"[SelectLocalization({P}.Var('spec_cp_{k}').IsSet, 'SPEC_PATH_STRIP_ON_{k}', 'SPEC_PATH_STRIP_D')]\"\n"
+                          f' SPEC_PATH_STRIP_ON_{k}: "Our Campaign in this race has #v [{v(f"spec_cp_{k}")}|0]#! months to run."\n'
+                          for k, title, _ in NAMES)
+                + f' SPEC_PATH_STRIP_D: "A Campaign counts our score in this race #P +{CAMPAIGN_BOOST:.0%}#! for #v {CAMPAIGN_MONTHS}#! months, '
+                  f'for #v {renown.COST_CAMPAIGN}#! [concept_spec_renown]."\n'
+                + ' SPEC_PATH_CAMPAIGN: "Run a Campaign"\n')
+    out += (' SPEC_PATH_GIVE_UP: "Give Up the Path"\n'
+            ' SPEC_PATH_STRIP_NONE: "Giving up this path ends its effects at once and frees its place."\n'
+            ' SPEC_ROW_OPEN_HINT: "\\n\\n#instruction Click to run a Campaign or give up this path#!"\n')
     # value-first lines, as the calculator tooltips (2026-11-19: the sentences were too long)
     rule = (f"#v {PURSUE_BASE}#! speciality at Provincial Standing and #v +1#! for each Standing above it, to #v {PURSUE_TOP}#! in all\\n"
             "Only Exchanges pursuing a path are ranked on it\\n"
