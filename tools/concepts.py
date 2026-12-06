@@ -1,4 +1,5 @@
 """Game concepts for the mod's own terms: hoverable [concept_spec_x] links and entries in the concept browser."""
+import centres
 import companies
 import cycle
 import investor_sentiment as sent
@@ -12,7 +13,7 @@ import tuning
 CONCEPTS = {"market_sector": "je_markets", "market_confidence": "je_markets", "speculative_mania": "state_mania", "financial_panic": "state_panic",
             "foreign_panic": "driver_foreign", "boom_end": "driver_crash", "correction": "driver_crash", "bust": "driver_crash", "collapse": "driver_crash", "investor_interest": "driver_boom",
             "investor_sentiment": None, "credit_policy": None, "outstanding_credit": None, "long_depression": None,
-            "speculative_excess": "excess_alert", "sound_finance": None, "banking_reforms": None,
+            "speculative_excess": "excess_alert", "bubble_burst": "excess_alert", "credit_ceiling": None, "sound_finance": None, "banking_reforms": None,
             "intervention": None, "market_conditions": None, "baseline": None, "market_mood": None, "market_tie": None,
             "capital_flight": None, "war_news": None, "financial_centre": None, "blue_chip": "blue_chip", "company_strength": None, **({"leverage": None, "bad_debts": None} if leverage.ON else {}),
             **({"credit_network": None} if leverage.NETWORK else {}),
@@ -20,8 +21,10 @@ CONCEPTS = {"market_sector": "je_markets", "market_confidence": "je_markets", "s
             **({"lending_standards": None} if cycle.ON else {}),
             **({"exchange": None, "trust": None} if tuning.get("EXCHANGE_ON", 1) else {}),
             **({"renown": None} if renown.ON else {}), **({"hall": None} if hall.ON else {}),
-            # its text is in exchanges._quote_loc (exchanges.QUOTE_ON)
-            **({"quoted_good": None} if tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_QUOTE_ON", 1) else {})}  # centres.ON; its text is in centres.loc
+            # their text is in rivals.loc, as their links in centres.FX_LINE
+            **({"bear_raid": "rival_raid", "press_campaign": "rival_press"} if centres.RIVAL_ON else {}),
+            # its text is in exchanges._quote_loc (exchanges.QUOTE_ON), as the Board's
+            **({"quoted_good": None, "board": "lever_quote"} if tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_QUOTE_ON", 1) else {})}  # centres.ON; its text is in centres.loc
 LEVERAGE_LOC = "" if not leverage.ON else (
     ' concept_spec_leverage: "Credit Leverage"\n concept_spec_leverage_desc: "How much a [concept_country]\'s banks have lent, its [concept_spec_outstanding_credit] '
     "counted in months of [concept_investment_pool] income. "
@@ -143,7 +146,6 @@ def boom_end_loc(k, mc):
 
 def companies_loc():
     """Blue Chip and Company Strength (design_companies.md), read from the honour and the Companies rows."""
-    import centres  # ponytail: imported here, centres is the heavier module and only CO_STRENGTH is needed
     import bluechips as bc
     cos = "[Concept('concept_company','$concept_companies$')]"
     at = f"#v {companies.BLUE_PROSPER:g}#! [concept_prosperity]"
@@ -199,4 +201,6 @@ def loc(k):
  concept_spec_credit_policy_desc: "How freely banks lend into the [concept_investment_pool], once [GetTechnology('central_banking').GetName] is researched. It can be $concept_spec_credit_policy_tight$, $concept_spec_credit_policy_normal$ or $concept_spec_credit_policy_loose$.\\n\\nTighter credit slows investment, and pulls [{mc}] down when it runs high. Looser credit adds to [concept_spec_outstanding_credit]. Once changed, it is locked for #v {k['STANCE_COOLDOWN']}#! months."
 {LEVERAGE_LOC}{DEBT_SERVICE_LOC}{LENDING_LOC}{companies_loc()} concept_spec_outstanding_credit: "Outstanding Credit"
  concept_spec_outstanding_credit_desc: "Money the banks have lent into the [concept_investment_pool] and not yet got back. Banks lend while [{mc}] is above #v {k['CREDIT_FROM']}#!, up to a Lending Limit of #v {leverage.SAFE}#! months of pool income. [GetTechnology('{leverage.LADDER_TECHS[0]}').GetName] adds #v {leverage.LADDER_STEPS[0]}#! months, and [GetTechnology('{leverage.LADDER_TECHS[1]}').GetName] and [GetTechnology('{leverage.LADDER_TECHS[2]}').GetName] add #v {leverage.LADDER_STEPS[1]}#! each.\\n\\nA little is paid back from the pool each month, and much more under $concept_spec_credit_policy_tight$. When a [concept_spec_financial_panic] starts, the banks pull part of it back."
+ concept_spec_credit_ceiling: "Credit Ceiling"
+ concept_spec_credit_ceiling_desc: "The most a [concept_country]'s banks lend into the [concept_investment_pool] in one month, #v {k['CREDIT_CEILING']:.0%}#! of a month of pool income. However high [{mc}] runs and however loose credit is, no more is lent in a month. It is apart from the Lending Limit, which caps all of the [concept_spec_outstanding_credit]."
 """

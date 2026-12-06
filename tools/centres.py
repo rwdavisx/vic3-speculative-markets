@@ -629,6 +629,7 @@ def _earn_values():
 # comes from _charter_balance, or from _earn while Provincial); once a year the world's three leaders in each field may take its name (spec_has_<key>), as
 # many as the Standing allows. Every name moves two of the four hooks, one for the better and one for the worse.
 NAMES_ON = EARN and tuning.get("EXCH_NAMES_ON", 1)
+RIVAL_ON = NAMES_ON and tuning.get("EXCH_RIVAL_ON", 1)  # rival Exchanges (rivals.py); here for FX_LINE's concept links
 CHARTER_COST = tuning.get("EXCH_CHARTER_COST", 0.25)  # share of trust a change of charter costs (the first is free; 2026-11-22: 0.5 -> 0.25)
 CHARTER_LOCK = tuning.get("EXCH_CHARTER_LOCK", 10)    # years before the charter can change again
 # key, title, the charter it needs (0: any); the hand-out prefers them in this order
@@ -2086,6 +2087,10 @@ def contest_block():
 """
 
 
+# the concepts (concepts.CONCEPTS) a hook's words link to; Bear Raids and Press Campaigns only while rivals run
+_RAID = "[Concept('concept_spec_bear_raid','$concept_spec_bear_raids$')]" if RIVAL_ON else "Bear Raids"
+_PRESS = "[Concept('concept_spec_press_campaign','$concept_spec_press_campaigns$')]" if RIVAL_ON else "Press Campaigns"
+_BURST = "[Concept('concept_spec_bubble_burst','$concept_spec_bubble_bursts$')]"
 # a hook's short words, the base of FX_LINE (FX_WORDS, in full, are the tooltips')
 FX_SHORT = {"hype": "Investor Reaction", "flight": "Capital flight in", "loss": "Trust losses", "credit": "Credit lent",
             "press": "Press Campaigns", "raid": "Bear Raids", "lure": "Lure Investors", "shore": "Shore Up length",
@@ -2096,13 +2101,13 @@ FX_SHORT = {"hype": "Investor Reaction", "flight": "Capital flight in", "loss": 
 FX_WORDS = {"hype": ("Investor Reaction", 0), "flight": ("[concept_spec_capital_flight]", 1), "loss": ("Trust losses", -1),
             "credit": ("Credit lent", 1),
             # levers in the rest of the mod (NX_HOOKS)
-            "press": ("Our Press Campaigns", 1), "raid": ("Our Bear Raids", 1),
+            "press": (f"Our {_PRESS}", 1), "raid": (f"Our {_RAID}", 1),
             "lure": ("Our Lure Investors", 1), "shore": ("Our Shore Up lasts", 1),
             "crash": ("Confidence lost in busts", -1), "panic": ("[concept_spec_financial_panic] length", -1),
             "rescue": ("Rescue cost", -1), "tie_inv": ("Investment ties to other markets", 0),
             "tie_trade": ("Trade ties to other markets", 0), "blue": ("[concept_spec_blue_chip] climb", 1),
-            "burst": ("Bubble Bursts", -1), "bad": ("[concept_spec_bad_debts] a panic leaves", -1),
-            "ceiling": ("Credit ceiling", 1)}
+            "burst": (_BURST, -1), "bad": ("[concept_spec_bad_debts] a panic leaves", -1),
+            "ceiling": ("[concept_spec_credit_ceiling]", 1)}
 NAMES_ABOUT = (f"A country grants its Exchange one of #v {len(CHARTERS)}#! charters, the promise it makes to the world about the business it means to do. "
                f"The Exchange takes up #v {PURSUE_BASE}#! to #v {PURSUE_TOP}#! specialities from the #v {len(NAMES)}#! Paths to Renown, more as its "
                f"Standing rises, and cannot drop one in its first #v {PURSUE_LOCK}#! years.")
@@ -2112,7 +2117,8 @@ NAMES_ABOUT = (f"A country grants its Exchange one of #v {len(CHARTERS)}#! chart
 # with concept links where one exists
 FX_LINE = {**FX_SHORT, "flight": "[concept_spec_capital_flight] received", "crash": "[concept_spec_bust] losses",
            "panic": "[concept_spec_financial_panic] length", "blue": "[concept_spec_blue_chip] climb",
-           "bad": "[concept_spec_bad_debts]"}
+           "bad": "[concept_spec_bad_debts]", "press": _PRESS, "raid": _RAID, "burst": _BURST,
+           "ceiling": "[concept_spec_credit_ceiling]"}
 
 
 def _fx_lines(k):
@@ -2200,7 +2206,7 @@ def _names_loc(ui, known):
             col = "v" if not good else "P" if (x > 1) == (good > 0) else "N"
             return f"#{col} {x - 1:+.0%}#! {FX_LINE[hook]}"
         own = {5: [f"A good needs only #v {exchanges.FREEPORT_SHARE:.0%}#! of the usual share of our trade to be quoted"] * bool(exchanges.QUOTE_ON),
-               1: [f"#P +1#! {exchanges.QG} on our Board"] * bool(hall.ON and hall.MERCHANT) + [f"A boom ending in a {exchanges.QG} counts #v x{CHARTER_QUOTE:g}#! for our [concept_spec_trust], up from #v x{exchanges.QUOTE_TRUST:g}#!"],
+               1: [f"#P +1#! {exchanges.QG} on our {exchanges.BOARD}"] * bool(hall.ON and hall.MERCHANT) + [f"A boom ending in a {exchanges.QG} counts #v x{CHARTER_QUOTE:g}#! for our [concept_spec_trust], up from #v x{exchanges.QUOTE_TRUST:g}#!"],
                2: [f"Each point of [concept_spec_bad_debts] lowers the resting point of our [concept_spec_trust] by #N {REST_BAD_BANKERS:g}#!, up from #v {REST_BAD:g}#!"] * bool(REST_ON),
                4: [f"Each month of [concept_spec_leverage] above #v {REST_LEV_FROM:g}#! lowers the resting point of our [concept_spec_trust] by #N {REST_LEV_CURB:g}#!, up from #v {REST_LEV:g}#!"] * bool(REST_ON)}
         return "\\n".join([one(h, x) for h, x in CHARTER_FX.get(n, {}).items()] + own.get(n, []))
@@ -2216,7 +2222,7 @@ def _names_loc(ui, known):
             good = FX_WORDS[hook][1]
             (gain if (x > 1) == (good > 0) else cost).append(f"#{'P' if (x > 1) == (good > 0) else 'N'} {x - 1:+.0%}#! {FX_LINE[hook]}")
         if n == 1:
-            gain += [f"#P +1#! {exchanges.QG} on our Board"] * bool(hall.ON and hall.MERCHANT)
+            gain += [f"#P +1#! {exchanges.QG} on our {exchanges.BOARD}"] * bool(hall.ON and hall.MERCHANT)
             gain.append(f"#v x{CHARTER_QUOTE:g}#! [concept_spec_trust] moved by a boom ending in a {exchanges.QG}, not #v x{exchanges.QUOTE_TRUST:g}#!")
         if n == 5 and exchanges.QUOTE_ON:
             gain.append(f"#P {exchanges.FREEPORT_SHARE - 1:+.0%}#! share of our trade a good needs to be quoted")
@@ -2441,8 +2447,7 @@ def _names_loc(ui, known):
         ' SPEC_H_KNOWN_TT: "#header Specialities $SPEC_H_NAMES_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\nThe trades our [concept_spec_exchange] has made its name in.\\n$TOOLTIP_DELIMITER$\\n$SPEC_PURSUE_RULE$"\n')
 
 
-# Rival exchanges (rivals.py, design_rivals.md): named rivals each Exchange chooses, separate from vanilla rivalries
-RIVAL_ON = NAMES_ON and tuning.get("EXCH_RIVAL_ON", 1)
+# Rival exchanges (rivals.py, design_rivals.md): named rivals each Exchange chooses, separate from vanilla rivalries (RIVAL_ON, by NAMES_ON)
 RIVAL_VARS = __import__("rivals").STATE_VARS
 
 
@@ -4428,7 +4433,8 @@ def _exch_loc(centres):
             ' concept_spec_trust_desc: "How much investors believe in a [concept_country]\'s [concept_spec_exchange], from #v 0#! to #v 100#!.'
             + ("\\n\\nEach month it drifts toward a resting point that "
                + ("strict [concept_spec_lending_standards], " if cycle.ON else "")
-               + "[concept_spec_banking_reforms] and years of calm raise"
+               + "[concept_spec_banking_reforms]" + (", a gold pledge" if PLEDGE_ON else "")
+               + (", a grander [concept_spec_hall]" if hall.rest_part() else "") + " and years of calm raise"
                + (" and that [concept_spec_leverage] and [concept_spec_bad_debts] lower" if leverage.ON else "")
                + ". A [concept_spec_financial_panic], bust or collapse moves Trust at once. "
                if REST_ON else

@@ -24,6 +24,7 @@ QUOTE_SHARE = tuning.get("CENTRES_MAIN_SHARE", 0.01)  # centres.MAIN_SHARE: a go
 # the Quoted Good concept's links (owner 2026-12-05), one and many, for the other modules' text
 QG = "[concept_spec_quoted_good]" if QUOTE_ON else "quoted good"
 QGS = "[Concept('concept_spec_quoted_good','$concept_spec_quoted_goods$')]" if QUOTE_ON else "quoted goods"
+BOARD = "[concept_spec_board]" if QUOTE_ON else "Board"
 AI_QUOTE_W = tuning.get("EXCH_AI_QUOTE_W", 0.08)      # the AI quotes goods of at least this share of its trade
 # spec_weight_<g> is the share over EXPOSURE_FULL, capped at 1: the player's threshold in its units
 _FULL = tuning.get("EXPOSURE_FULL", 0.03)
@@ -752,6 +753,13 @@ def _quote_loc():
                + (", and a [concept_spec_correction] or [concept_spec_collapse] wins or costs it [concept_spec_renown]" if renown.ON else "")
                + ". Dropping one while [concept_spec_investor_interest] in it runs #v Eager#! or hotter costs [concept_spec_trust]."
                + (" Only a $concept_spec_quoted_good$ can carry a Great Issue, and it stays on the Board while the Issue runs." if levers.ISSUE_ON else "")
+               + '"\n'
+               ' concept_spec_board: "Board"\n'
+               f' concept_spec_board_desc: "The board on the wall of a [concept_country]\'s [concept_spec_exchange] where its brokers call the prices of its {QGS}. '
+               + ((f"It has one place for each [concept_spec_hall] grander than a #v {hall.NAMES[0]}#!"
+                   + (f", and a #v {centres.CHARTERS[1][0]}#! has {'one' if hall.MERCHANT == 1 else f'#v {hall.MERCHANT:g}#!'} more"
+                      if hall.MERCHANT and centres.NAMES_ON else "") + ".")
+                  if hall.ON else "It has one place for each Standing above #v Provincial#!.")
                + '"\n')
     return (concept + f' SPEC_BOARD_QUOTE_TT: "#header Quote [Goods.GetName] on Our Board#!\\n$TOOLTIP_DELIMITER$\\n'
             f'Our name stands behind every good our brokers quote. {stakes}{issue}\\n\\n{drop}\\n\\n{valid}"\n'

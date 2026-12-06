@@ -369,6 +369,7 @@ RIVALRY_OFF = f"{DIR}/rival_out_off.dds"
 SLOTS.update({f"concept_{c}": (128, f"{V}/{fb}.dds", d + _OUTLINE) for c, fb, d in [
     ("credit_policy", "invention_icons/central_banking", "a large brass valve wheel on a short iron pipe, a thin trickle of gold coins falling from its spout"),
     ("outstanding_credit", "invention_icons/banking", "a long paper loan ledger unrolling from a brass spindle, a quill pen resting across it"),
+    ("credit_ceiling", "invention_icons/central_banking", "a tall glass jar of gold coins filled exactly to a brass line marked around its side"),
     ("long_depression", "event_icons/event_trade", "a cold idle brick factory with smokeless chimneys behind a chained and padlocked iron gate, grey muted tones"),
     ("sound_finance", "invention_icons/investment_banks", "a solid granite classical column standing on three stacked gold ingots"),
     ("banking_reforms", "generic_icons/diplomatic_treaties", "a thick bound parliamentary report tied with a red ribbon, a quill and brass inkwell beside it"),
@@ -455,6 +456,7 @@ CONCEPT_ICON = {"market_sector": "je_markets", "market_confidence": "je_markets"
                 "collapse": "ending_3", "investor_interest": "driver_boom", "speculative_excess": "excess_alert",
                 "blue_chip": "blue_chip", "investor_sentiment": "so_invest", "credit_network": "credit_network",
                 "debt_service": "credit_debt_service", "renown": "concept_renown", "hall": "hallicon_3", "quoted_good": "lever_quote",
+                "board": "lever_quote", "bubble_burst": "excess_alert", "bear_raid": "rival_raid", "press_campaign": "rival_press",
                 **{n[8:]: n for n in SLOTS if n.startswith("concept_")}}
 
 TEXT_ICONS = [n for n in SLOTS if n.startswith(("interest_", "ending_", "blue_", "sector_"))]  # in loc as @spec_<name>!

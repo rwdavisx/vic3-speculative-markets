@@ -3720,6 +3720,27 @@ def loc():
                                  f"Raids take at most #N {RAID_CAP:g}#! of it a year, however many come.\\n\\n"
                                  "#instruction Shore Up against a competitor in the Competition section to halve its next moves.#!"),
     ]
+    # the concepts (concepts.CONCEPTS), linked from the charters' and specialities' lines (centres.FX_LINE)
+    law = lambda i: f"[GetLawType('{PRESS_EXPOSE_BY[i][0]}').GetName]"
+    lines += [
+        ("concept_spec_bear_raid", "Bear Raid"), ("concept_spec_bear_raids", "Bear Raids"),
+        ("concept_spec_bear_raid_desc", f"A strike on a competitor's [concept_spec_exchange], its brokers selling short to break the market. "
+                                        f"Over #v {RAID_MONTHS}#! months it takes up to #v {RAID_HIT:g}#! [concept_spec_market_confidence] from the target, "
+                                        f"twice as much when that confidence is #v {MANIA}#! or more, and can leave one of its "
+                                        f"[Concept('concept_spec_blue_chip','$concept_spec_blue_chips$')] #N Fragile#! for "
+                                        f"{'a year' if BC.RATTLE_DAYS == 365 else f'#v {BC.RATTLE_DAYS}#! days'}. It costs #v {RAID_GDP:.0%}#! of the raider's GDP, "
+                                        "more against a larger Exchange, which also loses less.\\n\\n"
+                                        f"It fails #v {RAID_FAIL}%#! of the time, up to #v {RAID_FAIL + RAID_FAIL_MORE}%#! against a much larger Exchange, "
+                                        f"and then the raider's own market takes the blow. A market loses at most #v {RAID_CAP:g}#! "
+                                        "$concept_spec_market_confidence$ a year to raids."),
+        ("concept_spec_press_campaign", "Press Campaign"), ("concept_spec_press_campaigns", "Press Campaigns"),
+        ("concept_spec_press_campaign_desc", "Paid articles in the newspapers against a competitor's [concept_spec_exchange]. "
+                                             f"Its target loses about #v {num1(PRESS_TRUST / CALM)}#! [concept_spec_trust] at once, less if it is the larger "
+                                             f"Exchange, and it takes #v {PRESS_INFL}#! [concept_influence] for #v {PRESS_MONTHS}#! months.\\n\\n"
+                                             f"The freer the target's press, the likelier the campaign is exposed, from #v {PRESS_EXPOSE_BY[0][1]}%#! "
+                                             f"under {law(0)} to #v {PRESS_EXPOSE_BY[-1][1]}%#! under {law(-1)}. Exposed, it sours [concept_relations] "
+                                             f"by #v {PRESS_REL}#! and the Exchange behind it loses [concept_spec_trust] in turn."),
+    ]
     intro = {"big": f"The great Exchange of {them_city} has noticed us at last, and it does not care for what it sees.",
              "even": f"For years the Exchanges of {them_city} and {us_city} have circled one another. It was only a matter of time.",
              "small": f"The upstarts of {them_city} have decided that {us_city} needs taking down a peg."}
