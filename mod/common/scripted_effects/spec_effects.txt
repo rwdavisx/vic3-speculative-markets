@@ -157,9 +157,9 @@ add_modifier = {
 	set_variable = { name = spec_centre_calm value = 0 }  # centres.py: a rescued panic can end before its monthly pass sees it
 	if = {
 		limit = { has_variable = spec_centre_trust }
-		if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+		if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 		set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = var:spec_centre_trust multiply = spec_exch_panic_cut multiply = spec_exch_loss } min = 0 } }
-		if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_panics_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+		if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_panics_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 	}
 	set_variable = { name = spec_debt value = { value = var:spec_recall_balance subtract = var:spec_recall_requested min = 0 } }
 	if = {
@@ -238,6 +238,17 @@ spec_every_tied = {
 		if = {
 			limit = { spec_owned_share >= spec_cfg_owned_from }
 			$EFFECT$ = { WEIGHT = spec_tie_owned }
+		}
+	}
+	# a government loan (foreign_loans.py): our borrowers, and our lender
+	every_country = {
+		limit = { var:spec_sd_lender ?= root }
+		$EFFECT$ = { WEIGHT = spec_tie_loan }
+	}
+	if = {
+		limit = { has_variable = spec_sd_lender }
+		var:spec_sd_lender = {
+			$EFFECT$ = { WEIGHT = spec_tie_loan }
 		}
 	}
 	every_market = {
@@ -354,6 +365,16 @@ spec_find_risk_src = {
 		if = {
 			limit = { root = { spec_owned_share >= spec_cfg_owned_from } }
 			spec_rate_risk_src = { WEIGHT = root.spec_tie_owned TIE = 5 }
+		}
+	}
+	every_country = {
+		limit = { var:spec_sd_lender ?= root }
+		spec_rate_risk_src = { WEIGHT = root.spec_tie_loan TIE = 6 }
+	}
+	if = {
+		limit = { has_variable = spec_sd_lender }
+		var:spec_sd_lender = {
+			spec_rate_risk_src = { WEIGHT = root.spec_tie_loan TIE = 6 }
 		}
 	}
 	every_market = {
@@ -535,10 +556,17 @@ spec_end_panic = {
 			NOT = { has_variable = spec_rescued }
 			var:spec_panic <= 0
 		}
-		if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+		if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 		set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = var:spec_centre_trust multiply = spec_cfg_centres_panic_over_cut multiply = spec_exch_loss } min = 0 } }
-		if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_panics_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+		if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_panics_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 		set_variable = { name = spec_exch_sound value = 0 }
+	}
+	if = {
+		limit = {
+			has_variable = spec_centre_trust
+			NOT = { has_variable = spec_crunch }
+		}
+		spec_renown_add = { AMOUNT = 10 }
 	}
 	remove_variable = spec_panic
 	remove_variable = spec_panic_len
@@ -593,15 +621,13 @@ spec_rescue = {
 	}
 	set_variable = { name = spec_panic value = { value = var:spec_panic max = spec_rescue_months } }
 	# the jump, after the 100 limit, shown in the tab until the next monthly update
-	set_local_variable = { name = spec_jump_was value = var:spec_conf }
-	set_variable = { name = spec_conf value = { value = var:spec_conf add = spec_cfg_rescue_conf max = 100 } }
 	if = {
 		limit = { NOT = { has_variable = spec_c_rescue } }
 		set_variable = { name = spec_c_rescue value = 0 }
 	}
-	set_local_variable = { name = spec_jump value = { value = var:spec_conf subtract = local_var:spec_jump_was } }
-	change_variable = { name = spec_c_rescue add = local_var:spec_jump }
-	change_variable = { name = spec_c_total add = local_var:spec_jump }
+	change_variable = { name = spec_c_rescue add = { value = var:spec_conf add = spec_cfg_rescue_conf max = 100 subtract = var:spec_conf } }
+	change_variable = { name = spec_c_total add = { value = var:spec_conf add = spec_cfg_rescue_conf max = 100 subtract = var:spec_conf } }
+	set_variable = { name = spec_conf value = { value = var:spec_conf add = spec_cfg_rescue_conf max = 100 } }
 	set_variable = spec_rescued
 	spec_pick_driver = yes
 	spec_update_band = yes
@@ -636,7 +662,7 @@ spec_bailout = {
 		if = {
 			limit = { has_variable = spec_crunch has_variable = spec_crunch_bite }
 			remove_modifier = spec_credit_crunch_v2
-			set_variable = { name = spec_crunch value = { value = var:spec_crunch multiply = 0.81 } }
+			set_variable = { name = spec_crunch value = { value = var:spec_crunch multiply = 0.85 } }
 			if = {
 				limit = { var:spec_crunch_bite > var:spec_crunch }
 				set_variable = { name = spec_crunch_bite value = var:spec_crunch }
@@ -659,15 +685,13 @@ spec_cool_conf = {
 			limit = { NOT = { has_variable = spec_c_total } }
 			set_variable = { name = spec_c_total value = 0 }
 		}
-		set_local_variable = { name = spec_jump_was value = var:spec_conf }
-		set_variable = { name = spec_conf value = { value = var:spec_conf subtract = $AMOUNT$ min = 0 } }
 		if = {
 			limit = { NOT = { has_variable = spec_c_caution } }
 			set_variable = { name = spec_c_caution value = 0 }
 		}
-		set_local_variable = { name = spec_jump value = { value = var:spec_conf subtract = local_var:spec_jump_was } }
-		change_variable = { name = spec_c_caution add = local_var:spec_jump }
-		change_variable = { name = spec_c_total add = local_var:spec_jump }
+		change_variable = { name = spec_c_caution add = { value = var:spec_conf subtract = $AMOUNT$ min = 0 subtract = var:spec_conf } }
+		change_variable = { name = spec_c_total add = { value = var:spec_conf subtract = $AMOUNT$ min = 0 subtract = var:spec_conf } }
+		set_variable = { name = spec_conf value = { value = var:spec_conf subtract = $AMOUNT$ min = 0 } }
 		spec_pick_driver = yes
 		spec_update_band = yes
 	}

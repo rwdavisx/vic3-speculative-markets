@@ -1,0 +1,24 @@
+﻿spec_quote_toggle = {
+	if = {
+		limit = { has_variable = spec_quote_$G$ }
+		remove_variable = spec_quote_$G$
+		remove_list_variable = { name = spec_quoted target = g:$G$ }
+		change_variable = { name = spec_quote_n add = -1 }
+		if = {
+			limit = { has_variable = spec_centre_trust has_variable = spec_word_$G$ var:spec_word_$G$ >= 5 }
+			if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+			set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = var:spec_word_$G$ subtract = 4 multiply = 3 multiply = spec_exch_loss } min = 0 } }
+			if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_goods_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
+		}
+	}
+	else = {
+		set_variable = { name = spec_quote_$G$ value = 1 }
+		add_to_variable_list = { name = spec_quoted target = g:$G$ }
+		remove_list_variable = { name = spec_quotable target = g:$G$ }
+		if = {
+			limit = { NOT = { has_variable = spec_quote_n } }
+			set_variable = { name = spec_quote_n value = 0 }
+		}
+		change_variable = { name = spec_quote_n add = 1 }
+	}
+}

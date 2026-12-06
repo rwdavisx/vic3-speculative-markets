@@ -58,6 +58,14 @@ concept_spec_speculative_excess = {
 	texture = "gfx/interface/icons/spec_markets/excess_alert.dds"
 }
 
+concept_spec_bubble_burst = {
+	texture = "gfx/interface/icons/spec_markets/excess_alert.dds"
+}
+
+concept_spec_credit_ceiling = {
+	texture = "gfx/interface/icons/invention_icons/central_banking.dds"
+}
+
 concept_spec_sound_finance = {
 	texture = "gfx/interface/icons/spec_markets/concept_sound_finance.dds"
 }
@@ -132,4 +140,60 @@ concept_spec_exchange = {
 
 concept_spec_trust = {
 	texture = "gfx/interface/icons/generic_icons/legitimacy.dds"
+}
+
+concept_spec_renown = {
+	texture = "gfx/interface/icons/generic_icons/prestige.dds"
+}
+
+concept_spec_hall = {
+	texture = "gfx/interface/icons/spec_markets/hallicon_3.dds"
+}
+
+concept_spec_bear_raid = {
+	texture = "gfx/interface/icons/spec_markets/rival_raid.dds"
+}
+
+concept_spec_press_campaign = {
+	texture = "gfx/interface/icons/spec_markets/rival_press.dds"
+}
+
+concept_spec_quoted_good = {
+	texture = "gfx/interface/icons/spec_markets/lever_quote.dds"
+}
+
+concept_spec_board = {
+	texture = "gfx/interface/icons/spec_markets/lever_quote.dds"
+}
+
+concept_spec_boom = {
+	texture = "gfx/interface/icons/spec_markets/driver_boom.dds"
+}
+
+concept_spec_bank_rescue = {
+	texture = "gfx/interface/icons/spec_markets/bank_rescue.dds"
+}
+
+concept_spec_investor_reaction = {
+	texture = "gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds"
+}
+
+concept_spec_standing = {
+	texture = "gfx/interface/icons/spec_markets/exch_tier_2.dds"
+}
+
+concept_spec_speciality = {
+	texture = "gfx/interface/icons/invention_icons/international_exchange_standards.dds"
+}
+
+concept_spec_charter = {
+	texture = "gfx/interface/icons/company_charter_icons/investment_charter.dds"
+}
+
+concept_spec_contest = {
+	texture = "gfx/interface/icons/spec_markets/rival_out.dds"
+}
+
+concept_spec_great_issue = {
+	texture = "gfx/interface/icons/spec_markets/lever_issue.dds"
 }

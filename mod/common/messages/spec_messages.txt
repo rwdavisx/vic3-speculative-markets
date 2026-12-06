@@ -108,6 +108,66 @@ spec_boom_end_3 = {
 	color = bad
 }
 
+spec_loan_repaid = {
+	type = country
+	group = "spec_warning_notification_group"
+
+	texture = "gfx/interface/icons/notification_icons/rank_up.dds"
+
+	notification_type = toast
+	color = good
+}
+
+spec_loan_missed = {
+	type = country
+	group = "spec_warning_notification_group"
+
+	texture = "gfx/interface/icons/notification_icons/rank_down.dds"
+
+	notification_type = toast
+	color = bad
+}
+
+spec_loan_repudiated = {
+	type = country
+	group = "spec_warning_notification_group"
+
+	texture = "gfx/interface/icons/notification_icons/rank_down.dds"
+
+	notification_type = toast
+	color = bad
+}
+
+spec_loan_taken = {
+	type = country
+	group = "spec_warning_notification_group"
+
+	texture = "gfx/interface/icons/notification_icons/rank_up.dds"
+
+	notification_type = toast
+	color = good
+}
+
+spec_loan_declined = {
+	type = country
+	group = "spec_warning_notification_group"
+
+	texture = "gfx/interface/icons/notification_icons/rank_down.dds"
+
+	notification_type = toast
+	color = neutral
+}
+
+spec_loan_lost = {
+	type = country
+	group = "spec_warning_notification_group"
+
+	texture = "gfx/interface/icons/notification_icons/rank_down.dds"
+
+	notification_type = toast
+	color = bad
+}
+
 spec_igs_fav_new = {
 	type = country
 	group = "spec_igs_notification_group"
@@ -166,6 +226,36 @@ spec_exch_up = {
 
 	notification_type = toast
 	color = good
+}
+
+spec_exch_founded = {
+	type = country
+	group = "spec_exchange_notification_group"
+
+	texture = "gfx/interface/icons/notification_icons/rank_up.dds"
+
+	notification_type = toast
+	color = good
+}
+
+spec_exch_founded_abroad = {
+	type = country
+	group = "spec_exchange_notification_group"
+
+	texture = "gfx/interface/icons/notification_icons/company.dds"
+
+	notification_type = toast
+	color = neutral
+}
+
+spec_exch_closed = {
+	type = country
+	group = "spec_exchange_notification_group"
+
+	texture = "gfx/interface/icons/notification_icons/rank_down.dds"
+
+	notification_type = toast
+	color = neutral
 }
 
 spec_exch_down = {

@@ -42,6 +42,10 @@
 				desc = spec_ld_status_2
 				trigger = { global_var:spec_ld_phase ?= 2 }
 			}
+			triggered_desc = {
+				desc = spec_ld_status_3
+				trigger = { global_var:spec_ld_phase ?= 3 }
+			}
 		}
 	}
 

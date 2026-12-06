@@ -155,17 +155,35 @@ spec_rival.1 = {
 		if = {
 			limit = { var:spec_rv_hit = 1 }
 			custom_tooltip = spec_rival.1.a_1
-			spec_rv_raid = yes
+			custom_tooltip = spec_rv_raid_fx
+			hidden_effect = { set_variable = { name = spec_rv_chosen value = 1 } }
+			if = {
+				limit = { has_variable = spec_rv_chosen }
+				spec_rv_raid = yes
+			}
+			hidden_effect = { remove_variable = spec_rv_chosen }
 		}
 		if = {
 			limit = { var:spec_rv_hit = 2 }
 			custom_tooltip = spec_rival.1.a_2
-			spec_rv_lure = yes
+			custom_tooltip = spec_rv_lure_fx
+			hidden_effect = { set_variable = { name = spec_rv_chosen value = 1 } }
+			if = {
+				limit = { has_variable = spec_rv_chosen }
+				spec_rv_lure = yes
+			}
+			hidden_effect = { remove_variable = spec_rv_chosen }
 		}
 		if = {
 			limit = { var:spec_rv_hit = 3 }
 			custom_tooltip = spec_rival.1.a_3
-			spec_rv_press = yes
+			custom_tooltip = spec_rv_press_fx
+			hidden_effect = { set_variable = { name = spec_rv_chosen value = 1 } }
+			if = {
+				limit = { has_variable = spec_rv_chosen }
+				spec_rv_press = yes
+			}
+			hidden_effect = { remove_variable = spec_rv_chosen }
 		}
 
 		ai_chance = {
@@ -176,9 +194,13 @@ spec_rival.1 = {
 		name = spec_rival.1.b
 		trigger = { spec_can_rv_shore = yes }
 		custom_tooltip = spec_rival.1.b_tt
-		hidden_effect = {
+		hidden_effect = { set_variable = { name = spec_rv_chosen value = 1 } }
+		if = {
+			limit = { has_variable = spec_rv_chosen }
 			spec_rv_shore = yes
 		}
+		hidden_effect = { remove_variable = spec_rv_chosen }
+
 		ai_chance = {
 			base = 1
 		}
@@ -229,9 +251,9 @@ spec_rival.1 = {
 		hidden_effect = {
 			if = {
 				limit = { has_variable = spec_centre_trust }
-				if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+				if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 				set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = 2 max = 120 } }
-				if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+				if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 			}
 		}
 		ai_chance = {
@@ -243,16 +265,17 @@ spec_rival.1 = {
 		default_option = yes
 		custom_tooltip = spec_rival.1.c_tt
 		hidden_effect = {
-			if = {
+			if = {  # the gain in place, no local: one written here while the tooltip is built would desync multiplayer (_chosen)
+				limit = { has_variable = spec_centre_trust exists = scope:target scope:target = { has_variable = spec_exch_stand } }
+				if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+				set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = { value = scope:target.var:spec_exch_stand multiply = spec_cfg_rivals_calm_stand add = 1 multiply = spec_cfg_rivals_calm_gain } max = 120 } }
+				if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
+			}
+			else_if = {
 				limit = { has_variable = spec_centre_trust }
-				set_local_variable = { name = spec_rv_calm value = 1 }
-				if = {
-					limit = { exists = scope:target scope:target = { has_variable = spec_exch_stand } }
-					set_local_variable = { name = spec_rv_calm value = { value = scope:target.var:spec_exch_stand multiply = spec_cfg_rivals_calm_stand add = 1 } }
-				}
-				if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
-				set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = { value = local_var:spec_rv_calm multiply = spec_cfg_rivals_calm_gain } max = 120 } }
-				if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+				if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+				set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = spec_cfg_rivals_calm_gain max = 120 } }
+				if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 			}
 		}
 		ai_chance = {

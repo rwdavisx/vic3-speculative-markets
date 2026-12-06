@@ -1,0 +1,409 @@
+﻿spec_sgui_quote = {
+	scope = country
+	saved_scopes = { spec_good }
+	is_valid = { spec_can_quote = yes }
+	effect = {
+		if = {
+			limit = { spec_can_quote = yes }
+	if = {
+		limit = { scope:spec_good = { this = g:aeroplanes } }
+		spec_quote_toggle = { G = aeroplanes }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:ammunition } }
+		spec_quote_toggle = { G = ammunition }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:artillery } }
+		spec_quote_toggle = { G = artillery }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:automobiles } }
+		spec_quote_toggle = { G = automobiles }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:clippers } }
+		spec_quote_toggle = { G = clippers }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:clothes } }
+		spec_quote_toggle = { G = clothes }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:coal } }
+		spec_quote_toggle = { G = coal }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:coffee } }
+		spec_quote_toggle = { G = coffee }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:copper } }
+		spec_quote_toggle = { G = copper }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:dye } }
+		spec_quote_toggle = { G = dye }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:electricity } }
+		spec_quote_toggle = { G = electricity }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:engines } }
+		spec_quote_toggle = { G = engines }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:explosives } }
+		spec_quote_toggle = { G = explosives }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:fabric } }
+		spec_quote_toggle = { G = fabric }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:fertilizer } }
+		spec_quote_toggle = { G = fertilizer }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:fine_art } }
+		spec_quote_toggle = { G = fine_art }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:fish } }
+		spec_quote_toggle = { G = fish }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:fruit } }
+		spec_quote_toggle = { G = fruit }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:furniture } }
+		spec_quote_toggle = { G = furniture }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:glass } }
+		spec_quote_toggle = { G = glass }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:grain } }
+		spec_quote_toggle = { G = grain }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:groceries } }
+		spec_quote_toggle = { G = groceries }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:hardwood } }
+		spec_quote_toggle = { G = hardwood }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:iron } }
+		spec_quote_toggle = { G = iron }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:lead } }
+		spec_quote_toggle = { G = lead }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:liquor } }
+		spec_quote_toggle = { G = liquor }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:luxury_clothes } }
+		spec_quote_toggle = { G = luxury_clothes }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:luxury_furniture } }
+		spec_quote_toggle = { G = luxury_furniture }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:meat } }
+		spec_quote_toggle = { G = meat }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:merchant_marine } }
+		spec_quote_toggle = { G = merchant_marine }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:oil } }
+		spec_quote_toggle = { G = oil }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:opium } }
+		spec_quote_toggle = { G = opium }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:paper } }
+		spec_quote_toggle = { G = paper }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:porcelain } }
+		spec_quote_toggle = { G = porcelain }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:radios } }
+		spec_quote_toggle = { G = radios }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:rubber } }
+		spec_quote_toggle = { G = rubber }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:silk } }
+		spec_quote_toggle = { G = silk }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:small_arms } }
+		spec_quote_toggle = { G = small_arms }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:steamers } }
+		spec_quote_toggle = { G = steamers }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:steel } }
+		spec_quote_toggle = { G = steel }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:sugar } }
+		spec_quote_toggle = { G = sugar }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:sulfur } }
+		spec_quote_toggle = { G = sulfur }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:tanks } }
+		spec_quote_toggle = { G = tanks }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:tea } }
+		spec_quote_toggle = { G = tea }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:telephones } }
+		spec_quote_toggle = { G = telephones }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:tobacco } }
+		spec_quote_toggle = { G = tobacco }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:tools } }
+		spec_quote_toggle = { G = tools }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:wine } }
+		spec_quote_toggle = { G = wine }
+	}
+	else_if = {
+		limit = { scope:spec_good = { this = g:wood } }
+		spec_quote_toggle = { G = wood }
+	}
+		}
+	}
+}
+
+spec_sgui_board_pick = {
+	scope = country
+	effect = {
+		clear_variable_list = spec_quotable
+		if = {
+			limit = { NOT = { has_variable = spec_quote_aeroplanes } OR = { spec_weight_aeroplanes >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_aeroplanes >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:aeroplanes }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_ammunition } OR = { spec_weight_ammunition >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_ammunition >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:ammunition }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_artillery } OR = { spec_weight_artillery >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_artillery >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:artillery }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_automobiles } OR = { spec_weight_automobiles >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_automobiles >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:automobiles }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_clippers } OR = { spec_weight_clippers >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_clippers >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:clippers }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_clothes } OR = { spec_weight_clothes >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_clothes >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:clothes }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_coal } OR = { spec_weight_coal >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_coal >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:coal }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_coffee } OR = { spec_weight_coffee >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_coffee >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:coffee }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_copper } OR = { spec_weight_copper >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_copper >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:copper }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_dye } OR = { spec_weight_dye >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_dye >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:dye }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_electricity } OR = { spec_weight_electricity >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_electricity >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:electricity }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_engines } OR = { spec_weight_engines >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_engines >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:engines }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_explosives } OR = { spec_weight_explosives >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_explosives >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:explosives }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_fabric } OR = { spec_weight_fabric >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_fabric >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:fabric }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_fertilizer } OR = { spec_weight_fertilizer >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_fertilizer >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:fertilizer }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_fine_art } OR = { spec_weight_fine_art >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_fine_art >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:fine_art }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_fish } OR = { spec_weight_fish >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_fish >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:fish }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_fruit } OR = { spec_weight_fruit >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_fruit >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:fruit }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_furniture } OR = { spec_weight_furniture >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_furniture >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:furniture }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_glass } OR = { spec_weight_glass >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_glass >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:glass }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_grain } OR = { spec_weight_grain >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_grain >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:grain }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_groceries } OR = { spec_weight_groceries >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_groceries >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:groceries }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_hardwood } OR = { spec_weight_hardwood >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_hardwood >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:hardwood }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_iron } OR = { spec_weight_iron >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_iron >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:iron }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_lead } OR = { spec_weight_lead >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_lead >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:lead }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_liquor } OR = { spec_weight_liquor >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_liquor >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:liquor }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_luxury_clothes } OR = { spec_weight_luxury_clothes >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_luxury_clothes >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:luxury_clothes }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_luxury_furniture } OR = { spec_weight_luxury_furniture >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_luxury_furniture >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:luxury_furniture }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_meat } OR = { spec_weight_meat >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_meat >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:meat }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_merchant_marine } OR = { spec_weight_merchant_marine >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_merchant_marine >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:merchant_marine }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_oil } OR = { spec_weight_oil >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_oil >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:oil }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_opium } OR = { spec_weight_opium >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_opium >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:opium }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_paper } OR = { spec_weight_paper >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_paper >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:paper }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_porcelain } OR = { spec_weight_porcelain >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_porcelain >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:porcelain }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_radios } OR = { spec_weight_radios >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_radios >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:radios }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_rubber } OR = { spec_weight_rubber >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_rubber >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:rubber }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_silk } OR = { spec_weight_silk >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_silk >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:silk }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_small_arms } OR = { spec_weight_small_arms >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_small_arms >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:small_arms }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_steamers } OR = { spec_weight_steamers >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_steamers >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:steamers }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_steel } OR = { spec_weight_steel >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_steel >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:steel }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_sugar } OR = { spec_weight_sugar >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_sugar >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:sugar }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_sulfur } OR = { spec_weight_sulfur >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_sulfur >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:sulfur }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_tanks } OR = { spec_weight_tanks >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_tanks >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:tanks }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_tea } OR = { spec_weight_tea >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_tea >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:tea }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_telephones } OR = { spec_weight_telephones >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_telephones >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:telephones }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_tobacco } OR = { spec_weight_tobacco >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_tobacco >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:tobacco }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_tools } OR = { spec_weight_tools >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_tools >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:tools }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_wine } OR = { spec_weight_wine >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_wine >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:wine }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_quote_wood } OR = { spec_weight_wood >= 0.333 AND = { var:spec_exch_known ?= 5 spec_weight_wood >= 0.167 } } }
+			add_to_variable_list = { name = spec_quotable target = g:wood }
+		}
+	}
+}

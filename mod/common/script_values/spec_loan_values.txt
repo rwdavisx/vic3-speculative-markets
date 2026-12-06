@@ -1,0 +1,296 @@
+﻿# Loans Between Powers (foreign_loans.py)
+spec_sd_rating_now = {
+	value = 50
+	if = {
+		limit = { has_variable = spec_sd_rating }
+		value = var:spec_sd_rating
+	}
+}
+
+# half-yearly: paying and low debt build trust, heavy debt, default and war cost it
+spec_sd_rating_next = {
+	value = spec_sd_rating_now
+	if = {
+		limit = {
+			has_variable = spec_sd_lender
+			in_default = no
+		}
+		add = 2
+	}
+	if = {
+		limit = { scaled_debt < 0.25 }
+		add = 1
+	}
+	if = {
+		limit = { scaled_debt > 0.75 }
+		subtract = 3
+	}
+	if = {
+		limit = { in_default = yes }
+		subtract = 5
+	}
+	if = {
+		limit = { is_at_war = yes }
+		subtract = 1
+	}
+	min = 0
+	max = 100
+}
+
+spec_sd_interest_rate = {
+	value = 100
+	subtract = spec_sd_rating_now
+	multiply = 0.001
+	add = 0.04
+}
+
+spec_sd_rate_pct = {
+	value = spec_sd_interest_rate
+	multiply = 100
+}
+
+# owner 2026-12-05 ("big random numbers like $287554"): a loan and both its parts are rounded down to two figures,
+# £287,554 to £280,000, by the step for the loan's size (spec_sd_step)
+spec_sd_loan_raw = {
+	value = fixed_income
+	multiply = 52
+}
+
+spec_sd_step = {
+	value = 1000
+	if = {
+		limit = { spec_sd_loan_raw >= 100000 }
+		value = 10000
+	}
+	if = {
+		limit = { spec_sd_loan_raw >= 1000000 }
+		value = 100000
+	}
+	if = {
+		limit = { spec_sd_loan_raw >= 10000000 }
+		value = 1000000
+	}
+	if = {
+		limit = { spec_sd_loan_raw >= 100000000 }
+		value = 10000000
+	}
+}
+
+spec_sd_loan_size = {
+	value = spec_sd_loan_raw
+	divide = spec_sd_step
+	floor = yes
+	multiply = spec_sd_step
+}
+
+# the reserves a lender to this borrower needs
+spec_sd_need = {
+	value = spec_sd_loan_size
+	multiply = 0.5
+}
+
+# on the borrower, scope:spec_sd_lender saved: what the lender's treasury fronts, and its investment pool lends
+spec_sd_lender_part = {
+	value = spec_sd_loan_size
+	max = {
+		value = scope:spec_sd_lender.gold_reserves
+		multiply = 0.4
+	}
+	divide = spec_sd_step
+	floor = yes
+	multiply = spec_sd_step
+}
+
+spec_sd_pool_part = {
+	value = spec_sd_loan_size
+	subtract = spec_sd_lender_part
+	max = {
+		value = scope:spec_sd_lender.investment_pool
+		min = 0
+	}
+	min = 0
+	divide = spec_sd_step
+	floor = yes
+	multiply = spec_sd_step
+}
+
+spec_sd_offer_size = {
+	value = spec_sd_lender_part
+	add = spec_sd_pool_part
+}
+
+spec_sd_weekly_payment = {
+	value = spec_sd_interest_rate
+	multiply = 5
+	add = 1
+	multiply = spec_sd_offer_size
+	divide = 260
+}
+
+spec_sd_monthly_payment = {
+	value = var:spec_sd_payment
+	multiply = 52
+	divide = 12
+}
+
+# the part of this month's payment that belongs to the lender's investment pool
+spec_sd_bondholder_monthly = {
+	value = var:spec_sd_pool_cash
+	divide = {
+		value = var:spec_sd_lent
+		min = 1
+	}
+	multiply = spec_sd_monthly_payment
+}
+
+# on the borrower: the pool money still owed, by the share of the loan still owed
+spec_sd_pool_left = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = spec_sd_pool_cash
+			has_variable = spec_sd_total
+			var:spec_sd_total > 0
+		}
+		value = var:spec_sd_pool_cash
+		multiply = var:spec_sd_owed
+		divide = var:spec_sd_total
+		min = 0
+		max = var:spec_sd_pool_cash
+	}
+}
+
+# lenders never borrow, so every loan treaty a lender holds is a loan it made
+spec_sd_loans_out_now = {
+	value = 0
+	every_scope_treaty = {
+		limit = {
+			any_scope_article = { has_type = spec_sd_loan }
+		}
+		add = 1
+	}
+}
+
+# on a lender: its pool money still out, over all its loans
+spec_sd_out_now = {
+	value = 0
+	save_temporary_scope_as = spec_sd_me
+	every_country = {
+		limit = { var:spec_sd_lender ?= scope:spec_sd_me }
+		add = spec_sd_pool_left
+	}
+}
+
+# that money in months of pool income: it counts toward the panic line and Bad Debts as home credit does
+spec_sd_lev = {
+	value = 0
+	if = {
+		limit = {
+			has_variable = spec_sd_out
+			spec_lev_income > 1
+		}
+		value = var:spec_sd_out
+		divide = spec_lev_income
+		min = 0
+	}
+}
+
+spec_lev_risk = {
+	value = spec_lev
+	add = spec_sd_lev
+}
+
+spec_tie_loan = {
+	value = 0.7
+	multiply = spec_nx_tie_inv
+}
+
+spec_sd_owed_now = {
+	value = var:spec_sd_owed
+}
+
+spec_sd_payment_now = {
+	value = var:spec_sd_payment
+}
+
+spec_sd_lent_now = {
+	value = var:spec_sd_lent
+}
+
+spec_sd_lender_cash_now = {
+	value = var:spec_sd_lender_cash
+}
+
+# test readouts for the log lines
+spec_sd_active_loans = {
+	value = 0
+	every_country = {
+		limit = { has_variable = spec_sd_lender }
+		add = 1
+	}
+}
+
+spec_sd_world_due = {
+	value = 0
+	every_country = {
+		limit = { has_variable = spec_sd_lender }
+		add = var:spec_sd_payment
+	}
+}
+
+spec_sd_world_running = {
+	value = 0
+	every_country = {
+		limit = { has_variable = spec_sd_lender }
+		every_scope_treaty = {
+			limit = {
+				any_scope_article = { has_type = spec_sd_loan }
+			}
+			every_scope_article = {
+				limit = { has_type = money_transfer }
+				add = input_quantity
+			}
+		}
+	}
+}
+
+spec_sd_dlc_now = {
+	value = 0
+	if = {
+		limit = {
+			OR = {
+				has_dlc_feature = foreign_investment
+				has_dlc_feature = mp1_treaties
+			}
+		}
+		value = 1
+	}
+}
+
+spec_sd_rights_now = {
+	value = 0
+	if = {
+		limit = {
+			var:spec_sd_lender = {
+				has_treaty_foreign_investment_rights_with = { TARGET = root }
+			}
+		}
+		value = 1
+	}
+}
+
+spec_sd_lender_share_now = {
+	value = "gdp_ownership_ratio(var:spec_sd_lender)"
+}
+
+spec_sd_burden_now = {
+	value = var:spec_sd_payment
+	divide = {
+		value = fixed_income
+		min = 1
+	}
+}
+
+spec_sd_debt_now = {
+	value = scaled_debt
+}

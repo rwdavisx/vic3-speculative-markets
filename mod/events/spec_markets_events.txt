@@ -212,6 +212,7 @@ spec_markets.2 = {
 	option = {
 		name = spec_markets.2.b
 		trigger = { spec_can_rescue = yes }
+		show_as_unavailable = { always = yes }
 		custom_tooltip = spec_rescue_cost_tt
 		custom_tooltip = {
 			text = spec_markets.2.b.tt

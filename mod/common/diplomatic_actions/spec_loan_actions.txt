@@ -1,0 +1,168 @@
+﻿# Loans Between Powers (foreign_loans.py): a player's way to lend to, or borrow from, a chosen country
+spec_offer_loan = {
+	groups = {
+		general
+	}
+
+	requires_approval = yes
+	show_confirmation_box = yes
+	show_effect_in_tooltip = yes
+
+	texture = "gfx/interface/icons/diplomatic_treaties_articles_icons/bankroll_treaties.dds"
+
+	selectable = {
+		NOT = { is_country_type = decentralized }
+		is_subject = no
+		country_rank >= rank_value:major_power
+	}
+
+	potential = {
+		scope:target_country = {
+			NOT = { is_country_type = decentralized }
+			country_rank < root.country_rank
+		}
+	}
+
+	possible = {
+		spec_sd_can_lend = { BORROWER = scope:target_country }
+		scope:target_country = { spec_sd_may_borrow = yes }
+		scope:target_country.relations:root >= relations_threshold:neutral
+	}
+
+	accept_effect = {
+		custom_tooltip = spec_offer_loan_tt
+		hidden_effect = {
+			save_scope_as = spec_sd_lender
+			scope:target_country = {
+				save_scope_as = spec_sd_borrower
+				spec_sd_make_loan = yes
+			}
+		}
+	}
+
+	# the AI asks and offers through the half-yearly events (spec_loans.1 and .2), so it never proposes these
+	ai = {
+		evaluation_chance = {
+			value = 0
+		}
+
+		accept_score = {
+			add = {
+				desc = "DIPLOMATIC_ACCEPTANCE_BASE"
+				value = -25  # owner 2026-12-05 (D-030), was -10: Amicable relations alone no longer carry a loan the AI does not need
+			}
+			if = {
+				limit = {
+					OR = {
+						is_at_war = yes
+						scaled_debt >= 0.25
+						has_modifier = declared_bankruptcy
+					}
+				}
+				add = {
+					desc = "SPEC_SD_ACCEPT_NEED"
+					value = 50
+				}
+			}
+			if = {
+				limit = {
+					scope:actor.relations:root >= relations_threshold:amicable
+				}
+				add = {
+					desc = "DIPLOMATIC_ACCEPTANCE_RELATIONS"
+					value = 20
+				}
+			}
+		}
+
+		propose_score = {
+			value = 0
+		}
+
+		will_propose = {
+			always = no
+		}
+	}
+}
+
+spec_seek_loan = {
+	groups = {
+		general
+	}
+
+	requires_approval = yes
+	show_confirmation_box = yes
+	show_effect_in_tooltip = yes
+
+	texture = "gfx/interface/icons/diplomatic_treaties_articles_icons/take_on_debt_treaties.dds"
+
+	selectable = {
+		spec_sd_may_borrow = yes
+	}
+
+	potential = {
+		scope:target_country = {
+			country_rank >= rank_value:major_power
+			country_rank > root.country_rank
+		}
+	}
+
+	possible = {
+		spec_sd_may_borrow = yes
+		scope:target_country = { spec_sd_can_lend = { BORROWER = root } }
+		scope:target_country.relations:root >= relations_threshold:neutral
+	}
+
+	accept_effect = {
+		custom_tooltip = spec_seek_loan_tt
+		hidden_effect = {
+			save_scope_as = spec_sd_borrower
+			scope:target_country = { save_scope_as = spec_sd_lender }
+			spec_sd_make_loan = yes
+		}
+	}
+
+	# the AI asks and offers through the half-yearly events (spec_loans.1 and .2), so it never proposes these
+	ai = {
+		evaluation_chance = {
+			value = 0
+		}
+
+		accept_score = {
+			add = {
+				desc = "DIPLOMATIC_ACCEPTANCE_BASE"
+				value = -25  # owner 2026-12-05 (D-030), was -10: Amicable relations alone no longer carry a loan the AI does not need
+			}
+			if = {
+				limit = { spec_sd_ai_will_lend = yes }
+				add = {
+					desc = "SPEC_SD_ACCEPT_SAFE"
+					value = 40
+				}
+			}
+			else = {
+				add = {
+					desc = "SPEC_SD_ACCEPT_RISK"
+					value = -100
+				}
+			}
+			if = {
+				limit = {
+					scope:actor.relations:root >= relations_threshold:amicable
+				}
+				add = {
+					desc = "DIPLOMATIC_ACCEPTANCE_RELATIONS"
+					value = 20
+				}
+			}
+		}
+
+		propose_score = {
+			value = 0
+		}
+
+		will_propose = {
+			always = no
+		}
+	}
+}

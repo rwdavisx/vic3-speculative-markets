@@ -30,7 +30,7 @@ spec_pb_base_limit = {
 
 spec_normal_limit = {
 	value = spec_credit_limit
-	multiply = 0.71
+	multiply = 0.7
 }
 
 spec_lend_limit = {

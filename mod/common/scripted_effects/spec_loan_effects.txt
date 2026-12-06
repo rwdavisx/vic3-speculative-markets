@@ -1,0 +1,383 @@
+﻿# Loans Between Powers (foreign_loans.py). Root is the borrower unless said otherwise. A borrower holds one loan at a
+# time, kept in spec_sd_lender, spec_sd_owed, spec_sd_payment and spec_sd_missed.
+# ponytail: one loan per country; a list of loans is only worth it if players ask for refinancing.
+
+spec_sd_look_for_lender = {
+	save_scope_as = spec_sd_borrower
+	random_country = {
+		limit = {
+			spec_sd_can_lend = { BORROWER = root }
+			relations:root >= relations_threshold:neutral
+			# owner 2026-12-03 "i get spammed with loan events all at once": every borrower looks on the same
+			# half-yearly pulse, so a lender is asked by one borrower a round (spec_sd_asked). AI lenders too: each
+			# borrower saw the lender's reserves and pool before any loan was made, and together overdrew them
+			NOT = { has_variable = spec_sd_asked }
+			OR = {
+				is_player = yes
+				spec_sd_ai_will_lend = yes
+			}
+		}
+		save_scope_as = spec_sd_lender
+		root = {
+			set_variable = { name = spec_sd_offer_pending days = 60 }
+		}
+		# owner 2026-12-06 ("spammed with events asking to send loans"): a player is asked once in 180 days, not
+		# 30, and the request waits in the event list instead of opening over the game
+		if = {
+			limit = { is_player = yes }
+			set_variable = { name = spec_sd_asked days = 180 }
+			trigger_event = { id = spec_loans.1 days = 0 }
+		}
+		else = {
+			set_variable = { name = spec_sd_asked days = 30 }
+			trigger_event = { id = spec_loans.1 days = 0 popup = yes }
+		}
+	}
+}
+
+# this is the borrower, saved as scope:spec_sd_borrower; scope:spec_sd_lender the lender
+spec_sd_make_loan = {
+	if = {
+		limit = { NOT = { has_variable = spec_sd_lender } }
+		spec_sd_make_loan_now = yes
+	}
+}
+
+spec_sd_make_loan_now = {
+	set_variable = { name = spec_sd_lender value = scope:spec_sd_lender }
+	set_variable = { name = spec_sd_lender_cash value = spec_sd_lender_part }
+	set_variable = { name = spec_sd_pool_cash value = spec_sd_pool_part }
+	set_variable = { name = spec_sd_lent value = { value = var:spec_sd_lender_cash add = var:spec_sd_pool_cash } }
+	set_variable = { name = spec_sd_owed value = { value = spec_sd_interest_rate multiply = 5 add = 1 multiply = var:spec_sd_lent } }
+	set_variable = { name = spec_sd_total value = var:spec_sd_owed }
+	set_variable = { name = spec_sd_payment value = { value = var:spec_sd_owed divide = 260 } }
+	set_variable = { name = spec_sd_missed value = 0 }
+	remove_variable = spec_sd_offer
+	remove_variable = spec_sd_offer_week
+	remove_variable = spec_sd_offer_pending
+
+	# always true when a loan is made (we are scope:spec_sd_borrower and just set these); false when the game only
+	# describes this effect for a tooltip, where nothing above was set and the reads below found no value
+	if = {
+		limit = {
+			exists = scope:spec_sd_lender
+			exists = scope:spec_sd_borrower
+			scope:spec_sd_borrower = { has_variable = spec_sd_pool_cash }
+		}
+		scope:spec_sd_lender = {
+			add_treasury = {
+				value = scope:spec_sd_borrower.var:spec_sd_lender_cash
+				multiply = -1
+			}
+			add_investment_pool = {
+				value = scope:spec_sd_borrower.var:spec_sd_pool_cash
+				multiply = -1
+			}
+			set_variable = spec_sd_lends
+			add_to_variable_list = { name = spec_sd_borrowers target = scope:spec_sd_borrower }
+			if = {
+				limit = { NOT = { has_variable = spec_sd_out } }
+				set_variable = { name = spec_sd_out value = 0 }
+			}
+			# a script value with its own guard: a tooltip reads this line even when the limit above fails, and the
+			# bare read logged "Value of wrong type ... none" every frame (error.log 2026-12-05, 7366 lines)
+			change_variable = {
+				name = spec_sd_out
+				add = {
+					value = 0
+					if = {
+						limit = { scope:spec_sd_borrower ?= { has_variable = spec_sd_pool_cash } }
+						add = scope:spec_sd_borrower.var:spec_sd_pool_cash
+					}
+				}
+			}
+		}
+	}
+	add_treasury = var:spec_sd_lent
+
+	# 10 years so the AI cannot drop it; the mod ends the treaty itself when the loan closes
+	create_treaty = {
+		first_country = scope:spec_sd_borrower
+		second_country = scope:spec_sd_lender
+		is_draft = no
+		binding_period = { years = 10 }
+		articles_to_create = {
+			{
+				article = money_transfer
+				source_country = scope:spec_sd_borrower
+				target_country = scope:spec_sd_lender
+				inputs = {
+					{ quantity = var:spec_sd_payment }
+				}
+			}
+			{
+				article = spec_sd_loan
+				source_country = scope:spec_sd_lender
+				target_country = scope:spec_sd_borrower
+				inputs = {
+					{ quantity = var:spec_sd_lent }
+				}
+			}
+		}
+	}
+
+	# rights are their own treaty so they outlast repayment. In this article the host is the source
+	if = {
+		limit = {
+			OR = {
+				has_dlc_feature = foreign_investment
+				has_dlc_feature = mp1_treaties
+			}
+			scope:spec_sd_lender = {
+				NOT = { has_treaty_foreign_investment_rights_with = { TARGET = scope:spec_sd_borrower } }
+			}
+		}
+		create_treaty = {
+			first_country = scope:spec_sd_borrower
+			second_country = scope:spec_sd_lender
+			is_draft = no
+			binding_period = { years = 10 }
+			articles_to_create = {
+				{
+					article = foreign_investment_rights
+					source_country = scope:spec_sd_borrower
+					target_country = scope:spec_sd_lender
+				}
+			}
+		}
+	}
+	else = {
+		change_relations = { country = scope:spec_sd_lender value = 15 }
+	}
+
+	add_journal_entry = { type = je_spec_sd_foreign_loan }
+}
+
+spec_sd_monthly_ledger = {
+	if = {
+		limit = {
+			spec_sd_has_loan_treaty = no
+			has_variable = spec_sd_broke
+		}
+		spec_sd_repudiate = yes
+	}
+	else_if = {
+		limit = { spec_sd_has_loan_treaty = no }
+		# the treaty ended some other way (the lender broke it, or a war with the lender): the lender writes its pool money off as it
+		# would a repudiation, and the borrower's rating falls; no infamy, it broke no promise by choice
+		if = {
+			limit = { exists = var:spec_sd_lender has_variable = spec_sd_owed var:spec_sd_owed > 0 }
+			set_variable = { name = spec_sd_lost value = spec_sd_pool_left }
+			var:spec_sd_lender = {
+				spec_sd_write_off = yes
+				if = {
+					limit = { is_player = yes }
+					root = { save_scope_as = spec_note_src }
+					post_notification = spec_loan_lost
+				}
+			}
+			remove_variable = spec_sd_lost
+			set_variable = { name = spec_sd_rating value = { value = spec_sd_rating_now add = -20 min = 5 } }
+		}
+		spec_sd_clear_loan = yes
+	}
+	else_if = {
+		limit = { in_default = yes }
+		# vanilla stops the payment here and never makes it up, so the amount stays owed
+		change_variable = { name = spec_sd_missed add = spec_sd_monthly_payment }
+	}
+	else = {
+		change_variable = { name = spec_sd_owed subtract = spec_sd_monthly_payment }
+		# the treaty pays the lender's treasury in full, which passes its investment pool's share on
+		set_variable = { name = spec_sd_bond_cut value = spec_sd_bondholder_monthly }
+		if = {
+			limit = { exists = var:spec_sd_lender }
+			var:spec_sd_lender = {
+				add_treasury = {
+					value = root.var:spec_sd_bond_cut
+					multiply = -1
+				}
+				add_investment_pool = root.var:spec_sd_bond_cut
+			}
+		}
+		if = {
+			limit = { var:spec_sd_owed <= 0 }
+			set_variable = { name = spec_sd_rating value = { value = spec_sd_rating_now add = 10 max = 100 } }
+			if = {
+				limit = { exists = var:spec_sd_lender }
+				var:spec_sd_lender = { spec_sd_lender_repaid = yes }
+			}
+			spec_sd_end_loan_treaty = yes
+			spec_sd_clear_loan = yes
+		}
+	}
+}
+
+# on the lender, its loan to root repaid in full
+spec_sd_lender_repaid = {
+	if = {
+		limit = { is_player = yes }
+		root = { save_scope_as = spec_note_src }
+		post_notification = spec_loan_repaid
+	}
+	if = {
+		limit = { has_variable = spec_centre_trust }
+		if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+		set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = 3 max = 120 } }
+		if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_lending_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
+	}
+	if = {
+		limit = { has_variable = spec_centre_trust }
+		spec_renown_add = { AMOUNT = 10 }
+	}
+	if = {
+		limit = { has_variable = spec_conf }
+		if = {
+			limit = { NOT = { has_variable = spec_c_total } }
+			set_variable = { name = spec_c_total value = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = spec_c_caution } }
+			set_variable = { name = spec_c_caution value = 0 }
+		}
+		change_variable = { name = spec_c_caution add = { value = var:spec_conf add = 2 max = 100 subtract = var:spec_conf } }
+		change_variable = { name = spec_c_total add = { value = var:spec_conf add = 2 max = 100 subtract = var:spec_conf } }
+		set_variable = { name = spec_conf value = { value = var:spec_conf add = 2 max = 100 } }
+		spec_pick_driver = yes
+		spec_update_band = yes
+	}
+}
+
+# on a lender, monthly: its pool money still out, recounted, and the countries it lends to (the Banking tab's list,
+# loans_block), rebuilt so a save from before the list has it
+spec_sd_lender_ledger = {
+	set_variable = { name = spec_sd_out value = spec_sd_out_now }
+	clear_variable_list = spec_sd_borrowers
+	every_country = {
+		limit = { var:spec_sd_lender ?= root }
+		root = { add_to_variable_list = { name = spec_sd_borrowers target = prev } }
+	}
+	if = {
+		limit = { spec_sd_loans_out_now < 1 }
+		remove_variable = spec_sd_lends
+		remove_variable = spec_sd_out
+	}
+}
+
+# on the lender, root the borrower that repudiated, root.var:spec_sd_lost the pool money it never repays: written off
+# as Bad Debts by months of pool income, and trust lost as a panic at this leverage would cost
+spec_sd_write_off = {
+	change_variable = { name = spec_sd_out subtract = root.var:spec_sd_lost }
+	if = {
+		limit = { var:spec_sd_out < 0 }
+		set_variable = { name = spec_sd_out value = 0 }
+	}
+	if = {
+		limit = { spec_lev_income > 1 }
+		set_variable = {  # not a local: an option's tooltip (spec_loans.3) would leave one in the open event, a multiplayer desync
+			name = spec_sd_debts
+			value = {
+				value = root.var:spec_sd_lost
+				divide = spec_lev_income
+				multiply = 1
+				multiply = spec_nx_bad
+				add = spec_crunch_sv
+				max = 19
+			}
+		}
+		if = {
+			limit = { has_variable = spec_sd_debts var:spec_sd_debts > spec_crunch_sv }
+			remove_variable = spec_bailed
+			if = {
+				limit = { NOT = { has_variable = spec_crunch } }
+				set_variable = { name = spec_crunch_bite value = 0 }
+			}
+			set_variable = { name = spec_crunch value = var:spec_sd_debts }
+		}
+		remove_variable = spec_sd_debts
+	}
+	if = {
+		limit = { has_variable = spec_centre_trust }
+		if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+		set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = var:spec_centre_trust multiply = { value = spec_lev_stress multiply = spec_cfg_exch_panic_cut_2 add = spec_cfg_exch_panic_cut_1 } multiply = spec_exch_loss } min = 0 } }
+		if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_debts_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
+	}
+}
+
+spec_sd_end_loan_treaty = {
+	every_scope_treaty = {
+		limit = {
+			any_scope_article = { has_type = spec_sd_loan }
+		}
+		withdraw = { country = root }
+	}
+}
+
+spec_sd_clear_loan = {
+	if = {
+		limit = { exists = var:spec_sd_lender }
+		var:spec_sd_lender = { remove_list_variable = { name = spec_sd_borrowers target = root } }
+	}
+	remove_variable = spec_sd_lender
+	remove_variable = spec_sd_owed
+	remove_variable = spec_sd_total
+	remove_variable = spec_sd_payment
+	remove_variable = spec_sd_missed
+	remove_variable = spec_sd_lent
+	remove_variable = spec_sd_lender_cash
+	remove_variable = spec_sd_pool_cash
+	remove_variable = spec_sd_bond_cut
+	remove_variable = spec_sd_crisis
+	remove_variable = spec_sd_broke
+}
+
+# keep paying: the missed money stays owed, plus a 10% penalty on it
+spec_sd_keep_paying = {
+	change_variable = {
+		name = spec_sd_owed
+		add = {
+			value = var:spec_sd_missed
+			multiply = 0.1
+		}
+	}
+	set_variable = { name = spec_sd_missed value = 0 }
+}
+
+# script withdrawal costs nothing in vanilla, so the whole price of repudiation is applied here
+spec_sd_repudiate = {
+	set_variable = { name = spec_sd_rating value = 5 }
+	change_infamy = 10
+	if = {
+		limit = { exists = var:spec_sd_lender }
+		change_relations = { country = var:spec_sd_lender value = -50 }
+		every_scope_treaty = {
+			limit = {
+				any_scope_article = {
+					has_type = foreign_investment_rights
+					target_country = root.var:spec_sd_lender
+				}
+			}
+			withdraw = { country = root }
+		}
+		set_variable = { name = spec_sd_lost value = spec_sd_pool_left }
+		set_variable = { name = spec_src_gdp value = gdp }
+		var:spec_sd_lender = {
+			spec_catch_panic = { WEIGHT = spec_tie_loan }
+			spec_sd_write_off = yes
+			if = {
+				limit = { is_player = yes }
+				root = { save_scope_as = spec_note_src }
+				post_notification = spec_loan_repudiated
+			}
+		}
+		remove_variable = spec_sd_lost
+	}
+	if = {
+		limit = { has_variable = spec_centre_trust }
+		if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+		set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = var:spec_centre_trust multiply = spec_cfg_centres_panic_over_cut multiply = spec_exch_loss } min = 0 } }
+		if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_debts_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
+	}
+	spec_sd_end_loan_treaty = yes
+	spec_sd_clear_loan = yes
+}

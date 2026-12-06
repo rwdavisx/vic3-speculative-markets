@@ -23,6 +23,7 @@ REPLACE:interest_tier_engaged = {
 		custom_tooltip_no_bullet = interest_tier_effect_colonization
 		custom_tooltip_no_bullet = interest_tier_effect_colonial_claim_generation
 		custom_tooltip_no_bullet = spec_rv_interest_tier_effect
+		custom_tooltip_no_bullet = spec_sd_interest_tier_effect
 	}
 }
 
@@ -56,6 +57,7 @@ REPLACE:interest_tier_influential = {
 		custom_tooltip_no_bullet = interest_tier_effect_colonial_claim_generation
 		custom_tooltip_no_bullet = interest_tier_effect_stake_colonial_claim
 		custom_tooltip_no_bullet = spec_rv_interest_tier_effect
+		custom_tooltip_no_bullet = spec_sd_interest_tier_effect
 	}
 
 	on_deactivate = {
@@ -94,6 +96,7 @@ REPLACE:interest_tier_pervasive = {
 		custom_tooltip_no_bullet = interest_tier_effect_colonial_claim_generation
 		custom_tooltip_no_bullet = interest_tier_effect_stake_colonial_claim_unrecognized
 		custom_tooltip_no_bullet = spec_rv_interest_tier_effect
+		custom_tooltip_no_bullet = spec_sd_interest_tier_effect
 	}
 
 	on_deactivate = {
@@ -135,6 +138,7 @@ REPLACE:interest_tier_hegemonic = {
 		custom_tooltip_no_bullet = interest_tier_effect_colonial_claim_generation
 		custom_tooltip_no_bullet = interest_tier_effect_stake_colonial_claim_unrecognized
 		custom_tooltip_no_bullet = spec_rv_interest_tier_effect
+		custom_tooltip_no_bullet = spec_sd_interest_tier_effect
 	}
 
 	on_deactivate = {

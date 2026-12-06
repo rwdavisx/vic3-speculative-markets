@@ -59,9 +59,9 @@ spec_ai_loose_at = {
 }
 
 spec_ai_unloose_at = {
-	value = 50
+	value = 40
 	add = spec_ai_lean
-	max = 40
+	max = 39
 }
 
 spec_ai_margin = {

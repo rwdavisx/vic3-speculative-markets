@@ -305,6 +305,114 @@ texticon = {
 	}
 }
 texticon = {
+	icon = spec_renown
+	iconsize = {
+		texture = "gfx/interface/icons/generic_icons/prestige.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_hall
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/hallicon_3.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_quoted_good
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/lever_quote.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_board
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/lever_quote.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_bubble_burst
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/excess_alert.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_bear_raid
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/rival_raid.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_press_campaign
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/rival_press.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_boom
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/driver_boom.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_bank_rescue
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/bank_rescue.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_standing
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/exch_tier_2.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_contest
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/rival_out.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_great_issue
+	iconsize = {
+		texture = "gfx/interface/icons/spec_markets/lever_issue.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
 	icon = spec_credit_policy
 	iconsize = {
 		texture = "gfx/interface/icons/spec_markets/concept_credit_policy.dds"
@@ -317,6 +425,15 @@ texticon = {
 	icon = spec_outstanding_credit
 	iconsize = {
 		texture = "gfx/interface/icons/spec_markets/concept_outstanding_credit.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_credit_ceiling
+	iconsize = {
+		texture = "gfx/interface/icons/invention_icons/central_banking.dds"
 		size = { 22 22 }
 		offset = { 0 6 }
 		fontsize = 18
@@ -470,6 +587,33 @@ texticon = {
 	icon = spec_exchange
 	iconsize = {
 		texture = "gfx/interface/icons/spec_markets/concept_exchange.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_speciality
+	iconsize = {
+		texture = "gfx/interface/icons/invention_icons/international_exchange_standards.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_charter
+	iconsize = {
+		texture = "gfx/interface/icons/company_charter_icons/investment_charter.dds"
+		size = { 22 22 }
+		offset = { 0 6 }
+		fontsize = 18
+	}
+}
+texticon = {
+	icon = spec_investor_reaction
+	iconsize = {
+		texture = "gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds"
 		size = { 22 22 }
 		offset = { 0 6 }
 		fontsize = 18

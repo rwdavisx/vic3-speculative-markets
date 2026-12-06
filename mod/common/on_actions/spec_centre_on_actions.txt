@@ -5,3 +5,54 @@
 spec_centre_pulse = {
 	effect = { spec_rank_centres = yes }
 }
+on_game_started = {
+	on_actions = { spec_exch_start }
+}
+
+spec_exch_start = {
+	effect = {
+		set_global_variable = spec_exch_found_v1
+		c:GBR ?= { spec_exch_found = yes }
+		c:FRA ?= { spec_exch_found = yes }
+		c:NET ?= { spec_exch_found = yes }
+		c:BEL ?= { spec_exch_found = yes }
+		c:USA ?= { spec_exch_found = yes }
+		c:PRU ?= { spec_exch_found = yes }
+		c:FRM ?= { spec_exch_found = yes }
+		c:HAM ?= { spec_exch_found = yes }
+		c:AUS ?= { spec_exch_found = yes }
+		c:RUS ?= { spec_exch_found = yes }
+		c:SPA ?= { spec_exch_found = yes }
+		c:POR ?= { spec_exch_found = yes }
+		c:DEN ?= { spec_exch_found = yes }
+		c:JAP ?= { spec_exch_found = yes }
+	}
+}
+
+on_yearly_pulse_country = {
+	on_actions = { spec_exch_ai_found }
+}
+
+spec_exch_ai_found = {
+	effect = {
+		if = {
+			limit = {
+				is_player = no
+				spec_can_exch_found = yes
+				bureaucracy >= spec_exch_upkeep_one
+			}
+			random = {
+				chance = 25
+				spec_exch_found = yes
+				if = {
+					limit = { country_rank >= rank_value:major_power }
+					save_scope_as = spec_note_src
+					every_country = {
+						limit = { is_player = yes }
+						post_notification = spec_exch_founded_abroad
+					}
+				}
+			}
+		}
+	}
+}

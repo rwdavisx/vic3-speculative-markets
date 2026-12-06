@@ -55,3 +55,17 @@ spec_bailout_alert = {
 	type = alert
 	color = yellow
 }
+
+spec_found_alert = {
+	script_context = player_country
+	texture = "gfx/interface/icons/alert_icons/can_establish_company.dds"
+
+	valid = {
+		spec_can_exch_found = yes
+		bureaucracy >= spec_exch_upkeep_one
+	}
+
+	open_panel = journal
+	type = alert
+	color = yellow
+}

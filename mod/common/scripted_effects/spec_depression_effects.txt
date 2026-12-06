@@ -8,6 +8,7 @@ spec_ld_tick = {
 				has_variable = spec_ld
 				has_modifier = spec_ld_crash
 				has_modifier = spec_ld_depression
+				has_modifier = spec_ld_recovery
 			}
 			OR = {
 				NOT = { has_variable = spec_conf }
@@ -198,6 +199,10 @@ spec_ld_apply = {
 		limit = { has_modifier = spec_ld_depression }
 		remove_modifier = spec_ld_depression
 	}
+	if = {
+		limit = { has_modifier = spec_ld_recovery }
+		remove_modifier = spec_ld_recovery
+	}
 	remove_variable = spec_world_crash
 	if = {
 		limit = { var:spec_ld = 1 }
@@ -211,6 +216,13 @@ spec_ld_apply = {
 		limit = { var:spec_ld = 2 }
 		add_modifier = {
 			name = spec_ld_depression
+			multiplier = spec_ld_strength
+		}
+	}
+	else_if = {
+		limit = { var:spec_ld = 3 }
+		add_modifier = {
+			name = spec_ld_recovery
 			multiplier = spec_ld_strength
 		}
 	}
@@ -267,6 +279,10 @@ spec_ld_leave = {
 	if = {
 		limit = { has_modifier = spec_ld_depression }
 		remove_modifier = spec_ld_depression
+	}
+	if = {
+		limit = { has_modifier = spec_ld_recovery }
+		remove_modifier = spec_ld_recovery
 	}
 	remove_variable = spec_ld
 	remove_variable = spec_ld_own

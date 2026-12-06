@@ -1,0 +1,1488 @@
+﻿spec_sgui_exch_name_0 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		remove_variable = spec_exch_style
+	}
+}
+spec_sgui_exch_name_1 = {
+	scope = country
+	is_valid = { OR = { var:spec_exch_house ?= 6 var:spec_exch_house ?= 1 var:spec_exch_house ?= 3 var:spec_exch_house ?= 4 var:spec_exch_house ?= 28 var:spec_exch_house ?= 27 var:spec_exch_house ?= 25 var:spec_exch_house ?= 29 var:spec_exch_house ?= 7 var:spec_exch_house ?= 8 var:spec_exch_house ?= 13 var:spec_exch_house ?= 12 var:spec_exch_house ?= 9 var:spec_exch_house ?= 5 var:spec_exch_house ?= 23 var:spec_exch_house ?= 11 var:spec_exch_house ?= 15 var:spec_exch_house ?= 26 } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 1 }
+	}
+}
+spec_sgui_exch_name_2 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 2 }
+	}
+}
+spec_sgui_exch_name_3 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 3 }
+	}
+}
+spec_sgui_exch_name_4 = {
+	scope = country
+	is_valid = { has_law_or_variant = law_type:law_monarchy }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 4 }
+	}
+}
+spec_sgui_exch_name_5 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_germanophone } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 5 }
+	}
+}
+spec_sgui_exch_name_6 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_hispanophone has_discrimination_trait = language_lusophone } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 6 }
+	}
+}
+spec_sgui_exch_name_7 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 7 }
+	}
+}
+spec_sgui_exch_name_8 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 8 }
+	}
+}
+spec_sgui_exch_name_9 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 9 }
+	}
+}
+spec_sgui_exch_name_10 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_dutch } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 10 }
+	}
+}
+spec_sgui_exch_name_11 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_italian } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 11 }
+	}
+}
+spec_sgui_exch_name_12 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 12 }
+	}
+}
+spec_sgui_exch_name_13 = {
+	scope = country
+	is_valid = { has_law_or_variant = law_type:law_monarchy }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 13 }
+	}
+}
+spec_sgui_exch_name_14 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 14 }
+	}
+}
+spec_sgui_exch_name_15 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 15 }
+	}
+}
+spec_sgui_exch_name_16 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 16 }
+	}
+}
+spec_sgui_exch_name_17 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 17 }
+	}
+}
+spec_sgui_exch_name_18 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 18 }
+	}
+}
+spec_sgui_exch_name_19 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 19 }
+	}
+}
+spec_sgui_exch_name_20 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 20 }
+	}
+}
+spec_sgui_exch_name_21 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 21 }
+	}
+}
+spec_sgui_exch_name_22 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 22 }
+	}
+}
+spec_sgui_exch_name_23 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 23 }
+	}
+}
+spec_sgui_exch_name_24 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 24 }
+	}
+}
+spec_sgui_exch_name_25 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 25 }
+	}
+}
+spec_sgui_exch_name_26 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 26 }
+	}
+}
+spec_sgui_exch_name_27 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 27 }
+	}
+}
+spec_sgui_exch_name_28 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 28 }
+	}
+}
+spec_sgui_exch_name_29 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_francophone } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 29 }
+	}
+}
+spec_sgui_exch_name_30 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_francophone } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 30 }
+	}
+}
+spec_sgui_exch_name_31 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_francophone } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 31 }
+	}
+}
+spec_sgui_exch_name_32 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_germanophone } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 32 }
+	}
+}
+spec_sgui_exch_name_33 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_germanophone } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 33 }
+	}
+}
+spec_sgui_exch_name_34 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_hispanophone } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 34 }
+	}
+}
+spec_sgui_exch_name_35 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_hispanophone } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 35 }
+	}
+}
+spec_sgui_exch_name_36 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_hispanophone has_discrimination_trait = language_lusophone } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 36 }
+	}
+}
+spec_sgui_exch_name_37 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_italian } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 37 }
+	}
+}
+spec_sgui_exch_name_38 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_italian } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 38 }
+	}
+}
+spec_sgui_exch_name_39 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_dutch } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 39 }
+	}
+}
+spec_sgui_exch_name_40 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_dutch } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 40 }
+	}
+}
+spec_sgui_exch_name_41 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_scandinavian } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 41 }
+	}
+}
+spec_sgui_exch_name_42 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_scandinavian } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 42 }
+	}
+}
+spec_sgui_exch_name_43 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_oghuz } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 43 }
+	}
+}
+spec_sgui_exch_name_44 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_east_slavic } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 44 }
+	}
+}
+spec_sgui_exch_name_45 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_east_slavic } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 45 }
+	}
+}
+spec_sgui_exch_name_46 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_japanese } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 46 }
+	}
+}
+spec_sgui_exch_name_47 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_japanese } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 47 }
+	}
+}
+spec_sgui_exch_name_48 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_mandarin has_discrimination_trait = language_yue } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 48 }
+	}
+}
+spec_sgui_exch_name_49 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_korean } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 49 }
+	}
+}
+spec_sgui_exch_name_50 = {
+	scope = country
+	is_valid = { any_primary_culture = { OR = { has_discrimination_trait = language_greek } } }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 50 }
+	}
+}
+spec_sgui_exch_name_51 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 51 }
+	}
+}
+spec_sgui_exch_name_52 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 52 }
+	}
+}
+spec_sgui_exch_name_53 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 53 }
+	}
+}
+spec_sgui_exch_name_54 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 54 }
+	}
+}
+spec_sgui_exch_name_55 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 55 }
+	}
+}
+spec_sgui_exch_name_56 = {
+	scope = country
+	is_valid = { has_law_or_variant = law_type:law_monarchy }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 56 }
+	}
+}
+spec_sgui_exch_name_57 = {
+	scope = country
+	is_valid = { has_law_or_variant = law_type:law_monarchy }
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 57 }
+	}
+}
+spec_sgui_exch_name_58 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 58 }
+	}
+}
+spec_sgui_exch_name_59 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 59 }
+	}
+}
+spec_sgui_exch_name_60 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 60 }
+	}
+}
+spec_sgui_exch_name_61 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 61 }
+	}
+}
+spec_sgui_exch_name_62 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 62 }
+	}
+}
+spec_sgui_exch_name_63 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 63 }
+	}
+}
+spec_sgui_exch_name_64 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		set_variable = { name = spec_exch_style value = 64 }
+	}
+}
+spec_sgui_exch_style_random = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_typed
+		random_list = {
+			1 = {
+			remove_variable = spec_exch_style
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 2 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 3 }
+			}
+			1 = {
+				trigger = { has_law_or_variant = law_type:law_monarchy }
+			set_variable = { name = spec_exch_style value = 4 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_germanophone } } }
+			set_variable = { name = spec_exch_style value = 5 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_hispanophone has_discrimination_trait = language_lusophone } } }
+			set_variable = { name = spec_exch_style value = 6 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 7 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 8 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 9 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_dutch } } }
+			set_variable = { name = spec_exch_style value = 10 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_italian } } }
+			set_variable = { name = spec_exch_style value = 11 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 12 }
+			}
+			1 = {
+				trigger = { has_law_or_variant = law_type:law_monarchy }
+			set_variable = { name = spec_exch_style value = 13 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 14 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 15 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 16 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 17 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 18 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 19 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 20 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 21 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 22 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 23 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 24 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 25 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 26 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 27 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 28 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_francophone } } }
+			set_variable = { name = spec_exch_style value = 29 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_francophone } } }
+			set_variable = { name = spec_exch_style value = 30 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_francophone } } }
+			set_variable = { name = spec_exch_style value = 31 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_germanophone } } }
+			set_variable = { name = spec_exch_style value = 32 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_germanophone } } }
+			set_variable = { name = spec_exch_style value = 33 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_hispanophone } } }
+			set_variable = { name = spec_exch_style value = 34 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_hispanophone } } }
+			set_variable = { name = spec_exch_style value = 35 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_hispanophone has_discrimination_trait = language_lusophone } } }
+			set_variable = { name = spec_exch_style value = 36 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_italian } } }
+			set_variable = { name = spec_exch_style value = 37 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_italian } } }
+			set_variable = { name = spec_exch_style value = 38 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_dutch } } }
+			set_variable = { name = spec_exch_style value = 39 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_dutch } } }
+			set_variable = { name = spec_exch_style value = 40 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_scandinavian } } }
+			set_variable = { name = spec_exch_style value = 41 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_scandinavian } } }
+			set_variable = { name = spec_exch_style value = 42 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_oghuz } } }
+			set_variable = { name = spec_exch_style value = 43 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_east_slavic } } }
+			set_variable = { name = spec_exch_style value = 44 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_east_slavic } } }
+			set_variable = { name = spec_exch_style value = 45 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_japanese } } }
+			set_variable = { name = spec_exch_style value = 46 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_japanese } } }
+			set_variable = { name = spec_exch_style value = 47 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_mandarin has_discrimination_trait = language_yue } } }
+			set_variable = { name = spec_exch_style value = 48 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_korean } } }
+			set_variable = { name = spec_exch_style value = 49 }
+			}
+			4 = {
+				trigger = { any_primary_culture = { OR = { has_discrimination_trait = language_greek } } }
+			set_variable = { name = spec_exch_style value = 50 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 51 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 52 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 53 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 54 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 55 }
+			}
+			1 = {
+				trigger = { has_law_or_variant = law_type:law_monarchy }
+			set_variable = { name = spec_exch_style value = 56 }
+			}
+			1 = {
+				trigger = { has_law_or_variant = law_type:law_monarchy }
+			set_variable = { name = spec_exch_style value = 57 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 58 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 59 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 60 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 61 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 62 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 63 }
+			}
+			1 = {
+			set_variable = { name = spec_exch_style value = 64 }
+			}
+		}
+	}
+}
+spec_sgui_exch_emblem_next = {
+	scope = country
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = spec_exch_emblem } }
+			set_variable = { name = spec_exch_emblem value = 1 }
+		}
+		else = {
+			change_variable = { name = spec_exch_emblem add = 1 }
+		}
+		if = {
+			limit = { has_variable = spec_exch_emblem var:spec_exch_emblem > 102 }
+			remove_variable = spec_exch_emblem
+		}
+	}
+}
+spec_sgui_exch_emblem_prev = {
+	scope = country
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = spec_exch_emblem } }
+			set_variable = { name = spec_exch_emblem value = 102 }
+		}
+		else = {
+			change_variable = { name = spec_exch_emblem add = -1 }
+		}
+		if = {
+			limit = { has_variable = spec_exch_emblem var:spec_exch_emblem < 1 }
+			remove_variable = spec_exch_emblem
+		}
+	}
+}
+spec_sgui_exch_building_next = {
+	scope = country
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = spec_exch_building } }
+			set_variable = { name = spec_exch_building value = 1 }
+		}
+		else = {
+			change_variable = { name = spec_exch_building add = 1 }
+			if = {
+				limit = { var:spec_exch_building > 12 }
+				if = {
+					limit = { has_variable = spec_exch_house }
+					remove_variable = spec_exch_building
+				}
+				else = {
+					set_variable = { name = spec_exch_building value = 1 }
+				}
+			}
+		}
+	}
+}
+spec_sgui_exch_building_prev = {
+	scope = country
+	effect = {
+		if = {
+			limit = { NOT = { has_variable = spec_exch_building } }
+			set_variable = { name = spec_exch_building value = 12 }
+		}
+		else = {
+			change_variable = { name = spec_exch_building add = -1 }
+			if = {
+				limit = { var:spec_exch_building < 1 }
+				if = {
+					limit = { has_variable = spec_exch_house }
+					remove_variable = spec_exch_building
+				}
+				else = {
+					set_variable = { name = spec_exch_building value = 12 }
+				}
+			}
+		}
+	}
+}
+spec_sgui_exch_building_0 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_building
+	}
+}
+spec_sgui_exch_building_1 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 1 }
+	}
+}
+spec_sgui_exch_building_2 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 2 }
+	}
+}
+spec_sgui_exch_building_3 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 3 }
+	}
+}
+spec_sgui_exch_building_4 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 4 }
+	}
+}
+spec_sgui_exch_building_5 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 5 }
+	}
+}
+spec_sgui_exch_building_6 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 6 }
+	}
+}
+spec_sgui_exch_building_7 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 7 }
+	}
+}
+spec_sgui_exch_building_8 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 8 }
+	}
+}
+spec_sgui_exch_building_9 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 9 }
+	}
+}
+spec_sgui_exch_building_10 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 10 }
+	}
+}
+spec_sgui_exch_building_11 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 11 }
+	}
+}
+spec_sgui_exch_building_12 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_building value = 12 }
+	}
+}
+spec_sgui_exch_emblem_0 = {
+	scope = country
+	effect = {
+		remove_variable = spec_exch_emblem
+	}
+}
+spec_sgui_exch_emblem_1 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 1 }
+	}
+}
+spec_sgui_exch_emblem_2 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 2 }
+	}
+}
+spec_sgui_exch_emblem_3 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 3 }
+	}
+}
+spec_sgui_exch_emblem_4 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 4 }
+	}
+}
+spec_sgui_exch_emblem_5 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 5 }
+	}
+}
+spec_sgui_exch_emblem_6 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 6 }
+	}
+}
+spec_sgui_exch_emblem_7 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 7 }
+	}
+}
+spec_sgui_exch_emblem_8 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 8 }
+	}
+}
+spec_sgui_exch_emblem_9 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 9 }
+	}
+}
+spec_sgui_exch_emblem_10 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 10 }
+	}
+}
+spec_sgui_exch_emblem_11 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 11 }
+	}
+}
+spec_sgui_exch_emblem_12 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 12 }
+	}
+}
+spec_sgui_exch_emblem_13 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 13 }
+	}
+}
+spec_sgui_exch_emblem_14 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 14 }
+	}
+}
+spec_sgui_exch_emblem_15 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 15 }
+	}
+}
+spec_sgui_exch_emblem_16 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 16 }
+	}
+}
+spec_sgui_exch_emblem_17 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 17 }
+	}
+}
+spec_sgui_exch_emblem_18 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 18 }
+	}
+}
+spec_sgui_exch_emblem_19 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 19 }
+	}
+}
+spec_sgui_exch_emblem_20 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 20 }
+	}
+}
+spec_sgui_exch_emblem_21 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 21 }
+	}
+}
+spec_sgui_exch_emblem_22 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 22 }
+	}
+}
+spec_sgui_exch_emblem_23 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 23 }
+	}
+}
+spec_sgui_exch_emblem_24 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 24 }
+	}
+}
+spec_sgui_exch_emblem_25 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 25 }
+	}
+}
+spec_sgui_exch_emblem_26 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 26 }
+	}
+}
+spec_sgui_exch_emblem_27 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 27 }
+	}
+}
+spec_sgui_exch_emblem_28 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 28 }
+	}
+}
+spec_sgui_exch_emblem_29 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 29 }
+	}
+}
+spec_sgui_exch_emblem_30 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 30 }
+	}
+}
+spec_sgui_exch_emblem_31 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 31 }
+	}
+}
+spec_sgui_exch_emblem_32 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 32 }
+	}
+}
+spec_sgui_exch_emblem_33 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 33 }
+	}
+}
+spec_sgui_exch_emblem_34 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 34 }
+	}
+}
+spec_sgui_exch_emblem_35 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 35 }
+	}
+}
+spec_sgui_exch_emblem_36 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 36 }
+	}
+}
+spec_sgui_exch_emblem_37 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 37 }
+	}
+}
+spec_sgui_exch_emblem_38 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 38 }
+	}
+}
+spec_sgui_exch_emblem_39 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 39 }
+	}
+}
+spec_sgui_exch_emblem_40 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 40 }
+	}
+}
+spec_sgui_exch_emblem_41 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 41 }
+	}
+}
+spec_sgui_exch_emblem_42 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 42 }
+	}
+}
+spec_sgui_exch_emblem_43 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 43 }
+	}
+}
+spec_sgui_exch_emblem_44 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 44 }
+	}
+}
+spec_sgui_exch_emblem_45 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 45 }
+	}
+}
+spec_sgui_exch_emblem_46 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 46 }
+	}
+}
+spec_sgui_exch_emblem_47 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 47 }
+	}
+}
+spec_sgui_exch_emblem_48 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 48 }
+	}
+}
+spec_sgui_exch_emblem_49 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 49 }
+	}
+}
+spec_sgui_exch_emblem_50 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 50 }
+	}
+}
+spec_sgui_exch_emblem_51 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 51 }
+	}
+}
+spec_sgui_exch_emblem_52 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 52 }
+	}
+}
+spec_sgui_exch_emblem_53 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 53 }
+	}
+}
+spec_sgui_exch_emblem_54 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 54 }
+	}
+}
+spec_sgui_exch_emblem_55 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 55 }
+	}
+}
+spec_sgui_exch_emblem_56 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 56 }
+	}
+}
+spec_sgui_exch_emblem_57 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 57 }
+	}
+}
+spec_sgui_exch_emblem_58 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 58 }
+	}
+}
+spec_sgui_exch_emblem_59 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 59 }
+	}
+}
+spec_sgui_exch_emblem_60 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 60 }
+	}
+}
+spec_sgui_exch_emblem_61 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 61 }
+	}
+}
+spec_sgui_exch_emblem_62 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 62 }
+	}
+}
+spec_sgui_exch_emblem_63 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 63 }
+	}
+}
+spec_sgui_exch_emblem_64 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 64 }
+	}
+}
+spec_sgui_exch_emblem_65 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 65 }
+	}
+}
+spec_sgui_exch_emblem_66 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 66 }
+	}
+}
+spec_sgui_exch_emblem_67 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 67 }
+	}
+}
+spec_sgui_exch_emblem_68 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 68 }
+	}
+}
+spec_sgui_exch_emblem_69 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 69 }
+	}
+}
+spec_sgui_exch_emblem_70 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 70 }
+	}
+}
+spec_sgui_exch_emblem_71 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 71 }
+	}
+}
+spec_sgui_exch_emblem_72 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 72 }
+	}
+}
+spec_sgui_exch_emblem_73 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 73 }
+	}
+}
+spec_sgui_exch_emblem_74 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 74 }
+	}
+}
+spec_sgui_exch_emblem_75 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 75 }
+	}
+}
+spec_sgui_exch_emblem_76 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 76 }
+	}
+}
+spec_sgui_exch_emblem_77 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 77 }
+	}
+}
+spec_sgui_exch_emblem_78 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 78 }
+	}
+}
+spec_sgui_exch_emblem_79 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 79 }
+	}
+}
+spec_sgui_exch_emblem_80 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 80 }
+	}
+}
+spec_sgui_exch_emblem_81 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 81 }
+	}
+}
+spec_sgui_exch_emblem_82 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 82 }
+	}
+}
+spec_sgui_exch_emblem_83 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 83 }
+	}
+}
+spec_sgui_exch_emblem_84 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 84 }
+	}
+}
+spec_sgui_exch_emblem_85 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 85 }
+	}
+}
+spec_sgui_exch_emblem_86 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 86 }
+	}
+}
+spec_sgui_exch_emblem_87 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 87 }
+	}
+}
+spec_sgui_exch_emblem_88 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 88 }
+	}
+}
+spec_sgui_exch_emblem_89 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 89 }
+	}
+}
+spec_sgui_exch_emblem_90 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 90 }
+	}
+}
+spec_sgui_exch_emblem_91 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 91 }
+	}
+}
+spec_sgui_exch_emblem_92 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 92 }
+	}
+}
+spec_sgui_exch_emblem_93 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 93 }
+	}
+}
+spec_sgui_exch_emblem_94 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 94 }
+	}
+}
+spec_sgui_exch_emblem_95 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 95 }
+	}
+}
+spec_sgui_exch_emblem_96 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 96 }
+	}
+}
+spec_sgui_exch_emblem_97 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 97 }
+	}
+}
+spec_sgui_exch_emblem_98 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 98 }
+	}
+}
+spec_sgui_exch_emblem_99 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 99 }
+	}
+}
+spec_sgui_exch_emblem_100 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 100 }
+	}
+}
+spec_sgui_exch_emblem_101 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 101 }
+	}
+}
+spec_sgui_exch_emblem_102 = {
+	scope = country
+	effect = {
+		set_variable = { name = spec_exch_emblem value = 102 }
+	}
+}

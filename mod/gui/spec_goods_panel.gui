@@ -1723,26 +1723,33 @@
 							alpha = "[TransparentIfFalse(And(GreaterThan_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_ui_e_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), Select_CFixedPoint(Country.IsLocalPlayer, '(CFixedPoint)0', '(CFixedPoint)1')), Not(And(Country.MakeScope.Var(Concatenate('spec_lever_wait_', Goods.GetKey)).IsSet, Not(Country.MakeScope.Var(Concatenate('spec_lever_grace_', Goods.GetKey)).IsSet)))))]"
 						}
 					}
-					set_level_bar_item = {
-						tooltip = "SPEC_LEVER_ISSUE_TT"
-						blockoverride "button_texture" {
-							texture = "gfx/interface/icons/spec_markets/lever_issue.dds"
-						}
-						blockoverride "click" {
-							enabled = "[And(Country.IsLocalPlayer, And(Not(Country.MakeScope.Var('spec_issue').IsSet), And(Not(Country.MakeScope.Var('spec_issue_cool').IsSet), And(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_word_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)5'), And(Not(EqualTo_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_ui_r_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')), Not(EqualTo_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_ui_e_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2'))))))))]"
-							onclick = "[GetScriptedGui('spec_sgui_issue').Execute(GuiScope.SetRoot(Country.MakeScope).AddScope('spec_good', Goods.MakeScope).End)]"
-							using = increase_button_sound
-						}
-						blockoverride "is_selected_visibility" {
-							visible = "[GreaterThan_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_issue_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)0')]"
-						}
-						# vanilla draws the selected icon as a button on top with no click, which would swallow the click that lifts it
-						blockoverride "selected_texture_size" {
-							size = { 28 28 }
-						}
-						blockoverride "is_clickable_alpha" {
-							alpha = "[TransparentIfFalse(And(Country.IsLocalPlayer, And(Not(Country.MakeScope.Var('spec_issue').IsSet), And(Not(Country.MakeScope.Var('spec_issue_cool').IsSet), And(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.Var('spec_exch_stand').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)1'), And(GreaterThanOrEqualTo_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_word_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)5'), And(Not(EqualTo_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_ui_r_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')), Not(EqualTo_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_ui_e_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)2')))))))))]"
-						}
+				}
+				widget = {
+					visible = "[GreaterThan_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_issue_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)0')]"
+					size = { 24 24 }
+					tooltip = "SPEC_LEVER_ISSUE_TT"
+					icon = {
+						size = { 100% 100% }
+						texture = "gfx/interface/backgrounds/round_button_bg.dds"
+					}
+					icon = {
+						size = { 70% 70% }
+						parentanchor = center
+						texture = "gfx/interface/icons/spec_markets/lever_issue.dds"
+					}
+				}
+				widget = {
+					visible = "[And(GreaterThan_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_quote_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)0'), Not(GreaterThan_CFixedPoint(Country.MakeScope.Var(Concatenate('spec_issue_', Goods.GetKey)).GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)0')))]"
+					size = { 24 24 }
+					tooltip = "SPEC_MARK_QUOTED_TT"
+					icon = {
+						size = { 100% 100% }
+						texture = "gfx/interface/backgrounds/round_button_bg.dds"
+					}
+					icon = {
+						size = { 70% 70% }
+						parentanchor = center
+						texture = "gfx/interface/icons/spec_markets/lever_quote.dds"
 					}
 				}
 				expand = {}

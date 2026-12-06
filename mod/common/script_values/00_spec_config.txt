@@ -27,7 +27,7 @@ spec_cfg_burst_below = 60  # shipped 60
 spec_cfg_burst_per_heat = 0.2  # shipped 0.2
 
 # Confidence a Bust costs for each point of interest above normal at its peak
-spec_cfg_bust_per_hype = 2.2  # shipped 2.2
+spec_cfg_bust_per_hype = 2  # shipped 2
 
 # Days after a foreign panic's hit in which a panic of our own counts as caught and spreads no further
 spec_cfg_caught_days = 90  # shipped 90
@@ -39,13 +39,13 @@ spec_cfg_caught_from = 3  # shipped 3
 spec_cfg_claw_floor = 0.25  # shipped 0.25
 
 # Most confidence that booms add in a month
-spec_cfg_conf_boom_max = 4.4  # shipped 4.4
+spec_cfg_conf_boom_max = 4.5  # shipped 4.5
 
 # Confidence a Collapse costs for each point of interest above normal at its peak
 spec_cfg_conf_per_crash_hype = 7  # shipped 7
 
 # Confidence a month from each booming good at full weight, before technology
-spec_cfg_conf_per_hot = 6.8  # shipped 6.8
+spec_cfg_conf_per_hot = 6.5  # shipped 6.5
 
 # Confidence a tied country loses when another panics, before the tie scales it
 spec_cfg_contagion = 20  # shipped 20
@@ -211,7 +211,7 @@ spec_cfg_lev_bad_stop = 11  # shipped 11
 spec_cfg_lev_bonus_fade = 1  # shipped 1
 
 # Bad Debts cleared each month
-spec_cfg_lev_crunch_fade = 0.33  # shipped 0.33
+spec_cfg_lev_crunch_fade = 0.3  # shipped 0.3
 
 # Bad Debts cleared each month under a Tight credit policy
 spec_cfg_lev_crunch_fade_tight = 1  # shipped 1
@@ -356,15 +356,6 @@ spec_cfg_exch_flight_3 = 2  # shipped 2, 3
 spec_cfg_exch_hype_1 = 1.05  # shipped 1.05, 1
 spec_cfg_exch_hype_2 = 1.1  # shipped 1.1, 2
 spec_cfg_exch_hype_3 = 1.15  # shipped 1.15, 3
-
-# Stock Exchange charter: multiplier on bank lending
-spec_cfg_exch_known_credit = 1.1  # shipped 1.1
-
-# Commodity Exchange charter: multiplier on booms
-spec_cfg_exch_known_hype = 1.1  # shipped 1.1
-
-# Deposit Banks charter: share of each loss of trust taken
-spec_cfg_exch_known_loss = 0.75  # shipped 0.75
 
 # Months of Lending Limit for each place from the bottom of the top five (first place gets five times this)
 spec_cfg_exch_limit_step = 1  # shipped 1
@@ -678,7 +669,7 @@ spec_cfg_depression_max_per_game = 2  # shipped 2
 spec_cfg_depression_own_drift = 1  # shipped 1
 
 # Months the recovery lasts
-spec_cfg_depression_recovery_months = 12  # shipped 12
+spec_cfg_depression_recovery_months = 24  # shipped 24
 
 # Confidence a tied partner loses to our tariffs
 spec_cfg_depression_tariff_hit = 4  # shipped 4
@@ -805,7 +796,7 @@ spec_cfg_ai_margin_from = 4  # shipped 4
 spec_cfg_ai_margin_lean = 0.6  # shipped 0.6
 
 # Confidence above the Panic Threshold at which an AI may go Loose
-spec_cfg_ai_margin_loose = 17.7078  # shipped 17.7078
+spec_cfg_ai_margin_loose = 15.0  # shipped 15.0
 
 # Share of its credit limit owed, below which an AI makes a rescue pledge
 spec_cfg_ai_pledge_debt = 0.3  # shipped 0.3

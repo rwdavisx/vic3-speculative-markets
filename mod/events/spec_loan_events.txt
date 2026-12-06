@@ -1,0 +1,148 @@
+﻿namespace = spec_loans
+
+# The lender decides whether to make an offer. Root is the lender.
+spec_loans.1 = {
+	type = country_event
+	placement = ROOT
+
+	title = spec_loans.1.t
+	desc = spec_loans.1.d
+	flavor = spec_loans.1.f
+
+	event_image = {
+		video = "southamerica_aristocrats"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	duration = 30
+
+	option = {
+		name = spec_loans.1.a
+		ai_chance = {
+			base = 80
+		}
+		scope:spec_sd_borrower = {
+			set_variable = { name = spec_sd_offer value = spec_sd_offer_size }
+			set_variable = { name = spec_sd_offer_week value = spec_sd_weekly_payment }
+			trigger_event = { id = spec_loans.2 days = 0 popup = yes }
+		}
+	}
+
+	option = {
+		name = spec_loans.1.b
+		default_option = yes
+		ai_chance = {
+			base = 20
+		}
+	}
+}
+
+# The borrower accepts or refuses. Root is the borrower.
+spec_loans.2 = {
+	type = country_event
+	placement = ROOT
+
+	title = spec_loans.2.t
+	desc = spec_loans.2.d
+	flavor = spec_loans.2.f
+
+	event_image = {
+		video = "southamerica_aristocrats"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	duration = 3
+	immediate = {
+		save_scope_as = spec_sd_borrower
+		save_scope_as = spec_note_src
+	}
+
+	option = {
+		name = spec_loans.2.a
+		default_option = yes
+		ai_chance = {
+			base = 75
+		}
+		if = {
+			limit = {
+				spec_sd_may_borrow = yes
+				scope:spec_sd_lender = { spec_sd_can_lend = { BORROWER = root } }
+			}
+			spec_sd_make_loan = yes
+		}
+		else = {
+			remove_variable = spec_sd_offer
+			remove_variable = spec_sd_offer_week
+		}
+		scope:spec_sd_lender = {
+			if = {
+				limit = { is_player = yes root.var:spec_sd_lender ?= this }
+				post_notification = spec_loan_taken
+			}
+		}
+	}
+
+	option = {
+		name = spec_loans.2.b
+		ai_chance = {
+			base = 25
+		}
+		remove_variable = spec_sd_offer
+		remove_variable = spec_sd_offer_week
+		scope:spec_sd_lender = {
+			if = {
+				limit = { is_player = yes }
+				post_notification = spec_loan_declined
+			}
+		}
+	}
+}
+
+# After a default ends, the borrower chooses. Root is the borrower.
+spec_loans.3 = {
+	type = country_event
+	placement = ROOT
+
+	title = spec_loans.3.t
+	desc = spec_loans.3.d
+	flavor = spec_loans.3.f
+
+	event_image = {
+		video = "southamerica_aristocrats"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	duration = 3
+	immediate = {
+		save_scope_as = spec_sd_borrower
+		save_scope_as = spec_note_src
+	}
+
+	option = {
+		name = spec_loans.3.a
+		default_option = yes
+		ai_chance = {
+			base = 70
+		}
+		custom_tooltip = spec_loans_3a_tt
+		spec_sd_keep_paying = yes
+	}
+
+	option = {
+		name = spec_loans.3.b
+		ai_chance = {
+			base = 30
+		}
+		custom_tooltip = spec_loans_3b_tt
+		spec_sd_repudiate = yes
+	}
+}

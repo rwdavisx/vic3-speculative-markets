@@ -1,270 +1,573 @@
 ﻿
+spec_sgui_exch_view = {
+	scope = country
+	effect = { set_variable = { name = spec_exch_view value = scope:target } }
+}
+
 spec_sgui_pledge = {
 	scope = country
 	is_valid = { spec_can_pledge = yes }
-	effect = { spec_pledge_make = yes }
+	effect = {
+		spec_pledge_make = yes
+	}
 }
 
 spec_sgui_pledge_leave = {
 	scope = country
 	is_valid = { spec_can_pledge_leave = yes }
-	effect = { spec_pledge_withdraw = yes }
+	effect = {
+		spec_pledge_withdraw = yes
+	}
 }
 
 spec_sgui_charter_1 = {
 	scope = country
 	is_valid = { spec_can_charter_1 = yes }
-	effect = { spec_charter_to_1 = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_exch_known }
+			spec_renown_spend = { N = 2 }
+		}
+		spec_charter_to_1 = yes
+	}
 }
 
 spec_sgui_charter_2 = {
 	scope = country
 	is_valid = { spec_can_charter_2 = yes }
-	effect = { spec_charter_to_2 = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_exch_known }
+			spec_renown_spend = { N = 2 }
+		}
+		spec_charter_to_2 = yes
+	}
 }
 
 spec_sgui_charter_3 = {
 	scope = country
 	is_valid = { spec_can_charter_3 = yes }
-	effect = { spec_charter_to_3 = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_exch_known }
+			spec_renown_spend = { N = 2 }
+		}
+		spec_charter_to_3 = yes
+	}
+}
+
+spec_sgui_charter_4 = {
+	scope = country
+	is_valid = { spec_can_charter_4 = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_exch_known }
+			spec_renown_spend = { N = 2 }
+		}
+		spec_charter_to_4 = yes
+	}
+}
+
+spec_sgui_charter_5 = {
+	scope = country
+	is_valid = { spec_can_charter_5 = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_exch_known }
+			spec_renown_spend = { N = 2 }
+		}
+		spec_charter_to_5 = yes
+	}
 }
 
 spec_sgui_pursue_price = {
 	scope = country
 	is_valid = { spec_can_pursue_price = yes }
-	effect = { spec_pursue_to_price = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_pursue_to_price = yes
+	}
 }
 
 spec_sgui_pursue_harbour = {
 	scope = country
 	is_valid = { spec_can_pursue_harbour = yes }
-	effect = { spec_pursue_to_harbour = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_pursue_to_harbour = yes
+	}
 }
 
 spec_sgui_pursue_companies = {
 	scope = country
 	is_valid = { spec_can_pursue_companies = yes }
-	effect = { spec_pursue_to_companies = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_pursue_to_companies = yes
+	}
 }
 
 spec_sgui_pursue_futures = {
 	scope = country
 	is_valid = { spec_can_pursue_futures = yes }
-	effect = { spec_pursue_to_futures = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_pursue_to_futures = yes
+	}
 }
 
 spec_sgui_pursue_lender = {
 	scope = country
 	is_valid = { spec_can_pursue_lender = yes }
-	effect = { spec_pursue_to_lender = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_pursue_to_lender = yes
+	}
 }
 
 spec_sgui_pursue_railway = {
 	scope = country
 	is_valid = { spec_can_pursue_railway = yes }
-	effect = { spec_pursue_to_railway = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_pursue_to_railway = yes
+	}
 }
 
 spec_sgui_pursue_floor = {
 	scope = country
 	is_valid = { spec_can_pursue_floor = yes }
-	effect = { spec_pursue_to_floor = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_pursue_to_floor = yes
+	}
 }
 
 spec_sgui_pursue_sound = {
 	scope = country
 	is_valid = { spec_can_pursue_sound = yes }
-	effect = { spec_pursue_to_sound = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_pursue_to_sound = yes
+	}
 }
 
 spec_sgui_pursue_pockets = {
 	scope = country
 	is_valid = { spec_can_pursue_pockets = yes }
-	effect = { spec_pursue_to_pockets = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_pursue_to_pockets = yes
+	}
 }
 
 spec_sgui_pursue_door = {
 	scope = country
 	is_valid = { spec_can_pursue_door = yes }
-	effect = { spec_pursue_to_door = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_pursue_to_door = yes
+	}
 }
 
 spec_sgui_pursue_stop_price = {
 	scope = country
 	is_valid = { spec_can_pursue_stop_price = yes }
-	effect = { spec_pursue_stop_price = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_pu_lock_price }
+			spec_renown_spend = { N = 1 }
+		}
+		spec_pursue_stop_price = yes
+	}
 }
 
 spec_sgui_pursue_stop_harbour = {
 	scope = country
 	is_valid = { spec_can_pursue_stop_harbour = yes }
-	effect = { spec_pursue_stop_harbour = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_pu_lock_harbour }
+			spec_renown_spend = { N = 1 }
+		}
+		spec_pursue_stop_harbour = yes
+	}
 }
 
 spec_sgui_pursue_stop_companies = {
 	scope = country
 	is_valid = { spec_can_pursue_stop_companies = yes }
-	effect = { spec_pursue_stop_companies = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_pu_lock_companies }
+			spec_renown_spend = { N = 1 }
+		}
+		spec_pursue_stop_companies = yes
+	}
 }
 
 spec_sgui_pursue_stop_futures = {
 	scope = country
 	is_valid = { spec_can_pursue_stop_futures = yes }
-	effect = { spec_pursue_stop_futures = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_pu_lock_futures }
+			spec_renown_spend = { N = 1 }
+		}
+		spec_pursue_stop_futures = yes
+	}
 }
 
 spec_sgui_pursue_stop_lender = {
 	scope = country
 	is_valid = { spec_can_pursue_stop_lender = yes }
-	effect = { spec_pursue_stop_lender = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_pu_lock_lender }
+			spec_renown_spend = { N = 1 }
+		}
+		spec_pursue_stop_lender = yes
+	}
 }
 
 spec_sgui_pursue_stop_railway = {
 	scope = country
 	is_valid = { spec_can_pursue_stop_railway = yes }
-	effect = { spec_pursue_stop_railway = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_pu_lock_railway }
+			spec_renown_spend = { N = 1 }
+		}
+		spec_pursue_stop_railway = yes
+	}
 }
 
 spec_sgui_pursue_stop_floor = {
 	scope = country
 	is_valid = { spec_can_pursue_stop_floor = yes }
-	effect = { spec_pursue_stop_floor = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_pu_lock_floor }
+			spec_renown_spend = { N = 1 }
+		}
+		spec_pursue_stop_floor = yes
+	}
 }
 
 spec_sgui_pursue_stop_sound = {
 	scope = country
 	is_valid = { spec_can_pursue_stop_sound = yes }
-	effect = { spec_pursue_stop_sound = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_pu_lock_sound }
+			spec_renown_spend = { N = 1 }
+		}
+		spec_pursue_stop_sound = yes
+	}
 }
 
 spec_sgui_pursue_stop_pockets = {
 	scope = country
 	is_valid = { spec_can_pursue_stop_pockets = yes }
-	effect = { spec_pursue_stop_pockets = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_pu_lock_pockets }
+			spec_renown_spend = { N = 1 }
+		}
+		spec_pursue_stop_pockets = yes
+	}
 }
 
 spec_sgui_pursue_stop_door = {
 	scope = country
 	is_valid = { spec_can_pursue_stop_door = yes }
-	effect = { spec_pursue_stop_door = yes }
+	effect = {
+		if = {
+			limit = { has_variable = spec_pu_lock_door }
+			spec_renown_spend = { N = 1 }
+		}
+		spec_pursue_stop_door = yes
+	}
+}
+
+spec_sgui_campaign_price = {
+	scope = country
+	is_valid = { spec_can_campaign_price = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_campaign_price = yes
+	}
+}
+
+spec_sgui_campaign_harbour = {
+	scope = country
+	is_valid = { spec_can_campaign_harbour = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_campaign_harbour = yes
+	}
+}
+
+spec_sgui_campaign_companies = {
+	scope = country
+	is_valid = { spec_can_campaign_companies = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_campaign_companies = yes
+	}
+}
+
+spec_sgui_campaign_futures = {
+	scope = country
+	is_valid = { spec_can_campaign_futures = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_campaign_futures = yes
+	}
+}
+
+spec_sgui_campaign_lender = {
+	scope = country
+	is_valid = { spec_can_campaign_lender = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_campaign_lender = yes
+	}
+}
+
+spec_sgui_campaign_railway = {
+	scope = country
+	is_valid = { spec_can_campaign_railway = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_campaign_railway = yes
+	}
+}
+
+spec_sgui_campaign_floor = {
+	scope = country
+	is_valid = { spec_can_campaign_floor = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_campaign_floor = yes
+	}
+}
+
+spec_sgui_campaign_sound = {
+	scope = country
+	is_valid = { spec_can_campaign_sound = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_campaign_sound = yes
+	}
+}
+
+spec_sgui_campaign_pockets = {
+	scope = country
+	is_valid = { spec_can_campaign_pockets = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_campaign_pockets = yes
+	}
+}
+
+spec_sgui_campaign_door = {
+	scope = country
+	is_valid = { spec_can_campaign_door = yes }
+	effect = {
+		spec_renown_spend = { N = 1 }
+		spec_campaign_door = yes
+	}
 }
 
 spec_sgui_pursue_left_price = {
 	scope = country
 	is_valid = { spec_can_pursue_left_price = yes }
-	effect = { spec_pursue_left_price = yes }
+	effect = {
+		spec_pursue_left_price = yes
+	}
 }
 
 spec_sgui_pursue_right_price = {
 	scope = country
 	is_valid = { spec_can_pursue_right_price = yes }
-	effect = { spec_pursue_right_price = yes }
+	effect = {
+		spec_pursue_right_price = yes
+	}
 }
 
 spec_sgui_pursue_left_harbour = {
 	scope = country
 	is_valid = { spec_can_pursue_left_harbour = yes }
-	effect = { spec_pursue_left_harbour = yes }
+	effect = {
+		spec_pursue_left_harbour = yes
+	}
 }
 
 spec_sgui_pursue_right_harbour = {
 	scope = country
 	is_valid = { spec_can_pursue_right_harbour = yes }
-	effect = { spec_pursue_right_harbour = yes }
+	effect = {
+		spec_pursue_right_harbour = yes
+	}
 }
 
 spec_sgui_pursue_left_companies = {
 	scope = country
 	is_valid = { spec_can_pursue_left_companies = yes }
-	effect = { spec_pursue_left_companies = yes }
+	effect = {
+		spec_pursue_left_companies = yes
+	}
 }
 
 spec_sgui_pursue_right_companies = {
 	scope = country
 	is_valid = { spec_can_pursue_right_companies = yes }
-	effect = { spec_pursue_right_companies = yes }
+	effect = {
+		spec_pursue_right_companies = yes
+	}
 }
 
 spec_sgui_pursue_left_futures = {
 	scope = country
 	is_valid = { spec_can_pursue_left_futures = yes }
-	effect = { spec_pursue_left_futures = yes }
+	effect = {
+		spec_pursue_left_futures = yes
+	}
 }
 
 spec_sgui_pursue_right_futures = {
 	scope = country
 	is_valid = { spec_can_pursue_right_futures = yes }
-	effect = { spec_pursue_right_futures = yes }
+	effect = {
+		spec_pursue_right_futures = yes
+	}
 }
 
 spec_sgui_pursue_left_lender = {
 	scope = country
 	is_valid = { spec_can_pursue_left_lender = yes }
-	effect = { spec_pursue_left_lender = yes }
+	effect = {
+		spec_pursue_left_lender = yes
+	}
 }
 
 spec_sgui_pursue_right_lender = {
 	scope = country
 	is_valid = { spec_can_pursue_right_lender = yes }
-	effect = { spec_pursue_right_lender = yes }
+	effect = {
+		spec_pursue_right_lender = yes
+	}
 }
 
 spec_sgui_pursue_left_railway = {
 	scope = country
 	is_valid = { spec_can_pursue_left_railway = yes }
-	effect = { spec_pursue_left_railway = yes }
+	effect = {
+		spec_pursue_left_railway = yes
+	}
 }
 
 spec_sgui_pursue_right_railway = {
 	scope = country
 	is_valid = { spec_can_pursue_right_railway = yes }
-	effect = { spec_pursue_right_railway = yes }
+	effect = {
+		spec_pursue_right_railway = yes
+	}
 }
 
 spec_sgui_pursue_left_floor = {
 	scope = country
 	is_valid = { spec_can_pursue_left_floor = yes }
-	effect = { spec_pursue_left_floor = yes }
+	effect = {
+		spec_pursue_left_floor = yes
+	}
 }
 
 spec_sgui_pursue_right_floor = {
 	scope = country
 	is_valid = { spec_can_pursue_right_floor = yes }
-	effect = { spec_pursue_right_floor = yes }
+	effect = {
+		spec_pursue_right_floor = yes
+	}
 }
 
 spec_sgui_pursue_left_sound = {
 	scope = country
 	is_valid = { spec_can_pursue_left_sound = yes }
-	effect = { spec_pursue_left_sound = yes }
+	effect = {
+		spec_pursue_left_sound = yes
+	}
 }
 
 spec_sgui_pursue_right_sound = {
 	scope = country
 	is_valid = { spec_can_pursue_right_sound = yes }
-	effect = { spec_pursue_right_sound = yes }
+	effect = {
+		spec_pursue_right_sound = yes
+	}
 }
 
 spec_sgui_pursue_left_pockets = {
 	scope = country
 	is_valid = { spec_can_pursue_left_pockets = yes }
-	effect = { spec_pursue_left_pockets = yes }
+	effect = {
+		spec_pursue_left_pockets = yes
+	}
 }
 
 spec_sgui_pursue_right_pockets = {
 	scope = country
 	is_valid = { spec_can_pursue_right_pockets = yes }
-	effect = { spec_pursue_right_pockets = yes }
+	effect = {
+		spec_pursue_right_pockets = yes
+	}
 }
 
 spec_sgui_pursue_left_door = {
 	scope = country
 	is_valid = { spec_can_pursue_left_door = yes }
-	effect = { spec_pursue_left_door = yes }
+	effect = {
+		spec_pursue_left_door = yes
+	}
 }
 
 spec_sgui_pursue_right_door = {
 	scope = country
 	is_valid = { spec_can_pursue_right_door = yes }
-	effect = { spec_pursue_right_door = yes }
+	effect = {
+		spec_pursue_right_door = yes
+	}
+}
+
+spec_sgui_exch_move = {
+	scope = country
+	is_valid = { spec_can_exch_move = yes }
+	effect = {
+		spec_exch_move = yes
+	}
+}
+
+spec_sgui_exch_found = {
+	scope = country
+	is_valid = { spec_can_exch_found = yes }
+	effect = {
+		spec_exch_found = yes
+		post_notification = spec_exch_founded
+	}
+}
+
+spec_sgui_exch_close = {
+	scope = country
+	is_valid = { spec_can_exch_close = yes }
+	effect = {
+		spec_exch_close = yes
+		post_notification = spec_exch_closed
+	}
+}
+
+spec_sgui_hall_raise = {
+	scope = country
+	is_valid = { spec_can_hall_raise = yes }
+	effect = { spec_hall_raise = yes }
 }

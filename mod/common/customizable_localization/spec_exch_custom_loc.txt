@@ -1,0 +1,1541 @@
+﻿spec_exch_name = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:spec_exch_house ?= 1 }
+		localization_key = SPEC_HOUSE_london
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 2 }
+		localization_key = SPEC_HOUSE_manchester
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 3 }
+		localization_key = SPEC_HOUSE_paris
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 4 }
+		localization_key = SPEC_HOUSE_amsterdam
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 5 }
+		localization_key = SPEC_HOUSE_brussels
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 6 }
+		localization_key = SPEC_HOUSE_new_york
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 7 }
+		localization_key = SPEC_HOUSE_chicago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 8 }
+		localization_key = SPEC_HOUSE_philadelphia
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 9 }
+		localization_key = SPEC_HOUSE_berlin
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 10 }
+		localization_key = SPEC_HOUSE_frankfurt
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 11 }
+		localization_key = SPEC_HOUSE_hamburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 12 }
+		localization_key = SPEC_HOUSE_vienna
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 13 }
+		localization_key = SPEC_HOUSE_st_petersburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 14 }
+		localization_key = SPEC_HOUSE_moscow
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 15 }
+		localization_key = SPEC_HOUSE_milan
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 16 }
+		localization_key = SPEC_HOUSE_madrid
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 17 }
+		localization_key = SPEC_HOUSE_barcelona
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 18 }
+		localization_key = SPEC_HOUSE_lisbon
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 19 }
+		localization_key = SPEC_HOUSE_copenhagen
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 20 }
+		localization_key = SPEC_HOUSE_stockholm
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 21 }
+		localization_key = SPEC_HOUSE_christiania
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 22 }
+		localization_key = SPEC_HOUSE_zurich
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 23 }
+		localization_key = SPEC_HOUSE_constantinople
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 24 }
+		localization_key = SPEC_HOUSE_alexandria
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 25 }
+		localization_key = SPEC_HOUSE_bombay
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 26 }
+		localization_key = SPEC_HOUSE_calcutta
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 27 }
+		localization_key = SPEC_HOUSE_osaka
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 28 }
+		localization_key = SPEC_HOUSE_tokyo
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 29 }
+		localization_key = SPEC_HOUSE_shanghai
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 30 }
+		localization_key = SPEC_HOUSE_canton
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 31 }
+		localization_key = SPEC_HOUSE_rio
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 32 }
+		localization_key = SPEC_HOUSE_buenos_aires
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 33 }
+		localization_key = SPEC_HOUSE_mexico
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 34 }
+		localization_key = SPEC_HOUSE_santiago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 35 }
+		localization_key = SPEC_HOUSE_montreal
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 36 }
+		localization_key = SPEC_HOUSE_melbourne
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 37 }
+		localization_key = SPEC_HOUSE_sydney
+	}
+}
+spec_exch_lore = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:spec_exch_house ?= 1 }
+		localization_key = SPEC_HOUSE_LORE_london
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 2 }
+		localization_key = SPEC_HOUSE_LORE_manchester
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 3 }
+		localization_key = SPEC_HOUSE_LORE_paris
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 4 }
+		localization_key = SPEC_HOUSE_LORE_amsterdam
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 5 }
+		localization_key = SPEC_HOUSE_LORE_brussels
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 6 }
+		localization_key = SPEC_HOUSE_LORE_new_york
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 7 }
+		localization_key = SPEC_HOUSE_LORE_chicago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 8 }
+		localization_key = SPEC_HOUSE_LORE_philadelphia
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 9 }
+		localization_key = SPEC_HOUSE_LORE_berlin
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 10 }
+		localization_key = SPEC_HOUSE_LORE_frankfurt
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 11 }
+		localization_key = SPEC_HOUSE_LORE_hamburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 12 }
+		localization_key = SPEC_HOUSE_LORE_vienna
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 13 }
+		localization_key = SPEC_HOUSE_LORE_st_petersburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 14 }
+		localization_key = SPEC_HOUSE_LORE_moscow
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 15 }
+		localization_key = SPEC_HOUSE_LORE_milan
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 16 }
+		localization_key = SPEC_HOUSE_LORE_madrid
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 17 }
+		localization_key = SPEC_HOUSE_LORE_barcelona
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 18 }
+		localization_key = SPEC_HOUSE_LORE_lisbon
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 19 }
+		localization_key = SPEC_HOUSE_LORE_copenhagen
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 20 }
+		localization_key = SPEC_HOUSE_LORE_stockholm
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 21 }
+		localization_key = SPEC_HOUSE_LORE_christiania
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 22 }
+		localization_key = SPEC_HOUSE_LORE_zurich
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 23 }
+		localization_key = SPEC_HOUSE_LORE_constantinople
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 24 }
+		localization_key = SPEC_HOUSE_LORE_alexandria
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 25 }
+		localization_key = SPEC_HOUSE_LORE_bombay
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 26 }
+		localization_key = SPEC_HOUSE_LORE_calcutta
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 27 }
+		localization_key = SPEC_HOUSE_LORE_osaka
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 28 }
+		localization_key = SPEC_HOUSE_LORE_tokyo
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 29 }
+		localization_key = SPEC_HOUSE_LORE_shanghai
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 30 }
+		localization_key = SPEC_HOUSE_LORE_canton
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 31 }
+		localization_key = SPEC_HOUSE_LORE_rio
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 32 }
+		localization_key = SPEC_HOUSE_LORE_buenos_aires
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 33 }
+		localization_key = SPEC_HOUSE_LORE_mexico
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 34 }
+		localization_key = SPEC_HOUSE_LORE_santiago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 35 }
+		localization_key = SPEC_HOUSE_LORE_montreal
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 36 }
+		localization_key = SPEC_HOUSE_LORE_melbourne
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 37 }
+		localization_key = SPEC_HOUSE_LORE_sydney
+	}
+	text = {
+		localization_key = SPEC_HOUSE_LORE_G
+	}
+}
+spec_exch_instr = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:spec_exch_house ?= 1 }
+		localization_key = SPEC_HOUSE_INSTR_london
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 2 }
+		localization_key = SPEC_HOUSE_INSTR_manchester
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 3 }
+		localization_key = SPEC_HOUSE_INSTR_paris
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 4 }
+		localization_key = SPEC_HOUSE_INSTR_amsterdam
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 5 }
+		localization_key = SPEC_HOUSE_INSTR_brussels
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 6 }
+		localization_key = SPEC_HOUSE_INSTR_new_york
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 7 }
+		localization_key = SPEC_HOUSE_INSTR_chicago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 8 }
+		localization_key = SPEC_HOUSE_INSTR_philadelphia
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 9 }
+		localization_key = SPEC_HOUSE_INSTR_berlin
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 10 }
+		localization_key = SPEC_HOUSE_INSTR_frankfurt
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 11 }
+		localization_key = SPEC_HOUSE_INSTR_hamburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 12 }
+		localization_key = SPEC_HOUSE_INSTR_vienna
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 13 }
+		localization_key = SPEC_HOUSE_INSTR_st_petersburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 14 }
+		localization_key = SPEC_HOUSE_INSTR_moscow
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 15 }
+		localization_key = SPEC_HOUSE_INSTR_milan
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 16 }
+		localization_key = SPEC_HOUSE_INSTR_madrid
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 17 }
+		localization_key = SPEC_HOUSE_INSTR_barcelona
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 18 }
+		localization_key = SPEC_HOUSE_INSTR_lisbon
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 19 }
+		localization_key = SPEC_HOUSE_INSTR_copenhagen
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 20 }
+		localization_key = SPEC_HOUSE_INSTR_stockholm
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 21 }
+		localization_key = SPEC_HOUSE_INSTR_christiania
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 22 }
+		localization_key = SPEC_HOUSE_INSTR_zurich
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 23 }
+		localization_key = SPEC_HOUSE_INSTR_constantinople
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 24 }
+		localization_key = SPEC_HOUSE_INSTR_alexandria
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 25 }
+		localization_key = SPEC_HOUSE_INSTR_bombay
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 26 }
+		localization_key = SPEC_HOUSE_INSTR_calcutta
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 27 }
+		localization_key = SPEC_HOUSE_INSTR_osaka
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 28 }
+		localization_key = SPEC_HOUSE_INSTR_tokyo
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 29 }
+		localization_key = SPEC_HOUSE_INSTR_shanghai
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 30 }
+		localization_key = SPEC_HOUSE_INSTR_canton
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 31 }
+		localization_key = SPEC_HOUSE_INSTR_rio
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 32 }
+		localization_key = SPEC_HOUSE_INSTR_buenos_aires
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 33 }
+		localization_key = SPEC_HOUSE_INSTR_mexico
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 34 }
+		localization_key = SPEC_HOUSE_INSTR_santiago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 35 }
+		localization_key = SPEC_HOUSE_INSTR_montreal
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 36 }
+		localization_key = SPEC_HOUSE_INSTR_melbourne
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 37 }
+		localization_key = SPEC_HOUSE_INSTR_sydney
+	}
+}
+spec_exch_instr_tt = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:spec_exch_house ?= 1 }
+		localization_key = SPEC_HOUSE_INSTR_TT_london
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 2 }
+		localization_key = SPEC_HOUSE_INSTR_TT_manchester
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 3 }
+		localization_key = SPEC_HOUSE_INSTR_TT_paris
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 4 }
+		localization_key = SPEC_HOUSE_INSTR_TT_amsterdam
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 5 }
+		localization_key = SPEC_HOUSE_INSTR_TT_brussels
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 6 }
+		localization_key = SPEC_HOUSE_INSTR_TT_new_york
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 7 }
+		localization_key = SPEC_HOUSE_INSTR_TT_chicago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 8 }
+		localization_key = SPEC_HOUSE_INSTR_TT_philadelphia
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 9 }
+		localization_key = SPEC_HOUSE_INSTR_TT_berlin
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 10 }
+		localization_key = SPEC_HOUSE_INSTR_TT_frankfurt
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 11 }
+		localization_key = SPEC_HOUSE_INSTR_TT_hamburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 12 }
+		localization_key = SPEC_HOUSE_INSTR_TT_vienna
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 13 }
+		localization_key = SPEC_HOUSE_INSTR_TT_st_petersburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 14 }
+		localization_key = SPEC_HOUSE_INSTR_TT_moscow
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 15 }
+		localization_key = SPEC_HOUSE_INSTR_TT_milan
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 16 }
+		localization_key = SPEC_HOUSE_INSTR_TT_madrid
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 17 }
+		localization_key = SPEC_HOUSE_INSTR_TT_barcelona
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 18 }
+		localization_key = SPEC_HOUSE_INSTR_TT_lisbon
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 19 }
+		localization_key = SPEC_HOUSE_INSTR_TT_copenhagen
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 20 }
+		localization_key = SPEC_HOUSE_INSTR_TT_stockholm
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 21 }
+		localization_key = SPEC_HOUSE_INSTR_TT_christiania
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 22 }
+		localization_key = SPEC_HOUSE_INSTR_TT_zurich
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 23 }
+		localization_key = SPEC_HOUSE_INSTR_TT_constantinople
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 24 }
+		localization_key = SPEC_HOUSE_INSTR_TT_alexandria
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 25 }
+		localization_key = SPEC_HOUSE_INSTR_TT_bombay
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 26 }
+		localization_key = SPEC_HOUSE_INSTR_TT_calcutta
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 27 }
+		localization_key = SPEC_HOUSE_INSTR_TT_osaka
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 28 }
+		localization_key = SPEC_HOUSE_INSTR_TT_tokyo
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 29 }
+		localization_key = SPEC_HOUSE_INSTR_TT_shanghai
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 30 }
+		localization_key = SPEC_HOUSE_INSTR_TT_canton
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 31 }
+		localization_key = SPEC_HOUSE_INSTR_TT_rio
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 32 }
+		localization_key = SPEC_HOUSE_INSTR_TT_buenos_aires
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 33 }
+		localization_key = SPEC_HOUSE_INSTR_TT_mexico
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 34 }
+		localization_key = SPEC_HOUSE_INSTR_TT_santiago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 35 }
+		localization_key = SPEC_HOUSE_INSTR_TT_montreal
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 36 }
+		localization_key = SPEC_HOUSE_INSTR_TT_melbourne
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 37 }
+		localization_key = SPEC_HOUSE_INSTR_TT_sydney
+	}
+}
+spec_exch_pre = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:spec_exch_style ?= 2 }
+		localization_key = SPEC_EXCH_PRE_2
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 3 }
+		localization_key = SPEC_EXCH_PRE_3
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 4 }
+		localization_key = SPEC_EXCH_PRE_4
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 5 }
+		localization_key = SPEC_EXCH_PRE_5
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 6 }
+		localization_key = SPEC_EXCH_PRE_6
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 7 }
+		localization_key = SPEC_EXCH_PRE_7
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 8 }
+		localization_key = SPEC_EXCH_PRE_8
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 9 }
+		localization_key = SPEC_EXCH_PRE_9
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 10 }
+		localization_key = SPEC_EXCH_PRE_10
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 11 }
+		localization_key = SPEC_EXCH_PRE_11
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 12 }
+		localization_key = SPEC_EXCH_PRE_12
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 13 }
+		localization_key = SPEC_EXCH_PRE_13
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 14 }
+		localization_key = SPEC_EXCH_PRE_14
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 15 }
+		localization_key = SPEC_EXCH_PRE_15
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 16 }
+		localization_key = SPEC_EXCH_PRE_16
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 17 }
+		localization_key = SPEC_EXCH_PRE_17
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 18 }
+		localization_key = SPEC_EXCH_PRE_18
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 19 }
+		localization_key = SPEC_EXCH_PRE_19
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 20 }
+		localization_key = SPEC_EXCH_PRE_20
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 21 }
+		localization_key = SPEC_EXCH_PRE_21
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 22 }
+		localization_key = SPEC_EXCH_PRE_22
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 23 }
+		localization_key = SPEC_EXCH_PRE_23
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 24 }
+		localization_key = SPEC_EXCH_PRE_24
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 25 }
+		localization_key = SPEC_EXCH_PRE_25
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 26 }
+		localization_key = SPEC_EXCH_PRE_26
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 27 }
+		localization_key = SPEC_EXCH_PRE_27
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 28 }
+		localization_key = SPEC_EXCH_PRE_28
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 29 }
+		localization_key = SPEC_EXCH_PRE_29
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 30 }
+		localization_key = SPEC_EXCH_PRE_30
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 31 }
+		localization_key = SPEC_EXCH_PRE_31
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 32 }
+		localization_key = SPEC_EXCH_PRE_32
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 33 }
+		localization_key = SPEC_EXCH_PRE_33
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 34 }
+		localization_key = SPEC_EXCH_PRE_34
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 35 }
+		localization_key = SPEC_EXCH_PRE_35
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 36 }
+		localization_key = SPEC_EXCH_PRE_36
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 37 }
+		localization_key = SPEC_EXCH_PRE_37
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 38 }
+		localization_key = SPEC_EXCH_PRE_38
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 39 }
+		localization_key = SPEC_EXCH_PRE_39
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 40 }
+		localization_key = SPEC_EXCH_PRE_40
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 41 }
+		localization_key = SPEC_EXCH_PRE_41
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 42 }
+		localization_key = SPEC_EXCH_PRE_42
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 43 }
+		localization_key = SPEC_EXCH_PRE_43
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 44 }
+		localization_key = SPEC_EXCH_PRE_44
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 45 }
+		localization_key = SPEC_EXCH_PRE_45
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 46 }
+		localization_key = SPEC_EXCH_PRE_46
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 47 }
+		localization_key = SPEC_EXCH_PRE_47
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 48 }
+		localization_key = SPEC_EXCH_PRE_48
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 49 }
+		localization_key = SPEC_EXCH_PRE_49
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 50 }
+		localization_key = SPEC_EXCH_PRE_50
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 51 }
+		localization_key = SPEC_EXCH_PRE_51
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 52 }
+		localization_key = SPEC_EXCH_PRE_52
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 53 }
+		localization_key = SPEC_EXCH_PRE_53
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 54 }
+		localization_key = SPEC_EXCH_PRE_54
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 55 }
+		localization_key = SPEC_EXCH_PRE_55
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 56 }
+		localization_key = SPEC_EXCH_PRE_56
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 57 }
+		localization_key = SPEC_EXCH_PRE_57
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 58 }
+		localization_key = SPEC_EXCH_PRE_58
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 59 }
+		localization_key = SPEC_EXCH_PRE_59
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 60 }
+		localization_key = SPEC_EXCH_PRE_60
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 61 }
+		localization_key = SPEC_EXCH_PRE_61
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 62 }
+		localization_key = SPEC_EXCH_PRE_62
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 63 }
+		localization_key = SPEC_EXCH_PRE_63
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 64 }
+		localization_key = SPEC_EXCH_PRE_64
+	}
+}
+spec_exch_post = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:spec_exch_style ?= 2 }
+		localization_key = SPEC_EXCH_POST_2
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 3 }
+		localization_key = SPEC_EXCH_POST_3
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 4 }
+		localization_key = SPEC_EXCH_POST_4
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 5 }
+		localization_key = SPEC_EXCH_POST_5
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 6 }
+		localization_key = SPEC_EXCH_POST_6
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 7 }
+		localization_key = SPEC_EXCH_POST_7
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 8 }
+		localization_key = SPEC_EXCH_POST_8
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 9 }
+		localization_key = SPEC_EXCH_POST_9
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 10 }
+		localization_key = SPEC_EXCH_POST_10
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 11 }
+		localization_key = SPEC_EXCH_POST_11
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 12 }
+		localization_key = SPEC_EXCH_POST_12
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 13 }
+		localization_key = SPEC_EXCH_POST_13
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 14 }
+		localization_key = SPEC_EXCH_POST_14
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 15 }
+		localization_key = SPEC_EXCH_POST_15
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 16 }
+		localization_key = SPEC_EXCH_POST_16
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 17 }
+		localization_key = SPEC_EXCH_POST_17
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 18 }
+		localization_key = SPEC_EXCH_POST_18
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 19 }
+		localization_key = SPEC_EXCH_POST_19
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 20 }
+		localization_key = SPEC_EXCH_POST_20
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 21 }
+		localization_key = SPEC_EXCH_POST_21
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 22 }
+		localization_key = SPEC_EXCH_POST_22
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 23 }
+		localization_key = SPEC_EXCH_POST_23
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 24 }
+		localization_key = SPEC_EXCH_POST_24
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 25 }
+		localization_key = SPEC_EXCH_POST_25
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 26 }
+		localization_key = SPEC_EXCH_POST_26
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 27 }
+		localization_key = SPEC_EXCH_POST_27
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 28 }
+		localization_key = SPEC_EXCH_POST_28
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 29 }
+		localization_key = SPEC_EXCH_POST_29
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 30 }
+		localization_key = SPEC_EXCH_POST_30
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 31 }
+		localization_key = SPEC_EXCH_POST_31
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 32 }
+		localization_key = SPEC_EXCH_POST_32
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 33 }
+		localization_key = SPEC_EXCH_POST_33
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 34 }
+		localization_key = SPEC_EXCH_POST_34
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 35 }
+		localization_key = SPEC_EXCH_POST_35
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 36 }
+		localization_key = SPEC_EXCH_POST_36
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 37 }
+		localization_key = SPEC_EXCH_POST_37
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 38 }
+		localization_key = SPEC_EXCH_POST_38
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 39 }
+		localization_key = SPEC_EXCH_POST_39
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 40 }
+		localization_key = SPEC_EXCH_POST_40
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 41 }
+		localization_key = SPEC_EXCH_POST_41
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 42 }
+		localization_key = SPEC_EXCH_POST_42
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 43 }
+		localization_key = SPEC_EXCH_POST_43
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 44 }
+		localization_key = SPEC_EXCH_POST_44
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 45 }
+		localization_key = SPEC_EXCH_POST_45
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 46 }
+		localization_key = SPEC_EXCH_POST_46
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 47 }
+		localization_key = SPEC_EXCH_POST_47
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 48 }
+		localization_key = SPEC_EXCH_POST_48
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 49 }
+		localization_key = SPEC_EXCH_POST_49
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 50 }
+		localization_key = SPEC_EXCH_POST_50
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 51 }
+		localization_key = SPEC_EXCH_POST_51
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 52 }
+		localization_key = SPEC_EXCH_POST_52
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 53 }
+		localization_key = SPEC_EXCH_POST_53
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 54 }
+		localization_key = SPEC_EXCH_POST_54
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 55 }
+		localization_key = SPEC_EXCH_POST_55
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 56 }
+		localization_key = SPEC_EXCH_POST_56
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 57 }
+		localization_key = SPEC_EXCH_POST_57
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 58 }
+		localization_key = SPEC_EXCH_POST_58
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 59 }
+		localization_key = SPEC_EXCH_POST_59
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 60 }
+		localization_key = SPEC_EXCH_POST_60
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 61 }
+		localization_key = SPEC_EXCH_POST_61
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 62 }
+		localization_key = SPEC_EXCH_POST_62
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 63 }
+		localization_key = SPEC_EXCH_POST_63
+	}
+	text = {
+		trigger = { var:spec_exch_style ?= 64 }
+		localization_key = SPEC_EXCH_POST_64
+	}
+}
+spec_exch_place = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { OR = { var:spec_exch_style ?= 2 var:spec_exch_style ?= 3 var:spec_exch_style ?= 4 var:spec_exch_style ?= 5 var:spec_exch_style ?= 6 var:spec_exch_style ?= 7 var:spec_exch_style ?= 8 var:spec_exch_style ?= 9 var:spec_exch_style ?= 10 var:spec_exch_style ?= 11 var:spec_exch_style ?= 12 var:spec_exch_style ?= 13 var:spec_exch_style ?= 14 var:spec_exch_style ?= 15 var:spec_exch_style ?= 16 var:spec_exch_style ?= 17 var:spec_exch_style ?= 18 var:spec_exch_style ?= 19 var:spec_exch_style ?= 20 var:spec_exch_style ?= 21 var:spec_exch_style ?= 22 var:spec_exch_style ?= 23 var:spec_exch_style ?= 24 var:spec_exch_style ?= 25 var:spec_exch_style ?= 26 var:spec_exch_style ?= 27 var:spec_exch_style ?= 28 var:spec_exch_style ?= 29 var:spec_exch_style ?= 30 var:spec_exch_style ?= 31 var:spec_exch_style ?= 32 var:spec_exch_style ?= 33 var:spec_exch_style ?= 34 var:spec_exch_style ?= 35 var:spec_exch_style ?= 36 var:spec_exch_style ?= 37 var:spec_exch_style ?= 38 var:spec_exch_style ?= 39 var:spec_exch_style ?= 40 var:spec_exch_style ?= 41 var:spec_exch_style ?= 42 var:spec_exch_style ?= 43 var:spec_exch_style ?= 44 var:spec_exch_style ?= 45 var:spec_exch_style ?= 46 var:spec_exch_style ?= 47 var:spec_exch_style ?= 48 var:spec_exch_style ?= 49 var:spec_exch_style ?= 50 } exists = var:spec_exch_seat }
+		localization_key = SPEC_EXCH_PL_CITY
+	}
+	text = {
+		trigger = { OR = { var:spec_exch_style ?= 2 var:spec_exch_style ?= 3 var:spec_exch_style ?= 4 var:spec_exch_style ?= 5 var:spec_exch_style ?= 6 var:spec_exch_style ?= 7 var:spec_exch_style ?= 8 var:spec_exch_style ?= 9 var:spec_exch_style ?= 10 var:spec_exch_style ?= 11 var:spec_exch_style ?= 12 var:spec_exch_style ?= 13 var:spec_exch_style ?= 14 var:spec_exch_style ?= 15 var:spec_exch_style ?= 16 var:spec_exch_style ?= 17 var:spec_exch_style ?= 18 var:spec_exch_style ?= 19 var:spec_exch_style ?= 20 var:spec_exch_style ?= 21 var:spec_exch_style ?= 22 var:spec_exch_style ?= 23 var:spec_exch_style ?= 24 var:spec_exch_style ?= 25 var:spec_exch_style ?= 26 var:spec_exch_style ?= 27 var:spec_exch_style ?= 28 var:spec_exch_style ?= 29 var:spec_exch_style ?= 30 var:spec_exch_style ?= 31 var:spec_exch_style ?= 32 var:spec_exch_style ?= 33 var:spec_exch_style ?= 34 var:spec_exch_style ?= 35 var:spec_exch_style ?= 36 var:spec_exch_style ?= 37 var:spec_exch_style ?= 38 var:spec_exch_style ?= 39 var:spec_exch_style ?= 40 var:spec_exch_style ?= 41 var:spec_exch_style ?= 42 var:spec_exch_style ?= 43 var:spec_exch_style ?= 44 var:spec_exch_style ?= 45 var:spec_exch_style ?= 46 var:spec_exch_style ?= 47 var:spec_exch_style ?= 48 var:spec_exch_style ?= 49 var:spec_exch_style ?= 50 } }
+		localization_key = SPEC_EXCH_PL_CITY_CAP
+	}
+	text = {
+		trigger = { OR = { var:spec_exch_style ?= 51 var:spec_exch_style ?= 52 var:spec_exch_style ?= 53 var:spec_exch_style ?= 54 } exists = var:spec_exch_seat }
+		localization_key = SPEC_EXCH_PL_STATE
+	}
+	text = {
+		trigger = { OR = { var:spec_exch_style ?= 51 var:spec_exch_style ?= 52 var:spec_exch_style ?= 53 var:spec_exch_style ?= 54 } }
+		localization_key = SPEC_EXCH_PL_STATE_CAP
+	}
+	text = {
+		trigger = { OR = { var:spec_exch_style ?= 55 var:spec_exch_style ?= 56 var:spec_exch_style ?= 57 var:spec_exch_style ?= 58 var:spec_exch_style ?= 59 } }
+		localization_key = SPEC_EXCH_PL_ADJ
+	}
+	text = {
+		trigger = { OR = { var:spec_exch_style ?= 60 var:spec_exch_style ?= 61 } }
+		localization_key = SPEC_EXCH_PL_COUNTRY
+	}
+	text = {
+		localization_key = SPEC_EXCH_NO_LAND
+	}
+}
+spec_exch_lpre = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_germanophone } }
+		localization_key = SPEC_EXCH_LPRE_germanophone
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_francophone } }
+		localization_key = SPEC_EXCH_LPRE_francophone
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_hispanophone } }
+		localization_key = SPEC_EXCH_LPRE_hispanophone
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_lusophone } }
+		localization_key = SPEC_EXCH_LPRE_lusophone
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_italian } }
+		localization_key = SPEC_EXCH_LPRE_italian
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_dutch } }
+		localization_key = SPEC_EXCH_LPRE_dutch
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_scandinavian } }
+		localization_key = SPEC_EXCH_LPRE_scandinavian
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_oghuz } }
+		localization_key = SPEC_EXCH_LPRE_oghuz
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_east_slavic } }
+		localization_key = SPEC_EXCH_LPRE_east_slavic
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_japanese } }
+		localization_key = SPEC_EXCH_LPRE_japanese
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_mandarin } }
+		localization_key = SPEC_EXCH_LPRE_mandarin
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_yue } }
+		localization_key = SPEC_EXCH_LPRE_yue
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_korean } }
+		localization_key = SPEC_EXCH_LPRE_korean
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_greek } }
+		localization_key = SPEC_EXCH_LPRE_greek
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_arabic } }
+		localization_key = SPEC_EXCH_LPRE_arabic
+	}
+	text = {
+		localization_key = SPEC_EXCH_LPRE
+	}
+}
+spec_exch_lpost = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_germanophone } }
+		localization_key = SPEC_EXCH_LPOST_germanophone
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_francophone } }
+		localization_key = SPEC_EXCH_LPOST_francophone
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_hispanophone } }
+		localization_key = SPEC_EXCH_LPOST_hispanophone
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_lusophone } }
+		localization_key = SPEC_EXCH_LPOST_lusophone
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_italian } }
+		localization_key = SPEC_EXCH_LPOST_italian
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_dutch } }
+		localization_key = SPEC_EXCH_LPOST_dutch
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_scandinavian } }
+		localization_key = SPEC_EXCH_LPOST_scandinavian
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_oghuz } }
+		localization_key = SPEC_EXCH_LPOST_oghuz
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_east_slavic } }
+		localization_key = SPEC_EXCH_LPOST_east_slavic
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_japanese } }
+		localization_key = SPEC_EXCH_LPOST_japanese
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_mandarin } }
+		localization_key = SPEC_EXCH_LPOST_mandarin
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_yue } }
+		localization_key = SPEC_EXCH_LPOST_yue
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_korean } }
+		localization_key = SPEC_EXCH_LPOST_korean
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_greek } }
+		localization_key = SPEC_EXCH_LPOST_greek
+	}
+	text = {
+		trigger = { any_primary_culture = { has_discrimination_trait = language_arabic } }
+		localization_key = SPEC_EXCH_LPOST_arabic
+	}
+	text = {
+		localization_key = SPEC_EXCH_LPOST
+	}
+}
+spec_exch_landmark = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:spec_exch_house ?= 6 }
+		localization_key = SPEC_HOUSE_LAND_new_york
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 1 }
+		localization_key = SPEC_HOUSE_LAND_london
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 3 }
+		localization_key = SPEC_HOUSE_LAND_paris
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 4 }
+		localization_key = SPEC_HOUSE_LAND_amsterdam
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 28 }
+		localization_key = SPEC_HOUSE_LAND_tokyo
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 27 }
+		localization_key = SPEC_HOUSE_LAND_osaka
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 25 }
+		localization_key = SPEC_HOUSE_LAND_bombay
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 29 }
+		localization_key = SPEC_HOUSE_LAND_shanghai
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 7 }
+		localization_key = SPEC_HOUSE_LAND_chicago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 8 }
+		localization_key = SPEC_HOUSE_LAND_philadelphia
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 13 }
+		localization_key = SPEC_HOUSE_LAND_st_petersburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 12 }
+		localization_key = SPEC_HOUSE_LAND_vienna
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 9 }
+		localization_key = SPEC_HOUSE_LAND_berlin
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 5 }
+		localization_key = SPEC_HOUSE_LAND_brussels
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 23 }
+		localization_key = SPEC_HOUSE_LAND_constantinople
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 11 }
+		localization_key = SPEC_HOUSE_LAND_hamburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 15 }
+		localization_key = SPEC_HOUSE_LAND_milan
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 26 }
+		localization_key = SPEC_HOUSE_LAND_calcutta
+	}
+	text = {
+		localization_key = SPEC_EXCH_NO_LAND
+	}
+}
+spec_exch_full = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:spec_exch_style ?= 1 }
+		localization_key = SPEC_EXCH_FULL_LAND
+	}
+	text = {
+		trigger = { has_variable = spec_exch_style }
+		localization_key = SPEC_EXCH_FULL_STYLED
+	}
+	text = {
+		trigger = { has_variable = spec_exch_house }
+		localization_key = SPEC_EXCH_FULL_HOUSE
+	}
+	text = {
+		localization_key = SPEC_EXCH_FULL_GENERIC
+	}
+}
+spec_exch_hall = {
+	type = country
+	random_valid = no
+	text = {
+		trigger = { var:spec_exch_house ?= 1 }
+		localization_key = SPEC_HALL_london
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 2 }
+		localization_key = SPEC_HALL_manchester
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 3 }
+		localization_key = SPEC_HALL_paris
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 4 }
+		localization_key = SPEC_HALL_amsterdam
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 5 }
+		localization_key = SPEC_HALL_brussels
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 6 }
+		localization_key = SPEC_HALL_new_york
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 7 }
+		localization_key = SPEC_HALL_chicago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 8 }
+		localization_key = SPEC_HALL_philadelphia
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 9 }
+		localization_key = SPEC_HALL_berlin
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 10 }
+		localization_key = SPEC_HALL_frankfurt
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 11 }
+		localization_key = SPEC_HALL_hamburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 12 }
+		localization_key = SPEC_HALL_vienna
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 13 }
+		localization_key = SPEC_HALL_st_petersburg
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 14 }
+		localization_key = SPEC_HALL_moscow
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 15 }
+		localization_key = SPEC_HALL_milan
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 16 }
+		localization_key = SPEC_HALL_madrid
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 17 }
+		localization_key = SPEC_HALL_barcelona
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 18 }
+		localization_key = SPEC_HALL_lisbon
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 19 }
+		localization_key = SPEC_HALL_copenhagen
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 20 }
+		localization_key = SPEC_HALL_stockholm
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 21 }
+		localization_key = SPEC_HALL_christiania
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 22 }
+		localization_key = SPEC_HALL_zurich
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 23 }
+		localization_key = SPEC_HALL_constantinople
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 24 }
+		localization_key = SPEC_HALL_alexandria
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 25 }
+		localization_key = SPEC_HALL_bombay
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 26 }
+		localization_key = SPEC_HALL_calcutta
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 27 }
+		localization_key = SPEC_HALL_osaka
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 28 }
+		localization_key = SPEC_HALL_tokyo
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 29 }
+		localization_key = SPEC_HALL_shanghai
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 30 }
+		localization_key = SPEC_HALL_canton
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 31 }
+		localization_key = SPEC_HALL_rio
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 32 }
+		localization_key = SPEC_HALL_buenos_aires
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 33 }
+		localization_key = SPEC_HALL_mexico
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 34 }
+		localization_key = SPEC_HALL_santiago
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 35 }
+		localization_key = SPEC_HALL_montreal
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 36 }
+		localization_key = SPEC_HALL_melbourne
+	}
+	text = {
+		trigger = { var:spec_exch_house ?= 37 }
+		localization_key = SPEC_HALL_sydney
+	}
+	text = {
+		localization_key = SPEC_HALL_NONE
+	}
+}

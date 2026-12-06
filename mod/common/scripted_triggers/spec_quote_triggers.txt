@@ -1,0 +1,234 @@
+﻿# quoting good G, or dropping it (exchanges.py)
+spec_quote_free = {
+	trigger_if = {
+		limit = { NOT = { has_variable = spec_quote_$G$ } }
+		custom_tooltip = {
+			text = spec_quote_slot_tt
+			has_variable = spec_board_slots OR = { NOT = { has_variable = spec_quote_n } var:spec_quote_n < var:spec_board_slots }
+		}
+		trigger_if = {
+			limit = { var:spec_exch_known ?= 5 }
+			custom_tooltip = {
+				text = spec_quote_traded_fp_tt
+				spec_weight_$G$ >= 0.167
+			}
+		}
+		trigger_else = {
+			custom_tooltip = {
+				text = spec_quote_traded_tt
+				spec_weight_$G$ >= 0.333
+			}
+		}
+		# a good is quoted before it runs hot, not once its boom's end can be read (owner 2026-12-05 "move and rules")
+		custom_tooltip = {
+			text = spec_quote_cool_tt
+			OR = { NOT = { has_variable = spec_word_$G$ } var:spec_word_$G$ < 5 }
+		}
+	}
+	# and it stays while a Great Issue runs in it
+	trigger_else = {
+		custom_tooltip = {
+			text = spec_quote_no_issue_tt
+			NOT = { has_variable = spec_issue_$G$ }
+		}
+	}
+}
+
+spec_can_quote = {
+	trigger_if = {
+		limit = { scope:spec_good = { this = g:aeroplanes } }
+		spec_quote_free = { G = aeroplanes }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:ammunition } }
+		spec_quote_free = { G = ammunition }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:artillery } }
+		spec_quote_free = { G = artillery }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:automobiles } }
+		spec_quote_free = { G = automobiles }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:clippers } }
+		spec_quote_free = { G = clippers }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:clothes } }
+		spec_quote_free = { G = clothes }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:coal } }
+		spec_quote_free = { G = coal }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:coffee } }
+		spec_quote_free = { G = coffee }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:copper } }
+		spec_quote_free = { G = copper }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:dye } }
+		spec_quote_free = { G = dye }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:electricity } }
+		spec_quote_free = { G = electricity }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:engines } }
+		spec_quote_free = { G = engines }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:explosives } }
+		spec_quote_free = { G = explosives }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:fabric } }
+		spec_quote_free = { G = fabric }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:fertilizer } }
+		spec_quote_free = { G = fertilizer }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:fine_art } }
+		spec_quote_free = { G = fine_art }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:fish } }
+		spec_quote_free = { G = fish }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:fruit } }
+		spec_quote_free = { G = fruit }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:furniture } }
+		spec_quote_free = { G = furniture }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:glass } }
+		spec_quote_free = { G = glass }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:grain } }
+		spec_quote_free = { G = grain }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:groceries } }
+		spec_quote_free = { G = groceries }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:hardwood } }
+		spec_quote_free = { G = hardwood }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:iron } }
+		spec_quote_free = { G = iron }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:lead } }
+		spec_quote_free = { G = lead }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:liquor } }
+		spec_quote_free = { G = liquor }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:luxury_clothes } }
+		spec_quote_free = { G = luxury_clothes }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:luxury_furniture } }
+		spec_quote_free = { G = luxury_furniture }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:meat } }
+		spec_quote_free = { G = meat }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:merchant_marine } }
+		spec_quote_free = { G = merchant_marine }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:oil } }
+		spec_quote_free = { G = oil }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:opium } }
+		spec_quote_free = { G = opium }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:paper } }
+		spec_quote_free = { G = paper }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:porcelain } }
+		spec_quote_free = { G = porcelain }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:radios } }
+		spec_quote_free = { G = radios }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:rubber } }
+		spec_quote_free = { G = rubber }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:silk } }
+		spec_quote_free = { G = silk }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:small_arms } }
+		spec_quote_free = { G = small_arms }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:steamers } }
+		spec_quote_free = { G = steamers }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:steel } }
+		spec_quote_free = { G = steel }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:sugar } }
+		spec_quote_free = { G = sugar }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:sulfur } }
+		spec_quote_free = { G = sulfur }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:tanks } }
+		spec_quote_free = { G = tanks }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:tea } }
+		spec_quote_free = { G = tea }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:telephones } }
+		spec_quote_free = { G = telephones }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:tobacco } }
+		spec_quote_free = { G = tobacco }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:tools } }
+		spec_quote_free = { G = tools }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:wine } }
+		spec_quote_free = { G = wine }
+	}
+	trigger_else_if = {
+		limit = { scope:spec_good = { this = g:wood } }
+		spec_quote_free = { G = wood }
+	}
+}

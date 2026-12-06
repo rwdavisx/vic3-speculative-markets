@@ -1,4 +1,30 @@
 ﻿
+spec_can_exch_move = {
+	hidden_trigger = { has_variable = spec_centre_trust }
+	custom_tooltip = {
+		text = spec_exch_move_wait_tt
+		NOT = { has_variable = spec_exch_moved }
+	}
+	custom_tooltip = {
+		text = spec_exch_move_fd_tt
+		scope:target = {
+			owner = root
+			has_building = building_financial_district
+		}
+	}
+	trigger_if = {
+		limit = { exists = market_capital.owner this = market_capital.owner }
+		custom_tooltip = {
+			text = spec_exch_move_war_tt
+			is_at_war = no
+		}
+		custom_tooltip = {
+			text = spec_exch_move_play_tt
+			is_diplomatic_play_committed_participant = no
+		}
+	}
+}
+
 spec_can_pledge = {
 	has_technology_researched = banking
 	custom_tooltip = {
@@ -43,6 +69,20 @@ spec_can_charter_1 = {
 		text = spec_charter_locked_tt
 		NOT = { has_variable = spec_charter_lock }
 	}
+	custom_tooltip = {
+		text = spec_renown_need_2_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 2
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = no
+			}
+			NOT = { has_variable = spec_exch_known }
+		}
+	}
 }
 
 spec_can_charter_2 = {
@@ -54,6 +94,20 @@ spec_can_charter_2 = {
 	custom_tooltip = {
 		text = spec_charter_locked_tt
 		NOT = { has_variable = spec_charter_lock }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_2_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 2
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = no
+			}
+			NOT = { has_variable = spec_exch_known }
+		}
 	}
 }
 
@@ -67,6 +121,72 @@ spec_can_charter_3 = {
 	custom_tooltip = {
 		text = spec_charter_locked_tt
 		NOT = { has_variable = spec_charter_lock }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_2_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 2
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = no
+			}
+			NOT = { has_variable = spec_exch_known }
+		}
+	}
+}
+
+spec_can_charter_4 = {
+	has_technology_researched = banking
+	custom_tooltip = {
+		text = spec_charter_current_tt
+		NOT = { var:spec_exch_known ?= 4 }
+	}
+	custom_tooltip = {
+		text = spec_charter_locked_tt
+		NOT = { has_variable = spec_charter_lock }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_2_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 2
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = no
+			}
+			NOT = { has_variable = spec_exch_known }
+		}
+	}
+}
+
+spec_can_charter_5 = {
+	has_technology_researched = banking
+	custom_tooltip = {
+		text = spec_charter_current_tt
+		NOT = { var:spec_exch_known ?= 5 }
+	}
+	custom_tooltip = {
+		text = spec_charter_locked_tt
+		NOT = { has_variable = spec_charter_lock }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_2_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 2
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = no
+			}
+			NOT = { has_variable = spec_exch_known }
+		}
 	}
 }
 
@@ -83,21 +203,67 @@ spec_can_pursue_price = {
 		}
 	}
 	custom_tooltip = {
-		text = spec_pursue_charter_tt_1
-		var:spec_exch_known ?= 1
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_pursue_barred_tt
+		NOT = { always = no }
 	}
 }
 
 spec_can_pursue_stop_price = {
-	has_variable = spec_pu_price
+	hidden_trigger = { has_variable = spec_pu_price }  # the row's controls are drawn only for a path we hold
+	trigger_if = {
+		limit = { has_variable = spec_pu_lock_price }
+		custom_tooltip = {
+			text = spec_renown_need_1_tt
+			OR = {
+				AND = {
+					has_variable = spec_renown
+					var:spec_renown >= 1
+				}
+				AND = {
+					NOT = { has_variable = spec_renown }
+					always = yes
+				}
+			}
+		}
+	}
+}
+
+spec_can_campaign_price = {
+	hidden_trigger = { has_variable = spec_pu_price }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
-		text = spec_pursue_locked_tt
-		NOT = { has_variable = spec_pu_lock_price }
+		text = spec_campaign_running_tt
+		NOT = { has_variable = spec_cp_price }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
 	}
 }
 
 spec_can_pursue_left_price = {
-	has_variable = spec_pu_price
+	hidden_trigger = { has_variable = spec_pu_price }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_first_tt
 		var:spec_pu_price > 1
@@ -105,7 +271,7 @@ spec_can_pursue_left_price = {
 }
 
 spec_can_pursue_right_price = {
-	has_variable = spec_pu_price
+	hidden_trigger = { has_variable = spec_pu_price }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_last_tt
 		var:spec_pu_price < var:spec_pursue_n
@@ -125,21 +291,67 @@ spec_can_pursue_harbour = {
 		}
 	}
 	custom_tooltip = {
-		text = spec_pursue_charter_tt_2
-		var:spec_exch_known ?= 2
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_pursue_barred_tt
+		NOT = { var:spec_exch_known ?= 4 }
 	}
 }
 
 spec_can_pursue_stop_harbour = {
-	has_variable = spec_pu_harbour
+	hidden_trigger = { has_variable = spec_pu_harbour }  # the row's controls are drawn only for a path we hold
+	trigger_if = {
+		limit = { has_variable = spec_pu_lock_harbour }
+		custom_tooltip = {
+			text = spec_renown_need_1_tt
+			OR = {
+				AND = {
+					has_variable = spec_renown
+					var:spec_renown >= 1
+				}
+				AND = {
+					NOT = { has_variable = spec_renown }
+					always = yes
+				}
+			}
+		}
+	}
+}
+
+spec_can_campaign_harbour = {
+	hidden_trigger = { has_variable = spec_pu_harbour }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
-		text = spec_pursue_locked_tt
-		NOT = { has_variable = spec_pu_lock_harbour }
+		text = spec_campaign_running_tt
+		NOT = { has_variable = spec_cp_harbour }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
 	}
 }
 
 spec_can_pursue_left_harbour = {
-	has_variable = spec_pu_harbour
+	hidden_trigger = { has_variable = spec_pu_harbour }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_first_tt
 		var:spec_pu_harbour > 1
@@ -147,7 +359,7 @@ spec_can_pursue_left_harbour = {
 }
 
 spec_can_pursue_right_harbour = {
-	has_variable = spec_pu_harbour
+	hidden_trigger = { has_variable = spec_pu_harbour }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_last_tt
 		var:spec_pu_harbour < var:spec_pursue_n
@@ -167,21 +379,67 @@ spec_can_pursue_companies = {
 		}
 	}
 	custom_tooltip = {
-		text = spec_pursue_charter_tt_3
-		var:spec_exch_known ?= 3
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_pursue_barred_tt
+		NOT = { always = no }
 	}
 }
 
 spec_can_pursue_stop_companies = {
-	has_variable = spec_pu_companies
+	hidden_trigger = { has_variable = spec_pu_companies }  # the row's controls are drawn only for a path we hold
+	trigger_if = {
+		limit = { has_variable = spec_pu_lock_companies }
+		custom_tooltip = {
+			text = spec_renown_need_1_tt
+			OR = {
+				AND = {
+					has_variable = spec_renown
+					var:spec_renown >= 1
+				}
+				AND = {
+					NOT = { has_variable = spec_renown }
+					always = yes
+				}
+			}
+		}
+	}
+}
+
+spec_can_campaign_companies = {
+	hidden_trigger = { has_variable = spec_pu_companies }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
-		text = spec_pursue_locked_tt
-		NOT = { has_variable = spec_pu_lock_companies }
+		text = spec_campaign_running_tt
+		NOT = { has_variable = spec_cp_companies }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
 	}
 }
 
 spec_can_pursue_left_companies = {
-	has_variable = spec_pu_companies
+	hidden_trigger = { has_variable = spec_pu_companies }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_first_tt
 		var:spec_pu_companies > 1
@@ -189,7 +447,7 @@ spec_can_pursue_left_companies = {
 }
 
 spec_can_pursue_right_companies = {
-	has_variable = spec_pu_companies
+	hidden_trigger = { has_variable = spec_pu_companies }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_last_tt
 		var:spec_pu_companies < var:spec_pursue_n
@@ -209,21 +467,67 @@ spec_can_pursue_futures = {
 		}
 	}
 	custom_tooltip = {
-		text = spec_pursue_charter_tt_1
-		var:spec_exch_known ?= 1
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_pursue_barred_tt
+		NOT = { always = no }
 	}
 }
 
 spec_can_pursue_stop_futures = {
-	has_variable = spec_pu_futures
+	hidden_trigger = { has_variable = spec_pu_futures }  # the row's controls are drawn only for a path we hold
+	trigger_if = {
+		limit = { has_variable = spec_pu_lock_futures }
+		custom_tooltip = {
+			text = spec_renown_need_1_tt
+			OR = {
+				AND = {
+					has_variable = spec_renown
+					var:spec_renown >= 1
+				}
+				AND = {
+					NOT = { has_variable = spec_renown }
+					always = yes
+				}
+			}
+		}
+	}
+}
+
+spec_can_campaign_futures = {
+	hidden_trigger = { has_variable = spec_pu_futures }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
-		text = spec_pursue_locked_tt
-		NOT = { has_variable = spec_pu_lock_futures }
+		text = spec_campaign_running_tt
+		NOT = { has_variable = spec_cp_futures }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
 	}
 }
 
 spec_can_pursue_left_futures = {
-	has_variable = spec_pu_futures
+	hidden_trigger = { has_variable = spec_pu_futures }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_first_tt
 		var:spec_pu_futures > 1
@@ -231,7 +535,7 @@ spec_can_pursue_left_futures = {
 }
 
 spec_can_pursue_right_futures = {
-	has_variable = spec_pu_futures
+	hidden_trigger = { has_variable = spec_pu_futures }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_last_tt
 		var:spec_pu_futures < var:spec_pursue_n
@@ -251,21 +555,67 @@ spec_can_pursue_lender = {
 		}
 	}
 	custom_tooltip = {
-		text = spec_pursue_charter_tt_2
-		var:spec_exch_known ?= 2
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_pursue_barred_tt
+		NOT = { var:spec_exch_known ?= 1 }
 	}
 }
 
 spec_can_pursue_stop_lender = {
-	has_variable = spec_pu_lender
+	hidden_trigger = { has_variable = spec_pu_lender }  # the row's controls are drawn only for a path we hold
+	trigger_if = {
+		limit = { has_variable = spec_pu_lock_lender }
+		custom_tooltip = {
+			text = spec_renown_need_1_tt
+			OR = {
+				AND = {
+					has_variable = spec_renown
+					var:spec_renown >= 1
+				}
+				AND = {
+					NOT = { has_variable = spec_renown }
+					always = yes
+				}
+			}
+		}
+	}
+}
+
+spec_can_campaign_lender = {
+	hidden_trigger = { has_variable = spec_pu_lender }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
-		text = spec_pursue_locked_tt
-		NOT = { has_variable = spec_pu_lock_lender }
+		text = spec_campaign_running_tt
+		NOT = { has_variable = spec_cp_lender }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
 	}
 }
 
 spec_can_pursue_left_lender = {
-	has_variable = spec_pu_lender
+	hidden_trigger = { has_variable = spec_pu_lender }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_first_tt
 		var:spec_pu_lender > 1
@@ -273,7 +623,7 @@ spec_can_pursue_left_lender = {
 }
 
 spec_can_pursue_right_lender = {
-	has_variable = spec_pu_lender
+	hidden_trigger = { has_variable = spec_pu_lender }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_last_tt
 		var:spec_pu_lender < var:spec_pursue_n
@@ -293,21 +643,67 @@ spec_can_pursue_railway = {
 		}
 	}
 	custom_tooltip = {
-		text = spec_pursue_charter_tt_3
-		var:spec_exch_known ?= 3
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_pursue_barred_tt
+		NOT = { var:spec_exch_known ?= 2 }
 	}
 }
 
 spec_can_pursue_stop_railway = {
-	has_variable = spec_pu_railway
+	hidden_trigger = { has_variable = spec_pu_railway }  # the row's controls are drawn only for a path we hold
+	trigger_if = {
+		limit = { has_variable = spec_pu_lock_railway }
+		custom_tooltip = {
+			text = spec_renown_need_1_tt
+			OR = {
+				AND = {
+					has_variable = spec_renown
+					var:spec_renown >= 1
+				}
+				AND = {
+					NOT = { has_variable = spec_renown }
+					always = yes
+				}
+			}
+		}
+	}
+}
+
+spec_can_campaign_railway = {
+	hidden_trigger = { has_variable = spec_pu_railway }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
-		text = spec_pursue_locked_tt
-		NOT = { has_variable = spec_pu_lock_railway }
+		text = spec_campaign_running_tt
+		NOT = { has_variable = spec_cp_railway }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
 	}
 }
 
 spec_can_pursue_left_railway = {
-	has_variable = spec_pu_railway
+	hidden_trigger = { has_variable = spec_pu_railway }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_first_tt
 		var:spec_pu_railway > 1
@@ -315,7 +711,7 @@ spec_can_pursue_left_railway = {
 }
 
 spec_can_pursue_right_railway = {
-	has_variable = spec_pu_railway
+	hidden_trigger = { has_variable = spec_pu_railway }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_last_tt
 		var:spec_pu_railway < var:spec_pursue_n
@@ -334,18 +730,68 @@ spec_can_pursue_floor = {
 			spec_pursue_slots > var:spec_pursue_n
 		}
 	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_pursue_barred_tt
+		NOT = { always = no }
+	}
 }
 
 spec_can_pursue_stop_floor = {
-	has_variable = spec_pu_floor
+	hidden_trigger = { has_variable = spec_pu_floor }  # the row's controls are drawn only for a path we hold
+	trigger_if = {
+		limit = { has_variable = spec_pu_lock_floor }
+		custom_tooltip = {
+			text = spec_renown_need_1_tt
+			OR = {
+				AND = {
+					has_variable = spec_renown
+					var:spec_renown >= 1
+				}
+				AND = {
+					NOT = { has_variable = spec_renown }
+					always = yes
+				}
+			}
+		}
+	}
+}
+
+spec_can_campaign_floor = {
+	hidden_trigger = { has_variable = spec_pu_floor }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
-		text = spec_pursue_locked_tt
-		NOT = { has_variable = spec_pu_lock_floor }
+		text = spec_campaign_running_tt
+		NOT = { has_variable = spec_cp_floor }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
 	}
 }
 
 spec_can_pursue_left_floor = {
-	has_variable = spec_pu_floor
+	hidden_trigger = { has_variable = spec_pu_floor }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_first_tt
 		var:spec_pu_floor > 1
@@ -353,7 +799,7 @@ spec_can_pursue_left_floor = {
 }
 
 spec_can_pursue_right_floor = {
-	has_variable = spec_pu_floor
+	hidden_trigger = { has_variable = spec_pu_floor }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_last_tt
 		var:spec_pu_floor < var:spec_pursue_n
@@ -372,18 +818,68 @@ spec_can_pursue_sound = {
 			spec_pursue_slots > var:spec_pursue_n
 		}
 	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_pursue_barred_tt
+		NOT = { var:spec_exch_known ?= 3 }
+	}
 }
 
 spec_can_pursue_stop_sound = {
-	has_variable = spec_pu_sound
+	hidden_trigger = { has_variable = spec_pu_sound }  # the row's controls are drawn only for a path we hold
+	trigger_if = {
+		limit = { has_variable = spec_pu_lock_sound }
+		custom_tooltip = {
+			text = spec_renown_need_1_tt
+			OR = {
+				AND = {
+					has_variable = spec_renown
+					var:spec_renown >= 1
+				}
+				AND = {
+					NOT = { has_variable = spec_renown }
+					always = yes
+				}
+			}
+		}
+	}
+}
+
+spec_can_campaign_sound = {
+	hidden_trigger = { has_variable = spec_pu_sound }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
-		text = spec_pursue_locked_tt
-		NOT = { has_variable = spec_pu_lock_sound }
+		text = spec_campaign_running_tt
+		NOT = { has_variable = spec_cp_sound }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
 	}
 }
 
 spec_can_pursue_left_sound = {
-	has_variable = spec_pu_sound
+	hidden_trigger = { has_variable = spec_pu_sound }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_first_tt
 		var:spec_pu_sound > 1
@@ -391,7 +887,7 @@ spec_can_pursue_left_sound = {
 }
 
 spec_can_pursue_right_sound = {
-	has_variable = spec_pu_sound
+	hidden_trigger = { has_variable = spec_pu_sound }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_last_tt
 		var:spec_pu_sound < var:spec_pursue_n
@@ -410,18 +906,68 @@ spec_can_pursue_pockets = {
 			spec_pursue_slots > var:spec_pursue_n
 		}
 	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_pursue_barred_tt
+		NOT = { var:spec_exch_known ?= 5 }
+	}
 }
 
 spec_can_pursue_stop_pockets = {
-	has_variable = spec_pu_pockets
+	hidden_trigger = { has_variable = spec_pu_pockets }  # the row's controls are drawn only for a path we hold
+	trigger_if = {
+		limit = { has_variable = spec_pu_lock_pockets }
+		custom_tooltip = {
+			text = spec_renown_need_1_tt
+			OR = {
+				AND = {
+					has_variable = spec_renown
+					var:spec_renown >= 1
+				}
+				AND = {
+					NOT = { has_variable = spec_renown }
+					always = yes
+				}
+			}
+		}
+	}
+}
+
+spec_can_campaign_pockets = {
+	hidden_trigger = { has_variable = spec_pu_pockets }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
-		text = spec_pursue_locked_tt
-		NOT = { has_variable = spec_pu_lock_pockets }
+		text = spec_campaign_running_tt
+		NOT = { has_variable = spec_cp_pockets }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
 	}
 }
 
 spec_can_pursue_left_pockets = {
-	has_variable = spec_pu_pockets
+	hidden_trigger = { has_variable = spec_pu_pockets }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_first_tt
 		var:spec_pu_pockets > 1
@@ -429,7 +975,7 @@ spec_can_pursue_left_pockets = {
 }
 
 spec_can_pursue_right_pockets = {
-	has_variable = spec_pu_pockets
+	hidden_trigger = { has_variable = spec_pu_pockets }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_last_tt
 		var:spec_pu_pockets < var:spec_pursue_n
@@ -448,18 +994,68 @@ spec_can_pursue_door = {
 			spec_pursue_slots > var:spec_pursue_n
 		}
 	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_pursue_barred_tt
+		NOT = { always = no }
+	}
 }
 
 spec_can_pursue_stop_door = {
-	has_variable = spec_pu_door
+	hidden_trigger = { has_variable = spec_pu_door }  # the row's controls are drawn only for a path we hold
+	trigger_if = {
+		limit = { has_variable = spec_pu_lock_door }
+		custom_tooltip = {
+			text = spec_renown_need_1_tt
+			OR = {
+				AND = {
+					has_variable = spec_renown
+					var:spec_renown >= 1
+				}
+				AND = {
+					NOT = { has_variable = spec_renown }
+					always = yes
+				}
+			}
+		}
+	}
+}
+
+spec_can_campaign_door = {
+	hidden_trigger = { has_variable = spec_pu_door }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
-		text = spec_pursue_locked_tt
-		NOT = { has_variable = spec_pu_lock_door }
+		text = spec_campaign_running_tt
+		NOT = { has_variable = spec_cp_door }
+	}
+	custom_tooltip = {
+		text = spec_renown_need_1_tt
+		OR = {
+			AND = {
+				has_variable = spec_renown
+				var:spec_renown >= 1
+			}
+			AND = {
+				NOT = { has_variable = spec_renown }
+				always = yes
+			}
+		}
 	}
 }
 
 spec_can_pursue_left_door = {
-	has_variable = spec_pu_door
+	hidden_trigger = { has_variable = spec_pu_door }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_first_tt
 		var:spec_pu_door > 1
@@ -467,9 +1063,127 @@ spec_can_pursue_left_door = {
 }
 
 spec_can_pursue_right_door = {
-	has_variable = spec_pu_door
+	hidden_trigger = { has_variable = spec_pu_door }  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {
 		text = spec_pursue_last_tt
 		var:spec_pu_door < var:spec_pursue_n
+	}
+}
+
+spec_can_exch_found = {
+	custom_tooltip = {
+		text = spec_found_have_tt
+		NOT = { has_variable = spec_exch_on }
+		NOT = { has_variable = spec_centre_trust }  # an older save's Exchange in the month before migrate
+	}
+	custom_tooltip = {
+		text = spec_found_market_tt
+		spec_law_mult > 0
+	}
+	has_technology_researched = banking
+	custom_tooltip = {
+		text = spec_found_fd_tt
+		OR = {
+			capital = { has_building = building_financial_district }
+			market_capital ?= {
+				owner = root
+				has_building = building_financial_district
+			}
+		}
+	}
+	custom_tooltip = {
+		text = spec_found_wait_tt
+		NOT = { has_variable = spec_exch_closed }
+	}
+}
+
+spec_can_exch_close = {
+	has_variable = spec_exch_on
+}
+
+spec_can_hall_raise = {
+	hidden_trigger = {  # the track is only drawn with both, so its requirement lines leave them out
+		has_variable = spec_centre_trust
+		has_variable = spec_hall
+	}
+	custom_tooltip = {
+		text = spec_hall_idle_tt
+		NOT = { has_variable = spec_hall_build }
+	}
+	custom_tooltip = {
+		text = spec_hall_top_tt
+		spec_hall_lv < 5
+	}
+	trigger_if = {
+		limit = { spec_hall_lv = 1 }
+		custom_tooltip = {
+			text = spec_hall_tech_1_tt
+			has_technology_researched = central_banking
+		}
+		custom_tooltip = {
+			text = spec_hall_fd_1_tt
+			exists = var:spec_exch_seat
+			has_global_variable = spec_hall_fd_1
+			var:spec_exch_seat = { spec_seat_fd >= global_var:spec_hall_fd_1 }
+		}
+		custom_tooltip = {
+			text = spec_hall_stand_1_tt
+			has_variable = spec_exch_stand
+			var:spec_exch_stand >= 1
+		}
+	}
+	trigger_else_if = {
+		limit = { spec_hall_lv = 2 }
+		custom_tooltip = {
+			text = spec_hall_tech_2_tt
+			has_technology_researched = investment_banks
+		}
+		custom_tooltip = {
+			text = spec_hall_fd_2_tt
+			exists = var:spec_exch_seat
+			has_global_variable = spec_hall_fd_2
+			var:spec_exch_seat = { spec_seat_fd >= global_var:spec_hall_fd_2 }
+		}
+		custom_tooltip = {
+			text = spec_hall_stand_2_tt
+			has_variable = spec_exch_stand
+			var:spec_exch_stand >= 2
+		}
+	}
+	trigger_else_if = {
+		limit = { spec_hall_lv = 3 }
+		custom_tooltip = {
+			text = spec_hall_tech_3_tt
+			has_technology_researched = international_exchange_standards
+		}
+		custom_tooltip = {
+			text = spec_hall_fd_3_tt
+			exists = var:spec_exch_seat
+			has_global_variable = spec_hall_fd_3
+			var:spec_exch_seat = { spec_seat_fd >= global_var:spec_hall_fd_3 }
+		}
+		custom_tooltip = {
+			text = spec_hall_stand_3_tt
+			has_variable = spec_exch_stand
+			var:spec_exch_stand >= 3
+		}
+	}
+	trigger_else_if = {
+		limit = { spec_hall_lv = 4 }
+		custom_tooltip = {
+			text = spec_hall_tech_4_tt
+			has_technology_researched = modern_financial_instruments
+		}
+		custom_tooltip = {
+			text = spec_hall_fd_4_tt
+			exists = var:spec_exch_seat
+			has_global_variable = spec_hall_fd_4
+			var:spec_exch_seat = { spec_seat_fd >= global_var:spec_hall_fd_4 }
+		}
+		custom_tooltip = {
+			text = spec_hall_stand_3_tt
+			has_variable = spec_exch_stand
+			var:spec_exch_stand >= 3
+		}
 	}
 }

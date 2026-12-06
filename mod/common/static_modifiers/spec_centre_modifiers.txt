@@ -16,6 +16,11 @@ spec_pledge_broken = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
 	country_legitimacy_base_add = -10
 }
+
+spec_exch_seat = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	building_group_bg_financial_districts_standard_of_living_add = 1
+}
 spec_pursue_price_0 = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
 	state_trade_advantage_mult = 0.03
@@ -238,4 +243,53 @@ spec_trust_3 = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
 	interest_group_ig_industrialists_approval_add = 2
 	country_prestige_mult = 0.05
+}
+spec_exch_instrument = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_prestige_add = 10
+}
+
+spec_exch_upkeep = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_cost_add = 1  # usage, not generation (owner 2026-12-02)
+}
+
+spec_exch_upkeep_0 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_cost_add = 50  # usage, not generation (owner 2026-12-02)
+}
+
+spec_exch_upkeep_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_cost_add = 150  # usage, not generation (owner 2026-12-02)
+}
+
+spec_exch_upkeep_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_cost_add = 300  # usage, not generation (owner 2026-12-02)
+}
+
+spec_exch_upkeep_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_cost_add = 500  # usage, not generation (owner 2026-12-02)
+}
+
+spec_exch_spec_upkeep_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_cost_add = 25  # usage, not generation (owner 2026-12-02)
+}
+
+spec_exch_spec_upkeep_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_cost_add = 75  # usage, not generation (owner 2026-12-02)
+}
+
+spec_exch_spec_upkeep_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_cost_add = 150  # usage, not generation (owner 2026-12-02)
+}
+
+spec_exch_spec_upkeep_4 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_cost_add = 250  # usage, not generation (owner 2026-12-02)
 }

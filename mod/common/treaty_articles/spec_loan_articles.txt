@@ -1,0 +1,61 @@
+﻿# Loans Between Powers (foreign_loans.py): marks a treaty as a loan. Weekly payments ride on vanilla money_transfer in the same treaty.
+spec_sd_loan = {
+	kind = directed
+	cost = 0
+
+	icon = "gfx/interface/icons/diplomatic_treaties_articles_icons/bankroll_treaties.dds"
+
+	maintenance_paid_by = target_country
+	usage_limit = once_per_treaty
+
+	required_inputs = {
+		quantity
+	}
+
+	visible = {
+		always = no
+	}
+
+	possible = {
+	}
+
+	# a borrower that breaks its loan treaty has repudiated; the monthly ledger charges it as one
+	on_break = {
+		scope:withdrawing_country = {
+			if = {
+				limit = { var:spec_sd_lender ?= scope:non_withdrawing_country }
+				set_variable = { name = spec_sd_broke days = 60 }
+			}
+		}
+	}
+
+	quantity_min_value = {
+		value = 1
+	}
+
+	quantity_max_value = {
+		value = 100000000
+	}
+
+	ai = {
+		treaty_categories = {
+			none
+		}
+
+		quantity_input_value = {
+			value = 1
+		}
+
+		evaluation_chance = {
+			value = 0
+		}
+
+		article_ai_usage = {
+			request
+		}
+
+		inherent_accept_score = {
+			value = 0
+		}
+	}
+}

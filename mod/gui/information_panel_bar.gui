@@ -62,6 +62,20 @@ types information_panel_bar_types {
 				}
 			}
 		}
+		# "Our Exchange", centred on the screen as vanilla's power bloc customization (exchanges.popup_type)
+		spec_exch_popup = {
+			visible = "[And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.Exists('spec_exch_design'))]"
+		}
+		# another Exchange, clicked in the Exchanges tab (exchanges.view_popup_type)
+		spec_exch_view_popup = {
+			visible = "[And(GetVariableSystem.Exists('spec_finance'), And(GetVariableSystem.Exists('spec_exch_viewing'), GetPlayer.MakeScope.Var('spec_exch_view').IsSet))]"
+		}
+		spec_charter_popup = {
+			visible = "[And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.Exists('spec_charter_pick'))]"
+		}
+		spec_close_popup = {
+			visible = "[And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.Exists('spec_exch_closing'))]"
+		}
 		# the flag's pole and drape, then the rank badge, again over the Finance window, as vanilla's panels leave them
 		# showing (flags.gui:353 fancy_flag, ingame_hud.gui:271); cut at the window's top so the 3D flag stays the top bar's
 		widget = {
@@ -219,6 +233,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('power_bloc_panel', 'default|members|modifiers')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_power_bloc"
 					}
 				}
@@ -232,6 +249,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanel('power_bloc_panel')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_power_bloc"
 					}
 				}
@@ -251,6 +271,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('power_bloc_panel', 'default|members|modifiers')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 				}
 
@@ -261,6 +284,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanel('power_bloc_panel')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 				}
 
@@ -281,10 +307,12 @@ types information_panel_bar_types {
 						datacontext = "[GetPlayer.MakeScope.Var('spec_je').GetJournalEntry]"
 						onclick = "[InformationPanelBar.ClosePanel]"
 						onclick = "[GetVariableSystem.Clear('spec_finance_next')]"
-						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'booms', And(GetVariableSystem.Exists('spec_finance'), Or(Not(GetVariableSystem.Exists('spec_finance_tab')), GetVariableSystem.HasValue('spec_finance_tab', 'exchange'))))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'exchange', And(GetVariableSystem.Exists('spec_finance'), Or(Not(GetVariableSystem.Exists('spec_finance_tab')), GetVariableSystem.HasValue('spec_finance_tab', 'overview'))))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'booms', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'exchange')))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'banking', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'booms')))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'world', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'banking')))]"
-						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'exchange', Not(GetVariableSystem.Exists('spec_finance_next')))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'overview', Not(GetVariableSystem.Exists('spec_finance_next')))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'overview', GetVariableSystem.HasValue('spec_finance_next', 'overview'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'exchange', GetVariableSystem.HasValue('spec_finance_next', 'exchange'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'booms', GetVariableSystem.HasValue('spec_finance_next', 'booms'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'banking', GetVariableSystem.HasValue('spec_finance_next', 'banking'))]"
@@ -301,10 +329,12 @@ types information_panel_bar_types {
 						visible = "[Not(GetPlayer.MakeScope.Var('spec_je').GetJournalEntry.IsValid)]"
 						onclick = "[InformationPanelBar.ClosePanel]"
 						onclick = "[GetVariableSystem.Clear('spec_finance_next')]"
-						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'booms', And(GetVariableSystem.Exists('spec_finance'), Or(Not(GetVariableSystem.Exists('spec_finance_tab')), GetVariableSystem.HasValue('spec_finance_tab', 'exchange'))))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'exchange', And(GetVariableSystem.Exists('spec_finance'), Or(Not(GetVariableSystem.Exists('spec_finance_tab')), GetVariableSystem.HasValue('spec_finance_tab', 'overview'))))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'booms', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'exchange')))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'banking', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'booms')))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'world', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'banking')))]"
-						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'exchange', Not(GetVariableSystem.Exists('spec_finance_next')))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'overview', Not(GetVariableSystem.Exists('spec_finance_next')))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'overview', GetVariableSystem.HasValue('spec_finance_next', 'overview'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'exchange', GetVariableSystem.HasValue('spec_finance_next', 'exchange'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'booms', GetVariableSystem.HasValue('spec_finance_next', 'booms'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'banking', GetVariableSystem.HasValue('spec_finance_next', 'banking'))]"
@@ -337,10 +367,12 @@ types information_panel_bar_types {
 						datacontext = "[GetPlayer.MakeScope.Var('spec_je').GetJournalEntry]"
 						onclick = "[InformationPanelBar.ClosePanel]"
 						onclick = "[GetVariableSystem.Clear('spec_finance_next')]"
-						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'booms', And(GetVariableSystem.Exists('spec_finance'), Or(Not(GetVariableSystem.Exists('spec_finance_tab')), GetVariableSystem.HasValue('spec_finance_tab', 'exchange'))))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'exchange', And(GetVariableSystem.Exists('spec_finance'), Or(Not(GetVariableSystem.Exists('spec_finance_tab')), GetVariableSystem.HasValue('spec_finance_tab', 'overview'))))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'booms', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'exchange')))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'banking', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'booms')))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'world', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'banking')))]"
-						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'exchange', Not(GetVariableSystem.Exists('spec_finance_next')))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'overview', Not(GetVariableSystem.Exists('spec_finance_next')))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'overview', GetVariableSystem.HasValue('spec_finance_next', 'overview'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'exchange', GetVariableSystem.HasValue('spec_finance_next', 'exchange'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'booms', GetVariableSystem.HasValue('spec_finance_next', 'booms'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'banking', GetVariableSystem.HasValue('spec_finance_next', 'banking'))]"
@@ -360,10 +392,12 @@ types information_panel_bar_types {
 						visible = "[Not(GetPlayer.MakeScope.Var('spec_je').GetJournalEntry.IsValid)]"
 						onclick = "[InformationPanelBar.ClosePanel]"
 						onclick = "[GetVariableSystem.Clear('spec_finance_next')]"
-						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'booms', And(GetVariableSystem.Exists('spec_finance'), Or(Not(GetVariableSystem.Exists('spec_finance_tab')), GetVariableSystem.HasValue('spec_finance_tab', 'exchange'))))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'exchange', And(GetVariableSystem.Exists('spec_finance'), Or(Not(GetVariableSystem.Exists('spec_finance_tab')), GetVariableSystem.HasValue('spec_finance_tab', 'overview'))))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'booms', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'exchange')))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'banking', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'booms')))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'world', And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.HasValue('spec_finance_tab', 'banking')))]"
-						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'exchange', Not(GetVariableSystem.Exists('spec_finance_next')))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_next', 'overview', Not(GetVariableSystem.Exists('spec_finance_next')))]"
+						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'overview', GetVariableSystem.HasValue('spec_finance_next', 'overview'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'exchange', GetVariableSystem.HasValue('spec_finance_next', 'exchange'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'booms', GetVariableSystem.HasValue('spec_finance_next', 'booms'))]"
 						onclick = "[GetVariableSystem.SetIf('spec_finance_tab', 'banking', GetVariableSystem.HasValue('spec_finance_next', 'banking'))]"
@@ -385,6 +419,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('politics', 'default|interest_groups|laws|institutions')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						onclick = "[GetVariableSystem.Clear('politics_overview_exile_pool')]"
 						input_action = "open_politics"
 					}
@@ -412,6 +449,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('politics', 'default|interest_groups|laws|institutions')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						onclick = "[GetVariableSystem.Clear('politics_overview_exile_pool')]"
 
 						### DEFAULT LAW ENACTMENT PROGRESS
@@ -454,6 +494,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('budget', 'default|states|assets')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_budget"
 					}
 				}
@@ -480,6 +523,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('budget', 'default|states|assets')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 				}
 				sidebar_tooltip_area = {
@@ -495,6 +541,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenCompactBuildingBrowserPanelCycleFilters( GetPlayer.Self, '|is_development|is_rural|is_urban' )]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_buildings"
 					}
 				}
@@ -521,6 +570,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenCompactBuildingBrowserPanelCycleFilters( GetPlayer.Self, '|is_development|is_rural|is_urban' )]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 				}
 				sidebar_tooltip_area = {
@@ -536,6 +588,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenMarketPanelCycleTabs(AccessPlayer.AccessFirstMarket.Self, 'market', 'default|world_market_trade|food_security|states')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_market"
 					}
 				}
@@ -562,6 +617,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenMarketPanelCycleTabs(AccessPlayer.AccessFirstMarket.Self, 'market', 'default|world_market_trade|food_security|states')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 				}
 				sidebar_tooltip_area = {
@@ -577,6 +635,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('military', 'army|mobilization|navy')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_military"
 					}
 				}
@@ -603,6 +664,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('military', 'army|mobilization|navy')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 				}
 				sidebar_tooltip_area = {
@@ -628,6 +692,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('diplomatic_overview', 'default|subjects|release_subject|nation_formation|country_browser')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_diplomatic"
 					}
 				}
@@ -655,6 +722,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('diplomatic_overview', 'default|subjects|release_subject|nation_formation|country_browser')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 				}
 				sidebar_tooltip_area_small = {
@@ -671,6 +741,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('tech_tree', 'production|military|society')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_technology"
 					}
 				}
@@ -698,6 +771,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('tech_tree', 'production|military|society')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 
 						animated_progresspie = {
 							visible = "[Technology.IsValid]"
@@ -740,6 +816,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('companies', 'default|ranking')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_companies"
 					}
 				}
@@ -767,6 +846,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('companies', 'default|ranking')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 				}
 				sidebar_tooltip_area_small = {
@@ -783,6 +865,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('society', 'default|cultures|religions|classes')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_society"
 					}
 				}
@@ -810,6 +895,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('society', 'default|cultures|religions|classes')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 				}
 				sidebar_tooltip_area_small = {
@@ -826,6 +914,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('pops_overview', 'default|population_charts|pop_list')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_population"
 					}
 				}
@@ -853,6 +944,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('pops_overview', 'default|population_charts|pop_list')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 				}
 				sidebar_tooltip_area_small = {
@@ -869,6 +963,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('journal', 'default|inactive_journal_entries|nation_formation')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 						input_action = "open_journal"
 					}
 				}
@@ -896,6 +993,9 @@ types information_panel_bar_types {
 						onclick = "[InformationPanelBar.OpenPanelCycleTabs('journal', 'default|inactive_journal_entries|nation_formation')]"
 						onclick = "[GetVariableSystem.Clear('spec_finance')]"
 						onclick = "[GetVariableSystem.Clear('spec_pick_slot')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+						onclick = "[GetVariableSystem.Clear('spec_exch_viewing')]"
+						onclick = "[GetVariableSystem.Clear('spec_charter_pick')]"
 					}
 					textbox = {
 						parentanchor = right|top

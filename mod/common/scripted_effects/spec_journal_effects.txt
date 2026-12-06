@@ -47,15 +47,13 @@ spec_do_suspend = {
 	custom_tooltip = {
 		text = spec_suspend_tt
 		set_variable = { name = spec_panic value = { value = var:spec_panic max = spec_cfg_journal_suspend_months } }
-		set_local_variable = { name = spec_jump_was value = var:spec_conf }
-		set_variable = { name = spec_conf value = { value = var:spec_conf add = spec_cfg_journal_suspend_conf max = 100 } }
 		if = {
 			limit = { NOT = { has_variable = spec_c_rescue } }
 			set_variable = { name = spec_c_rescue value = 0 }
 		}
-		set_local_variable = { name = spec_jump value = { value = var:spec_conf subtract = local_var:spec_jump_was } }
-		change_variable = { name = spec_c_rescue add = local_var:spec_jump }
-		change_variable = { name = spec_c_total add = local_var:spec_jump }
+		change_variable = { name = spec_c_rescue add = { value = var:spec_conf add = spec_cfg_journal_suspend_conf max = 100 subtract = var:spec_conf } }
+		change_variable = { name = spec_c_total add = { value = var:spec_conf add = spec_cfg_journal_suspend_conf max = 100 subtract = var:spec_conf } }
+		set_variable = { name = spec_conf value = { value = var:spec_conf add = spec_cfg_journal_suspend_conf max = 100 } }
 		set_variable = spec_rescued
 		set_variable = spec_suspended  # the penalties stay in full: what the tab shows (spec_eased_value)
 		set_variable = { name = spec_hazard years = spec_cfg_journal_hazard_years }

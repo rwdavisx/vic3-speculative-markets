@@ -4,21 +4,33 @@ spec_ld_crash = {
 	state_capitalists_investment_pool_efficiency_mult = -0.3
 	state_aristocrats_investment_pool_efficiency_mult = -0.3
 	state_shopkeepers_investment_pool_efficiency_mult = -0.3
-	country_loan_interest_rate_mult = 0.35
+	country_loan_interest_rate_mult = 0.5
 	state_construction_mult = -0.1
 	building_group_bg_financial_districts_standard_of_living_add = -2
+	building_group_bg_manufacturing_throughput_add = -0.1
+	building_group_bg_extraction_throughput_add = -0.1
 }
 
 spec_ld_depression = {
 	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
-	state_capitalists_investment_pool_efficiency_mult = -0.15
-	state_aristocrats_investment_pool_efficiency_mult = -0.15
-	state_shopkeepers_investment_pool_efficiency_mult = -0.15
-	country_loan_interest_rate_mult = 0.2
+	state_capitalists_investment_pool_efficiency_mult = -0.25
+	state_aristocrats_investment_pool_efficiency_mult = -0.25
+	state_shopkeepers_investment_pool_efficiency_mult = -0.25
+	country_loan_interest_rate_mult = 0.5
 	state_construction_mult = -0.15
 	state_trade_quantity_mult = -0.15
 	state_radicals_and_loyalists_from_sol_change_mult = 0.35
 	building_group_bg_financial_districts_standard_of_living_add = -1
+	building_group_bg_manufacturing_throughput_add = -0.1
+	building_group_bg_extraction_throughput_add = -0.1
+	building_group_bg_agriculture_throughput_add = -0.05
+}
+
+spec_ld_recovery = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	building_group_bg_manufacturing_throughput_add = -0.05
+	building_group_bg_extraction_throughput_add = -0.05
+	country_loan_interest_rate_mult = 0.2
 }
 
 # timed interest group and country modifiers from the events

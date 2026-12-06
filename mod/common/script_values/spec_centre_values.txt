@@ -6,6 +6,268 @@
 	}
 }
 
+spec_trust_rest = {
+	value = 0
+	add = { value = 40 }
+	if = {
+		limit = { has_variable = spec_lax var:spec_lax < 0.2 }
+		add = { value = 25 }
+	}
+	if = {
+		limit = { has_variable = spec_lax var:spec_lax < 0.4 var:spec_lax >= 0.2 }
+		add = { value = 15 }
+	}
+	if = {
+		limit = { has_variable = spec_lax var:spec_lax < 0.6 var:spec_lax >= 0.4 }
+		add = { value = 5 }
+	}
+	if = {
+		limit = { has_variable = spec_lax var:spec_lax < 0.8 var:spec_lax >= 0.6 }
+		add = { value = -10 }
+	}
+	if = {
+		limit = { has_variable = spec_lax var:spec_lax >= 0.8 }
+		add = { value = -25 }
+	}
+	if = {
+		limit = { NOT = { has_variable = spec_lax } }
+		add = { value = 5 }
+	}
+	if = {
+		limit = { spec_lev_risk > 6 }
+		add = { value = spec_lev_risk subtract = 6 multiply = -4 }
+	}
+	if = {
+		limit = { has_variable = spec_crunch }
+		add = { value = var:spec_crunch multiply = -3 }
+	}
+	if = {
+		limit = { spec_lev_risk > 6 var:spec_exch_known ?= 4 }
+		add = { value = spec_lev_risk subtract = 6 multiply = -2 }
+	}
+	if = {
+		limit = { has_variable = spec_crunch var:spec_exch_known ?= 2 }
+		add = { value = var:spec_crunch multiply = -1.5 }
+	}
+	if = {
+		limit = { spec_reform_count > 0 }
+		add = { value = spec_reform_count multiply = 6 }
+	}
+	if = {
+		limit = { has_variable = spec_pledge }
+		add = { value = 10 }
+	}
+	if = {
+		limit = { has_variable = spec_hall var:spec_hall > 1 }
+		add = { value = var:spec_hall subtract = 1 multiply = 4 }
+	}
+	if = {
+		limit = { has_variable = spec_centre_calm }
+		add = { value = var:spec_centre_calm divide = 12 floor = yes multiply = 1 max = 15 }
+	}
+	min = 0
+	max = 100
+	multiply = 1.2
+}
+
+spec_trust_rest_pts = {
+	value = spec_trust_rest
+	divide = 1.2
+}
+
+spec_trust_rest_base = {
+	value = 0
+	add = { value = 40 }
+}
+
+spec_trust_rest_lax = {
+	value = 0
+	if = {
+		limit = { has_variable = spec_lax var:spec_lax < 0.2 }
+		add = { value = 25 }
+	}
+	if = {
+		limit = { has_variable = spec_lax var:spec_lax < 0.4 var:spec_lax >= 0.2 }
+		add = { value = 15 }
+	}
+	if = {
+		limit = { has_variable = spec_lax var:spec_lax < 0.6 var:spec_lax >= 0.4 }
+		add = { value = 5 }
+	}
+	if = {
+		limit = { has_variable = spec_lax var:spec_lax < 0.8 var:spec_lax >= 0.6 }
+		add = { value = -10 }
+	}
+	if = {
+		limit = { has_variable = spec_lax var:spec_lax >= 0.8 }
+		add = { value = -25 }
+	}
+	if = {
+		limit = { NOT = { has_variable = spec_lax } }
+		add = { value = 5 }
+	}
+}
+
+spec_trust_rest_lev = {
+	value = 0
+	if = {
+		limit = { spec_lev_risk > 6 }
+		add = { value = spec_lev_risk subtract = 6 multiply = -4 }
+	}
+	if = {
+		limit = { spec_lev_risk > 6 var:spec_exch_known ?= 4 }
+		add = { value = spec_lev_risk subtract = 6 multiply = -2 }
+	}
+}
+
+spec_trust_rest_bad = {
+	value = 0
+	if = {
+		limit = { has_variable = spec_crunch }
+		add = { value = var:spec_crunch multiply = -3 }
+	}
+	if = {
+		limit = { has_variable = spec_crunch var:spec_exch_known ?= 2 }
+		add = { value = var:spec_crunch multiply = -1.5 }
+	}
+}
+
+spec_trust_rest_reform = {
+	value = 0
+	if = {
+		limit = { spec_reform_count > 0 }
+		add = { value = spec_reform_count multiply = 6 }
+	}
+}
+
+spec_trust_rest_pledge = {
+	value = 0
+	if = {
+		limit = { has_variable = spec_pledge }
+		add = { value = 10 }
+	}
+}
+
+spec_trust_rest_hall = {
+	value = 0
+	if = {
+		limit = { has_variable = spec_hall var:spec_hall > 1 }
+		add = { value = var:spec_hall subtract = 1 multiply = 4 }
+	}
+}
+
+spec_trust_rest_calm = {
+	value = 0
+	if = {
+		limit = { has_variable = spec_centre_calm }
+		add = { value = var:spec_centre_calm divide = 12 floor = yes multiply = 1 max = 15 }
+	}
+}
+
+spec_renown_month = {
+	value = 1
+	if = {
+		limit = { has_variable = spec_exch_stand }
+		add = { value = var:spec_exch_stand multiply = 1 }
+	}
+	if = {
+		limit = { has_variable = spec_centre_trust var:spec_centre_trust >= 90 }
+		multiply = 1.25
+	}
+	else_if = {
+		limit = { has_variable = spec_centre_trust var:spec_centre_trust >= 60 }
+		multiply = 1
+	}
+	else_if = {
+		limit = { has_variable = spec_centre_trust var:spec_centre_trust >= 30 }
+		multiply = 0.75
+	}
+	else = {
+		multiply = 0.5
+	}
+}
+
+# the Hall (hall.py)
+spec_hall_lv = {
+	value = 1  # every country trades in a Coffee House (owner 2026-12-05); founding opens an Exchange Hall
+	if = {
+		limit = { has_variable = spec_exch_on }
+		value = 2
+	}
+	if = {
+		limit = { has_variable = spec_hall }
+		value = var:spec_hall
+	}
+}
+
+spec_board_slots_v = {
+	value = spec_hall_lv
+	subtract = 1
+	if = {
+		limit = { var:spec_exch_known ?= 1 }
+		add = 1
+	}
+}
+
+spec_hall_cost = {
+	value = fixed_income
+	if = {
+		limit = { spec_hall_lv = 1 }
+		multiply = 15
+	}
+	else_if = {
+		limit = { spec_hall_lv = 2 }
+		multiply = 25
+	}
+	else_if = {
+		limit = { spec_hall_lv = 3 }
+		multiply = 40
+	}
+	else_if = {
+		limit = { spec_hall_lv = 4 }
+		multiply = 50
+	}
+	else = {
+		multiply = 0
+	}
+	min = 0
+}
+
+spec_hall_cost_neg = {
+	value = spec_hall_cost
+	multiply = -1
+}
+
+# the Overview's bar: the level, and the share built of the next
+spec_hall_bar = {
+	value = spec_hall_lv
+	if = {
+		limit = { has_variable = spec_hall_build }
+		add = { value = 24 subtract = var:spec_hall_build divide = 24 }
+	}
+}
+
+# the Exchange's upkeep (founding.py)
+spec_exch_upkeep_one = {
+	value = 0
+	every_scope_state = {
+		limit = { is_incorporated = yes }
+		add = state_population
+	}
+	divide = 100000
+	multiply = 0.5
+	# to the nearest ten (owner 2026-12-06 "Round to tens": the odd figures read as random)
+	divide = 10
+	round = yes
+	multiply = 10
+	min = 10
+}
+
+spec_exch_upkeep_v = {
+	value = spec_exch_upkeep_one
+	multiply = { value = spec_hall_lv subtract = 1 }
+}
+
 # the Financial Centres (centres.py)
 spec_centre_calm_mult = {
 	value = 0
@@ -269,16 +531,60 @@ spec_nx_press = {
 		limit = { has_variable = spec_pw_price var:spec_pw_price > 0 }
 		multiply = { value = var:spec_pw_price multiply = 0.35 add = 1 }
 	}
+	if = {
+		limit = { var:spec_exch_known ?= 4 }
+		multiply = 1.25
+	}
 }
 spec_nx_raid = {
 	value = 1
 	if = {
+		limit = { var:spec_instr ?= 30 }
+		multiply = 1.1
+	}
+	if = {
 		limit = { has_variable = spec_pw_railway var:spec_pw_railway > 0 }
 		multiply = { value = var:spec_pw_railway multiply = 0.35 add = 1 }
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 4 }
+		multiply = 1.25
 	}
 }
 spec_nx_lure = {
 	value = 1
+	if = {
+		limit = { var:spec_instr ?= 4 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 10 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 16 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 18 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 23 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 29 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 31 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 32 }
+		multiply = 1.2
+	}
 	if = {
 		limit = { has_variable = spec_pw_lender var:spec_pw_lender > 0 }
 		multiply = { value = var:spec_pw_lender multiply = 0.35 add = 1 }
@@ -287,12 +593,68 @@ spec_nx_lure = {
 spec_nx_shore = {
 	value = 1
 	if = {
+		limit = { var:spec_instr ?= 1 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 22 }
+		multiply = 1.2
+	}
+	if = {
 		limit = { has_variable = spec_pw_harbour var:spec_pw_harbour > 0 }
 		multiply = { value = var:spec_pw_harbour multiply = 0.4 add = 1 }
 	}
 }
 spec_nx_crash = {
 	value = 1
+	if = {
+		limit = { var:spec_instr ?= 2 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 5 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 7 }
+		multiply = 0.85
+	}
+	if = {
+		limit = { var:spec_instr ?= 15 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 21 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 24 }
+		multiply = 0.85
+	}
+	if = {
+		limit = { var:spec_instr ?= 25 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 26 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 27 }
+		multiply = 0.85
+	}
+	if = {
+		limit = { var:spec_instr ?= 31 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 33 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 36 }
+		multiply = 1.15
+	}
 	if = {
 		limit = { has_variable = spec_pw_companies var:spec_pw_companies > 0 }
 		multiply = { value = var:spec_pw_companies multiply = 0.1 add = 1 }
@@ -309,19 +671,55 @@ spec_nx_crash = {
 		limit = { has_variable = spec_pw_door var:spec_pw_door > 0 }
 		multiply = { value = var:spec_pw_door multiply = 0.1 add = 1 }
 	}
+	if = {
+		limit = { var:spec_exch_known ?= 1 }
+		multiply = 1.25
+	}
 }
 spec_nx_panic = {
 	value = 1
 	if = {
+		limit = { var:spec_instr ?= 10 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 17 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 32 }
+		multiply = 1.15
+	}
+	if = {
 		limit = { has_variable = spec_pw_harbour var:spec_pw_harbour > 0 }
 		multiply = { value = var:spec_pw_harbour multiply = -0.25 add = 1 }
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 5 }
+		multiply = 1.25
 	}
 }
 spec_nx_rescue = {
 	value = 1
+	if = {
+		limit = { var:spec_instr ?= 13 }
+		multiply = 0.85
+	}
 }
 spec_nx_tie_inv = {
 	value = 1
+	if = {
+		limit = { var:spec_instr ?= 8 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 26 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 35 }
+		multiply = 1.1
+	}
 	if = {
 		limit = { has_variable = spec_pw_lender var:spec_pw_lender > 0 }
 		multiply = { value = var:spec_pw_lender multiply = 0.3 add = 1 }
@@ -329,6 +727,38 @@ spec_nx_tie_inv = {
 }
 spec_nx_tie_trade = {
 	value = 1
+	if = {
+		limit = { var:spec_instr ?= 2 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 11 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 14 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 15 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 19 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 21 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 30 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 37 }
+		multiply = 1.1
+	}
 	if = {
 		limit = { has_variable = spec_pw_floor var:spec_pw_floor > 0 }
 		multiply = { value = var:spec_pw_floor multiply = 0.25 add = 1 }
@@ -341,19 +771,79 @@ spec_nx_tie_trade = {
 spec_nx_blue = {
 	value = 1
 	if = {
+		limit = { var:spec_instr ?= 5 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 6 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 20 }
+		multiply = 1.1
+	}
+	if = {
 		limit = { has_variable = spec_pw_companies var:spec_pw_companies > 0 }
 		multiply = { value = var:spec_pw_companies multiply = 0.4 add = 1 }
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 3 }
+		multiply = 1.25
 	}
 }
 spec_nx_burst = {
 	value = 1
 	if = {
+		limit = { var:spec_instr ?= 6 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 8 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 12 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 16 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 34 }
+		multiply = 1.1
+	}
+	if = {
 		limit = { has_variable = spec_pw_railway var:spec_pw_railway > 0 }
 		multiply = { value = var:spec_pw_railway multiply = 0.3 add = 1 }
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 3 }
+		multiply = 1.25
 	}
 }
 spec_nx_bad = {
 	value = 1
+	if = {
+		limit = { var:spec_instr ?= 3 }
+		multiply = 0.85
+	}
+	if = {
+		limit = { var:spec_instr ?= 4 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 18 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 23 }
+		multiply = 1.2
+	}
+	if = {
+		limit = { var:spec_instr ?= 28 }
+		multiply = 1.1
+	}
 	if = {
 		limit = { has_variable = spec_pw_lender var:spec_pw_lender > 0 }
 		multiply = { value = var:spec_pw_lender multiply = 0.2 add = 1 }
@@ -370,12 +860,32 @@ spec_nx_bad = {
 spec_nx_ceiling = {
 	value = 1
 	if = {
+		limit = { var:spec_instr ?= 9 }
+		multiply = 0.9
+	}
+	if = {
+		limit = { var:spec_instr ?= 14 }
+		multiply = 0.9
+	}
+	if = {
+		limit = { var:spec_instr ?= 28 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 35 }
+		multiply = 0.9
+	}
+	if = {
 		limit = { has_variable = spec_pw_sound var:spec_pw_sound > 0 }
 		multiply = { value = var:spec_pw_sound multiply = -0.15 add = 1 }
 	}
 	if = {
 		limit = { has_variable = spec_pw_pockets var:spec_pw_pockets > 0 }
 		multiply = { value = var:spec_pw_pockets multiply = 0.2 add = 1 }
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 2 }
+		multiply = 1.1
 	}
 }
 
@@ -395,8 +905,44 @@ spec_exch_hype = {
 		value = spec_cfg_exch_hype_3
 	}
 	if = {
-		limit = { var:spec_exch_known ?= 1 }
-		multiply = spec_cfg_exch_known_hype
+		limit = { var:spec_instr ?= 1 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 3 }
+		multiply = 0.9
+	}
+	if = {
+		limit = { var:spec_instr ?= 7 }
+		multiply = 0.9
+	}
+	if = {
+		limit = { var:spec_instr ?= 12 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 13 }
+		multiply = 0.9
+	}
+	if = {
+		limit = { var:spec_instr ?= 17 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 20 }
+		multiply = 0.9
+	}
+	if = {
+		limit = { var:spec_instr ?= 25 }
+		multiply = 1.15
+	}
+	if = {
+		limit = { var:spec_instr ?= 34 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 36 }
+		multiply = 1.15
 	}
 	if = {
 		limit = { has_variable = spec_pw_price var:spec_pw_price > 0 }
@@ -427,6 +973,18 @@ spec_exch_flight = {
 		multiply = spec_cfg_exch_pledge_flight
 	}
 	if = {
+		limit = { var:spec_instr ?= 11 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 24 }
+		multiply = 0.9
+	}
+	if = {
+		limit = { var:spec_instr ?= 29 }
+		multiply = 1.1
+	}
+	if = {
 		limit = { has_variable = spec_pw_floor var:spec_pw_floor > 0 }
 		multiply = { value = var:spec_pw_floor multiply = 0.15 add = 1 }
 	}
@@ -434,13 +992,17 @@ spec_exch_flight = {
 		limit = { has_variable = spec_pw_door var:spec_pw_door > 0 }
 		multiply = { value = var:spec_pw_door multiply = 0.25 add = 1 }
 	}
+	if = {
+		limit = { var:spec_exch_known ?= 5 }
+		multiply = 1.25
+	}
 }
 
 spec_exch_loss = {
 	value = 1
 	if = {
-		limit = { var:spec_exch_known ?= 2 }
-		value = spec_cfg_exch_known_loss
+		limit = { var:spec_instr ?= 9 }
+		multiply = 0.85
 	}
 	if = {
 		limit = { has_variable = spec_pw_price var:spec_pw_price > 0 }
@@ -475,8 +1037,24 @@ spec_exch_loss = {
 spec_exch_credit = {
 	value = 1
 	if = {
-		limit = { var:spec_exch_known ?= 3 }
-		value = spec_cfg_exch_known_credit
+		limit = { var:spec_instr ?= 19 }
+		multiply = 0.9
+	}
+	if = {
+		limit = { var:spec_instr ?= 22 }
+		multiply = 0.85
+	}
+	if = {
+		limit = { var:spec_instr ?= 27 }
+		multiply = 0.9
+	}
+	if = {
+		limit = { var:spec_instr ?= 33 }
+		multiply = 1.1
+	}
+	if = {
+		limit = { var:spec_instr ?= 37 }
+		multiply = 0.9
 	}
 	if = {
 		limit = { has_variable = spec_pw_harbour var:spec_pw_harbour > 0 }
@@ -676,6 +1254,14 @@ spec_name_price = {
 			add = 1
 		}
 	}
+	if = {
+		limit = { has_variable = spec_cp_price }
+		multiply = 1.25
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 1 }
+		multiply = 1.2
+	}
 }
 spec_rank_price = {
 	value = spec_name_price
@@ -707,6 +1293,14 @@ spec_name_harbour = {
 			add = 1
 		}
 	}
+	if = {
+		limit = { has_variable = spec_cp_harbour }
+		multiply = 1.25
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 5 }
+		multiply = 1.2
+	}
 }
 spec_rank_harbour = {
 	value = spec_name_harbour
@@ -729,6 +1323,14 @@ spec_name_companies = {
 			multiply = -0.1
 			add = 1
 		}
+	}
+	if = {
+		limit = { has_variable = spec_cp_companies }
+		multiply = 1.25
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 3 }
+		multiply = 1.2
 	}
 }
 spec_rank_companies = {
@@ -755,6 +1357,14 @@ spec_name_futures = {
 			multiply = -0.1
 			add = 1
 		}
+	}
+	if = {
+		limit = { has_variable = spec_cp_futures }
+		multiply = 1.25
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 1 }
+		multiply = 1.2
 	}
 }
 spec_rank_futures = {
@@ -798,6 +1408,14 @@ spec_name_lender = {
 			add = 1
 		}
 	}
+	if = {
+		limit = { has_variable = spec_cp_lender }
+		multiply = 1.25
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 2 }
+		multiply = 1.2
+	}
 }
 spec_rank_lender = {
 	value = spec_name_lender
@@ -832,6 +1450,14 @@ spec_name_railway = {
 			add = 1
 		}
 	}
+	if = {
+		limit = { has_variable = spec_cp_railway }
+		multiply = 1.25
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 3 }
+		multiply = 1.2
+	}
 }
 spec_rank_railway = {
 	value = spec_name_railway
@@ -854,6 +1480,14 @@ spec_name_floor = {
 			multiply = -0.1
 			add = 1
 		}
+	}
+	if = {
+		limit = { has_variable = spec_cp_floor }
+		multiply = 1.25
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 4 }
+		multiply = 1.2
 	}
 }
 spec_rank_floor = {
@@ -878,6 +1512,14 @@ spec_name_sound = {
 			add = 1
 		}
 	}
+	if = {
+		limit = { has_variable = spec_cp_sound }
+		multiply = 1.25
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 2 }
+		multiply = 1.2
+	}
 }
 spec_rank_sound = {
 	value = spec_name_sound
@@ -900,6 +1542,14 @@ spec_name_pockets = {
 			multiply = -0.1
 			add = 1
 		}
+	}
+	if = {
+		limit = { has_variable = spec_cp_pockets }
+		multiply = 1.25
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 4 }
+		multiply = 1.2
 	}
 }
 spec_rank_pockets = {
@@ -926,6 +1576,14 @@ spec_name_door = {
 			multiply = -0.1
 			add = 1
 		}
+	}
+	if = {
+		limit = { has_variable = spec_cp_door }
+		multiply = 1.25
+	}
+	if = {
+		limit = { var:spec_exch_known ?= 5 }
+		multiply = 1.2
 	}
 }
 spec_rank_door = {

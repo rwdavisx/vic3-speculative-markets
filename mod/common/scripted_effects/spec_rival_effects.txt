@@ -175,9 +175,9 @@ spec_rival_contest = {
 						limit = { local_var:spec_rv_big = 1 }
 						change_local_variable = { name = spec_rv_stake multiply = 2 }
 					}
-					if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+					if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 					set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = local_var:spec_rv_stake max = 120 } }
-					if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+					if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 					add_to_variable_list = { name = spec_rv_won target = scope:spec_rv_l }
 					if = {
 						limit = { local_var:spec_rv_big = 1 }
@@ -189,14 +189,14 @@ spec_rival_contest = {
 					}
 				}
 				scope:spec_rv_l = {
-					if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+					if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 					set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = local_var:spec_rv_stake multiply = spec_exch_loss } min = 0 } }
-					if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+					if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 					if = {
 						limit = { "relations(scope:spec_rv_w)" <= relations_threshold:poor }
-						if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+						if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 						set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = { value = local_var:spec_rv_stake multiply = 0.5 } multiply = spec_exch_loss } min = 0 } }
-						if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+						if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 					}
 					add_to_variable_list = { name = spec_rv_lost target = scope:spec_rv_w }
 					if = {
@@ -589,26 +589,12 @@ spec_rival_contest = {
 		every_in_list = {
 			variable = spec_rival_vs_won
 			save_scope_as = spec_note_src
-			if = {
-				limit = { has_variable = spec_exch_seat exists = var:spec_exch_seat }
-				var:spec_exch_seat = { save_scope_as = spec_note_state }
-			}
-			else = {
-				capital = { save_scope_as = spec_note_state }
-			}
 			prev = { post_notification = spec_rival_won }
 		}
 		clear_variable_list = spec_rival_vs_won
 		every_in_list = {
 			variable = spec_rival_vs_lost
 			save_scope_as = spec_note_src
-			if = {
-				limit = { has_variable = spec_exch_seat exists = var:spec_exch_seat }
-				var:spec_exch_seat = { save_scope_as = spec_note_state }
-			}
-			else = {
-				capital = { save_scope_as = spec_note_state }
-			}
 			prev = { post_notification = spec_rival_lost }
 		}
 		clear_variable_list = spec_rival_vs_lost
@@ -1140,9 +1126,9 @@ spec_rv_forfeit = {
 					limit = { local_var:spec_rv_big = 1 }
 					change_local_variable = { name = spec_rv_stake multiply = 2 }
 				}
-				if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+				if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 				set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust add = local_var:spec_rv_stake max = 120 } }
-				if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+				if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 				add_to_variable_list = { name = spec_rv_won target = scope:spec_rv_l }
 				if = {
 					limit = { local_var:spec_rv_big = 1 }
@@ -1150,14 +1136,14 @@ spec_rv_forfeit = {
 				}
 			}
 			scope:spec_rv_l = {
-				if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+				if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 				set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = local_var:spec_rv_stake multiply = spec_exch_loss } min = 0 } }
-				if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+				if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 				if = {
 					limit = { "relations(scope:spec_rv_w)" <= relations_threshold:poor }
-					if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+					if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 					set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = { value = local_var:spec_rv_stake multiply = 0.5 } multiply = spec_exch_loss } min = 0 } }
-					if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+					if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 				}
 				add_to_variable_list = { name = spec_rv_lost target = scope:spec_rv_w }
 				if = {
@@ -3185,9 +3171,9 @@ spec_rv_press = {
 			change_local_variable = { name = spec_rv_t multiply = 0.5 }
 		}
 		set_local_variable = { name = spec_rv_before value = var:spec_centre_trust }
-		if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+		if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 		set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = local_var:spec_rv_t multiply = spec_exch_loss } min = 0 } }
-		if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+		if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 		set_local_variable = { name = spec_rv_t value = { value = local_var:spec_rv_before subtract = var:spec_centre_trust } }
 	}
 	set_local_variable = { name = spec_rv_roll value = { fixed_range = { min = 0 max = 100 } } }
@@ -3196,9 +3182,9 @@ spec_rv_press = {
 		limit = { local_var:spec_rv_roll < local_var:spec_rv_x }
 		set_local_variable = { name = spec_rv_ok value = -1 }
 		change_relations = { country = scope:target value = -20 }
-		if = { limit = { is_player = yes has_variable = spec_trust_review } set_local_variable = { name = spec_before_trust value = var:spec_centre_trust } }
+		if = { limit = { is_player = yes has_variable = spec_trust_review } set_variable = { name = spec_before_trust value = var:spec_centre_trust } }
 		set_variable = { name = spec_centre_trust value = { value = var:spec_centre_trust subtract = { value = 2 multiply = spec_exch_loss } min = 0 } }
-		if = { limit = { is_player = yes has_variable = spec_trust_review } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = local_var:spec_before_trust } } }
+		if = { limit = { has_variable = spec_before_trust } change_variable = { name = spec_trust_rivals_pending add = { value = var:spec_centre_trust subtract = var:spec_before_trust } } remove_variable = spec_before_trust }
 	}
 	if = {
 		limit = { local_var:spec_rv_ok = 1 }

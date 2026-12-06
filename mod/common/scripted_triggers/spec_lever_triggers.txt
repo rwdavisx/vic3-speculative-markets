@@ -305,6 +305,10 @@ spec_lever_producers = {
 # Float a Great Issue on good G
 spec_issue_free = {
 	custom_tooltip = {
+		text = spec_issue_quoted_tt
+		has_variable = spec_quote_$G$
+	}
+	custom_tooltip = {
 		text = spec_issue_stand_tt
 		AND = {
 			has_variable = spec_exch_stand

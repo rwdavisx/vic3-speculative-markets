@@ -333,7 +333,7 @@ spec_credit_limit = {
 
 spec_normal_limit = {
 	value = spec_credit_limit
-	multiply = 0.71
+	multiply = 0.7
 }
 
 spec_lend_limit = {
@@ -380,8 +380,8 @@ spec_credit = {
 		limit = { has_variable = spec_conf }
 		add = var:spec_conf
 	}
-	subtract = 50
-	divide = 50
+	subtract = 40
+	divide = 60
 	multiply = spec_cfg_credit_share
 	max = spec_cfg_credit_flow_max
 	multiply = spec_pool_month
@@ -397,8 +397,8 @@ spec_credit_preview = {
 		limit = { has_variable = spec_conf }
 		add = var:spec_conf
 	}
-	subtract = 50
-	divide = 50
+	subtract = 40
+	divide = 60
 	multiply = spec_cfg_credit_share
 	max = spec_cfg_credit_flow_max
 	multiply = spec_pool_month
@@ -415,6 +415,10 @@ spec_credit_preview = {
 	max = spec_credit_ceiling
 	max = spec_credit_room_normal
 	min = 0
+	if = {
+		limit = { var:spec_ld ?= 2 }
+		multiply = 0.5
+	}
 }
 
 spec_credit_preview_loose = {
@@ -423,8 +427,8 @@ spec_credit_preview_loose = {
 		limit = { has_variable = spec_conf }
 		add = var:spec_conf
 	}
-	subtract = 50
-	divide = 50
+	subtract = 40
+	divide = 60
 	multiply = spec_cfg_credit_share
 	max = spec_cfg_credit_flow_max
 	multiply = spec_pool_month
@@ -442,6 +446,10 @@ spec_credit_preview_loose = {
 	max = spec_credit_ceiling
 	max = spec_credit_room_loose
 	min = 0
+	if = {
+		limit = { var:spec_ld ?= 2 }
+		multiply = 0.5
+	}
 }
 
 spec_reach = {
@@ -595,7 +603,7 @@ spec_lev_bad = {
 }
 
 spec_lev_stress = {
-	value = spec_lev
+	value = spec_lev_risk
 	subtract = 3
 	divide = 9
 	min = 0
@@ -604,88 +612,88 @@ spec_lev_stress = {
 
 spec_pl_lev = {
 	if = {
-		limit = { spec_lev_stress < 0.614 }
+		limit = { spec_lev_stress < 0.6261 }
 		if = {
-			limit = { spec_lev_stress < 0.1753 }
+			limit = { spec_lev_stress < 0.1505 }
 			if = {
-				limit = { spec_lev_stress < 0.0266 }
+				limit = { spec_lev_stress < 0.0226 }
 				if = {
-					limit = { spec_lev_stress < 0.0065 }
+					limit = { spec_lev_stress < 0.0055 }
 					value = spec_lev_stress
 					subtract = 0
-					multiply = 39.34243
+					multiply = 42.05324
 					add = 0
 				}
 				else = {
 					value = spec_lev_stress
-					subtract = 0.00649
-					multiply = 33.13769
-					add = 0.25518
+					subtract = 0.00551
+					multiply = 34.73279
+					add = 0.23185
 				}
 			}
 			else = {
 				if = {
-					limit = { spec_lev_stress < 0.0587 }
+					limit = { spec_lev_stress < 0.05 }
 					value = spec_lev_stress
-					subtract = 0.02659
-					multiply = 30.29682
-					add = 0.9213
+					subtract = 0.02262
+					multiply = 31.43364
+					add = 0.82588
 				}
 				else = {
 					if = {
-						limit = { spec_lev_stress < 0.1092 }
+						limit = { spec_lev_stress < 0.0933 }
 						value = spec_lev_stress
-						subtract = 0.05866
-						multiply = 28.49269
-						add = 1.89291
+						subtract = 0.04999
+						multiply = 29.34643
+						add = 1.68624
 					}
 					else = {
 						value = spec_lev_stress
-						subtract = 0.10916
-						multiply = 27.21114
-						add = 3.33178
+						subtract = 0.09331
+						multiply = 27.84441
+						add = 2.95753
 					}
 				}
 			}
 		}
 		else = {
 			if = {
-				limit = { spec_lev_stress < 0.4177 }
+				limit = { spec_lev_stress < 0.436 }
 				if = {
-					limit = { spec_lev_stress < 0.275 }
+					limit = { spec_lev_stress < 0.2247 }
 					value = spec_lev_stress
-					subtract = 0.1753
-					multiply = 26.3208
-					add = 5.13169
+					subtract = 0.15053
+					multiply = 26.78221
+					add = 4.55091
 				}
 				else = {
 					value = spec_lev_stress
-					subtract = 0.27501
-					multiply = 26.06776
-					add = 7.75614
+					subtract = 0.22474
+					multiply = 26.13782
+					add = 6.53827
 				}
 			}
 			else = {
 				if = {
-					limit = { spec_lev_stress < 0.5006 }
+					limit = { spec_lev_stress < 0.5162 }
 					value = spec_lev_stress
-					subtract = 0.41774
-					multiply = 26.70719
-					add = 11.47683
+					subtract = 0.43599
+					multiply = 26.8449
+					add = 12.05994
 				}
 				else = {
 					if = {
-						limit = { spec_lev_stress < 0.561 }
+						limit = { spec_lev_stress < 0.5747 }
 						value = spec_lev_stress
-						subtract = 0.50057
-						multiply = 27.62596
-						add = 13.68875
+						subtract = 0.51621
+						multiply = 27.81336
+						add = 14.2136
 					}
 					else = {
 						value = spec_lev_stress
-						subtract = 0.56095
-						multiply = 28.66149
-						add = 15.35692
+						subtract = 0.57471
+						multiply = 28.8827
+						add = 15.84047
 					}
 				}
 			}
@@ -693,86 +701,86 @@ spec_pl_lev = {
 	}
 	else = {
 		if = {
-			limit = { spec_lev_stress < 0.8371 }
+			limit = { spec_lev_stress < 0.8468 }
 			if = {
-				limit = { spec_lev_stress < 0.716 }
+				limit = { spec_lev_stress < 0.7249 }
 				if = {
-					limit = { spec_lev_stress < 0.6689 }
+					limit = { spec_lev_stress < 0.6793 }
 					value = spec_lev_stress
-					subtract = 0.61403
-					multiply = 29.91928
-					add = 16.87838
+					subtract = 0.62613
+					multiply = 30.16643
+					add = 17.32563
 				}
 				else = {
 					value = spec_lev_stress
-					subtract = 0.66893
-					multiply = 31.3612
-					add = 18.52096
+					subtract = 0.67931
+					multiply = 31.62603
+					add = 18.92989
 				}
 			}
 			else = {
 				if = {
-					limit = { spec_lev_stress < 0.7564 }
+					limit = { spec_lev_stress < 0.771 }
 					value = spec_lev_stress
-					subtract = 0.71603
-					multiply = 32.81065
-					add = 19.9978
+					subtract = 0.72492
+					multiply = 33.21474
+					add = 20.37254
 				}
 				else = {
 					if = {
-						limit = { spec_lev_stress < 0.7972 }
+						limit = { spec_lev_stress < 0.8093 }
 						value = spec_lev_stress
-						subtract = 0.75642
-						multiply = 34.34307
-						add = 21.32312
+						subtract = 0.77096
+						multiply = 34.88186
+						add = 21.90149
 					}
 					else = {
 						value = spec_lev_stress
-						subtract = 0.79718
-						multiply = 36.05202
-						add = 22.72301
+						subtract = 0.80928
+						multiply = 36.56255
+						add = 23.23848
 					}
 				}
 			}
 		}
 		else = {
 			if = {
-				limit = { spec_lev_stress < 0.9089 }
+				limit = { spec_lev_stress < 0.92 }
 				if = {
-					limit = { spec_lev_stress < 0.8748 }
+					limit = { spec_lev_stress < 0.8823 }
 					value = spec_lev_stress
-					subtract = 0.83711
-					multiply = 37.87913
-					add = 24.16256
+					subtract = 0.84683
+					multiply = 38.34651
+					add = 24.6113
 				}
 				else = {
 					value = spec_lev_stress
-					subtract = 0.87484
-					multiply = 39.73527
-					add = 25.59167
+					subtract = 0.88231
+					multiply = 40.30771
+					add = 25.97169
 				}
 			}
 			else = {
 				if = {
-					limit = { spec_lev_stress < 0.9433 }
+					limit = { spec_lev_stress < 0.9555 }
 					value = spec_lev_stress
-					subtract = 0.90894
-					multiply = 41.66017
-					add = 26.94686
+					subtract = 0.92004
+					multiply = 42.44518
+					add = 27.49248
 				}
 				else = {
 					if = {
-						limit = { spec_lev_stress < 0.9781 }
+						limit = { spec_lev_stress < 0.9877 }
 						value = spec_lev_stress
-						subtract = 0.94329
-						multiply = 43.76474
-						add = 28.37754
+						subtract = 0.95552
+						multiply = 44.58289
+						add = 28.99843
 					}
 					else = {
 						value = spec_lev_stress
-						subtract = 0.97812
-						multiply = 45.60911
-						add = 29.90186
+						subtract = 0.98766
+						multiply = 46.07321
+						add = 30.43127
 					}
 				}
 			}
@@ -786,33 +794,33 @@ spec_pl_shallow = {
 }
 
 spec_panic_at = {
-	value = 23.5
+	value = 25.0
 	add = spec_pl_lev
 	add = spec_pl_shallow
 }
 
 spec_panic_at_3 = {
-	value = 23.5
+	value = 25
 	subtract = spec_shallow_panic
 }
 
 spec_panic_at_6 = {
-	value = 32.77224
+	value = 34.3751
 	subtract = spec_shallow_panic
 }
 
 spec_panic_at_8 = {
-	value = 38.70544
+	value = 40.30129
 	subtract = spec_shallow_panic
 }
 
 spec_panic_at_9 = {
-	value = 41.95153
+	value = 43.54151
 	subtract = spec_shallow_panic
 }
 
 spec_panic_at_12 = {
-	value = 54.4
+	value = 56
 	subtract = spec_shallow_panic
 }
 
@@ -940,6 +948,7 @@ spec_lev_fade_sv = {
 
 spec_crunch_stress_lin = {
 	value = spec_lev_bad
+	add = spec_sd_lev
 	subtract = 2
 	divide = 10
 	min = 0
@@ -1097,7 +1106,7 @@ spec_credit_net_rate = {
 			limit = { spec_lev_net_clip < 2 }
 			value = spec_lev_net_clip
 			subtract = 0
-			multiply = 0.00015
+			multiply = 0.00017
 			add = 0
 		}
 		else = {
@@ -1105,14 +1114,14 @@ spec_credit_net_rate = {
 				limit = { spec_lev_net_clip < 4 }
 				value = spec_lev_net_clip
 				subtract = 2
-				multiply = 0.00009
-				add = 0.0003
+				multiply = 0.00008
+				add = 0.00035
 			}
 			else = {
 				value = spec_lev_net_clip
 				subtract = 4
-				multiply = 0.00201
-				add = 0.00048
+				multiply = 0.002
+				add = 0.0005
 			}
 		}
 	}
@@ -1148,151 +1157,277 @@ spec_lev_net_stress = {
 }
 
 spec_net_cut_share = {
-	value = 0.26
+	value = 0.25
 	add = {
 		if = {
-			limit = { spec_lev_stress < 0.2828 }
+			limit = { spec_lev_stress < 0.3858 }
 			if = {
-				limit = { spec_lev_stress < 0.0845 }
+				limit = { spec_lev_stress < 0.1422 }
 				if = {
-					limit = { spec_lev_stress < 0.026 }
+					limit = { spec_lev_stress < 0.0473 }
 					if = {
-						limit = { spec_lev_stress < 0.009 }
+						limit = { spec_lev_stress < 0.0106 }
 						value = spec_lev_stress
 						subtract = 0
-						multiply = 0.62419
+						multiply = 0.10277
 						add = 0
 					}
 					else = {
-						value = spec_lev_stress
-						subtract = 0.00898
-						multiply = 0.73119
-						add = 0.0056
+						if = {
+							limit = { spec_lev_stress < 0.0276 }
+							value = spec_lev_stress
+							subtract = 0.01056
+							multiply = 0.20535
+							add = 0.00109
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.02758
+							multiply = 0.2893
+							add = 0.00458
+						}
 					}
 				}
 				else = {
 					if = {
-						limit = { spec_lev_stress < 0.0533 }
-						value = spec_lev_stress
-						subtract = 0.02602
-						multiply = 0.79511
-						add = 0.01807
+						limit = { spec_lev_stress < 0.0921 }
+						if = {
+							limit = { spec_lev_stress < 0.0699 }
+							value = spec_lev_stress
+							subtract = 0.04725
+							multiply = 0.36252
+							add = 0.01027
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.06993
+							multiply = 0.42657
+							add = 0.01849
+						}
 					}
 					else = {
-						value = spec_lev_stress
-						subtract = 0.0533
-						multiply = 0.84114
-						add = 0.03975
+						if = {
+							limit = { spec_lev_stress < 0.1175 }
+							value = spec_lev_stress
+							subtract = 0.09207
+							multiply = 0.48525
+							add = 0.02794
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.1175
+							multiply = 0.54032
+							add = 0.04027
+						}
 					}
 				}
 			}
 			else = {
 				if = {
-					limit = { spec_lev_stress < 0.1731 }
+					limit = { spec_lev_stress < 0.2588 }
 					if = {
-						limit = { spec_lev_stress < 0.1262 }
-						value = spec_lev_stress
-						subtract = 0.08449
-						multiply = 0.87781
-						add = 0.06599
+						limit = { spec_lev_stress < 0.1978 }
+						if = {
+							limit = { spec_lev_stress < 0.1705 }
+							value = spec_lev_stress
+							subtract = 0.14221
+							multiply = 0.59289
+							add = 0.05363
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.17047
+							multiply = 0.64351
+							add = 0.07038
+						}
 					}
 					else = {
-						value = spec_lev_stress
-						subtract = 0.12623
-						multiply = 0.90938
-						add = 0.10263
+						if = {
+							limit = { spec_lev_stress < 0.2289 }
+							value = spec_lev_stress
+							subtract = 0.1978
+							multiply = 0.69269
+							add = 0.08797
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.22889
+							multiply = 0.74058
+							add = 0.10951
+						}
 					}
 				}
 				else = {
 					if = {
-						limit = { spec_lev_stress < 0.2253 }
-						value = spec_lev_stress
-						subtract = 0.17311
-						multiply = 0.93586
-						add = 0.14526
+						limit = { spec_lev_stress < 0.32 }
+						if = {
+							limit = { spec_lev_stress < 0.2875 }
+							value = spec_lev_stress
+							subtract = 0.25878
+							multiply = 0.78386
+							add = 0.13164
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.28751
+							multiply = 0.82661
+							add = 0.15416
+						}
 					}
 					else = {
-						value = spec_lev_stress
-						subtract = 0.2253
-						multiply = 0.95896
-						add = 0.1941
+						if = {
+							limit = { spec_lev_stress < 0.351 }
+							value = spec_lev_stress
+							subtract = 0.32
+							multiply = 0.86876
+							add = 0.18102
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.35101
+							multiply = 0.91037
+							add = 0.20796
+						}
 					}
 				}
 			}
 		}
 		else = {
 			if = {
-				limit = { spec_lev_stress < 0.5806 }
+				limit = { spec_lev_stress < 0.6732 }
 				if = {
-					limit = { spec_lev_stress < 0.4127 }
+					limit = { spec_lev_stress < 0.5277 }
 					if = {
-						limit = { spec_lev_stress < 0.3455 }
-						value = spec_lev_stress
-						subtract = 0.28282
-						multiply = 0.97958
-						add = 0.24926
+						limit = { spec_lev_stress < 0.4555 }
+						if = {
+							limit = { spec_lev_stress < 0.4188 }
+							value = spec_lev_stress
+							subtract = 0.38582
+							multiply = 0.95134
+							add = 0.23965
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.41877
+							multiply = 0.99164
+							add = 0.271
+						}
 					}
 					else = {
-						value = spec_lev_stress
-						subtract = 0.34547
-						multiply = 0.9982
-						add = 0.31063
+						if = {
+							limit = { spec_lev_stress < 0.4898 }
+							value = spec_lev_stress
+							subtract = 0.45545
+							multiply = 1.03117
+							add = 0.30737
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.48982
+							multiply = 1.06985
+							add = 0.34281
+						}
 					}
 				}
 				else = {
 					if = {
-						limit = { spec_lev_stress < 0.4963 }
-						value = spec_lev_stress
-						subtract = 0.41273
-						multiply = 1.01646
-						add = 0.37778
+						limit = { spec_lev_stress < 0.601 }
+						if = {
+							limit = { spec_lev_stress < 0.5628 }
+							value = spec_lev_stress
+							subtract = 0.5277
+							multiply = 1.10756
+							add = 0.38334
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.56277
+							multiply = 1.14415
+							add = 0.42218
+						}
 					}
 					else = {
-						value = spec_lev_stress
-						subtract = 0.49627
-						multiply = 1.03387
-						add = 0.46269
+						if = {
+							limit = { spec_lev_stress < 0.6358 }
+							value = spec_lev_stress
+							subtract = 0.60097
+							multiply = 1.17953
+							add = 0.46588
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.63582
+							multiply = 1.21351
+							add = 0.507
+						}
 					}
 				}
 			}
 			else = {
 				if = {
-					limit = { spec_lev_stress < 0.781 }
+					limit = { spec_lev_stress < 0.8352 }
 					if = {
-						limit = { spec_lev_stress < 0.6777 }
-						value = spec_lev_stress
-						subtract = 0.58056
-						multiply = 1.05009
-						add = 0.54984
+						limit = { spec_lev_stress < 0.7536 }
+						if = {
+							limit = { spec_lev_stress < 0.7128 }
+							value = spec_lev_stress
+							subtract = 0.67325
+							multiply = 1.24866
+							add = 0.55241
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.71276
+							multiply = 1.28435
+							add = 0.60174
+						}
 					}
 					else = {
-						value = spec_lev_stress
-						subtract = 0.67771
-						multiply = 1.06575
-						add = 0.65185
+						if = {
+							limit = { spec_lev_stress < 0.7948 }
+							value = spec_lev_stress
+							subtract = 0.75361
+							multiply = 1.31982
+							add = 0.65422
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.79484
+							multiply = 1.35416
+							add = 0.70864
+						}
 					}
 				}
 				else = {
 					if = {
-						limit = { spec_lev_stress < 0.8782 }
-						value = spec_lev_stress
-						subtract = 0.78103
-						multiply = 1.07959
-						add = 0.76196
-					}
-					else = {
+						limit = { spec_lev_stress < 0.914 }
 						if = {
-							limit = { spec_lev_stress < 0.9817 }
+							limit = { spec_lev_stress < 0.8734 }
 							value = spec_lev_stress
-							subtract = 0.87819
-							multiply = 1.09199
-							add = 0.86685
+							subtract = 0.83523
+							multiply = 1.38641
+							add = 0.76333
 						}
 						else = {
 							value = spec_lev_stress
-							subtract = 0.98173
-							multiply = 1.09899
-							add = 0.97992
+							subtract = 0.8734
+							multiply = 1.418
+							add = 0.81624
+						}
+					}
+					else = {
+						if = {
+							limit = { spec_lev_stress < 0.9589 }
+							value = spec_lev_stress
+							subtract = 0.91398
+							multiply = 1.45151
+							add = 0.87379
+						}
+						else = {
+							value = spec_lev_stress
+							subtract = 0.95888
+							multiply = 1.48447
+							add = 0.93896
 						}
 					}
 				}
@@ -1306,7 +1441,7 @@ spec_net_cut_share = {
 
 spec_net_burst_share = {
 	value = spec_lev_net_stress
-	multiply = 0.98
+	multiply = 0.95
 	min = 0
 	max = 1
 }
@@ -1357,16 +1492,16 @@ spec_lev_carry_rate_mkt = {
 		add = {
 			value = 50
 			subtract = var:spec_conf
-			multiply = 0.0058
+			multiply = 0.005
 		}
 	}
 	add = {
 		value = spec_lax_swing
-		multiply = -0.66
+		multiply = -0.65
 	}
 	if = {
 		limit = { has_variable = spec_panic }
-		add = 0.83
+		add = 0.8
 	}
 	if = {
 		limit = { has_variable = spec_after_m NOT = { has_variable = spec_panic } }
@@ -1393,11 +1528,11 @@ spec_lev_carry_trust = {
 	}
 	else_if = {
 		limit = { has_variable = spec_centre_trust var:spec_centre_trust >= 60 NOT = { var:spec_centre_trust >= 90 } }
-		value = 0.77
+		value = 0.75
 	}
 	else_if = {
 		limit = { has_variable = spec_centre_trust var:spec_centre_trust >= 90 }
-		value = 0.54
+		value = 0.5
 	}
 }
 
@@ -1416,7 +1551,7 @@ spec_rate_part_conf = {
 		add = {
 			value = 50
 			subtract = var:spec_conf
-			multiply = 0.0058
+			multiply = 0.005
 		}
 	}
 }
@@ -1425,7 +1560,7 @@ spec_rate_part_lax = {
 	value = 0
 	add = {
 		value = spec_lax_swing
-		multiply = -0.66
+		multiply = -0.65
 	}
 }
 
@@ -1433,7 +1568,7 @@ spec_rate_part_panic = {
 	value = 0
 	if = {
 		limit = { has_variable = spec_panic }
-		add = 0.83
+		add = 0.8
 	}
 }
 
@@ -1520,11 +1655,11 @@ spec_bailout_cost = {
 
 spec_bailout_months = {
 	value = spec_crunch_sv
-	multiply = 0.81 subtract = spec_crunch_bite_sv
+	multiply = 0.85 subtract = spec_crunch_bite_sv
 	min = 0
 	divide = spec_cfg_lev_crunch_ramp
 	ceiling = yes
-	add = { value = spec_crunch_sv multiply = 0.81 divide = spec_crunch_fade ceiling = yes }
+	add = { value = spec_crunch_sv multiply = 0.85 divide = spec_crunch_fade ceiling = yes }
 }
 
 spec_clawback = {
@@ -1606,7 +1741,7 @@ spec_rescue_months = {
 }
 
 spec_fin_boom = {
-	value = 2.6
+	value = 3
 	if = {
 		limit = { has_technology_researched = stock_exchange }
 		add = 0.245
@@ -1633,10 +1768,6 @@ spec_fin_risk = {
 		multiply = 1.1
 	}
 	multiply = spec_reform_risk
-	if = {
-		limit = { has_game_rule = spec_volatility_heightened }
-		multiply = 1.05
-	}
 }
 
 spec_impact = {
@@ -1663,7 +1794,7 @@ spec_burst_per_heat = {
 	value = spec_cfg_burst_per_heat
 	if = {
 		limit = { has_game_rule = spec_volatility_heightened }
-		value = 0.44
+		value = 0.45
 	}
 }
 
@@ -1692,7 +1823,7 @@ spec_macro = {
 }
 
 spec_recover_pct = {
-	value = 36
+	value = 40
 	multiply = spec_macro
 	multiply = spec_exch_recover
 	multiply = spec_recover_mult
@@ -1715,16 +1846,16 @@ spec_recover_low = {
 spec_recover_euphoria = {
 	value = 1
 	if = {
-		limit = { has_variable = spec_conf var:spec_conf >= 77 }
-		value = 0.88
+		limit = { has_variable = spec_conf var:spec_conf >= 75 }
+		value = 0.85
 	}
 }
 
 spec_recover_after = {
 	value = 1
 	if = {
-		limit = { has_variable = spec_after_m NOT = { has_variable = spec_panic } has_variable = spec_conf var:spec_conf < 41 }
-		value = 0.33
+		limit = { has_variable = spec_after_m NOT = { has_variable = spec_panic } has_variable = spec_conf var:spec_conf < 40 }
+		value = 0.35
 	}
 }
 
@@ -1817,9 +1948,9 @@ spec_panic_months = {
 }
 
 spec_conf_recover = {
-	value = 41
+	value = 40
 	subtract = var:spec_conf
-	multiply = 0.36
+	multiply = 0.4
 	multiply = spec_macro
 	multiply = spec_exch_recover
 	if = {
@@ -1827,23 +1958,23 @@ spec_conf_recover = {
 		multiply = 0.7
 	}
 	if = {
-		limit = { var:spec_conf >= 77 }
-		multiply = 0.88
+		limit = { var:spec_conf >= 75 }
+		multiply = 0.85
 	}
 	if = {
 		limit = {
 			has_variable = spec_after_m
 			NOT = { has_variable = spec_panic }
-			var:spec_conf < 41
+			var:spec_conf < 40
 		}
-		multiply = 0.33
+		multiply = 0.35
 	}
 }
 
 spec_euphoria = {
 	value = 0
 	if = {
-		limit = { has_variable = spec_conf var:spec_conf >= 77 }
+		limit = { has_variable = spec_conf var:spec_conf >= 75 }
 		value = 1
 	}
 }
@@ -1856,7 +1987,7 @@ spec_strain = {
 	}
 	add = {
 		value = spec_crunch_bite_sv
-		multiply = 0.08667
+		multiply = 0.1
 	}
 }
 
@@ -1892,7 +2023,7 @@ spec_conf_next = {
 
 spec_crash_scale = {
 	value = var:spec_conf
-	divide = 41
+	divide = 40
 	multiply = spec_depth
 	multiply = spec_steady
 	multiply = spec_fin_risk
@@ -6161,7 +6292,7 @@ spec_so_invest_panic = {
 	value = 0
 	if = {
 		limit = { has_modifier = spec_panic }
-		value = -0.49
+		value = -0.5
 	}
 	if = {
 		limit = { has_variable = spec_rescued }
@@ -6178,7 +6309,7 @@ spec_so_invest_ld = {
 	}
 	if = {
 		limit = { has_modifier = spec_ld_depression }
-		add = { value = spec_ld_strength multiply = -0.15 }
+		add = { value = spec_ld_strength multiply = -0.25 }
 	}
 }
 
@@ -6247,10 +6378,14 @@ spec_so_rate_ld = {
 	value = 0
 	if = {
 		limit = { has_modifier = spec_ld_crash }
-		add = { value = spec_ld_strength multiply = 0.35 }
+		add = { value = spec_ld_strength multiply = 0.5 }
 	}
 	if = {
 		limit = { has_modifier = spec_ld_depression }
+		add = { value = spec_ld_strength multiply = 0.5 }
+	}
+	if = {
+		limit = { has_modifier = spec_ld_recovery }
 		add = { value = spec_ld_strength multiply = 0.2 }
 	}
 }
@@ -6279,7 +6414,7 @@ spec_so_build_panic = {
 	value = 0
 	if = {
 		limit = { has_modifier = spec_panic }
-		value = -0.33
+		value = -0.35
 	}
 	if = {
 		limit = { has_variable = spec_rescued }
@@ -6397,7 +6532,7 @@ spec_so_build_top = {
 		limit = { has_variable = spec_bbv_ranching }
 		min = var:spec_bbv_ranching
 	}
-	multiply = 0.36
+	multiply = 0.4
 }
 
 spec_so_build = {
@@ -6450,7 +6585,7 @@ spec_so_tp_amt = {
 
 spec_push_m = {
 	value = var:spec_conf
-	divide = 41
+	divide = 40
 }
 
 spec_push_full_encourage = {
@@ -6487,10 +6622,14 @@ spec_mv_aeroplanes = {
 }
 
 spec_weight_aeroplanes = {
-	value = spec_mv_aeroplanes
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_aeroplanes
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_aeroplanes = {
@@ -6763,10 +6902,14 @@ spec_mv_ammunition = {
 }
 
 spec_weight_ammunition = {
-	value = spec_mv_ammunition
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_ammunition
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_ammunition = {
@@ -7039,10 +7182,14 @@ spec_mv_artillery = {
 }
 
 spec_weight_artillery = {
-	value = spec_mv_artillery
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_artillery
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_artillery = {
@@ -7315,10 +7462,14 @@ spec_mv_automobiles = {
 }
 
 spec_weight_automobiles = {
-	value = spec_mv_automobiles
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_automobiles
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_automobiles = {
@@ -7591,10 +7742,14 @@ spec_mv_clippers = {
 }
 
 spec_weight_clippers = {
-	value = spec_mv_clippers
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_clippers
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_clippers = {
@@ -7867,10 +8022,14 @@ spec_mv_clothes = {
 }
 
 spec_weight_clothes = {
-	value = spec_mv_clothes
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_clothes
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_clothes = {
@@ -8143,10 +8302,14 @@ spec_mv_coal = {
 }
 
 spec_weight_coal = {
-	value = spec_mv_coal
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_coal
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_coal = {
@@ -8419,10 +8582,14 @@ spec_mv_coffee = {
 }
 
 spec_weight_coffee = {
-	value = spec_mv_coffee
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_coffee
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_coffee = {
@@ -8695,10 +8862,14 @@ spec_mv_copper = {
 }
 
 spec_weight_copper = {
-	value = spec_mv_copper
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_copper
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_copper = {
@@ -8971,10 +9142,14 @@ spec_mv_dye = {
 }
 
 spec_weight_dye = {
-	value = spec_mv_dye
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_dye
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_dye = {
@@ -9247,10 +9422,14 @@ spec_mv_electricity = {
 }
 
 spec_weight_electricity = {
-	value = spec_mv_electricity
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_electricity
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_electricity = {
@@ -9523,10 +9702,14 @@ spec_mv_engines = {
 }
 
 spec_weight_engines = {
-	value = spec_mv_engines
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_engines
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_engines = {
@@ -9799,10 +9982,14 @@ spec_mv_explosives = {
 }
 
 spec_weight_explosives = {
-	value = spec_mv_explosives
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_explosives
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_explosives = {
@@ -10075,10 +10262,14 @@ spec_mv_fabric = {
 }
 
 spec_weight_fabric = {
-	value = spec_mv_fabric
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_fabric
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_fabric = {
@@ -10351,10 +10542,14 @@ spec_mv_fertilizer = {
 }
 
 spec_weight_fertilizer = {
-	value = spec_mv_fertilizer
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_fertilizer
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_fertilizer = {
@@ -10627,10 +10822,14 @@ spec_mv_fine_art = {
 }
 
 spec_weight_fine_art = {
-	value = spec_mv_fine_art
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_fine_art
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_fine_art = {
@@ -10903,10 +11102,14 @@ spec_mv_fish = {
 }
 
 spec_weight_fish = {
-	value = spec_mv_fish
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_fish
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_fish = {
@@ -11179,10 +11382,14 @@ spec_mv_fruit = {
 }
 
 spec_weight_fruit = {
-	value = spec_mv_fruit
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_fruit
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_fruit = {
@@ -11455,10 +11662,14 @@ spec_mv_furniture = {
 }
 
 spec_weight_furniture = {
-	value = spec_mv_furniture
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_furniture
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_furniture = {
@@ -11731,10 +11942,14 @@ spec_mv_glass = {
 }
 
 spec_weight_glass = {
-	value = spec_mv_glass
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_glass
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_glass = {
@@ -12007,10 +12222,14 @@ spec_mv_grain = {
 }
 
 spec_weight_grain = {
-	value = spec_mv_grain
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_grain
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_grain = {
@@ -12283,10 +12502,14 @@ spec_mv_groceries = {
 }
 
 spec_weight_groceries = {
-	value = spec_mv_groceries
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_groceries
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_groceries = {
@@ -12559,10 +12782,14 @@ spec_mv_hardwood = {
 }
 
 spec_weight_hardwood = {
-	value = spec_mv_hardwood
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_hardwood
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_hardwood = {
@@ -12835,10 +13062,14 @@ spec_mv_iron = {
 }
 
 spec_weight_iron = {
-	value = spec_mv_iron
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_iron
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_iron = {
@@ -13111,10 +13342,14 @@ spec_mv_lead = {
 }
 
 spec_weight_lead = {
-	value = spec_mv_lead
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_lead
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_lead = {
@@ -13387,10 +13622,14 @@ spec_mv_liquor = {
 }
 
 spec_weight_liquor = {
-	value = spec_mv_liquor
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_liquor
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_liquor = {
@@ -13663,10 +13902,14 @@ spec_mv_luxury_clothes = {
 }
 
 spec_weight_luxury_clothes = {
-	value = spec_mv_luxury_clothes
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_luxury_clothes
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_luxury_clothes = {
@@ -13939,10 +14182,14 @@ spec_mv_luxury_furniture = {
 }
 
 spec_weight_luxury_furniture = {
-	value = spec_mv_luxury_furniture
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_luxury_furniture
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_luxury_furniture = {
@@ -14215,10 +14462,14 @@ spec_mv_meat = {
 }
 
 spec_weight_meat = {
-	value = spec_mv_meat
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_meat
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_meat = {
@@ -14491,10 +14742,14 @@ spec_mv_merchant_marine = {
 }
 
 spec_weight_merchant_marine = {
-	value = spec_mv_merchant_marine
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_merchant_marine
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_merchant_marine = {
@@ -14767,10 +15022,14 @@ spec_mv_oil = {
 }
 
 spec_weight_oil = {
-	value = spec_mv_oil
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_oil
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_oil = {
@@ -15043,10 +15302,14 @@ spec_mv_opium = {
 }
 
 spec_weight_opium = {
-	value = spec_mv_opium
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_opium
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_opium = {
@@ -15319,10 +15582,14 @@ spec_mv_paper = {
 }
 
 spec_weight_paper = {
-	value = spec_mv_paper
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_paper
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_paper = {
@@ -15595,10 +15862,14 @@ spec_mv_porcelain = {
 }
 
 spec_weight_porcelain = {
-	value = spec_mv_porcelain
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_porcelain
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_porcelain = {
@@ -15871,10 +16142,14 @@ spec_mv_radios = {
 }
 
 spec_weight_radios = {
-	value = spec_mv_radios
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_radios
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_radios = {
@@ -16147,10 +16422,14 @@ spec_mv_rubber = {
 }
 
 spec_weight_rubber = {
-	value = spec_mv_rubber
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_rubber
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_rubber = {
@@ -16423,10 +16702,14 @@ spec_mv_silk = {
 }
 
 spec_weight_silk = {
-	value = spec_mv_silk
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_silk
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_silk = {
@@ -16699,10 +16982,14 @@ spec_mv_small_arms = {
 }
 
 spec_weight_small_arms = {
-	value = spec_mv_small_arms
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_small_arms
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_small_arms = {
@@ -16975,10 +17262,14 @@ spec_mv_steamers = {
 }
 
 spec_weight_steamers = {
-	value = spec_mv_steamers
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_steamers
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_steamers = {
@@ -17251,10 +17542,14 @@ spec_mv_steel = {
 }
 
 spec_weight_steel = {
-	value = spec_mv_steel
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_steel
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_steel = {
@@ -17527,10 +17822,14 @@ spec_mv_sugar = {
 }
 
 spec_weight_sugar = {
-	value = spec_mv_sugar
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_sugar
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_sugar = {
@@ -17803,10 +18102,14 @@ spec_mv_sulfur = {
 }
 
 spec_weight_sulfur = {
-	value = spec_mv_sulfur
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_sulfur
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_sulfur = {
@@ -18079,10 +18382,14 @@ spec_mv_tanks = {
 }
 
 spec_weight_tanks = {
-	value = spec_mv_tanks
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_tanks
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_tanks = {
@@ -18355,10 +18662,14 @@ spec_mv_tea = {
 }
 
 spec_weight_tea = {
-	value = spec_mv_tea
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_tea
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_tea = {
@@ -18631,10 +18942,14 @@ spec_mv_telephones = {
 }
 
 spec_weight_telephones = {
-	value = spec_mv_telephones
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_telephones
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_telephones = {
@@ -18907,10 +19222,14 @@ spec_mv_tobacco = {
 }
 
 spec_weight_tobacco = {
-	value = spec_mv_tobacco
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_tobacco
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_tobacco = {
@@ -19183,10 +19502,14 @@ spec_mv_tools = {
 }
 
 spec_weight_tools = {
-	value = spec_mv_tools
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_tools
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_tools = {
@@ -19459,10 +19782,14 @@ spec_mv_wine = {
 }
 
 spec_weight_wine = {
-	value = spec_mv_wine
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_wine
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_wine = {
@@ -19735,10 +20062,14 @@ spec_mv_wood = {
 }
 
 spec_weight_wood = {
-	value = spec_mv_wood
-	divide = var:spec_mv_total
-	divide = 0.03
-	max = 1
+	value = 0
+	if = {
+		limit = { has_variable = spec_mv_total var:spec_mv_total > 0 }
+		value = spec_mv_wood
+		divide = var:spec_mv_total
+		divide = 0.03
+		max = 1
+	}
 }
 
 spec_fast_next_wood = {

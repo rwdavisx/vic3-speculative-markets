@@ -1,0 +1,68 @@
+﻿# Loans Between Powers (foreign_loans.py)
+on_half_yearly_pulse_country = {
+	on_actions = { spec_sd_half_yearly }
+}
+on_monthly_pulse_country = {
+	on_actions = { spec_sd_monthly }
+}
+on_country_default = {
+	on_actions = { spec_sd_on_default }
+}
+on_country_no_longer_default = {
+	on_actions = { spec_sd_on_recovery }
+}
+spec_sd_half_yearly = {
+	effect = {
+		set_variable = { name = spec_sd_rating value = spec_sd_rating_next }
+		if = {
+			limit = { spec_sd_can_borrow = yes }
+			spec_sd_look_for_lender = yes
+		}
+	}
+}
+spec_sd_monthly = {
+	effect = {
+		if = {
+			limit = { has_variable = spec_sd_lender }
+			spec_sd_monthly_ledger = yes
+		}
+		if = {
+			limit = { has_variable = spec_sd_lends }
+			spec_sd_lender_ledger = yes
+		}
+	}
+}
+spec_sd_on_default = {
+	effect = {
+		if = {
+			limit = {
+				has_variable = spec_sd_lender
+				spec_sd_has_loan_treaty = yes
+			}
+			set_variable = spec_sd_crisis
+			set_variable = { name = spec_sd_rating value = { value = spec_sd_rating_now add = -15 min = 0 } }
+			# the lender's market takes it as it would a panic here
+			set_variable = { name = spec_src_gdp value = gdp }
+			var:spec_sd_lender = {
+				spec_catch_panic = { WEIGHT = spec_tie_loan }
+				if = {
+					limit = { is_player = yes }
+					root = { save_scope_as = spec_note_src }
+					post_notification = spec_loan_missed
+				}
+			}
+		}
+	}
+}
+spec_sd_on_recovery = {
+	effect = {
+		if = {
+			limit = { has_variable = spec_sd_crisis }
+			remove_variable = spec_sd_crisis
+			if = {
+				limit = { spec_sd_has_loan_treaty = yes }
+				trigger_event = { id = spec_loans.3 days = 0 popup = yes }
+			}
+		}
+	}
+}

@@ -1,0 +1,86 @@
+﻿# Loans Between Powers (foreign_loans.py)
+# a country that may take a loan when one is offered
+spec_sd_may_borrow = {
+	NOT = { is_country_type = decentralized }
+	is_subject = no
+	country_rank < rank_value:great_power
+	fixed_income >= 3000
+	is_revolutionary = no
+	is_secessionist = no
+	custom_tooltip = {
+		text = spec_sd_no_loan_tt
+		spec_sd_loans_out_now < 1
+		NOT = { has_variable = spec_sd_lender }
+	}
+	in_default = no
+	custom_tooltip = {
+		text = spec_sd_rating_tt
+		spec_sd_rating_now >= 40
+	}
+}
+
+# the AI's half-yearly search: one that needs the money (a player asks with Seek a Loan)
+spec_sd_can_borrow = {
+	is_player = no
+	spec_sd_may_borrow = yes
+	NOT = { has_variable = spec_sd_offer_pending }
+	OR = {
+		is_at_war = yes
+		scaled_debt >= 0.25
+		has_modifier = declared_bankruptcy
+	}
+}
+
+# a civil war can end a loan's treaty before the monthly ledger notices
+spec_sd_has_loan_treaty = {
+	any_scope_treaty = {
+		any_scope_article = { has_type = spec_sd_loan }
+	}
+}
+
+# on a possible lender to $BORROWER$. Relations are checked by the caller, from whichever side is root
+spec_sd_can_lend = {
+	NOT = { this = $BORROWER$ }
+	NOT = { is_country_type = decentralized }
+	is_subject = no
+	country_rank >= rank_value:major_power
+	country_rank > $BORROWER$.country_rank
+	in_default = no
+	is_at_war = no
+	custom_tooltip = {
+		text = spec_sd_free_to_lend_tt
+		NOT = { has_variable = spec_sd_lender }
+		spec_sd_loans_out_now < 5
+	}
+	# the contest rule (rivals.INTEREST_TIER): Interest in the borrower's capital region (owner 2026-12-06 "need active interest in the area")
+	custom_tooltip = {
+		text = spec_sd_interest_tt
+		$BORROWER$ = { exists = capital }
+		has_strategic_region_interest_tier = {
+			strategic_region = $BORROWER$.capital.region
+			value >= 2
+		}
+	}
+	gold_reserves >= 100000
+	custom_tooltip = {
+		text = spec_sd_reserves_tt
+		gold_reserves >= $BORROWER$.spec_sd_need
+	}
+}
+
+# the AI lends only while calm and its leverage, foreign loans counted, is safe (a Lender to Nations pursuer: dangerous)
+# ponytail: today's leverage, not after the loan; the loan's own risk lands in spec_lev_risk next month
+spec_sd_ai_will_lend = {
+	NOT = { has_variable = spec_panic }
+	OR = {
+		NOT = { has_variable = spec_conf }
+		var:spec_conf >= 35
+	}
+	OR = {
+		spec_lev_risk < 3
+		AND = {
+			has_variable = spec_pu_lender
+			spec_lev_risk < 8
+		}
+	}
+}

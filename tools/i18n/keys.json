@@ -92,6 +92,9 @@
 "SPEC_BAR_TIE_5": [
 "5ad860c432"
 ],
+"SPEC_BAR_TIE_6": [
+"dce3637475"
+],
 "SPEC_BC_FX_PULL_LBL": [
 "f381d2ea6d"
 ],
@@ -115,7 +118,53 @@
 "939b610c8e",
 "36a7aaceae",
 "df2c314edd",
-"495e5d6f21"
+"495e5d6f21",
+"12fd839a01"
+],
+"SPEC_BOARD_DROP_TT": [
+"e7147f2f20"
+],
+"SPEC_BOARD_ISSUE": [
+"8943ba6c15"
+],
+"SPEC_BOARD_LOCK_2": [
+"7e1a708b90"
+],
+"SPEC_BOARD_LOCK_3": [
+"6384ef9a45"
+],
+"SPEC_BOARD_LOCK_4": [
+"e834d5b9ec"
+],
+"SPEC_BOARD_LOCK_5": [
+"04d8639d54"
+],
+"SPEC_BOARD_NONE": [
+"46491c737f"
+],
+"SPEC_BOARD_OPEN": [
+"1df669123a"
+],
+"SPEC_BOARD_OPEN_TT": [
+"8280529328"
+],
+"SPEC_BOARD_PICK_HEAD": [
+"90eb58084d"
+],
+"SPEC_BOARD_PICK_NONE": [
+"72d5796cb7"
+],
+"SPEC_BOARD_QUOTE_TT": [
+"8092fa89d5"
+],
+"SPEC_BOARD_RIGHT": [
+"1e017bfc13"
+],
+"SPEC_BOARD_RISING": [
+"5c4ae06aeb"
+],
+"SPEC_BOARD_SHARE": [
+"d737707f2f"
 ],
 "SPEC_BOOM_CAP": [
 "feb9189471",
@@ -433,6 +482,45 @@
 "SPEC_BUDGET_BANKING_TAB_TT": [
 "1349a20a3b"
 ],
+"SPEC_BUILDING_1": [
+"db30d0cfbd"
+],
+"SPEC_BUILDING_10": [
+"0a9fd2ee4e"
+],
+"SPEC_BUILDING_11": [
+"0d8dfb8bc6"
+],
+"SPEC_BUILDING_12": [
+"bdbb7cfffc"
+],
+"SPEC_BUILDING_2": [
+"b96e8a9f5a"
+],
+"SPEC_BUILDING_3": [
+"335223eb01"
+],
+"SPEC_BUILDING_4": [
+"0d831e1223"
+],
+"SPEC_BUILDING_5": [
+"22b83a8c83"
+],
+"SPEC_BUILDING_6": [
+"e724944fed"
+],
+"SPEC_BUILDING_7": [
+"c39b24168a"
+],
+"SPEC_BUILDING_8": [
+"3d0fd81fbd"
+],
+"SPEC_BUILDING_9": [
+"ea49ad3a29"
+],
+"SPEC_BUILDING_OWN_OF": [
+"80092daa79"
+],
 "SPEC_BURST_BAD": [
 "a381ebcd97"
 ],
@@ -441,6 +529,69 @@
 ],
 "SPEC_CALC_OVERBUILDING": [
 "b7e56c248f"
+],
+"SPEC_CAMPAIGN_CLICK": [
+"4cb70346dd"
+],
+"SPEC_CAMPAIGN_ON_companies": [
+"d8c380d6cd"
+],
+"SPEC_CAMPAIGN_ON_door": [
+"d8c380d6cd"
+],
+"SPEC_CAMPAIGN_ON_floor": [
+"d8c380d6cd"
+],
+"SPEC_CAMPAIGN_ON_futures": [
+"d8c380d6cd"
+],
+"SPEC_CAMPAIGN_ON_harbour": [
+"d8c380d6cd"
+],
+"SPEC_CAMPAIGN_ON_lender": [
+"d8c380d6cd"
+],
+"SPEC_CAMPAIGN_ON_pockets": [
+"d8c380d6cd"
+],
+"SPEC_CAMPAIGN_ON_price": [
+"d8c380d6cd"
+],
+"SPEC_CAMPAIGN_ON_railway": [
+"d8c380d6cd"
+],
+"SPEC_CAMPAIGN_ON_sound": [
+"d8c380d6cd"
+],
+"SPEC_CAMPAIGN_TT_companies": [
+"af93b9692c"
+],
+"SPEC_CAMPAIGN_TT_door": [
+"dc4998ad63"
+],
+"SPEC_CAMPAIGN_TT_floor": [
+"96541f7b4b"
+],
+"SPEC_CAMPAIGN_TT_futures": [
+"a928cb7798"
+],
+"SPEC_CAMPAIGN_TT_harbour": [
+"248cf01abb"
+],
+"SPEC_CAMPAIGN_TT_lender": [
+"061ca8d6b4"
+],
+"SPEC_CAMPAIGN_TT_pockets": [
+"d75f9b0e53"
+],
+"SPEC_CAMPAIGN_TT_price": [
+"12125a45ba"
+],
+"SPEC_CAMPAIGN_TT_railway": [
+"44835bafc9"
+],
+"SPEC_CAMPAIGN_TT_sound": [
+"743c893ce0"
 ],
 "SPEC_CARD_CHANGE_TT": [
 "ca054da3bf",
@@ -498,7 +649,8 @@
 "d80779dff3",
 "aa965499f0",
 "57590bcc93",
-"b78f771b10"
+"b78f771b10",
+"82368b6c6f"
 ],
 "SPEC_CENTRE_COL_TRUST": [
 "2f81eae071"
@@ -506,7 +658,8 @@
 "SPEC_CENTRE_COL_TRUST_TT": [
 "e28f75fd39",
 "334883ff6b",
-"648372301b"
+"648372301b",
+"9323ba291a"
 ],
 "SPEC_CENTRE_EMPTY": [
 "99d871c6cc"
@@ -535,7 +688,8 @@
 "effca294f6",
 "8c644c1631",
 "e6eda9ee3f",
-"65a47bd0e1"
+"65a47bd0e1",
+"b52d96cea2"
 ],
 "SPEC_CENTRE_TT_2": [
 "c327452909",
@@ -543,7 +697,8 @@
 "8c644c1631",
 "e6eda9ee3f",
 "900854afc1",
-"65a47bd0e1"
+"65a47bd0e1",
+"b52d96cea2"
 ],
 "SPEC_CENTRE_TT_3": [
 "c327452909",
@@ -551,7 +706,8 @@
 "8c644c1631",
 "e6eda9ee3f",
 "900854afc1",
-"65a47bd0e1"
+"65a47bd0e1",
+"b52d96cea2"
 ],
 "SPEC_CENTRE_TT_4": [
 "c327452909",
@@ -559,7 +715,8 @@
 "8c644c1631",
 "e6eda9ee3f",
 "900854afc1",
-"65a47bd0e1"
+"65a47bd0e1",
+"b52d96cea2"
 ],
 "SPEC_CENTRE_TT_5": [
 "2fbfa566ad",
@@ -567,19 +724,90 @@
 "effca294f6",
 "ae1c049d91",
 "39d0faad79",
-"c07d7cb2b2"
+"c07d7cb2b2",
+"775874665b"
 ],
 "SPEC_CENTRE_TT_OWN": [
 "73bd1674bf",
 "d0f59d6393",
 "5425c9b5f6",
-"5afcc432de"
+"5afcc432de",
+"05ba28655c"
+],
+"SPEC_CHARTER_BTN_TT_1": [
+"7b670c7e87"
+],
+"SPEC_CHARTER_BTN_TT_2": [
+"3de829fd3a"
+],
+"SPEC_CHARTER_BTN_TT_3": [
+"4a73be63c1"
+],
+"SPEC_CHARTER_BTN_TT_4": [
+"26758d8214"
+],
+"SPEC_CHARTER_BTN_TT_5": [
+"b5e055fccb"
+],
+"SPEC_CHARTER_DESC_1": [
+"fdbc6cfc3d"
+],
+"SPEC_CHARTER_DESC_2": [
+"5afbcf8f20"
+],
+"SPEC_CHARTER_DESC_3": [
+"256e5e0680"
+],
+"SPEC_CHARTER_DESC_4": [
+"0fdcf781c5"
+],
+"SPEC_CHARTER_DESC_5": [
+"dcd7239de2"
+],
+"SPEC_CHARTER_DOC_H_1": [
+"af08931231"
+],
+"SPEC_CHARTER_DOC_H_2": [
+"8f1c1c3275"
+],
+"SPEC_CHARTER_DOC_H_3": [
+"bf9289b643"
+],
+"SPEC_CHARTER_DOC_H_4": [
+"7a5884a173"
+],
+"SPEC_CHARTER_DOC_H_5": [
+"f837b71d76"
+],
+"SPEC_CHARTER_FIRST_FREE": [
+"4a8e918295"
 ],
 "SPEC_CHARTER_GRANT": [
 "1a6103d58c"
 ],
 "SPEC_CHARTER_HELD": [
 "66ebd43d98"
+],
+"SPEC_CHARTER_IS_OURS": [
+"5faf219975"
+],
+"SPEC_CHARTER_LBL": [
+"a446d0b3c6"
+],
+"SPEC_CHARTER_LORE_1": [
+"68ada95d48"
+],
+"SPEC_CHARTER_LORE_2": [
+"d25120be44"
+],
+"SPEC_CHARTER_LORE_3": [
+"521010669e"
+],
+"SPEC_CHARTER_LORE_4": [
+"d8655ded3a"
+],
+"SPEC_CHARTER_LORE_5": [
+"91a343ab3e"
 ],
 "SPEC_CHARTER_LOSES_companies": [
 "1164c62469"
@@ -588,25 +816,96 @@
 "7114e14a26"
 ],
 "SPEC_CHARTER_LOSES_harbour": [
-"ad9962a8c8"
+"ad9962a8c8",
+"dbc056efa6"
 ],
 "SPEC_CHARTER_LOSES_lender": [
-"6ba85c47fd"
+"6ba85c47fd",
+"07fe5b5f05"
+],
+"SPEC_CHARTER_LOSES_pockets": [
+"b907939b82"
 ],
 "SPEC_CHARTER_LOSES_price": [
 "40703029c0"
 ],
 "SPEC_CHARTER_LOSES_railway": [
-"c04a9a27bb"
+"c04a9a27bb",
+"a02686502a"
+],
+"SPEC_CHARTER_LOSES_sound": [
+"ae2fd19799"
+],
+"SPEC_CHARTER_NONE": [
+"35cefe79d6"
+],
+"SPEC_CHARTER_NONE_D": [
+"689543ead5"
+],
+"SPEC_CHARTER_PATHS_1": [
+"ce23c720f7"
+],
+"SPEC_CHARTER_PATHS_2": [
+"f7a607e534"
+],
+"SPEC_CHARTER_PATHS_3": [
+"d8b3831372"
+],
+"SPEC_CHARTER_PATHS_4": [
+"c9200576c4"
+],
+"SPEC_CHARTER_PATHS_5": [
+"07d4f2fb56"
+],
+"SPEC_CHARTER_PICK_TT": [
+"fe52cb3992"
+],
+"SPEC_CHARTER_POP_H": [
+"80f192618f"
+],
+"SPEC_CHARTER_POP_INTRO": [
+"776c8bab08"
+],
+"SPEC_CHARTER_POP_TT_1": [
+"f92304208a"
+],
+"SPEC_CHARTER_POP_TT_2": [
+"a5183ac313"
+],
+"SPEC_CHARTER_POP_TT_3": [
+"d38555cc45"
+],
+"SPEC_CHARTER_POP_TT_4": [
+"5eb0d2f05b"
+],
+"SPEC_CHARTER_POP_TT_5": [
+"599f013fdf"
 ],
 "SPEC_CHARTER_RULE": [
 "196c7ae0a5",
 "4bfca26595",
 "cf9aade1c4",
-"d73767479b"
+"d73767479b",
+"e00d65fe5f"
+],
+"SPEC_CHARTER_TRADE_1": [
+"17774d7f65"
+],
+"SPEC_CHARTER_TRADE_2": [
+"cb61209a33"
+],
+"SPEC_CHARTER_TRADE_3": [
+"22e74a69d0"
+],
+"SPEC_CHARTER_TRADE_4": [
+"d1ce3748d5"
+],
+"SPEC_CHARTER_TRADE_5": [
+"282fe94027"
 ],
 "SPEC_CHARTER_TRUST_CHANGE": [
-"099bc46d21"
+"099bc46d21",
+"0566dbdd7e"
 ],
 "SPEC_CHIP_NONE": [
 "848d26eade"
@@ -671,6 +970,24 @@
 "SPEC_CHIP_ROW_WORLD": [
 "a0807ade39"
 ],
+"SPEC_CLOSE_BTN": [
+"4c864b13f1"
+],
+"SPEC_CLOSE_BTN_TT": [
+"3d4d90c436"
+],
+"SPEC_CLOSE_NO": [
+"90fef2ef28"
+],
+"SPEC_CLOSE_NO_TT": [
+"392116a270"
+],
+"SPEC_CLOSE_POP_D": [
+"31039eae64"
+],
+"SPEC_CLOSE_YES": [
+"ec0a4dd3de"
+],
 "SPEC_COL_LEVER": [
 "c143a24309"
 ],
@@ -678,7 +995,8 @@
 "2a8b55da68",
 "07055946b6",
 "44bdcb37ce",
-"c3e15bdc57"
+"c3e15bdc57",
+"a72c0f7e28"
 ],
 "SPEC_CONF_FORECAST": [
 "c50a7d0d58",
@@ -728,7 +1046,8 @@
 "1c76cbfe21"
 ],
 "SPEC_CO_COL_NAME_TT": [
-"5dc9a2b1fe"
+"5dc9a2b1fe",
+"f36eb1ae68"
 ],
 "SPEC_CO_COL_STRENGTH": [
 "5a455a6120"
@@ -1200,7 +1519,8 @@
 "c17fff6cd3"
 ],
 "SPEC_CREDIT_DEAR_TT": [
-"8d0e080088"
+"8d0e080088",
+"d518d0dce5"
 ],
 "SPEC_CREDIT_LENDING": [
 "018d47de56"
@@ -1246,6 +1566,9 @@
 "f1e9620247",
 "876225423a"
 ],
+"SPEC_CREDIT_NO_ROOM_NORMAL": [
+"73d2af033a"
+],
 "SPEC_CREDIT_NO_TIGHT": [
 "7e1f0a634f",
 "28f759cb48"
@@ -1275,6 +1598,75 @@
 "SPEC_DEPTH_2": [
 "1b0940cf5f",
 "33a1a6aa8e"
+],
+"SPEC_DESIGN_BUILDING": [
+"c39b56d448"
+],
+"SPEC_DESIGN_BUILDING_ALL_TT": [
+"0bf613294d"
+],
+"SPEC_DESIGN_BUILDING_TT": [
+"8a05cc6001"
+],
+"SPEC_DESIGN_CHARTER": [
+"11347b3d40"
+],
+"SPEC_DESIGN_CHARTER_TT": [
+"fc6b42e2ab"
+],
+"SPEC_DESIGN_EMBLEM": [
+"b09c8d3b24"
+],
+"SPEC_DESIGN_EMBLEM_ALL": [
+"39a0e4e8c7"
+],
+"SPEC_DESIGN_EMBLEM_TT": [
+"eff78da5fe"
+],
+"SPEC_DESIGN_G_HOUSES": [
+"4a670fa59f"
+],
+"SPEC_DESIGN_G_NATIONS": [
+"4fa9315166"
+],
+"SPEC_DESIGN_G_SYMBOLS": [
+"7312dc28f8"
+],
+"SPEC_DESIGN_NAME_H": [
+"49ee308734"
+],
+"SPEC_DESIGN_NAME_HINT": [
+"bd810c2d6a"
+],
+"SPEC_DESIGN_NAME_TT": [
+"98faea91c8"
+],
+"SPEC_DESIGN_OPEN_TT": [
+"126a447858"
+],
+"SPEC_DESIGN_OWN_TT": [
+"d30fb362a8"
+],
+"SPEC_DESIGN_RANDOM_TT": [
+"a8c4296c54"
+],
+"SPEC_DESIGN_SEAT_H": [
+"25c40c5196"
+],
+"SPEC_DESIGN_TAB_ID": [
+"c9c5c65fb4"
+],
+"SPEC_DESIGN_TAB_ID_TT": [
+"bccbcd6c59"
+],
+"SPEC_DESIGN_TAB_SEAT": [
+"25c40c5196"
+],
+"SPEC_DESIGN_TAB_SEAT_TT": [
+"00565bd03e"
+],
+"SPEC_DESIGN_TITLE": [
+"9a133590cf"
 ],
 "SPEC_DOWNSIDE_TT": [
 "d2b8ad4f22",
@@ -1364,7 +1756,8 @@
 "3173454e7c",
 "d0c5eb2bd4",
 "f8cff85a3d",
-"9d696ee35c"
+"9d696ee35c",
+"09f89326a1"
 ],
 "SPEC_DRIVER_DROP": [
 "c18a7e148f"
@@ -1438,7 +1831,8 @@
 "SPEC_DRIVER_RIVAL_TT": [
 "1721de281a",
 "84cf078127",
-"ae579f57e2"
+"ae579f57e2",
+"03114a1794"
 ],
 "SPEC_DRIVER_STRAIN": [
 "1879960162"
@@ -1513,10 +1907,12 @@
 "9c5b19a474"
 ],
 "SPEC_EFFECT_CARRY_TT": [
+"29f566133a",
 "834aff6249",
 "c490d1779a",
 "b15f103a79",
-"f6f6c32415"
+"f6f6c32415",
+"b6db8bbc48"
 ],
 "SPEC_EFFECT_DEBT": [
 "106526c8ae"
@@ -1552,6 +1948,7 @@
 "de5070519b"
 ],
 "SPEC_EFFECT_LAX_TT": [
+"0430298fe6",
 "e2dd006d70",
 "7ab75db983",
 "9507e89dd9",
@@ -1561,7 +1958,8 @@
 "8faa60fcbe",
 "0f33b6c0fd",
 "ff28210b84",
-"da3d6633bd"
+"da3d6633bd",
+"f2c08e9ad3"
 ],
 "SPEC_EFFECT_LEV": [
 "f6d322d1c8",
@@ -1574,7 +1972,8 @@
 ],
 "SPEC_EFFECT_NORMAL_TT": [
 "75d0135df0",
-"d9702f76ba"
+"d9702f76ba",
+"a077092af8"
 ],
 "SPEC_EFFECT_OWED_TT": [
 "f457f05a2b",
@@ -1586,7 +1985,8 @@
 "e6a3390851"
 ],
 "SPEC_EUPHORIA_LINE": [
-"3db636dc48"
+"3db636dc48",
+"249ea0b0ca"
 ],
 "SPEC_EXCESS_COST": [
 "84bee0f144",
@@ -1610,40 +2010,59 @@
 "5c0bdb0f2a",
 "f92b1bb484",
 "b2a23f27a9",
-"899df78527"
+"899df78527",
+"d3f8cdb093"
 ],
 "SPEC_EXCH_CARD_N_1": [
 "4e9a5c7456",
 "f3e406498c",
-"e1c59d8b61"
+"e1c59d8b61",
+"388b380af1"
 ],
 "SPEC_EXCH_CARD_N_2": [
 "0026df9e0d",
-"3b9d8409d7"
+"3b9d8409d7",
+"fd1ccd45d8"
 ],
 "SPEC_EXCH_CARD_N_3": [
 "4048f721f8",
 "31e2348efe",
-"18e60294be"
+"18e60294be",
+"e59e3cc0e6"
+],
+"SPEC_EXCH_CARD_N_4": [
+"01dd7d6d08"
+],
+"SPEC_EXCH_CARD_N_5": [
+"67fd95bf90"
 ],
 "SPEC_EXCH_CARD_TT_1": [
 "08f09362a9",
 "f45b0dc19b",
 "357307c63e",
 "ce037e65bf",
-"742dd36732"
+"742dd36732",
+"b62edc3cfd"
 ],
 "SPEC_EXCH_CARD_TT_2": [
 "ac003be938",
 "1d9c43b9e5",
 "7276292c70",
-"5471b9bbb2"
+"5471b9bbb2",
+"84adba9a3f"
 ],
 "SPEC_EXCH_CARD_TT_3": [
 "c73970f17f",
 "bd4cf88e8a",
 "3ae092afe0",
-"ae8ec08ec6"
+"ae8ec08ec6",
+"49cdb7d428"
+],
+"SPEC_EXCH_CARD_TT_4": [
+"228f28d7c4"
+],
+"SPEC_EXCH_CARD_TT_5": [
+"fac589b75a"
 ],
 "SPEC_EXCH_FX_CREDIT": [
 "9250c7b9a2",
@@ -1673,6 +2092,7 @@
 "51274a500f"
 ],
 "SPEC_EXCH_G_TRUST_TT": [
+"b258f35c57",
 "7dcb985ff0",
 "12350f88aa",
 "98a3a5f12b",
@@ -1681,19 +2101,28 @@
 "d6722fe6bf",
 "fda130ac6b",
 "7e21bdab36",
-"2e75f9b6f8"
+"2e75f9b6f8",
+"07f853fe5c"
 ],
 "SPEC_EXCH_KNOWN_0": [
 "4e6d327262"
 ],
 "SPEC_EXCH_KNOWN_1": [
-"67886254b3"
+"67886254b3",
+"f29a881fbc"
 ],
 "SPEC_EXCH_KNOWN_2": [
-"b71b2d2c14"
+"b71b2d2c14",
+"b99aa073e3"
 ],
 "SPEC_EXCH_KNOWN_3": [
 "ebcb79d8a1"
+],
+"SPEC_EXCH_KNOWN_4": [
+"1823bfa0e6"
+],
+"SPEC_EXCH_KNOWN_5": [
+"9c32960bed"
 ],
 "SPEC_EXCH_LIMIT_OFF": [
 "987f88e1d1",
@@ -1739,6 +2168,54 @@
 "SPEC_EXCH_LOST_sound": [
 "2c7b895804"
 ],
+"SPEC_EXCH_LPOST": [
+"a0ef10497a"
+],
+"SPEC_EXCH_LPOST_arabic": [
+"a8ed31cd6f"
+],
+"SPEC_EXCH_LPOST_east_slavic": [
+"d57845fbc0"
+],
+"SPEC_EXCH_LPOST_germanophone": [
+"77fe9a19c7"
+],
+"SPEC_EXCH_LPOST_greek": [
+"4aa8ea08c7"
+],
+"SPEC_EXCH_LPOST_japanese": [
+"75c54d4af2"
+],
+"SPEC_EXCH_LPOST_korean": [
+"649db455b1"
+],
+"SPEC_EXCH_LPOST_mandarin": [
+"418ad75aa6"
+],
+"SPEC_EXCH_LPOST_oghuz": [
+"459326a8a9"
+],
+"SPEC_EXCH_LPOST_scandinavian": [
+"58494fe9e4"
+],
+"SPEC_EXCH_LPOST_yue": [
+"418ad75aa6"
+],
+"SPEC_EXCH_LPRE_dutch": [
+"e7ae660937"
+],
+"SPEC_EXCH_LPRE_francophone": [
+"5a86d765f3"
+],
+"SPEC_EXCH_LPRE_hispanophone": [
+"30ea3f8b76"
+],
+"SPEC_EXCH_LPRE_italian": [
+"fcbbffd2ac"
+],
+"SPEC_EXCH_LPRE_lusophone": [
+"30ea3f8b76"
+],
 "SPEC_EXCH_NEXT_0": [
 "6e11b5cc61",
 "73dcbc4fbc"
@@ -1754,6 +2231,201 @@
 "SPEC_EXCH_NEXT_3": [
 "ab3e430850",
 "8e19dc389c"
+],
+"SPEC_EXCH_POST_10": [
+"6a0fb7eac1"
+],
+"SPEC_EXCH_POST_12": [
+"ba174a3ef6"
+],
+"SPEC_EXCH_POST_13": [
+"5b8f359314"
+],
+"SPEC_EXCH_POST_14": [
+"8d05ab000c"
+],
+"SPEC_EXCH_POST_15": [
+"a44521e6ee"
+],
+"SPEC_EXCH_POST_16": [
+"a0ef10497a"
+],
+"SPEC_EXCH_POST_17": [
+"5b52a1879f"
+],
+"SPEC_EXCH_POST_18": [
+"ca1a50f5de"
+],
+"SPEC_EXCH_POST_19": [
+"9ad9da3d97"
+],
+"SPEC_EXCH_POST_2": [
+"feb6579832"
+],
+"SPEC_EXCH_POST_20": [
+"9241118b3f"
+],
+"SPEC_EXCH_POST_21": [
+"8e34822e1c"
+],
+"SPEC_EXCH_POST_22": [
+"ea63a3589d"
+],
+"SPEC_EXCH_POST_23": [
+"581826fb11"
+],
+"SPEC_EXCH_POST_24": [
+"60a2bde6bd"
+],
+"SPEC_EXCH_POST_25": [
+"9eda92d9ef"
+],
+"SPEC_EXCH_POST_26": [
+"cdea3a9eb2"
+],
+"SPEC_EXCH_POST_3": [
+"a8ed31cd6f"
+],
+"SPEC_EXCH_POST_33": [
+"daf3cbb4f9"
+],
+"SPEC_EXCH_POST_41": [
+"a8ed8977b4"
+],
+"SPEC_EXCH_POST_42": [
+"58494fe9e4"
+],
+"SPEC_EXCH_POST_43": [
+"459326a8a9"
+],
+"SPEC_EXCH_POST_44": [
+"d57845fbc0"
+],
+"SPEC_EXCH_POST_45": [
+"de1136ae66"
+],
+"SPEC_EXCH_POST_46": [
+"13bafd292d"
+],
+"SPEC_EXCH_POST_47": [
+"75c54d4af2"
+],
+"SPEC_EXCH_POST_48": [
+"418ad75aa6"
+],
+"SPEC_EXCH_POST_49": [
+"649db455b1"
+],
+"SPEC_EXCH_POST_5": [
+"77fe9a19c7"
+],
+"SPEC_EXCH_POST_50": [
+"4aa8ea08c7"
+],
+"SPEC_EXCH_POST_51": [
+"a0ef10497a"
+],
+"SPEC_EXCH_POST_52": [
+"6baeae7e3f"
+],
+"SPEC_EXCH_POST_53": [
+"ba174a3ef6"
+],
+"SPEC_EXCH_POST_54": [
+"9ad9da3d97"
+],
+"SPEC_EXCH_POST_55": [
+"feb6579832"
+],
+"SPEC_EXCH_POST_56": [
+"a0ef10497a"
+],
+"SPEC_EXCH_POST_57": [
+"a8ed31cd6f"
+],
+"SPEC_EXCH_POST_58": [
+"6baeae7e3f"
+],
+"SPEC_EXCH_POST_59": [
+"8d05ab000c"
+],
+"SPEC_EXCH_POST_7": [
+"6baeae7e3f"
+],
+"SPEC_EXCH_POST_9": [
+"b36ac36779"
+],
+"SPEC_EXCH_PRE_11": [
+"fcbbffd2ac"
+],
+"SPEC_EXCH_PRE_27": [
+"aedf09ca97"
+],
+"SPEC_EXCH_PRE_28": [
+"9988fae52d"
+],
+"SPEC_EXCH_PRE_29": [
+"5a86d765f3"
+],
+"SPEC_EXCH_PRE_30": [
+"4970bcbc30"
+],
+"SPEC_EXCH_PRE_31": [
+"85e171d16c"
+],
+"SPEC_EXCH_PRE_32": [
+"d29a1aa94d"
+],
+"SPEC_EXCH_PRE_34": [
+"17af59143d"
+],
+"SPEC_EXCH_PRE_35": [
+"389cca1d3b"
+],
+"SPEC_EXCH_PRE_36": [
+"ea5516e75e"
+],
+"SPEC_EXCH_PRE_37": [
+"d6bb6ecdc6"
+],
+"SPEC_EXCH_PRE_38": [
+"8d6c8ca6fa"
+],
+"SPEC_EXCH_PRE_39": [
+"5d35f0dbfe"
+],
+"SPEC_EXCH_PRE_4": [
+"0d262cf1ec"
+],
+"SPEC_EXCH_PRE_40": [
+"e7ae660937"
+],
+"SPEC_EXCH_PRE_56": [
+"64cdbe7507"
+],
+"SPEC_EXCH_PRE_57": [
+"2bee4c8823"
+],
+"SPEC_EXCH_PRE_6": [
+"30ea3f8b76"
+],
+"SPEC_EXCH_PRE_60": [
+"fbf75e7748"
+],
+"SPEC_EXCH_PRE_61": [
+"c2c06bd14e"
+],
+"SPEC_EXCH_PRE_62": [
+"7ea3194cd6"
+],
+"SPEC_EXCH_PRE_63": [
+"a57a819e2a"
+],
+"SPEC_EXCH_PRE_64": [
+"de7c8de507"
+],
+"SPEC_EXCH_PRE_8": [
+"283e6ac2a4"
 ],
 "SPEC_EXCH_SCORE_LBL": [
 "092045b26c"
@@ -1790,25 +2462,29 @@
 ],
 "SPEC_EXCH_TIER_TT_0": [
 "3158c0537b",
-"d07414704b"
+"d07414704b",
+"ab46d7bd53"
 ],
 "SPEC_EXCH_TIER_TT_1": [
 "7c6fb766d3",
 "03333ef3b0",
 "114f428201",
-"76d23781e9"
+"76d23781e9",
+"59f85abf0a"
 ],
 "SPEC_EXCH_TIER_TT_2": [
 "7618a02dff",
 "c24a0011fb",
 "8a4869aacc",
-"3df3bf75bf"
+"3df3bf75bf",
+"39ad8527e7"
 ],
 "SPEC_EXCH_TIER_TT_3": [
 "2a4778d9a2",
 "759906bd2c",
 "0f6488d5ad",
-"352176bf63"
+"352176bf63",
+"47c461456b"
 ],
 "SPEC_EXCH_TRUST_HEAD": [
 "8fdf8a670a"
@@ -1931,9 +2607,11 @@
 "bf8e5c092d"
 ],
 "SPEC_FIN_TAB_BANKING_TT": [
+"d916883fc8",
 "4a60451593",
 "0ad237463e",
-"c32eb06d2c"
+"c32eb06d2c",
+"56c10de3f9"
 ],
 "SPEC_FIN_TAB_BOOMS": [
 "bdc861dc6b"
@@ -1949,7 +2627,14 @@
 "SPEC_FIN_TAB_EXCHANGE_TT": [
 "5ed0bbd384",
 "c59efc5f9d",
-"e09ca9dddf"
+"e09ca9dddf",
+"72632cdedc"
+],
+"SPEC_FIN_TAB_OVERVIEW": [
+"3b878279a0"
+],
+"SPEC_FIN_TAB_OVERVIEW_TT": [
+"24013caf65"
 ],
 "SPEC_FIN_TAB_WORLD": [
 "0d937858a2",
@@ -1988,6 +2673,108 @@
 "b4efc5020e",
 "cde6fd6e3c",
 "0eeb42d1f5"
+],
+"SPEC_FOUND_BTN": [
+"ad71f703ce"
+],
+"SPEC_FOUND_BTN_TT": [
+"6d64dc9854"
+],
+"SPEC_FOUND_CHARTER_1": [
+"f29a881fbc"
+],
+"SPEC_FOUND_CHARTER_2": [
+"b99aa073e3"
+],
+"SPEC_FOUND_CHARTER_3": [
+"ebcb79d8a1"
+],
+"SPEC_FOUND_CHARTER_4": [
+"1823bfa0e6"
+],
+"SPEC_FOUND_CHARTER_5": [
+"9c32960bed"
+],
+"SPEC_FOUND_CHARTER_TT_1": [
+"4ad70ec438"
+],
+"SPEC_FOUND_CHARTER_TT_2": [
+"1af0e258d1"
+],
+"SPEC_FOUND_CHARTER_TT_3": [
+"5432ee4b5f"
+],
+"SPEC_FOUND_CHARTER_TT_4": [
+"15b97f9fa1"
+],
+"SPEC_FOUND_CHARTER_TT_5": [
+"e44b1448e6"
+],
+"SPEC_FOUND_D": [
+"3b7be8fd66"
+],
+"SPEC_FOUND_H": [
+"86a95e74b7"
+],
+"SPEC_FOUND_HALL_NEXT": [
+"9cd88fd5d2"
+],
+"SPEC_FOUND_HALL_NOW": [
+"2693a97a6a"
+],
+"SPEC_FOUND_H_HALLS": [
+"e09ceb6a8b"
+],
+"SPEC_FOUND_H_HALLS_TT": [
+"fe2e85c25e"
+],
+"SPEC_FOUND_H_SPECS": [
+"30cf61129c"
+],
+"SPEC_FOUND_H_SPECS_TT": [
+"1b8f54a6fd"
+],
+"SPEC_FOUND_H_SPECU": [
+"bdc861dc6b"
+],
+"SPEC_FOUND_H_SPECU_TT": [
+"82fb7fcd02"
+],
+"SPEC_FOUND_PATH_TT_companies": [
+"40ac024b33"
+],
+"SPEC_FOUND_PATH_TT_door": [
+"5c157cb038"
+],
+"SPEC_FOUND_PATH_TT_floor": [
+"c2834164a9"
+],
+"SPEC_FOUND_PATH_TT_futures": [
+"71eb5d99b0"
+],
+"SPEC_FOUND_PATH_TT_harbour": [
+"fb80c8f705"
+],
+"SPEC_FOUND_PATH_TT_lender": [
+"9dae9d5c7a"
+],
+"SPEC_FOUND_PATH_TT_pockets": [
+"fe0e145237"
+],
+"SPEC_FOUND_PATH_TT_price": [
+"34d106258e"
+],
+"SPEC_FOUND_PATH_TT_railway": [
+"1627ba5beb"
+],
+"SPEC_FOUND_PATH_TT_sound": [
+"9b4fd07392"
+],
+"SPEC_FOUND_SPECS_D": [
+"604203b940"
+],
+"SPEC_FOUND_UPKEEP": [
+"fe60209e99"
 ],
 "SPEC_GAUGE_CHANGE": [
 "cb91cddf40",
@@ -2135,6 +2922,213 @@
 ],
 "SPEC_GP_RISK_NONE": [
 "3cfcbde4b8"
+],
+"SPEC_HALL_A_1": [
+"2064d3857d"
+],
+"SPEC_HALL_A_2": [
+"8c4c7da94c"
+],
+"SPEC_HALL_A_3": [
+"1ea8578565"
+],
+"SPEC_HALL_A_4": [
+"e30f81d21c"
+],
+"SPEC_HALL_A_5": [
+"e4b1421c69"
+],
+"SPEC_HALL_CALLS_2": [
+"c6b4fe5b9b"
+],
+"SPEC_HALL_CALLS_3": [
+"d624178c4e"
+],
+"SPEC_HALL_CALLS_4": [
+"d4da0bd58e"
+],
+"SPEC_HALL_CALLS_5": [
+"d4da0bd58e"
+],
+"SPEC_HALL_MONTH": [
+"7436f942d5"
+],
+"SPEC_HALL_MONTHS": [
+"da36cfaf48"
+],
+"SPEC_HALL_NONE": [
+"84607a6bc4"
+],
+"SPEC_HALL_N_1": [
+"c11a34d585"
+],
+"SPEC_HALL_N_2": [
+"12ae85d70a"
+],
+"SPEC_HALL_N_3": [
+"f094c0a69e"
+],
+"SPEC_HALL_N_4": [
+"6d42046239"
+],
+"SPEC_HALL_N_5": [
+"1e7e6853e7"
+],
+"SPEC_HALL_RAISE_TT": [
+"e6c1670311"
+],
+"SPEC_HALL_RISING_TT": [
+"d3d4d7d410"
+],
+"SPEC_HALL_SEG_CALLS_2": [
+"cc33e894f2"
+],
+"SPEC_HALL_SEG_CALLS_3": [
+"45e28347ff"
+],
+"SPEC_HALL_SEG_CALLS_4": [
+"0665e788d8"
+],
+"SPEC_HALL_SEG_CALLS_5": [
+"5c13f8f5ee"
+],
+"SPEC_HALL_SEG_TT_1": [
+"b57ec2ceba"
+],
+"SPEC_HALL_SEG_TT_2": [
+"cac6ec3807"
+],
+"SPEC_HALL_SEG_TT_3": [
+"dd68c43370"
+],
+"SPEC_HALL_SEG_TT_4": [
+"2fecf12c9f"
+],
+"SPEC_HALL_SEG_TT_5": [
+"ae0c5c4d13"
+],
+"SPEC_HALL_alexandria": [
+"ff4b0431fc"
+],
+"SPEC_HALL_amsterdam": [
+"e65cf0d2ad"
+],
+"SPEC_HALL_barcelona": [
+"aea1e9fa70"
+],
+"SPEC_HALL_berlin": [
+"e5fe229f25"
+],
+"SPEC_HALL_bombay": [
+"9d4cdabf5a"
+],
+"SPEC_HALL_brussels": [
+"1544c29c03"
+],
+"SPEC_HALL_buenos_aires": [
+"87ca756394"
+],
+"SPEC_HALL_calcutta": [
+"e7e5c13192"
+],
+"SPEC_HALL_canton": [
+"8a0898d42b"
+],
+"SPEC_HALL_chicago": [
+"a986ae3fd8"
+],
+"SPEC_HALL_christiania": [
+"e86f3757d2"
+],
+"SPEC_HALL_constantinople": [
+"81221cb929"
+],
+"SPEC_HALL_copenhagen": [
+"2761690969"
+],
+"SPEC_HALL_frankfurt": [
+"995478196b"
+],
+"SPEC_HALL_hamburg": [
+"ce62824b62"
+],
+"SPEC_HALL_lisbon": [
+"51a5a98bc2"
+],
+"SPEC_HALL_london": [
+"2950a12d86"
+],
+"SPEC_HALL_madrid": [
+"3ba6e1dbfb"
+],
+"SPEC_HALL_manchester": [
+"e2b3fbfcc0"
+],
+"SPEC_HALL_melbourne": [
+"4d8c8a44c2"
+],
+"SPEC_HALL_mexico": [
+"77c8174d3a"
+],
+"SPEC_HALL_milan": [
+"12c1849077"
+],
+"SPEC_HALL_montreal": [
+"fac1818395"
+],
+"SPEC_HALL_moscow": [
+"a07a098a20"
+],
+"SPEC_HALL_new_york": [
+"fac1818395"
+],
+"SPEC_HALL_osaka": [
+"1a0a3c2c26"
+],
+"SPEC_HALL_paris": [
+"6a31be4e0c"
+],
+"SPEC_HALL_philadelphia": [
+"fac1818395"
+],
+"SPEC_HALL_rio": [
+"51a5a98bc2"
+],
+"SPEC_HALL_santiago": [
+"87ca756394"
+],
+"SPEC_HALL_shanghai": [
+"917a58279b"
+],
+"SPEC_HALL_st_petersburg": [
+"87a96a6300"
+],
+"SPEC_HALL_stockholm": [
+"25654a9d2f"
+],
+"SPEC_HALL_sydney": [
+"6f3a1d38c2"
+],
+"SPEC_HALL_tokyo": [
+"61420f0946"
+],
+"SPEC_HALL_vienna": [
+"419e9dd84c"
+],
+"SPEC_HALL_zurich": [
+"1007d2c965"
+],
+"SPEC_HERO_EMBLEM_TT": [
+"c5554d106d"
+],
+"SPEC_HERO_SEAT": [
+"c3c5a0bdc2"
+],
+"SPEC_HERO_SEAT_MC": [
+"848153f81f"
+],
+"SPEC_HERO_SEAT_ZOOM_TT": [
+"40e962ccae"
 ],
 "SPEC_HISTORY": [
 "16d2b386b2"
@@ -2292,6 +3286,513 @@
 "SPEC_HIST_NONE": [
 "62aadc07c8"
 ],
+"SPEC_HOUSE_INSTR_OFF": [
+"1c82d7efb1"
+],
+"SPEC_HOUSE_INSTR_ON": [
+"06502273fc"
+],
+"SPEC_HOUSE_INSTR_TT_alexandria": [
+"46643d5513"
+],
+"SPEC_HOUSE_INSTR_TT_amsterdam": [
+"0e8073aba2"
+],
+"SPEC_HOUSE_INSTR_TT_barcelona": [
+"150fcfef4e"
+],
+"SPEC_HOUSE_INSTR_TT_berlin": [
+"83e8ab00ae"
+],
+"SPEC_HOUSE_INSTR_TT_bombay": [
+"f84fd282f0"
+],
+"SPEC_HOUSE_INSTR_TT_brussels": [
+"cebf5dd110"
+],
+"SPEC_HOUSE_INSTR_TT_buenos_aires": [
+"e0a6a00709"
+],
+"SPEC_HOUSE_INSTR_TT_calcutta": [
+"799ece7518"
+],
+"SPEC_HOUSE_INSTR_TT_canton": [
+"cd31c7012e"
+],
+"SPEC_HOUSE_INSTR_TT_chicago": [
+"8ae139944b"
+],
+"SPEC_HOUSE_INSTR_TT_christiania": [
+"9dd685c0f8"
+],
+"SPEC_HOUSE_INSTR_TT_constantinople": [
+"a010cfe3c6"
+],
+"SPEC_HOUSE_INSTR_TT_copenhagen": [
+"bf60dcea9e"
+],
+"SPEC_HOUSE_INSTR_TT_frankfurt": [
+"cba73b807c"
+],
+"SPEC_HOUSE_INSTR_TT_hamburg": [
+"5f073ffd74"
+],
+"SPEC_HOUSE_INSTR_TT_lisbon": [
+"dba2af8d99"
+],
+"SPEC_HOUSE_INSTR_TT_london": [
+"a325313a12"
+],
+"SPEC_HOUSE_INSTR_TT_madrid": [
+"eac2d45217"
+],
+"SPEC_HOUSE_INSTR_TT_manchester": [
+"3c6ae9f873"
+],
+"SPEC_HOUSE_INSTR_TT_melbourne": [
+"4872086a71"
+],
+"SPEC_HOUSE_INSTR_TT_mexico": [
+"0132072222"
+],
+"SPEC_HOUSE_INSTR_TT_milan": [
+"4a2f8fdb63"
+],
+"SPEC_HOUSE_INSTR_TT_montreal": [
+"3a4f80c8df"
+],
+"SPEC_HOUSE_INSTR_TT_moscow": [
+"b3871049e9"
+],
+"SPEC_HOUSE_INSTR_TT_new_york": [
+"cb9c582fa8"
+],
+"SPEC_HOUSE_INSTR_TT_osaka": [
+"3502d8ddbc"
+],
+"SPEC_HOUSE_INSTR_TT_paris": [
+"c3412b39ef"
+],
+"SPEC_HOUSE_INSTR_TT_philadelphia": [
+"6fcd29d41d"
+],
+"SPEC_HOUSE_INSTR_TT_rio": [
+"054e760f93"
+],
+"SPEC_HOUSE_INSTR_TT_santiago": [
+"2c787e82c0"
+],
+"SPEC_HOUSE_INSTR_TT_shanghai": [
+"9986f26324"
+],
+"SPEC_HOUSE_INSTR_TT_st_petersburg": [
+"20737be163"
+],
+"SPEC_HOUSE_INSTR_TT_stockholm": [
+"47ce3692b1"
+],
+"SPEC_HOUSE_INSTR_TT_sydney": [
+"b512f24aee"
+],
+"SPEC_HOUSE_INSTR_TT_tokyo": [
+"9d178ed8b4"
+],
+"SPEC_HOUSE_INSTR_TT_vienna": [
+"2d780e0130"
+],
+"SPEC_HOUSE_INSTR_TT_zurich": [
+"ba4c8597e5"
+],
+"SPEC_HOUSE_INSTR_alexandria": [
+"e14a6e442e"
+],
+"SPEC_HOUSE_INSTR_amsterdam": [
+"bc520da5b1"
+],
+"SPEC_HOUSE_INSTR_barcelona": [
+"c3996491be"
+],
+"SPEC_HOUSE_INSTR_berlin": [
+"cf932333bd"
+],
+"SPEC_HOUSE_INSTR_bombay": [
+"244ff6fa0c"
+],
+"SPEC_HOUSE_INSTR_brussels": [
+"d866c837d6"
+],
+"SPEC_HOUSE_INSTR_buenos_aires": [
+"1eee5091bd"
+],
+"SPEC_HOUSE_INSTR_calcutta": [
+"8252bea096"
+],
+"SPEC_HOUSE_INSTR_canton": [
+"868ada4ba3"
+],
+"SPEC_HOUSE_INSTR_chicago": [
+"9941036b82"
+],
+"SPEC_HOUSE_INSTR_christiania": [
+"9b5f60ca7e"
+],
+"SPEC_HOUSE_INSTR_constantinople": [
+"6fcb4c5dfe"
+],
+"SPEC_HOUSE_INSTR_copenhagen": [
+"efb9e4d9dc"
+],
+"SPEC_HOUSE_INSTR_frankfurt": [
+"531dbee470"
+],
+"SPEC_HOUSE_INSTR_hamburg": [
+"50353ff61c"
+],
+"SPEC_HOUSE_INSTR_lisbon": [
+"c4d6864725"
+],
+"SPEC_HOUSE_INSTR_london": [
+"2247b93a05"
+],
+"SPEC_HOUSE_INSTR_madrid": [
+"4378b15d85"
+],
+"SPEC_HOUSE_INSTR_manchester": [
+"62bda519e3"
+],
+"SPEC_HOUSE_INSTR_melbourne": [
+"c2c8afdb1a"
+],
+"SPEC_HOUSE_INSTR_mexico": [
+"96342bb6be"
+],
+"SPEC_HOUSE_INSTR_milan": [
+"06edc2b1a6"
+],
+"SPEC_HOUSE_INSTR_montreal": [
+"bbd754b3be"
+],
+"SPEC_HOUSE_INSTR_moscow": [
+"0dca116230"
+],
+"SPEC_HOUSE_INSTR_new_york": [
+"e1c4a56906"
+],
+"SPEC_HOUSE_INSTR_osaka": [
+"394c80304c"
+],
+"SPEC_HOUSE_INSTR_paris": [
+"2a075bf8de"
+],
+"SPEC_HOUSE_INSTR_philadelphia": [
+"f5d4d2fe6d"
+],
+"SPEC_HOUSE_INSTR_rio": [
+"ae0e1f54cf"
+],
+"SPEC_HOUSE_INSTR_santiago": [
+"9cd35bfb15"
+],
+"SPEC_HOUSE_INSTR_shanghai": [
+"4ff22f74da"
+],
+"SPEC_HOUSE_INSTR_st_petersburg": [
+"df7d604815"
+],
+"SPEC_HOUSE_INSTR_stockholm": [
+"0f99630e7a"
+],
+"SPEC_HOUSE_INSTR_sydney": [
+"18ed02b7f8"
+],
+"SPEC_HOUSE_INSTR_tokyo": [
+"926e923006"
+],
+"SPEC_HOUSE_INSTR_vienna": [
+"02e15627e2"
+],
+"SPEC_HOUSE_INSTR_zurich": [
+"933d9ee546"
+],
+"SPEC_HOUSE_LAND_amsterdam": [
+"3e9e21ed15"
+],
+"SPEC_HOUSE_LAND_berlin": [
+"cf381e2a1b"
+],
+"SPEC_HOUSE_LAND_bombay": [
+"d34fb87a97"
+],
+"SPEC_HOUSE_LAND_brussels": [
+"1544c29c03"
+],
+"SPEC_HOUSE_LAND_calcutta": [
+"d63495948a"
+],
+"SPEC_HOUSE_LAND_chicago": [
+"61a79c2f29"
+],
+"SPEC_HOUSE_LAND_constantinople": [
+"a7fc80999e"
+],
+"SPEC_HOUSE_LAND_hamburg": [
+"79ffe1abae"
+],
+"SPEC_HOUSE_LAND_london": [
+"2cf66304c1"
+],
+"SPEC_HOUSE_LAND_milan": [
+"316dc55920"
+],
+"SPEC_HOUSE_LAND_new_york": [
+"c85fc05434"
+],
+"SPEC_HOUSE_LAND_osaka": [
+"7c2e19b50c"
+],
+"SPEC_HOUSE_LAND_paris": [
+"6a31be4e0c"
+],
+"SPEC_HOUSE_LAND_philadelphia": [
+"4b4b27999a"
+],
+"SPEC_HOUSE_LAND_shanghai": [
+"917a58279b"
+],
+"SPEC_HOUSE_LAND_st_petersburg": [
+"dcf060dd01"
+],
+"SPEC_HOUSE_LAND_tokyo": [
+"d9dc81659b"
+],
+"SPEC_HOUSE_LAND_vienna": [
+"cd1729e172"
+],
+"SPEC_HOUSE_LORE_G": [
+"b7600254d9"
+],
+"SPEC_HOUSE_LORE_alexandria": [
+"0e06ee3062"
+],
+"SPEC_HOUSE_LORE_amsterdam": [
+"26873499a7"
+],
+"SPEC_HOUSE_LORE_barcelona": [
+"e3df489103"
+],
+"SPEC_HOUSE_LORE_berlin": [
+"2a185503f4"
+],
+"SPEC_HOUSE_LORE_bombay": [
+"d49ffbd1e7"
+],
+"SPEC_HOUSE_LORE_brussels": [
+"cee55bf42d"
+],
+"SPEC_HOUSE_LORE_buenos_aires": [
+"da4e88488e"
+],
+"SPEC_HOUSE_LORE_calcutta": [
+"5fb80f3142"
+],
+"SPEC_HOUSE_LORE_canton": [
+"13f6e1bf97"
+],
+"SPEC_HOUSE_LORE_chicago": [
+"b0174dd53c"
+],
+"SPEC_HOUSE_LORE_christiania": [
+"5b902e6eae"
+],
+"SPEC_HOUSE_LORE_constantinople": [
+"d9ec9f3bf2"
+],
+"SPEC_HOUSE_LORE_copenhagen": [
+"26e2259951"
+],
+"SPEC_HOUSE_LORE_frankfurt": [
+"c24e400596"
+],
+"SPEC_HOUSE_LORE_hamburg": [
+"3a0f7a1528"
+],
+"SPEC_HOUSE_LORE_lisbon": [
+"a28074901d"
+],
+"SPEC_HOUSE_LORE_london": [
+"07e741346a"
+],
+"SPEC_HOUSE_LORE_madrid": [
+"7ebc5d09f0"
+],
+"SPEC_HOUSE_LORE_manchester": [
+"39fdc48730"
+],
+"SPEC_HOUSE_LORE_melbourne": [
+"41195ef63f"
+],
+"SPEC_HOUSE_LORE_mexico": [
+"382ca6dc86"
+],
+"SPEC_HOUSE_LORE_milan": [
+"5d301890eb"
+],
+"SPEC_HOUSE_LORE_montreal": [
+"29504a4be9"
+],
+"SPEC_HOUSE_LORE_moscow": [
+"80d4ceada3"
+],
+"SPEC_HOUSE_LORE_new_york": [
+"81358c0a79"
+],
+"SPEC_HOUSE_LORE_osaka": [
+"6f95af68fd"
+],
+"SPEC_HOUSE_LORE_paris": [
+"5ba0511458"
+],
+"SPEC_HOUSE_LORE_philadelphia": [
+"f6c329117e"
+],
+"SPEC_HOUSE_LORE_rio": [
+"79083ee738"
+],
+"SPEC_HOUSE_LORE_santiago": [
+"01c00e1ee3"
+],
+"SPEC_HOUSE_LORE_shanghai": [
+"397e5d0505"
+],
+"SPEC_HOUSE_LORE_st_petersburg": [
+"4a072793cf"
+],
+"SPEC_HOUSE_LORE_stockholm": [
+"d9633629c8"
+],
+"SPEC_HOUSE_LORE_sydney": [
+"5566ddc69e"
+],
+"SPEC_HOUSE_LORE_tokyo": [
+"57740bba99"
+],
+"SPEC_HOUSE_LORE_vienna": [
+"a3b990faac"
+],
+"SPEC_HOUSE_LORE_zurich": [
+"6f42df5e31"
+],
+"SPEC_HOUSE_alexandria": [
+"7c281d5239"
+],
+"SPEC_HOUSE_amsterdam": [
+"a533eab247"
+],
+"SPEC_HOUSE_barcelona": [
+"66dcc4e5a0"
+],
+"SPEC_HOUSE_berlin": [
+"236dc4eccd"
+],
+"SPEC_HOUSE_bombay": [
+"5708ee6b50"
+],
+"SPEC_HOUSE_brussels": [
+"fee6b88cd6"
+],
+"SPEC_HOUSE_buenos_aires": [
+"ef73821444"
+],
+"SPEC_HOUSE_calcutta": [
+"3631566b0e"
+],
+"SPEC_HOUSE_canton": [
+"7d567be183"
+],
+"SPEC_HOUSE_chicago": [
+"297f32d357"
+],
+"SPEC_HOUSE_christiania": [
+"05724b0e0c"
+],
+"SPEC_HOUSE_constantinople": [
+"d6e4093c91"
+],
+"SPEC_HOUSE_copenhagen": [
+"03bd51360d"
+],
+"SPEC_HOUSE_frankfurt": [
+"9affe77d05"
+],
+"SPEC_HOUSE_hamburg": [
+"c7dcd626e9"
+],
+"SPEC_HOUSE_lisbon": [
+"22c00e1ff7"
+],
+"SPEC_HOUSE_london": [
+"aef834774d"
+],
+"SPEC_HOUSE_madrid": [
+"358543131a"
+],
+"SPEC_HOUSE_manchester": [
+"0989c27012"
+],
+"SPEC_HOUSE_melbourne": [
+"0beeae9fe0"
+],
+"SPEC_HOUSE_mexico": [
+"5bf5946533"
+],
+"SPEC_HOUSE_milan": [
+"c5ee6e706d"
+],
+"SPEC_HOUSE_montreal": [
+"8d6dc7645c"
+],
+"SPEC_HOUSE_moscow": [
+"3b71ed2795"
+],
+"SPEC_HOUSE_new_york": [
+"9fdd6c5700"
+],
+"SPEC_HOUSE_osaka": [
+"12ce97e6ab"
+],
+"SPEC_HOUSE_paris": [
+"01a83db72b"
+],
+"SPEC_HOUSE_philadelphia": [
+"958ee5de68"
+],
+"SPEC_HOUSE_rio": [
+"d3336240da"
+],
+"SPEC_HOUSE_santiago": [
+"ec53d07ab7"
+],
+"SPEC_HOUSE_shanghai": [
+"55b621a152"
+],
+"SPEC_HOUSE_st_petersburg": [
+"246e6f24cd"
+],
+"SPEC_HOUSE_stockholm": [
+"268a846cb7"
+],
+"SPEC_HOUSE_sydney": [
+"8782f9278f"
+],
+"SPEC_HOUSE_tokyo": [
+"0ebc841c20"
+],
+"SPEC_HOUSE_vienna": [
+"589041f722"
+],
+"SPEC_HOUSE_zurich": [
+"c0b1af1a5e"
+],
 "SPEC_H_BANK_LENT": [
 "2523e47c00"
 ],
@@ -2302,6 +3803,12 @@
 "623090681d",
 "8e7608f37f",
 "aea288774d"
+],
+"SPEC_H_BOARD": [
+"c9eefd0d05"
+],
+"SPEC_H_BOARD_TT": [
+"d4252c9301"
 ],
 "SPEC_H_CENTRES": [
 "fb4ffbe665",
@@ -2355,6 +3862,9 @@
 "SPEC_H_GOODS": [
 "a7e91a0465"
 ],
+"SPEC_H_HALL_TT": [
+"8b9271caf8"
+],
 "SPEC_H_KNOWN": [
 "30cf61129c"
 ],
@@ -2363,13 +3873,20 @@
 "a379c10240",
 "ff68ff266a",
 "78f3b988b4",
-"969f2a2ffa"
+"969f2a2ffa",
+"36f6dfb8e2"
 ],
 "SPEC_H_LEDGER": [
 "1af8a6d9c1"
 ],
 "SPEC_H_LEDGER_TT": [
 "116dd7e6ed"
+],
+"SPEC_H_LOANS": [
+"0c2bf5613f"
+],
+"SPEC_H_LOANS_TT": [
+"880b4c54af"
 ],
 "SPEC_H_MOOD": [
 "498a538b90"
@@ -2387,7 +3904,8 @@
 "3dd3b12573"
 ],
 "SPEC_H_NET_HISTORY_TT": [
-"5008e7a6ab"
+"5008e7a6ab",
+"af38af45a1"
 ],
 "SPEC_H_NET_RIGHT": [
 "4bbf7c7fe2"
@@ -2402,6 +3920,9 @@
 "946b587ed2",
 "1fd8ba04d2",
 "c4380bdf65"
+],
+"SPEC_H_RENOWN_TT": [
+"97f605ba6d"
 ],
 "SPEC_H_RESCUE": [
 "4eacb65e3b"
@@ -2732,7 +4253,8 @@
 ],
 "SPEC_IL_SORT_LEVER_TT": [
 "7123ddfac3",
-"ad046d4f50"
+"ad046d4f50",
+"c05d02a98d"
 ],
 "SPEC_IL_SORT_OFF": [
 "6a7f2f3718"
@@ -2978,16 +4500,19 @@
 "48a6237cd6"
 ],
 "SPEC_JE_NEWS_0": [
-"0ff44c8e76"
+"0ff44c8e76",
+"c53c840baa"
 ],
 "SPEC_JE_NEWS_1": [
-"5d31cf9e13"
+"5d31cf9e13",
+"5cc563c4e5"
 ],
 "SPEC_JE_NEWS_2": [
 "b90416df55"
 ],
 "SPEC_JE_NEWS_3": [
-"6884e4f5f9"
+"6884e4f5f9",
+"2ef749eb5b"
 ],
 "SPEC_JE_NEWS_4": [
 "35f3072dea"
@@ -2996,7 +4521,8 @@
 "e59260b4e7"
 ],
 "SPEC_JE_NEWS_6": [
-"cffc45e57b"
+"cffc45e57b",
+"c13e84a8bb"
 ],
 "SPEC_JE_SHUNNED": [
 "5345bcbfc0"
@@ -3011,7 +4537,8 @@
 ],
 "SPEC_JE_STAGE_0": [
 "a36df613d2",
-"05e5d1a6a5"
+"05e5d1a6a5",
+"368612c148"
 ],
 "SPEC_JE_STAGE_1": [
 "487321358c",
@@ -3051,31 +4578,36 @@
 "bf80f97b49",
 "cfb69c0cc7",
 "2c6918b020",
-"329835dd3a"
+"329835dd3a",
+"b806a656b8"
 ],
 "SPEC_LAXL_1_TT": [
 "456f30d807",
 "fbbd41bc6f",
 "28913731e8",
-"29c1dd3998"
+"29c1dd3998",
+"86c4d20a54"
 ],
 "SPEC_LAXL_2_TT": [
 "c7a7cc23ec",
 "83d2a7ec54",
 "efff01f0ce",
-"4a805dd27e"
+"4a805dd27e",
+"5b671285e4"
 ],
 "SPEC_LAXL_3_TT": [
 "25c2503eae",
 "f1b96131ce",
 "36bfacad4b",
-"50255c05ee"
+"50255c05ee",
+"d2c8a1fb60"
 ],
 "SPEC_LAXL_4_TT": [
 "fb3f48ec6f",
 "936f43a422",
 "f2c82c35b9",
-"a44e04037b"
+"a44e04037b",
+"a00b9f3092"
 ],
 "SPEC_LAXL_HERE": [
 "050bc7a23f"
@@ -3112,7 +4644,8 @@
 "SPEC_LAX_PAUSED": [
 "62d4014786",
 "f2d9112c74",
-"c40fadfddf"
+"c40fadfddf",
+"75a62c09de"
 ],
 "SPEC_LAX_REPAIR": [
 "d3f1e3e78d",
@@ -3125,20 +4658,25 @@
 "0f3c394a21"
 ],
 "SPEC_LAX_TRUST_0": [
-"29fa2a1eb2"
+"29fa2a1eb2",
+"4f8f25844e"
 ],
 "SPEC_LAX_TRUST_1": [
-"29fa2a1eb2"
+"29fa2a1eb2",
+"4f8f25844e"
 ],
 "SPEC_LAX_TRUST_2": [
-"29fa2a1eb2"
+"29fa2a1eb2",
+"4f8f25844e"
 ],
 "SPEC_LAX_TRUST_3": [
-"7b172642cc"
+"7b172642cc",
+"12e0d2a55f"
 ],
 "SPEC_LAX_TRUST_4": [
 "9a991e1156",
-"7b172642cc"
+"7b172642cc",
+"12e0d2a55f"
 ],
 "SPEC_LD_GREAT": [
 "7ffbce7d50"
@@ -3236,7 +4774,8 @@
 "7e91b371e5",
 "3fe761449f",
 "5eb7072520",
-"4f6c930a26"
+"4f6c930a26",
+"94b6ec1ac4"
 ],
 "SPEC_LEVER_LIFT": [
 "83df2dcbe9",
@@ -3297,7 +4836,8 @@
 "889d3e584a",
 "909ca282e5",
 "6737724280",
-"16367169b2"
+"16367169b2",
+"4e9510836d"
 ],
 "SPEC_LEV_LIMIT_KEY": [
 "889d3e584a",
@@ -3618,6 +5158,48 @@
 "df869e87ba",
 "0633d732a5"
 ],
+"SPEC_LOAN_KIND_IN": [
+"93bbaaee76"
+],
+"SPEC_LOAN_KIND_OUT": [
+"859e702bcf"
+],
+"SPEC_LOAN_LEFT_IN": [
+"7146ac6617"
+],
+"SPEC_LOAN_LEFT_OUT": [
+"7146ac6617"
+],
+"SPEC_LOAN_LENT_IN": [
+"e2e519808d"
+],
+"SPEC_LOAN_LENT_OUT": [
+"e2e519808d"
+],
+"SPEC_LOAN_MISSED_IN": [
+"e82c2e5e75"
+],
+"SPEC_LOAN_MISSED_OUT": [
+"e82c2e5e75"
+],
+"SPEC_LOAN_NONE": [
+"24a28966df"
+],
+"SPEC_LOAN_ROW_TT_IN": [
+"39fa3a216f"
+],
+"SPEC_LOAN_ROW_TT_OUT": [
+"5758702c6a"
+],
+"SPEC_LOAN_TRUST_DOWN": [
+"4f3b61626a"
+],
+"SPEC_LOAN_TRUST_UP": [
+"0c3a1b7d9c"
+],
+"SPEC_MAP_EXCH_TT": [
+"5b7eb03938"
+],
 "SPEC_MAP_STAGE_0": [
 "c9a89cc8c5"
 ],
@@ -3642,6 +5224,9 @@
 "SPEC_MARKET_SECTORS": [
 "e255c749d3",
 "cc4b0e30e7"
+],
+"SPEC_MARK_QUOTED_TT": [
+"323712f3a8"
 ],
 "SPEC_MOOD_COMBINED": [
 "716ecf48f9",
@@ -3685,7 +5270,8 @@
 "SPEC_NAME_BAR_TT_harbour": [
 "6442e86567",
 "939b1cf351",
-"ab2688c1f5"
+"ab2688c1f5",
+"d071750da1"
 ],
 "SPEC_NAME_BAR_TT_lender": [
 "5a26194ebe",
@@ -4179,10 +5765,200 @@
 ],
 "SPEC_NAME_NOLEAD": [
 "04fc3f4782",
-"612fcea3a1"
+"612fcea3a1",
+"7ab9ea02e8"
 ],
 "SPEC_NAME_NOONE": [
 "891750a852"
+],
+"SPEC_NAME_OPT_10": [
+"ffefcd66ad"
+],
+"SPEC_NAME_OPT_11": [
+"6a4fd31646"
+],
+"SPEC_NAME_OPT_12": [
+"9bcf9efc14"
+],
+"SPEC_NAME_OPT_13": [
+"2d80dfaabe"
+],
+"SPEC_NAME_OPT_14": [
+"6d1524d771"
+],
+"SPEC_NAME_OPT_15": [
+"f3b46b4fb6"
+],
+"SPEC_NAME_OPT_16": [
+"b0988f5f6a"
+],
+"SPEC_NAME_OPT_17": [
+"a8285f094d"
+],
+"SPEC_NAME_OPT_18": [
+"6ee63148df"
+],
+"SPEC_NAME_OPT_19": [
+"4793ca4e68"
+],
+"SPEC_NAME_OPT_2": [
+"818665064c"
+],
+"SPEC_NAME_OPT_20": [
+"2a7a655a4b"
+],
+"SPEC_NAME_OPT_21": [
+"c98c53337a"
+],
+"SPEC_NAME_OPT_22": [
+"598eb0828a"
+],
+"SPEC_NAME_OPT_23": [
+"c5e4464ade"
+],
+"SPEC_NAME_OPT_24": [
+"95209fc8a9"
+],
+"SPEC_NAME_OPT_25": [
+"fb50f55de6"
+],
+"SPEC_NAME_OPT_26": [
+"5158832201"
+],
+"SPEC_NAME_OPT_27": [
+"8552888b51"
+],
+"SPEC_NAME_OPT_28": [
+"3911b67302"
+],
+"SPEC_NAME_OPT_29": [
+"12df18ee66"
+],
+"SPEC_NAME_OPT_3": [
+"de369c5357"
+],
+"SPEC_NAME_OPT_30": [
+"4353cf1d7a"
+],
+"SPEC_NAME_OPT_31": [
+"68d624854a"
+],
+"SPEC_NAME_OPT_32": [
+"bf836839b4"
+],
+"SPEC_NAME_OPT_33": [
+"4b7e9d34d3"
+],
+"SPEC_NAME_OPT_34": [
+"4b5e517362"
+],
+"SPEC_NAME_OPT_35": [
+"031b38799a"
+],
+"SPEC_NAME_OPT_36": [
+"37c4224e27"
+],
+"SPEC_NAME_OPT_37": [
+"b36a26f1bf"
+],
+"SPEC_NAME_OPT_38": [
+"df37bc0abb"
+],
+"SPEC_NAME_OPT_39": [
+"93a75f0356"
+],
+"SPEC_NAME_OPT_4": [
+"731c15aab6"
+],
+"SPEC_NAME_OPT_40": [
+"0b9c3cf423"
+],
+"SPEC_NAME_OPT_41": [
+"fe6cba06aa"
+],
+"SPEC_NAME_OPT_42": [
+"5512e33cb7"
+],
+"SPEC_NAME_OPT_43": [
+"72c3b98d36"
+],
+"SPEC_NAME_OPT_44": [
+"bb10b1ba5c"
+],
+"SPEC_NAME_OPT_45": [
+"a7cc96c852"
+],
+"SPEC_NAME_OPT_46": [
+"fefc92c8a6"
+],
+"SPEC_NAME_OPT_47": [
+"18524fffc3"
+],
+"SPEC_NAME_OPT_48": [
+"944576e01c"
+],
+"SPEC_NAME_OPT_49": [
+"3484448ff0"
+],
+"SPEC_NAME_OPT_5": [
+"e802296874"
+],
+"SPEC_NAME_OPT_50": [
+"7fce6bdfd2"
+],
+"SPEC_NAME_OPT_51": [
+"83ef83cd29"
+],
+"SPEC_NAME_OPT_52": [
+"00a600241f"
+],
+"SPEC_NAME_OPT_53": [
+"4ba0b69842"
+],
+"SPEC_NAME_OPT_54": [
+"e749791ee7"
+],
+"SPEC_NAME_OPT_55": [
+"b21ce77cd0"
+],
+"SPEC_NAME_OPT_56": [
+"ea14682905"
+],
+"SPEC_NAME_OPT_57": [
+"424826d679"
+],
+"SPEC_NAME_OPT_58": [
+"00a600241f"
+],
+"SPEC_NAME_OPT_59": [
+"c763556e5b"
+],
+"SPEC_NAME_OPT_6": [
+"e27fe71094"
+],
+"SPEC_NAME_OPT_60": [
+"6e56673920"
+],
+"SPEC_NAME_OPT_61": [
+"cf4bcdb1a5"
+],
+"SPEC_NAME_OPT_62": [
+"7ea3194cd6"
+],
+"SPEC_NAME_OPT_63": [
+"a57a819e2a"
+],
+"SPEC_NAME_OPT_64": [
+"de7c8de507"
+],
+"SPEC_NAME_OPT_7": [
+"bda6ba19b5"
+],
+"SPEC_NAME_OPT_8": [
+"c29047c2e4"
+],
+"SPEC_NAME_OPT_9": [
+"ac14346740"
 ],
 "SPEC_NAME_P1_companies": [
 "740f666bb6",
@@ -4389,7 +6165,8 @@
 "6d4a1d51db",
 "2fcb980a15",
 "6bf725f9b9",
-"2084cf2b89"
+"2084cf2b89",
+"aa77c0073e"
 ],
 "SPEC_NAME_TALLY_companies": [
 "c972c73656",
@@ -4462,7 +6239,8 @@
 "SPEC_NAME_TT_companies": [
 "c720eacc51",
 "32ea58088f",
-"eebfc4717d"
+"eebfc4717d",
+"ac370acf0b"
 ],
 "SPEC_NAME_TT_door": [
 "0d120a8eeb",
@@ -4473,40 +6251,48 @@
 "e00527e083",
 "ec0f3dbc1b",
 "b3d6a2c8ee",
-"4e2f4dd0f7"
+"4e2f4dd0f7",
+"0969444c66"
 ],
 "SPEC_NAME_TT_futures": [
 "e3c8dbecd1",
-"e0ddd6a615"
+"e0ddd6a615",
+"f07962bfc2"
 ],
 "SPEC_NAME_TT_harbour": [
 "8a1f87043a",
 "fd4d55afcb",
-"63d153e9dd"
+"63d153e9dd",
+"7b8380179a"
 ],
 "SPEC_NAME_TT_lender": [
 "5bd90cdc27",
-"266f18b93e"
+"266f18b93e",
+"78a4b80ffe"
 ],
 "SPEC_NAME_TT_pockets": [
 "f53c6b8fd1",
 "f27be96f8c",
-"6b2d515ebb"
+"6b2d515ebb",
+"6b14989a01"
 ],
 "SPEC_NAME_TT_price": [
 "9b71f30321",
 "a0b7cf0545",
 "f6031ab4ec",
-"0d32bb6a4e"
+"0d32bb6a4e",
+"a4c952f21f"
 ],
 "SPEC_NAME_TT_railway": [
 "aeecb48547",
-"84474cc122"
+"84474cc122",
+"ddef38eb93"
 ],
 "SPEC_NAME_TT_sound": [
 "f7b9bf9ca8",
 "bdd9e4cac7",
-"5ec660ead3"
+"5ec660ead3",
+"047340b621"
 ],
 "SPEC_NAME_UP": [
 "6fb2ef8529"
@@ -4565,7 +6351,8 @@
 ],
 "SPEC_NAME_VAL_TT_harbour": [
 "0ddd2fa512",
-"8c6936316c"
+"8c6936316c",
+"446149dfd2"
 ],
 "SPEC_NAME_VAL_TT_lender": [
 "7575d87c85",
@@ -4676,7 +6463,8 @@
 "dfb176d710"
 ],
 "SPEC_NEEDS_PL": [
-"4785861043"
+"4785861043",
+"344fa04ac2"
 ],
 "SPEC_NEEDS_RESCUE": [
 "bfb0a8bb5d"
@@ -4704,9 +6492,11 @@
 "6f1e1f55c0"
 ],
 "SPEC_NETB_BAR_TT": [
+"6683e194c3",
 "fcb73dd0d1",
 "d683ffe5a7",
-"4c9c8f25ef"
+"4c9c8f25ef",
+"88d4af08b8"
 ],
 "SPEC_NETB_LABEL": [
 "0de22cd407"
@@ -4873,19 +6663,22 @@
 "0db5ab3066"
 ],
 "SPEC_NEWS_L_1_ONE": [
-"239faecdd4"
+"239faecdd4",
+"9feb4ccc08"
 ],
 "SPEC_NEWS_L_2_MANY": [
 "238a3ac78d"
 ],
 "SPEC_NEWS_L_2_ONE": [
-"db9a543022"
+"db9a543022",
+"f596490e3e"
 ],
 "SPEC_NEWS_L_3_MANY": [
 "1a69256df8"
 ],
 "SPEC_NEWS_L_3_ONE": [
-"558c8cae76"
+"558c8cae76",
+"6b3423eda8"
 ],
 "SPEC_NEWS_L_HOT": [
 "567bf6ee5d"
@@ -5267,6 +7060,21 @@
 "SPEC_PANIC_TT_END": [
 "56f90339ec"
 ],
+"SPEC_PATHS_HELD": [
+"55ba2ad567"
+],
+"SPEC_PLACE_FRAME_TT_0": [
+"4692c610dc"
+],
+"SPEC_PLACE_FRAME_TT_1": [
+"872b784496"
+],
+"SPEC_PLACE_FRAME_TT_2": [
+"caca065db6"
+],
+"SPEC_PLACE_FRAME_TT_3": [
+"819ec909fd"
+],
 "SPEC_PLEDGE_CASH": [
 "ec250a4da8"
 ],
@@ -5288,7 +7096,8 @@
 "f1827a8e2e",
 "68a378a550",
 "2ff2cbf72b",
-"86cd833cfd"
+"86cd833cfd",
+"d51ecd7535"
 ],
 "SPEC_PLEDGE_NONE": [
 "cd294a45ec"
@@ -5309,7 +7118,8 @@
 "fec1bdb54d",
 "ed3f47442c",
 "36af855c48",
-"f56517b570"
+"f56517b570",
+"b0973ebba8"
 ],
 "SPEC_PLEDGE_SUB": [
 "b54f68a314",
@@ -5324,13 +7134,18 @@
 "112a65f450",
 "bb0a0bad3b",
 "281245f6b1",
-"6ab65243ec"
+"6ab65243ec",
+"5084e79046"
 ],
 "SPEC_PLEDGE_WITHDRAW": [
 "402edb8948"
 ],
 "SPEC_PL_LEV": [
-"ddc021f7cf"
+"ddc021f7cf",
+"b16d2a1f93"
+],
+"SPEC_PL_LEV_ABROAD": [
+"e377a42174"
 ],
 "SPEC_PL_SHALLOW": [
 "a72c738715"
@@ -5413,40 +7228,50 @@
 ],
 "SPEC_PURSUE_LEFT_companies": [
 "a19943ed5e",
-"a53aa9b0d7"
+"a53aa9b0d7",
+"f8b0fda1ec"
 ],
 "SPEC_PURSUE_LEFT_door": [
 "a19943ed5e",
-"a53aa9b0d7"
+"a53aa9b0d7",
+"f8b0fda1ec"
 ],
 "SPEC_PURSUE_LEFT_floor": [
 "a19943ed5e",
-"a53aa9b0d7"
+"a53aa9b0d7",
+"f8b0fda1ec"
 ],
 "SPEC_PURSUE_LEFT_futures": [
-"a53aa9b0d7"
+"a53aa9b0d7",
+"f8b0fda1ec"
 ],
 "SPEC_PURSUE_LEFT_harbour": [
 "a19943ed5e",
-"a53aa9b0d7"
+"a53aa9b0d7",
+"f8b0fda1ec"
 ],
 "SPEC_PURSUE_LEFT_lender": [
-"a53aa9b0d7"
+"a53aa9b0d7",
+"f8b0fda1ec"
 ],
 "SPEC_PURSUE_LEFT_pockets": [
 "a19943ed5e",
-"a53aa9b0d7"
+"a53aa9b0d7",
+"f8b0fda1ec"
 ],
 "SPEC_PURSUE_LEFT_price": [
 "a19943ed5e",
-"a53aa9b0d7"
+"a53aa9b0d7",
+"f8b0fda1ec"
 ],
 "SPEC_PURSUE_LEFT_railway": [
-"a53aa9b0d7"
+"a53aa9b0d7",
+"f8b0fda1ec"
 ],
 "SPEC_PURSUE_LEFT_sound": [
 "a19943ed5e",
-"a53aa9b0d7"
+"a53aa9b0d7",
+"f8b0fda1ec"
 ],
 "SPEC_PURSUE_LV_companies": [
 "fb2c032273"
@@ -5790,7 +7615,8 @@
 "4924a71fcf",
 "3a8b1965fb",
 "0ef75b8642",
-"42b2e915ce"
+"42b2e915ce",
+"427fddf9f6"
 ],
 "SPEC_PURSUE_SLOT_TT": [
 "a0b5d5d787",
@@ -5803,49 +7629,59 @@
 "SPEC_PURSUE_STOP_TT_companies": [
 "306d4cc39c",
 "1473fd513f",
-"63a011ca2b"
+"63a011ca2b",
+"fbac8403e5"
 ],
 "SPEC_PURSUE_STOP_TT_door": [
 "41d5152e59",
 "2332692fe1",
-"7d08268383"
+"7d08268383",
+"e04947561a"
 ],
 "SPEC_PURSUE_STOP_TT_floor": [
 "78ae8333b8",
 "4dc7afded2",
-"1003e64de9"
+"1003e64de9",
+"0fbf23f6e6"
 ],
 "SPEC_PURSUE_STOP_TT_futures": [
 "6665576031",
-"562d959872"
+"562d959872",
+"a6af98ec12"
 ],
 "SPEC_PURSUE_STOP_TT_harbour": [
 "89aa1d611d",
 "888e7fdf4d",
-"df155e40c1"
+"df155e40c1",
+"51b6cf2c85"
 ],
 "SPEC_PURSUE_STOP_TT_lender": [
 "2b2689d360",
-"6baebff837"
+"6baebff837",
+"5a8e3b3a5f"
 ],
 "SPEC_PURSUE_STOP_TT_pockets": [
 "0802e77bbd",
 "d06771cfb1",
-"3c7985d0ee"
+"3c7985d0ee",
+"2671bff773"
 ],
 "SPEC_PURSUE_STOP_TT_price": [
 "3f556e609a",
 "b28d66a686",
-"f6463dd382"
+"f6463dd382",
+"a9ea2f9b88"
 ],
 "SPEC_PURSUE_STOP_TT_railway": [
 "edce357604",
-"48a8c9d46e"
+"48a8c9d46e",
+"9666d055c6"
 ],
 "SPEC_PURSUE_STOP_TT_sound": [
 "f0626cae90",
 "8b3c893ff3",
-"6b57922527"
+"6b57922527",
+"223802e2b9"
 ],
 "SPEC_RANK_AHEAD_companies": [
 "61f0547121"
@@ -6823,7 +8659,8 @@
 "66ec0c2928",
 "cba0ae24b5",
 "aef0e240a0",
-"a8858027a6"
+"a8858027a6",
+"add4343f5f"
 ],
 "SPEC_RIVAL_TT": [
 "e9c2f60f22",
@@ -6972,10 +8809,12 @@
 "124bedeaec"
 ],
 "SPEC_RV_DID_S31": [
-"6a053a6c2c"
+"6a053a6c2c",
+"6f3f2072b9"
 ],
 "SPEC_RV_DID_S3N": [
-"9345568148"
+"9345568148",
+"8d93e2b3b5"
 ],
 "SPEC_RV_DID_SHORE": [
 "e267fbc105"
@@ -7020,7 +8859,8 @@
 ],
 "SPEC_RV_HOW": [
 "80db4fba72",
-"57f379a8be"
+"57f379a8be",
+"7a644d262a"
 ],
 "SPEC_RV_LAST_EXPOSED": [
 "6d978b3abf"
@@ -7036,7 +8876,8 @@
 "5187940a93"
 ],
 "SPEC_RV_LAST_PRESS": [
-"7420fd602b"
+"7420fd602b",
+"bc764eaab6"
 ],
 "SPEC_RV_LAST_THEIRS": [
 "714b4db5ed",
@@ -7115,7 +8956,8 @@
 "bd3afd0c97"
 ],
 "SPEC_RV_NEED": [
-"a7bf4a7112"
+"a7bf4a7112",
+"db7a8949f1"
 ],
 "SPEC_RV_NEXT_DATE_D": [
 "e1c020b979"
@@ -7170,7 +9012,8 @@
 "f379b59946",
 "fe9809ff9a",
 "6f2f28a831",
-"4ead460079"
+"4ead460079",
+"1ba5c7aea5"
 ],
 "SPEC_RV_RAID": [
 "2ca45fb01a"
@@ -7252,7 +9095,8 @@
 "81499caa00"
 ],
 "SPEC_RV_SLOT_CANCEL_LOCKED": [
-"194deb3aef"
+"194deb3aef",
+"25b6e4378d"
 ],
 "SPEC_RV_SLOT_CANCEL_LURE": [
 "6ffa614892"
@@ -7260,7 +9104,8 @@
 "SPEC_RV_SLOT_CANCEL_TT": [
 "5ddddb5986",
 "915a4fc358",
-"79513b6bd1"
+"79513b6bd1",
+"99034ca201"
 ],
 "SPEC_RV_SLOT_END": [
 "d2f133f7e4"
@@ -7270,7 +9115,8 @@
 "7d6f2db978"
 ],
 "SPEC_RV_SLOT_LOCKED": [
-"753147fa13"
+"753147fa13",
+"598ca6963b"
 ],
 "SPEC_RV_SLOT_SETTLES": [
 "8772efd369"
@@ -7279,6 +9125,24 @@
 "7e9da25399",
 "c0db6270ea",
 "410a89c6a3"
+],
+"SPEC_RV_SLOT_SHUT_TT_1": [
+"e6e3ced9c8"
+],
+"SPEC_RV_SLOT_SHUT_TT_2": [
+"1c68a58c2c"
+],
+"SPEC_RV_SLOT_SHUT_TT_3": [
+"f4141c3bf6"
+],
+"SPEC_RV_SLOT_SHUT_TT_4": [
+"f4141c3bf6"
+],
+"SPEC_RV_SLOT_SHUT_TT_5": [
+"5da88bbe82"
+],
+"SPEC_RV_SLOT_SHUT_TT_6": [
+"5da88bbe82"
 ],
 "SPEC_RV_SLOT_USED_TT": [
 "a3515d1df7",
@@ -7297,19 +9161,24 @@
 "69156d8965"
 ],
 "SPEC_RV_SWING_BIGLOSS": [
-"caf129348d"
+"caf129348d",
+"a186179922"
 ],
 "SPEC_RV_SWING_BIGWIN": [
-"eb4306fea3"
+"eb4306fea3",
+"eb88418e47"
 ],
 "SPEC_RV_SWING_DRAW": [
-"7a4a453eaf"
+"7a4a453eaf",
+"4cf2454ebb"
 ],
 "SPEC_RV_SWING_LOSS": [
-"caf129348d"
+"caf129348d",
+"a186179922"
 ],
 "SPEC_RV_SWING_WIN": [
-"eb4306fea3"
+"eb4306fea3",
+"eb88418e47"
 ],
 "SPEC_RV_TERM_ROUNDS": [
 "b9f2d91cc7"
@@ -7333,46 +9202,53 @@
 "21ae0bdb6c",
 "0c63310f4f",
 "7095a7accf",
-"8aa53807a4"
+"8aa53807a4",
+"3a52099629"
 ],
 "SPEC_RV_TIER_BIGWIN_TT": [
 "3e8591f8b2",
 "28b77d1546",
 "3275d57326",
 "9b4b6c1e26",
-"6fb3bcc6bc"
+"6fb3bcc6bc",
+"86f93abfe7"
 ],
 "SPEC_RV_TIER_DRAW_TT": [
 "45bc51b486",
 "db330d87c5",
 "6ef6e5365f",
 "8e1fbfa4b1",
-"c46a27fd0a"
+"c46a27fd0a",
+"deb70e5c04"
 ],
 "SPEC_RV_TIER_LOSS_TT": [
 "a733a9c706",
 "184070226f",
 "e79abf2193",
 "eb2133728c",
-"7d647960e9"
+"7d647960e9",
+"54168d78f6"
 ],
 "SPEC_RV_TIER_WIN_TT": [
 "88dee0b1fb",
 "84a8d5b8c4",
 "f17907fb39",
 "2d4b128a6d",
-"47e049924f"
+"47e049924f",
+"25560141e1"
 ],
 "SPEC_RV_TOGGLE_TT_OFF": [
 "8911fb12c9",
 "13a6b113dd",
-"9e2ae24f64"
+"9e2ae24f64",
+"7a628e1cf4"
 ],
 "SPEC_RV_TOGGLE_TT_ON": [
 "ffa492a22c",
 "dbfc6b774a",
 "2a6754787a",
-"29e0593539"
+"29e0593539",
+"7170f6c641"
 ],
 "SPEC_RV_US_LAST": [
 "c841e3e928"
@@ -7411,6 +9287,96 @@
 "SPEC_RV_WHY": [
 "02e9be3f19",
 "c16b9a4fe8"
+],
+"SPEC_SD_ACCEPT_NEED": [
+"973ae68c78"
+],
+"SPEC_SD_ACCEPT_RISK": [
+"d06cbea20c"
+],
+"SPEC_SD_ACCEPT_SAFE": [
+"7498af831d"
+],
+"SPEC_SD_REPUDIATE_TRUST": [
+"04378f623d"
+],
+"SPEC_SD_RIGHTS_LEND": [
+"e591840dfb"
+],
+"SPEC_SD_RIGHTS_LOSE": [
+"a5bc30a299"
+],
+"SPEC_SD_RIGHTS_OFFER": [
+"c9b477819b"
+],
+"SPEC_SD_RIGHTS_SEEK": [
+"de279d3c22"
+],
+"SPEC_SEAT_ALSO_MC_T": [
+"e6b44d3a79"
+],
+"SPEC_SEAT_CHANGE_TT": [
+"00b435310b"
+],
+"SPEC_SEAT_EMPTY": [
+"29485722b1"
+],
+"SPEC_SEAT_FD_TT": [
+"a786a11121"
+],
+"SPEC_SEAT_GDP_TT": [
+"9bfa68606d"
+],
+"SPEC_SEAT_HERE": [
+"36843abf88"
+],
+"SPEC_SEAT_H_MOVE": [
+"1ff57bc6a6"
+],
+"SPEC_SEAT_H_MOVE_TT": [
+"b9d6bf6e8b"
+],
+"SPEC_SEAT_H_NOW": [
+"c574ed5bf8"
+],
+"SPEC_SEAT_H_NOW_TT": [
+"d4b93012f8"
+],
+"SPEC_SEAT_INFRA_TT": [
+"ad9889d526"
+],
+"SPEC_SEAT_INTRO_MC": [
+"11b31b0ca5"
+],
+"SPEC_SEAT_INTRO_OLD": [
+"3e6de86300"
+],
+"SPEC_SEAT_MC_TT": [
+"3fb4c4757d"
+],
+"SPEC_SEAT_MOVE_BOTH": [
+"8675dd92a2"
+],
+"SPEC_SEAT_MOVE_H": [
+"cab7034595"
+],
+"SPEC_SEAT_MOVE_H_MC": [
+"e5aa0c3759"
+],
+"SPEC_SEAT_MOVE_MC": [
+"407e8d41c8"
+],
+"SPEC_SEAT_MOVE_ONE": [
+"6ba41c7436"
+],
+"SPEC_SEAT_MOVE_TT": [
+"b453410b95"
+],
+"SPEC_SEAT_POP_TT": [
+"c345e87273"
+],
+"SPEC_SEAT_ZOOM_TT": [
+"ac3f5599cb"
 ],
 "SPEC_SECTOR_COMMUNICATIONS": [
 "d7b4be2838"
@@ -7582,6 +9548,21 @@
 "SPEC_SHUN_REASON": [
 "0372763e02"
 ],
+"SPEC_SLOT_COST_1": [
+"9da02d4f04"
+],
+"SPEC_SLOT_COST_2": [
+"9da02d4f04"
+],
+"SPEC_SLOT_COST_3": [
+"9da02d4f04"
+],
+"SPEC_SLOT_COST_4": [
+"9da02d4f04"
+],
+"SPEC_SLOT_HEAD_TT_1": [
+"290487c4ea"
+],
 "SPEC_SLOT_LATER_TT": [
 "d710811e5e",
 "24ff50a8f1"
@@ -7600,15 +9581,30 @@
 ],
 "SPEC_SLOT_LOCK_TT_1": [
 "4923643ee6",
-"d5c8fc303a"
+"d5c8fc303a",
+"f860076823"
 ],
 "SPEC_SLOT_LOCK_TT_2": [
 "2dd0e73a04",
-"0d89ef277b"
+"0d89ef277b",
+"d5ec60e82d"
 ],
 "SPEC_SLOT_LOCK_TT_3": [
 "63c9e1961c",
-"5741b221b8"
+"5741b221b8",
+"d9fa22df73"
+],
+"SPEC_SLOT_LOST_FIRST": [
+"be85fb04e2"
+],
+"SPEC_SLOT_LOST_FIRST_TT_2": [
+"4b18aec64f"
+],
+"SPEC_SLOT_LOST_FIRST_TT_3": [
+"5b09c5ef65"
+],
+"SPEC_SLOT_LOST_FIRST_TT_4": [
+"28a39518ca"
 ],
 "SPEC_SLOT_OPEN": [
 "40de7254d9"
@@ -7616,7 +9612,11 @@
 "SPEC_SLOT_OPEN_TT": [
 "c5c029810a",
 "2feaa95e1e",
-"5456940ca5"
+"5456940ca5",
+"e22c0ad001"
+],
+"SPEC_SLOT_ORDER_HINT": [
+"41972c8fe8"
 ],
 "SPEC_SLOT_PICK": [
 "961f2247a2"
@@ -8018,14 +10018,16 @@
 "7ab882046d",
 "c81eb81701",
 "fb47454374",
-"3d1a5f7096"
+"3d1a5f7096",
+"a9bbf1cb85"
 ],
 "SPEC_STANCE_NORMAL_TT": [
 "848ecf20bf",
 "4970701bb4",
 "fb4836a376",
 "3105ac0c0b",
-"efa12c8d54"
+"efa12c8d54",
+"035cdc3807"
 ],
 "SPEC_STANCE_TIGHT_TT": [
 "5b15e4a4c6",
@@ -8090,6 +10092,21 @@
 ],
 "SPEC_STATE_WARY": [
 "c9a89cc8c5"
+],
+"SPEC_TAKE_CANCEL": [
+"ea4788705e"
+],
+"SPEC_TAKE_PATH": [
+"0f78345773"
+],
+"SPEC_TAKE_PATH_CLICK": [
+"a4ecd7567d"
+],
+"SPEC_TAKE_PATH_FULL": [
+"35574e41b3"
+],
+"SPEC_TAKE_PATH_TT": [
+"ba34a28a7a"
 ],
 "SPEC_TERM_ABOVE": [
 "55a9d6aa25"
@@ -8307,16 +10324,19 @@
 "eda26fb874"
 ],
 "SPEC_TRUST_LAST_CHARTER": [
-"523ca983ae"
+"523ca983ae",
+"2848f6a71f"
 ],
 "SPEC_TRUST_LAST_CHIPS": [
-"7a2b4154cf"
+"7a2b4154cf",
+"aba61a99c7"
 ],
 "SPEC_TRUST_LAST_DEBTS": [
 "8140fbe356"
 ],
 "SPEC_TRUST_LAST_GOODS": [
-"aefe73723a"
+"aefe73723a",
+"609355db13"
 ],
 "SPEC_TRUST_LAST_LENDING": [
 "b12b1cd1c8"
@@ -8360,6 +10380,30 @@
 "SPEC_TRUST_REVIEW_DELTA": [
 "ba6c54d045"
 ],
+"SPEC_TRUST_R_BAD": [
+"8140fbe356"
+],
+"SPEC_TRUST_R_BASE": [
+"f6071d6d19"
+],
+"SPEC_TRUST_R_CALM": [
+"de9012bccf"
+],
+"SPEC_TRUST_R_HALL": [
+"fdad72d77b"
+],
+"SPEC_TRUST_R_LAX": [
+"b12b1cd1c8"
+],
+"SPEC_TRUST_R_LEV": [
+"619bf6c615"
+],
+"SPEC_TRUST_R_PLEDGE": [
+"81d118bd28"
+],
+"SPEC_TRUST_R_REFORM": [
+"379a9fd35f"
+],
 "SPEC_UNWIND_1": [
 "8e42c4bdb2"
 ],
@@ -8386,6 +10430,18 @@
 "771cbf2023",
 "665d38bf9a",
 "6b11b9b9c1"
+],
+"SPEC_VIEW_COUNTRY": [
+"08ea166c80"
+],
+"SPEC_VIEW_EMBLEM_TT": [
+"95986ef8a2"
+],
+"SPEC_VIEW_SEAT": [
+"f496be1a61"
+],
+"SPEC_VIEW_ZOOM_TT": [
+"64f07195da"
 ],
 "SPEC_WAR_MORE_TT": [
 "8723eb327b",
@@ -8546,7 +10602,8 @@
 "2cf6bae578",
 "d8ee50c712",
 "94eaabc2b9",
-"928e518564"
+"928e518564",
+"a1c45f2bc7"
 ],
 "SPEC_WHY_END_3": [
 "47ae674633",
@@ -8730,10 +10787,12 @@
 "25f1e66cd2"
 ],
 "SPEC_XS_ROW_TRUST": [
-"fccc2016b6"
+"fccc2016b6",
+"e5c984f866"
 ],
 "SPEC_XS_ROW_TRUST_N": [
-"6d7bfac77b"
+"6d7bfac77b",
+"666b67081a"
 ],
 "SPEC_XS_ROW_WEALTH": [
 "4834c6f695"
@@ -8803,6 +10862,15 @@
 "be1f54cb71",
 "aacac2ac3d"
 ],
+"alert_spec_found_alert_desc": [
+"c115130a17"
+],
+"alert_spec_found_alert_hint": [
+"1bfbaef934"
+],
+"alert_spec_found_alert_name": [
+"5f2b4bb929"
+],
 "alert_spec_panic_risk_alert_action": [
 "c25b3191ec",
 "6b2b5614a2"
@@ -8863,6 +10931,13 @@
 "78a7fedb7c",
 "afac9b471b"
 ],
+"concept_spec_bank_rescue": [
+"4eacb65e3b"
+],
+"concept_spec_bank_rescue_desc": [
+"f583b34bea",
+"5fe9510490"
+],
 "concept_spec_banking_reform": [
 "b8c53d159f"
 ],
@@ -8885,34 +10960,75 @@
 "2be129198e",
 "73ab0a0c30"
 ],
+"concept_spec_bear_raid": [
+"2ca45fb01a"
+],
+"concept_spec_bear_raid_desc": [
+"add54c0d4e",
+"1b6c3360b7"
+],
+"concept_spec_bear_raids": [
+"8bcb8d9099"
+],
 "concept_spec_blue_chip": [
 "4e1738cc73"
 ],
 "concept_spec_blue_chip_desc": [
+"5740695d1c",
 "127435bb7c",
 "d0bed451a6",
 "aad16e364c",
 "472d3e6229",
 "c914da02f8",
-"2606b164be"
+"2606b164be",
+"066f1a3e13"
 ],
 "concept_spec_blue_chips": [
 "f72e0eeaa5"
+],
+"concept_spec_board": [
+"6036d0a8b8"
+],
+"concept_spec_board_desc": [
+"1b60b04cd5",
+"20f39b0e48"
+],
+"concept_spec_boom": [
+"e68a20cce2"
+],
+"concept_spec_boom_desc": [
+"76b2b94a61",
+"381a23496c"
 ],
 "concept_spec_boom_end": [
 "dfe57e3d5c"
 ],
 "concept_spec_boom_end_desc": [
+"bdfbafe0ea",
 "92bc24d07b",
 "0261c13e02",
 "cc8c369f7a",
 "1c0892a166",
 "912ff23001",
 "1c8fe0e885",
-"d5da662518"
+"d5da662518",
+"fbf5c50c4d"
 ],
 "concept_spec_boom_ends": [
 "b32a90db1d"
+],
+"concept_spec_booms": [
+"3b2da203fc"
+],
+"concept_spec_bubble_burst": [
+"c06dc86280"
+],
+"concept_spec_bubble_burst_desc": [
+"beb4194bad",
+"ddfce8e3e2"
+],
+"concept_spec_bubble_bursts": [
+"53ce94938d"
 ],
 "concept_spec_bust": [
 "8e374c79f7"
@@ -8936,6 +11052,16 @@
 "5e85ff75b6",
 "6a21d52bc4"
 ],
+"concept_spec_charter": [
+"11347b3d40"
+],
+"concept_spec_charter_desc": [
+"050f2969b5",
+"c05d634063"
+],
+"concept_spec_charters": [
+"5713b5629a"
+],
 "concept_spec_collapse": [
 "2b31634e3c"
 ],
@@ -8956,6 +11082,16 @@
 "40cb60ffd0",
 "0ffe8139f4"
 ],
+"concept_spec_contest": [
+"57fb27deb6"
+],
+"concept_spec_contest_desc": [
+"b3c865fb11",
+"64d063d572"
+],
+"concept_spec_contests": [
+"b3449cef7d"
+],
 "concept_spec_correction": [
 "8e42c4bdb2"
 ],
@@ -8965,6 +11101,13 @@
 "50a0946dae",
 "79738e45ff",
 "237b69543f"
+],
+"concept_spec_credit_ceiling": [
+"303942b7c7"
+],
+"concept_spec_credit_ceiling_desc": [
+"e520bfc74d",
+"25f5778994"
 ],
 "concept_spec_credit_network": [
 "32e833ba41"
@@ -8999,20 +11142,24 @@
 "397fbdb430"
 ],
 "concept_spec_debt_service_desc": [
+"04eecfb831",
 "67350256cb",
 "a377913c99",
-"7c284727bb"
+"7c284727bb",
+"aec400208d"
 ],
 "concept_spec_exchange": [
 "992374d8e2"
 ],
 "concept_spec_exchange_desc": [
+"14cfa349fb",
 "52a6865d92",
 "6e69ac2e7c",
 "17a31aa013",
 "9ae1b0f505",
 "992e22aa37",
-"9f41758c38"
+"9f41758c38",
+"ebccbe7fb5"
 ],
 "concept_spec_financial_centre": [
 "a9d251244d",
@@ -9050,58 +11197,93 @@
 "a80a2378fb"
 ],
 "concept_spec_foreign_panic_desc": [
+"a8dcbfdea6",
 "ea894ff6e2",
 "d977d9e3db",
 "18c75a8753",
-"6a1ba9dae3"
+"6a1ba9dae3",
+"008f1a894a"
 ],
 "concept_spec_foreign_panics": [
 "2ef10bd952"
+],
+"concept_spec_great_issue": [
+"de60b63b0b"
+],
+"concept_spec_great_issue_desc": [
+"abc6f44651",
+"791a792d1c"
+],
+"concept_spec_great_issues": [
+"c234b2d539"
+],
+"concept_spec_hall": [
+"75002fe484"
+],
+"concept_spec_hall_desc": [
+"c81508884e",
+"4e3908e972"
 ],
 "concept_spec_intervention": [
 "c143a24309"
 ],
 "concept_spec_intervention_desc": [
+"04dcd67f73",
 "203b7dfe88",
 "f896140dde",
 "61e4fae6ee",
 "56833a4c7f",
 "48562c8ff3",
-"b983f2dcce"
+"b983f2dcce",
+"6fd490fd09"
 ],
 "concept_spec_investor_interest": [
 "a7e91a0465"
 ],
 "concept_spec_investor_interest_desc": [
+"47ac970c8d",
 "0ba91abfc9",
 "e8c60c8545",
 "85e03658ac",
 "75f86d4679",
 "1781807417",
-"e5b2b2e1a6"
+"e5b2b2e1a6",
+"8061082992"
+],
+"concept_spec_investor_reaction": [
+"413cfd251f"
+],
+"concept_spec_investor_reaction_desc": [
+"8d3625bb42",
+"62b5f20539"
 ],
 "concept_spec_investor_sentiment": [
 "ff079b2ee4"
 ],
 "concept_spec_investor_sentiment_desc": [
+"e6e9fc50ad",
 "463a2aa598",
-"e1ee60fc04"
+"e1ee60fc04",
+"663acf517f"
 ],
 "concept_spec_lending_standards": [
 "de5070519b"
 ],
 "concept_spec_lending_standards_desc": [
+"f89c36c3fa",
 "12efc9c599",
 "8e7a466d7c",
 "2cf23bb2d9",
 "942784b6ca",
 "677f254c25",
-"1903a44f6d"
+"1903a44f6d",
+"1a1f385ed9"
 ],
 "concept_spec_leverage": [
 "fd347bb5e7"
 ],
 "concept_spec_leverage_desc": [
+"f321b7abd5",
 "1696b060f9",
 "eba5adc58e",
 "943bdba548",
@@ -9113,17 +11295,20 @@
 "1bff994045",
 "1c87b181bd",
 "8f34f87662",
-"1fb3a9718a"
+"1fb3a9718a",
+"2e807ea362"
 ],
 "concept_spec_long_depression": [
 "684f0a3ab2"
 ],
 "concept_spec_long_depression_desc": [
+"9615c747fc",
 "346f8a0344",
 "12f147d1f2",
 "fd860f666b",
 "4ead71cb26",
-"5ca6cc1dc7"
+"5ca6cc1dc7",
+"2121bddc97"
 ],
 "concept_spec_market_conditions": [
 "1bac189549"
@@ -9139,13 +11324,15 @@
 "498a538b90"
 ],
 "concept_spec_market_confidence_desc": [
+"d36595f5d3",
 "9681eea787",
 "684bdf73ba",
 "68f203a446",
 "f770e75cba",
 "1898959028",
 "ba8072de02",
-"eb875ce569"
+"eb875ce569",
+"15c0f86611"
 ],
 "concept_spec_market_mood": [
 "02353bd927"
@@ -9168,21 +11355,52 @@
 "f9ae4e70a3"
 ],
 "concept_spec_market_tie_desc": [
+"eaeca910d7",
 "122498b6de",
 "89bca3845d",
-"2f912a3a3d"
+"2f912a3a3d",
+"3faa4926b6"
 ],
 "concept_spec_outstanding_credit": [
 "b1381ea64a"
 ],
 "concept_spec_outstanding_credit_desc": [
+"0f34f41126",
 "fe80f1ddc1",
 "6aab49f2a7",
 "ff87da08e4",
 "61ef4f3af3",
 "c42914e576",
 "00ce25b45f",
-"455c458f1a"
+"455c458f1a",
+"246af71281"
+],
+"concept_spec_press_campaign": [
+"7d5f7bccf0"
+],
+"concept_spec_press_campaign_desc": [
+"27a9f525ed",
+"c29eb820aa"
+],
+"concept_spec_press_campaigns": [
+"90e2aecb37"
+],
+"concept_spec_quoted_good": [
+"b9d82bfa79"
+],
+"concept_spec_quoted_good_desc": [
+"9fbc201599",
+"0fd12cf7b8"
+],
+"concept_spec_quoted_goods": [
+"9d3fdf9b1c"
+],
+"concept_spec_renown": [
+"a7aaa03948"
+],
+"concept_spec_renown_desc": [
+"e61b1f4c0b",
+"d848a0c350"
 ],
 "concept_spec_sound_finance": [
 "13deb2ed5d"
@@ -9193,6 +11411,16 @@
 "b93dc2fb56",
 "606480cd05",
 "9cf8de612e"
+],
+"concept_spec_specialities": [
+"30cf61129c"
+],
+"concept_spec_speciality": [
+"a3392b2338"
+],
+"concept_spec_speciality_desc": [
+"18f8148e0f",
+"a9d5d3b832"
 ],
 "concept_spec_speculative_excess": [
 "aacac2ac3d"
@@ -9215,14 +11443,23 @@
 "797dd4ca9d",
 "48352e20cf"
 ],
+"concept_spec_standing": [
+"a66b284e63"
+],
+"concept_spec_standing_desc": [
+"18775162e9",
+"8a20323439"
+],
 "concept_spec_trust": [
 "2f81eae071"
 ],
 "concept_spec_trust_desc": [
+"e3fe2d6752",
 "812bd64d65",
 "ad4ad2c87b",
 "38c130bd37",
-"c8cff0c58d"
+"c8cff0c58d",
+"1cec3a6f61"
 ],
 "concept_spec_war_news": [
 "f604936621"
@@ -9433,6 +11670,12 @@
 "e1ce298c04",
 "e9ace685db"
 ],
+"je_spec_sd_foreign_loan": [
+"54c3d2cc26"
+],
+"je_spec_sd_foreign_loan_reason": [
+"9ac62a0dc7"
+],
 "law_spec_bimetallism": [
 "af02ebef15"
 ],
@@ -9519,19 +11762,39 @@
 "notification_spec_centre_lost_name": [
 "eece573f22"
 ],
+"notification_spec_exch_closed_desc": [
+"00f76a8c3d"
+],
+"notification_spec_exch_closed_name": [
+"885845af92"
+],
 "notification_spec_exch_down_desc": [
 "70ce838785",
 "edb7dd6e5f",
-"246cf391ec"
+"246cf391ec",
+"7599fffa9c"
 ],
 "notification_spec_exch_down_name": [
 "c663a169cd",
 "e28aa3b629"
 ],
+"notification_spec_exch_founded_abroad_desc": [
+"90d3d58d38"
+],
+"notification_spec_exch_founded_abroad_name": [
+"9874d1d331"
+],
+"notification_spec_exch_founded_desc": [
+"6101c8923a"
+],
+"notification_spec_exch_founded_name": [
+"afffa0d4b0"
+],
 "notification_spec_exch_up_desc": [
 "ecde909242",
 "a8ad202671",
-"8a0734c6f0"
+"8a0734c6f0",
+"fc7595ddc4"
 ],
 "notification_spec_exch_up_name": [
 "a7c9529d09",
@@ -9562,7 +11825,8 @@
 ],
 "notification_spec_ld_deepens_desc": [
 "a46f04d7c9",
-"694f153335"
+"694f153335",
+"803a4044ac"
 ],
 "notification_spec_ld_deepens_name": [
 "ffcd64a588",
@@ -9571,7 +11835,8 @@
 "notification_spec_ld_lifts_desc": [
 "d611fb1093",
 "ada971612c",
-"1bb0360274"
+"1bb0360274",
+"e6918c1b7f"
 ],
 "notification_spec_ld_lifts_name": [
 "1bdb275f0d",
@@ -9615,6 +11880,43 @@
 "24d345bc9a",
 "6c4d307070"
 ],
+"notification_spec_loan_declined_desc": [
+"34de01d02b"
+],
+"notification_spec_loan_declined_name": [
+"6c2c1a14d1"
+],
+"notification_spec_loan_lost_desc": [
+"44e3da26d0"
+],
+"notification_spec_loan_lost_name": [
+"908f3d3600"
+],
+"notification_spec_loan_missed_desc": [
+"92bf919fc9"
+],
+"notification_spec_loan_missed_name": [
+"30c517f6cb"
+],
+"notification_spec_loan_repaid_desc": [
+"6177a0f020",
+"158af851a5"
+],
+"notification_spec_loan_repaid_name": [
+"6a816796d8"
+],
+"notification_spec_loan_repudiated_desc": [
+"07f444c372"
+],
+"notification_spec_loan_repudiated_name": [
+"1e8615f307"
+],
+"notification_spec_loan_taken_desc": [
+"e23a1bbe7e"
+],
+"notification_spec_loan_taken_name": [
+"542d30cd44"
+],
 "notification_spec_market_bulletin_desc": [
 "74bcfeaf3d"
 ],
@@ -9650,7 +11952,8 @@
 "notification_spec_pledge_broken_desc": [
 "3bf7da335c",
 "48679a442a",
-"318d905031"
+"318d905031",
+"7378fe4e04"
 ],
 "notification_spec_pledge_broken_name": [
 "2d4b9b84b8",
@@ -9661,7 +11964,8 @@
 "c1bddbd86f",
 "a34ac2d173",
 "14b465a5bc",
-"d75ee76491"
+"d75ee76491",
+"9e4939a000"
 ],
 "notification_spec_rival_lost_name": [
 "dc1277065c",
@@ -9673,7 +11977,8 @@
 "5e8f78415d",
 "6cd90be7e4",
 "c6da8556d8",
-"f8788357e7"
+"f8788357e7",
+"910149e01a"
 ],
 "notification_spec_rival_won_name": [
 "a747cf2e69",
@@ -9827,14 +12132,16 @@
 "spec_bluechip.1.a.tt": [
 "033f976bbd",
 "37d1357ae8",
-"092d6d810a"
+"092d6d810a",
+"bc1dc61ceb"
 ],
 "spec_bluechip.1.b": [
 "12cec40765"
 ],
 "spec_bluechip.1.b.tt": [
 "6d519a45d5",
-"6328cb900b"
+"6328cb900b",
+"5229856650"
 ],
 "spec_bluechip.1.d": [
 "1bdecf9f04"
@@ -9859,7 +12166,8 @@
 "b6aac62821",
 "68ea7ba571",
 "cfcf189b65",
-"edff2f32ac"
+"edff2f32ac",
+"1eb973f0df"
 ],
 "spec_bluechip.2.d": [
 "661cc8bbd5"
@@ -9876,7 +12184,8 @@
 "spec_bluechip.3.a.tt": [
 "7e389989e4",
 "01a451480b",
-"16b8c5bf3e"
+"16b8c5bf3e",
+"fd3506431a"
 ],
 "spec_bluechip.3.d": [
 "d92a15645e"
@@ -10499,6 +12808,9 @@
 "spec_bubble_alert_setting_name": [
 "be1f54cb71",
 "aacac2ac3d"
+],
+"spec_campaign_running_tt": [
+"716891b05f"
 ],
 "spec_charter_current_tt": [
 "c81817fce3",
@@ -11301,13 +13613,89 @@
 "9eacc33b34",
 "a762b42f74"
 ],
+"spec_exch_instrument": [
+"bb7587df5d"
+],
+"spec_exch_move_fd_tt": [
+"cd19b55f84"
+],
+"spec_exch_move_play_tt": [
+"8c4bff3ef7"
+],
+"spec_exch_move_wait_tt": [
+"9c0d20d4ec"
+],
+"spec_exch_move_war_tt": [
+"dedda57ad7"
+],
 "spec_exch_national": [
 "933fa30429"
 ],
 "spec_exch_national_desc": [
 "7f99ac2391",
 "75ed8e8eb8",
-"60b97dc462"
+"60b97dc462",
+"c654a468db"
+],
+"spec_exch_seat": [
+"b835991cc8"
+],
+"spec_exch_seat_desc": [
+"842719b35e"
+],
+"spec_exch_spec_upkeep_1": [
+"ea42204543"
+],
+"spec_exch_spec_upkeep_1_desc": [
+"6bdc20d487"
+],
+"spec_exch_spec_upkeep_2": [
+"ea42204543"
+],
+"spec_exch_spec_upkeep_2_desc": [
+"6bdc20d487"
+],
+"spec_exch_spec_upkeep_3": [
+"ea42204543"
+],
+"spec_exch_spec_upkeep_3_desc": [
+"6bdc20d487"
+],
+"spec_exch_spec_upkeep_4": [
+"ea42204543"
+],
+"spec_exch_spec_upkeep_4_desc": [
+"6bdc20d487"
+],
+"spec_exch_upkeep": [
+"2d2f8b6da9"
+],
+"spec_exch_upkeep_0": [
+"2d2f8b6da9"
+],
+"spec_exch_upkeep_0_desc": [
+"24ddc15d2d"
+],
+"spec_exch_upkeep_1": [
+"2d2f8b6da9"
+],
+"spec_exch_upkeep_1_desc": [
+"24ddc15d2d"
+],
+"spec_exch_upkeep_2": [
+"2d2f8b6da9"
+],
+"spec_exch_upkeep_2_desc": [
+"24ddc15d2d"
+],
+"spec_exch_upkeep_3": [
+"2d2f8b6da9"
+],
+"spec_exch_upkeep_3_desc": [
+"24ddc15d2d"
+],
+"spec_exch_upkeep_desc": [
+"24ddc15d2d"
 ],
 "spec_exch_world": [
 "03dd0ead60"
@@ -11370,8 +13758,62 @@
 "5cd9eae532",
 "2ef10bd952"
 ],
+"spec_found_alert_setting_name": [
+"5f2b4bb929"
+],
+"spec_found_fd_tt": [
+"d715fd0f58"
+],
+"spec_found_have_tt": [
+"9eddc87d84"
+],
+"spec_found_market_tt": [
+"6767cabb9f"
+],
+"spec_found_wait_tt": [
+"e08d56c4dd"
+],
 "spec_free_issue": [
 "bfbe7cf97a"
+],
+"spec_hall_fd_1_tt": [
+"945999c270"
+],
+"spec_hall_fd_2_tt": [
+"4a498887f3"
+],
+"spec_hall_fd_3_tt": [
+"98343931e5"
+],
+"spec_hall_fd_4_tt": [
+"49218d7ed7"
+],
+"spec_hall_idle_tt": [
+"dcca6d9775"
+],
+"spec_hall_stand_1_tt": [
+"1ad189cdbb"
+],
+"spec_hall_stand_2_tt": [
+"80ea1b3983"
+],
+"spec_hall_stand_3_tt": [
+"5a93efeb87"
+],
+"spec_hall_tech_1_tt": [
+"6c9625bcc9"
+],
+"spec_hall_tech_2_tt": [
+"6c9625bcc9"
+],
+"spec_hall_tech_3_tt": [
+"6c9625bcc9"
+],
+"spec_hall_tech_4_tt": [
+"6c9625bcc9"
+],
+"spec_hall_top_tt": [
+"cbfba2cc18"
 ],
 "spec_igs_backed": [
 "6bf1516990"
@@ -11406,10 +13848,12 @@
 "62f8a28180"
 ],
 "spec_igs_issue_against_desc": [
-"d0ddbef73e"
+"d0ddbef73e",
+"723b420e95"
 ],
 "spec_igs_issue_desc": [
-"ba7f8afe8d"
+"ba7f8afe8d",
+"7e7e5f7506"
 ],
 "spec_igs_notification_group": [
 "7888c33fe3"
@@ -13384,6 +15828,9 @@
 "spec_issue_one_tt": [
 "ff60dfe23c"
 ],
+"spec_issue_quoted_tt": [
+"e4d13b103e"
+],
 "spec_issue_stand_tt": [
 "0dc3bc3eef",
 "2ea1efd735"
@@ -13432,7 +15879,8 @@
 ],
 "spec_ld_depression_desc": [
 "9cf6da43eb",
-"9066d44a26"
+"9066d44a26",
+"0c224d6121"
 ],
 "spec_ld_easy_money": [
 "60fe9f11af"
@@ -13507,6 +15955,12 @@
 "spec_ld_rates_spared": [
 "0a2aadc4bf"
 ],
+"spec_ld_recovery": [
+"c4d9563190"
+],
+"spec_ld_recovery_desc": [
+"79b222db67"
+],
 "spec_ld_reform_refused": [
 "76ade62a8d"
 ],
@@ -13529,13 +15983,18 @@
 "ba6b925544",
 "f7fe5183ca",
 "28fe083164",
-"7df0404dc3"
+"7df0404dc3",
+"4f1356beb6"
 ],
 "spec_ld_status_2": [
 "1176aad0b0",
 "b24675915d",
 "d28af253d4",
-"62e8192dc1"
+"62e8192dc1",
+"8403e61008"
+],
+"spec_ld_status_3": [
+"168a8bcc2e"
 ],
 "spec_ld_system_defended": [
 "b0aff1ee45"
@@ -13586,7 +16045,8 @@
 ],
 "spec_lev_carry_mod_desc": [
 "0144386074",
-"35d04534ec"
+"35d04534ec",
+"961e956d6d"
 ],
 "spec_lev_record": [
 "d16925b905"
@@ -13928,6 +16388,57 @@
 "709e1359c4",
 "841310c53b"
 ],
+"spec_loans.1.a": [
+"8dbba048c5"
+],
+"spec_loans.1.b": [
+"256a2da453"
+],
+"spec_loans.1.d": [
+"60519fb858"
+],
+"spec_loans.1.f": [
+"0d92703f49"
+],
+"spec_loans.1.t": [
+"8b5f85a7d3"
+],
+"spec_loans.2.a": [
+"f745fcf0f8"
+],
+"spec_loans.2.b": [
+"2aea631c14"
+],
+"spec_loans.2.d": [
+"4e3a5c4eda"
+],
+"spec_loans.2.f": [
+"986a1367da"
+],
+"spec_loans.2.t": [
+"7004310616"
+],
+"spec_loans.3.a": [
+"98fc2941d5"
+],
+"spec_loans.3.b": [
+"f736aafca6"
+],
+"spec_loans.3.d": [
+"78789312d2"
+],
+"spec_loans.3.f": [
+"11437287ee"
+],
+"spec_loans.3.t": [
+"0f4c553965"
+],
+"spec_loans_3a_tt": [
+"a00ec649aa"
+],
+"spec_loans_3b_tt": [
+"7e91782bd8"
+],
 "spec_loose_credit": [
 "0c6e567f2f"
 ],
@@ -14042,6 +16553,51 @@
 "spec_markets.2.t": [
 "41113483a4"
 ],
+"spec_offer_loan": [
+"bf5f76a226"
+],
+"spec_offer_loan_action_name": [
+"bf5f76a226"
+],
+"spec_offer_loan_action_propose_name": [
+"bf5f76a226"
+],
+"spec_offer_loan_desc": [
+"937ceeda9a"
+],
+"spec_offer_loan_proposal_accepted_desc": [
+"a4dae024e2"
+],
+"spec_offer_loan_proposal_accepted_name": [
+"e4beaeac3d"
+],
+"spec_offer_loan_proposal_declined_desc": [
+"d61067c261"
+],
+"spec_offer_loan_proposal_declined_name": [
+"f73ef90bdd"
+],
+"spec_offer_loan_proposal_notification_desc": [
+"07e41aa679"
+],
+"spec_offer_loan_proposal_notification_name": [
+"f9178d1abc"
+],
+"spec_offer_loan_proposal_third_party_accepted_desc": [
+"190a0c70ea"
+],
+"spec_offer_loan_proposal_third_party_accepted_name": [
+"ec7bdc36b5"
+],
+"spec_offer_loan_proposal_third_party_declined_desc": [
+"fac98ccf4e"
+],
+"spec_offer_loan_proposal_third_party_declined_name": [
+"5181d78224"
+],
+"spec_offer_loan_tt": [
+"9683ef31b8"
+],
 "spec_panic": [
 "41113483a4"
 ],
@@ -14102,6 +16658,9 @@
 ],
 "spec_prudent_counsel": [
 "5e2ceec867"
+],
+"spec_pursue_barred_tt": [
+"9859accec3"
 ],
 "spec_pursue_charter_tt_1": [
 "3a0ff9195a",
@@ -14432,6 +16991,22 @@
 "9e17577fb8",
 "d6ae664633"
 ],
+"spec_quote_cool_tt": [
+"40f39eee84",
+"25b3ba36a6"
+],
+"spec_quote_no_issue_tt": [
+"c439ac09fb"
+],
+"spec_quote_slot_tt": [
+"56863fec25"
+],
+"spec_quote_traded_fp_tt": [
+"c64d08b114"
+],
+"spec_quote_traded_tt": [
+"c64d08b114"
+],
 "spec_reform.1.a": [
 "03d5c63499"
 ],
@@ -14525,6 +17100,12 @@
 "91cf722832",
 "3d9a307172"
 ],
+"spec_renown_need_1_tt": [
+"6d5e5be4ff"
+],
+"spec_renown_need_2_tt": [
+"6d5e5be4ff"
+],
 "spec_rentiers_cut": [
 "9884fba707"
 ],
@@ -14584,7 +17165,8 @@
 "c7427b58cb"
 ],
 "spec_rival.1.c_tt": [
-"9329e69910"
+"9329e69910",
+"97ceaf2a67"
 ],
 "spec_rival.1.d": [
 "3d05a9b991"
@@ -14622,32 +17204,40 @@
 "66a2f64c51"
 ],
 "spec_rival.1.d21": [
-"1ede5a4b2c"
+"1ede5a4b2c",
+"3d4770e638"
 ],
 "spec_rival.1.d21_big": [
-"fcd33f67b4"
+"fcd33f67b4",
+"915c66eb52"
 ],
 "spec_rival.1.d21_even": [
-"b993343062"
+"b993343062",
+"3445662648"
 ],
 "spec_rival.1.d21_small": [
-"0b68f349bb"
+"0b68f349bb",
+"0fa8e50159"
 ],
 "spec_rival.1.d31": [
 "cca8ec1782",
-"38a4b755cb"
+"38a4b755cb",
+"0e925535f5"
 ],
 "spec_rival.1.d31_big": [
 "9dce39cf4d",
-"23a802627b"
+"23a802627b",
+"1e15475a86"
 ],
 "spec_rival.1.d31_even": [
 "79aa0d19aa",
-"8d2cf04ac9"
+"8d2cf04ac9",
+"d2a8de16c5"
 ],
 "spec_rival.1.d31_small": [
 "271a157d2a",
-"d75e2bd610"
+"d75e2bd610",
+"4820018fa7"
 ],
 "spec_rival.1.d3n": [
 "38c9792385"
@@ -14696,7 +17286,8 @@
 ],
 "spec_rival.1.g_tt": [
 "7682f8795d",
-"627ab1abe5"
+"627ab1abe5",
+"79fe77416f"
 ],
 "spec_rival.1.t": [
 "3eef20bf3e"
@@ -14754,7 +17345,8 @@
 "1a9a46e663"
 ],
 "spec_rv_compete_desc": [
-"342ec76842"
+"342ec76842",
+"3e0bde9682"
 ],
 "spec_rv_exch_tt": [
 "231075accb"
@@ -14808,24 +17400,28 @@
 "7d5f7bccf0"
 ],
 "spec_rv_press_1_desc": [
-"42deb03840"
+"42deb03840",
+"e0c1241f33"
 ],
 "spec_rv_press_2": [
 "210bda8624"
 ],
 "spec_rv_press_2_desc": [
-"42deb03840"
+"42deb03840",
+"e0c1241f33"
 ],
 "spec_rv_press_3": [
 "3c07845a5a"
 ],
 "spec_rv_press_3_desc": [
-"42deb03840"
+"42deb03840",
+"e0c1241f33"
 ],
 "spec_rv_press_fx": [
 "ca7e26c72c",
 "6df9a23bc1",
-"1476ec0ea4"
+"1476ec0ea4",
+"6dd14bb75e"
 ],
 "spec_rv_pushed_tt": [
 "74a6d1b3f3"
@@ -14883,6 +17479,81 @@
 ],
 "spec_rv_upkeep_desc": [
 "36483d3f5b"
+],
+"spec_sd_free_to_lend_tt": [
+"d76edf0e97"
+],
+"spec_sd_interest_tier_effect": [
+"1345d5b7ce"
+],
+"spec_sd_interest_tt": [
+"af8621d355"
+],
+"spec_sd_loan": [
+"54c3d2cc26"
+],
+"spec_sd_loan_article_short_desc": [
+"f3e4253dce"
+],
+"spec_sd_loan_desc": [
+"662916a4c8"
+],
+"spec_sd_loan_effects_desc": [
+"fea174bb9a"
+],
+"spec_sd_no_loan_tt": [
+"ac70587891"
+],
+"spec_sd_rating_tt": [
+"bfccb28895"
+],
+"spec_sd_reserves_tt": [
+"afb37f9739"
+],
+"spec_seek_loan": [
+"65444d0831"
+],
+"spec_seek_loan_action_name": [
+"65444d0831"
+],
+"spec_seek_loan_action_propose_name": [
+"65444d0831"
+],
+"spec_seek_loan_desc": [
+"622e359167"
+],
+"spec_seek_loan_proposal_accepted_desc": [
+"ec9b8250a4"
+],
+"spec_seek_loan_proposal_accepted_name": [
+"873cb51d9a"
+],
+"spec_seek_loan_proposal_declined_desc": [
+"c3cfe5599a"
+],
+"spec_seek_loan_proposal_declined_name": [
+"bcb208f35c"
+],
+"spec_seek_loan_proposal_notification_desc": [
+"742de1f150"
+],
+"spec_seek_loan_proposal_notification_name": [
+"5ee18c64ac"
+],
+"spec_seek_loan_proposal_third_party_accepted_desc": [
+"e751477360"
+],
+"spec_seek_loan_proposal_third_party_accepted_name": [
+"c562f858e9"
+],
+"spec_seek_loan_proposal_third_party_declined_desc": [
+"e065a35b49"
+],
+"spec_seek_loan_proposal_third_party_declined_name": [
+"37abd5f1d9"
+],
+"spec_seek_loan_tt": [
+"c4144f4b67"
 ],
 "spec_sound_finance": [
 "13deb2ed5d"
@@ -15058,10 +17729,12 @@
 "d0fee6722e"
 ],
 "spec_story.7.f": [
-"c116f7d6b1"
+"c116f7d6b1",
+"5255bcf2b8"
 ],
 "spec_story.7.f_generic": [
-"3de0c9a3f9"
+"3de0c9a3f9",
+"5f45e3c5e7"
 ],
 "spec_story.7.t": [
 "6f1c34292f"
