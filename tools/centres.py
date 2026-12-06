@@ -56,8 +56,10 @@ TRUST_END = tuning.get("EXCH_TRUST_END", {1: 2, 2: -6, 3: -18})  # a boom's endi
 # charters (owner 2026-12-05); the tuner's engine still multiplies by these
 KNOWN_HYPE = KNOWN_LOSS = KNOWN_CREDIT = 1
 # what each of the five charters does (CHARTERS): a multiplier on a hook as NAME_FX's, whatever the specialities held
-CHARTER_FX = tuning.get("EXCH_CHARTER_FX", {2: {"ceiling": 1.1}, 3: {"blue": 1.25, "burst": 1.25},
-                                            4: {"raid": 1.25, "press": 1.25}, 5: {"flight": 1.25}})
+# owner 2026-12-05 "Yes, add both": every charter carries a cost of its own; the Merchants' Bourse +25% bust losses,
+# the Free Port Exchange +25% panic length (were none)
+CHARTER_FX = tuning.get("EXCH_CHARTER_FX", {1: {"crash": 1.25}, 2: {"ceiling": 1.1}, 3: {"blue": 1.25, "burst": 1.25},
+                                            4: {"raid": 1.25, "press": 1.25}, 5: {"flight": 1.25, "panic": 1.25}})
 CHARTER_FX = {int(n): fx_ for n, fx_ in CHARTER_FX.items()}  # tuning.json's keys are text
 CHARTER_QUOTE = tuning.get("EXCH_CHARTER_QUOTE", 2)  # a Merchants' Bourse: times a quoted good's boom-end trust result (exchanges.QUOTE_TRUST otherwise)
 WORLD_PLACES = tuning.get("EXCH_WORLD_PLACES", 3)  # beta.12: the top three are World Centres (was the first alone)
