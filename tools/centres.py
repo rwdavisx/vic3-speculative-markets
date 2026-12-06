@@ -1810,30 +1810,35 @@ def race_head():
 """
 
 
-ACT_W = (84, 58)  # a held row's Campaign and Drop buttons, at the name line's right (owner 2026-12-05 "it needs to just be on the row")
-ACT_ROOM = sum(ACT_W) + 10
+CAMP_W = 84  # a held row's Campaign button, at the name line's right (owner 2026-12-05 "it needs to just be on the row")
+ACT_ROOM = CAMP_W + 10 if CAMPAIGNS_ON else 0
 
 
 def _row_actions(k, x, y):
-    """A held path's two labelled buttons on its row: Campaign (its months while one runs) and Drop. Owner 2026-12-05:
-    not the glowing up-arrow and the X under the bar, nor a strip that opens under the row."""
-    pu = f"{P}.Var('spec_pu_{k}').IsSet"
-    btn = lambda w, key, sgk, tt: f"""button = {{
-	size = {{ {w} 22 }}
+    """A held path's Campaign button on its row (its months while one runs) and an X in the row's top right corner
+    that drops the path (owner 2026-12-06 "I just want an X in the right corner"). Not a strip under the row."""
+    vis = f"And({P}.Var('spec_pu_{k}').IsSet, Not(GetVariableSystem.Exists('spec_pick_slot')))"
+    camp = f"""button = {{
+	visible = "[{vis}]"
+	position = {{ {x} {y} }}
+	size = {{ {CAMP_W} 22 }}
 	using = default_button
 	using = fontsize_small
-	text = "{key}"
-	tooltip = "{tt}"
-	enabled = "{sg(sgk, 'IsValid')}"
-	onclick = "{sg(sgk, 'Execute')}"
+	text = "SPEC_PATH_CAMPAIGN_{k}"
+	tooltip = "SPEC_CAMPAIGN_TT_{k}"
+	enabled = "{sg(f'campaign_{k}', 'IsValid')}"
+	onclick = "{sg(f'campaign_{k}', 'Execute')}"
 }}
-"""
-    return f"""flowcontainer = {{
-	visible = "[And({pu}, Not(GetVariableSystem.Exists('spec_pick_slot')))]"
-	position = {{ {x} {y} }}
-	spacing = 4
-{ind((btn(ACT_W[0], f'SPEC_PATH_CAMPAIGN_{k}', f'campaign_{k}', f'SPEC_CAMPAIGN_TT_{k}') if CAMPAIGNS_ON else '')
-     + btn(ACT_W[1], 'SPEC_PATH_DROP', f'pursue_stop_{k}', f'SPEC_PURSUE_STOP_TT_{k}'), 1)}}}
+""" if CAMPAIGNS_ON else ""
+    return camp + f"""close_button = {{
+	visible = "[{vis}]"
+	parentanchor = right|top
+	position = {{ -4 3 }}
+	size = {{ 18 18 }}
+	tooltip = "SPEC_PURSUE_STOP_TT_{k}"
+	enabled = "{sg(f'pursue_stop_{k}', 'IsValid')}"
+	onclick = "{sg(f'pursue_stop_{k}', 'Execute')}"
+}}
 """
 
 
@@ -1841,7 +1846,7 @@ def contest_block():
     """Exchange tab, Paths to Renown: a row a path with its icon, our tally beside its name, last year's three
     leaders under 1st, 2nd and 3rd, and what it gives. The paths any Exchange can follow come first, the charters'
     own after. Take Up a Path (race_head) lights the rows that can be chosen; a row we hold carries its Campaign
-    and Drop buttons beside its name (_row_actions)."""
+    button beside its name and an X in its corner (_row_actions)."""
     from market_tab import FLAT, CLEAR, BARS
     order = [x for x in NAMES if not x[2]] + [x for x in NAMES if x[2]]
     rh = 66  # beta.12: name, then the bar across the column, then our tally under it, so nothing is squeezed
@@ -2368,7 +2373,6 @@ def _names_loc(ui, known):
                           f' SPEC_PATH_CAMPAIGN_ON_{k}: "#P [{v(f"spec_cp_{k}")}|0] months#!"\n'
                           for k, title, _ in NAMES)
                 + ' SPEC_PATH_CAMPAIGN: "Campaign"\n')
-    out += ' SPEC_PATH_DROP: "Drop"\n'
     # value-first lines, as the calculator tooltips (2026-11-19: the sentences were too long)
     rule = (f"#v {PURSUE_BASE}#! speciality at Provincial Standing and #v +1#! for each Standing above it, to #v {PURSUE_TOP}#! in all\\n"
             "Only Exchanges pursuing a path are ranked on it\\n"
