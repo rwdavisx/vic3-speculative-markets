@@ -2409,7 +2409,11 @@ def map_markers(gui):
     engine makes for every state."""
     import re
     for name, ctx, vis, have, owner in (
-            ("city_marker", "CityMarker.GetState", "IsZoomLevelNear", f"{HERE}.IsSet", f"{HERE}.GetCountry"),
+            # the engine makes a city marker for each of a state's hubs (city, port, farm, mine, wood), every one
+            # reading the same state: only the city hub's carries the Exchange (owner 2026-12-06: four Frankfurt Börses)
+            ("city_marker", "CityMarker.GetState",
+             "And(IsZoomLevelNear, EqualTo_string(CityMarker.GetCityName, CityMarker.GetState.GetCityHubName))",
+             f"{HERE}.IsSet", f"{HERE}.GetCountry"),
             ("country_diplomacy_marker", "CountryMarker.GetCountry", "Not(IsZoomLevelNear)", COUNTRY_EXCH, None)):
         a = f'\tname = "{name}"\n'
         assert gui.count(a) == 1, f"vanilla's {name} changed: recheck D-011"
