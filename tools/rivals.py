@@ -2356,7 +2356,9 @@ def interest_tier():
         act = re.search(r"\ton_activate = \{\n.*?\n\t\}\n", block, re.S)
         assert block.count("on_activate = {") == 1 and act, f"vanilla's {m.group(1)} changed shape"
         cut = act.end() - len("\t}\n")
-        out += "REPLACE:" + block[:cut] + "\t\tcustom_tooltip_no_bullet = spec_rv_interest_tier_effect\n" + block[cut:] + "\n"
+        # contests, and loans (foreign_loans.spec_sd_can_lend, the same rule)
+        out += ("REPLACE:" + block[:cut] + "\t\tcustom_tooltip_no_bullet = spec_rv_interest_tier_effect\n"
+                "\t\tcustom_tooltip_no_bullet = spec_sd_interest_tier_effect\n" + block[cut:] + "\n")
     assert out.count("REPLACE:") == 4, out.count("REPLACE:")
     return out
 
@@ -3564,6 +3566,7 @@ def loc():
         ("spec_rv_interest_tt", "Our [concept_interest] in their capital's [concept_strategic_region] is at least #v $interest_tier_engaged$#!"),
         ("spec_rv_interest_tier_effect", "@checkmark! Allows contesting the [concept_spec_exchange] of a [concept_country] whose capital is in this "
                                          "[concept_strategic_region]"),
+        ("spec_sd_interest_tier_effect", "@checkmark! Allows lending to a [concept_country] whose capital is in this [concept_strategic_region]"),
         ("spec_rv_forfeit_tt", "We #N forfeit#! the contest. Ending it before it settles counts as a $SPEC_RV_BAND_LOSS$, or a $SPEC_RV_BAND_BIGLOSS$ "
                                "if it is heading for one."),
         ("SPEC_RV_EMPTY_OUT", f"[SelectLocalization(GetMetaPlayer.IsObserver, 'SPEC_RV_EMPTY_IN', 'SPEC_RV_EMPTY_OUT_PLAYER')]"),
