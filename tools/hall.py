@@ -377,8 +377,13 @@ def loc():
     fd = "[GetBuildingType('building_financial_district').GetName]"
     share = lambda i: f"{SHARE_WORDS.get(FD_SHARE[i], f'{FD_SHARE[i] * 100:g} percent of')} the world's largest"
     tech = lambda i: f"[GetTechnology('{TECH[i]}').GetName]"
+    # each Hall above the Coffee House costs one institution level's Bureaucracy (founding.values, spec_exch_upkeep_one);
+    # owner 2026-12-06 "i thought we added beaurocracy and i dont see it in tooltip"
+    one = f"{P}.ScriptValue('spec_exch_upkeep_one')"
+    upkeep = lambda n: f"#N [Multiply_CFixedPoint({one}, '(CFixedPoint){n}')|0]#! [concept_bureaucracy]"
     needs = lambda i: (f"{tech(i)}, a {fd} of level #v {NEED_FD(i + 1)}#! or more in our seat ({share(i)})"
-                       + (f", #v {STAND_WORDS[NEED_STAND[i]]}#! Standing" if NEED_STAND[i] else "") + f" and #v {WEEKS[i]:g}#! weeks of our income")
+                       + (f", #v {STAND_WORDS[NEED_STAND[i]]}#! Standing" if NEED_STAND[i] else "")
+                       + f", #v {WEEKS[i]:g}#! weeks of our income and {upkeep(1)} more")
     steps = "".join(f"\\n#v {NAMES[i + 1]}#! calls for {needs(i)}" for i in range(TOP - 1))
     from exchanges import QG, QGS
     goods = lambda n: f"#v {n}#! {QG if n == 1 else QGS} on our Board"
@@ -393,6 +398,7 @@ def loc():
             f' SPEC_HALL_RISING_TT: "#header {_name(nxt)}#!\\n$TOOLTIP_DELIMITER$\\nThe masons are at work, and its doors open in #v [{build}.GetValue|0]#! [SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, \'(CFixedPoint)1\'), \'SPEC_HALL_MONTHS\', \'SPEC_HALL_MONTH\')]."\n'
             + f' SPEC_HALL_SEG_TT_1: "#header {NAMES[0]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(0)}\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[0]}#!"\n'
             + "".join(f' SPEC_HALL_SEG_TT_{i + 1}: "#header {NAMES[i]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(i)}\\n#P +{REST * i:g}#! to the resting point of our [concept_spec_trust]'
+                      f'\\nCosts {upkeep(i)}'
                       # the next Hall's needs as vanilla's met and unmet lines, while it is next and no work runs (owner
                       # 2026-12-05 "if some condition needs to be true and its not.. show it"); a later one's in a sentence
                       # the Exchange Hall comes with founding (owner 2026-12-05), not with a raise
@@ -407,12 +413,13 @@ def loc():
                       + (f" and #v {STAND_WORDS[NEED_STAND[i - 1]]}#! Standing" if NEED_STAND[i - 1] else "") + '"\n'
                       for i in range(1, TOP)) +
             f' SPEC_H_HALL_TT: "#header {_name(lv)}#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each Hall grander than a '
-            f'#v {NAMES[0]}#! gives our Board room for one more {QG} and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust].\\n\\n'
+            f'#v {NAMES[0]}#! gives our Board room for one more {QG} and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust], '
+            f'and costs {upkeep(1)}, as much as a level of an [concept_institution].\\n\\n'
             f'A new Hall takes #v {MONTHS}#! months to raise. Should our Exchange move its seat, the old building stays behind with any work the masons have begun, and our Hall falls a level.'
             f'#indent_newline:3 {steps}#!"\n'
             f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nThe masons need #v {MONTHS}#! months to raise our #v {_name(nxt)}#!. When its doors open our Board gains room for one more {QG}, '
             f'and the resting point of our [concept_spec_trust] rises by #P {REST:g}#!. The work costs #v {weeks}#! weeks of our income, '
-            f"#v @money![{P}.ScriptValue('spec_hall_cost')|D]#!."
+            f"#v @money![{P}.ScriptValue('spec_hall_cost')|D]#!, and the new Hall costs {upkeep(1)} more for as long as it stands."
             # what stands in the way, only while something does: the cost is in the sentence, and the engine's own line
             # for it read "loses -3488589.19"
             f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_hall_raise').IsValid(GuiScope.SetRoot({P}).End)), 'SPEC_HALL_RAISE_WHY')]\"\n"
