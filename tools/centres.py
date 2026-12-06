@@ -1429,6 +1429,45 @@ def charter_popup_type():
     picture, the name, what it does and the specialities it opens, its button (the cost and reasons in its tooltip)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     cw, ch = 250, 600  # five cards (was 220 x 560: the longer descriptions were cut off, owner 2026-12-05)
+    # each favoured and forgone path its own row with the Paths to Renown row's tooltip (owner 2026-12-05 "the tooltips
+    # should show the details of each favored and forgone path.. same as if i hovered over it in the renown path
+    # section"); the tooltip on the row, the text transparent, as a textbox's own tooltip has no country
+    row = lambda k, tick: f"""flowcontainer = {{
+	minimumsize = {{ {cw - 28} 0 }}
+	tooltip = "SPEC_NAME_TT_{k}"
+	spacing = 4
+	icon = {{
+		parentanchor = vcenter
+		size = {{ 18 18 }}
+		alwaystransparent = yes
+		texture = "gfx/interface/icons/generic_icons/{tick}.dds"
+	}}
+	icon = {{
+		parentanchor = vcenter
+		size = {{ 28 28 }}
+		alwaystransparent = yes
+		texture = "{ICON(k)}"  # the path's own icon, as its Renown row (owner 2026-12-05 "use the actual icons")
+	}}
+	textbox = {{
+		parentanchor = vcenter
+		autoresize = yes
+		align = nobaseline
+		alwaystransparent = yes
+		raw_text = "{'#v ' if tick == 'green_checkmark' else '#grey '}{TITLE[k]}#!"
+	}}
+}}
+"""
+    head = lambda t: f"""textbox = {{
+	minimumsize = {{ {cw - 28} 0 }}
+	autoresize = yes
+	align = nobaseline
+	raw_text = "#header {t}#!"
+}}
+"""
+    paths = lambda n: (f"flowcontainer = {{\n\tparentanchor = hcenter\n\tdirection = vertical\n\tmargin_bottom = 10\n"
+                       + ind(head("Favours") + "".join(row(k, "green_checkmark") for k in CHARTERS[n][1]), 1) + "}\n"
+                       + f"flowcontainer = {{\n\tparentanchor = hcenter\n\tdirection = vertical\n\tmargin_bottom = 10\n"
+                       + ind(head("Forgoes") + row(CHARTERS[n][2], "red_cross"), 1) + "}\n")
     card = lambda n, tex: f"""widget = {{
 	size = {{ {cw} {ch} }}
 	tooltip = "SPEC_CHARTER_POP_TT_{n}"
@@ -1474,13 +1513,13 @@ def charter_popup_type():
 			texture = "gfx/interface/dividers/divider_clean.dds"
 			alpha = 0.7
 		}}
-		textbox = {{
+{ind(paths(n), 2)}		textbox = {{
 			parentanchor = hcenter
 			max_width = {cw - 28}
 			autoresize = yes
 			align = top|left|nobaseline
 			multiline = yes
-			text = "SPEC_CHARTER_DESC_{n}"
+			text = "SPEC_CHARTER_TRADE_{n}"
 		}}
 	}}
 	button = {{
@@ -2186,11 +2225,11 @@ def _names_loc(ui, known):
         if n == 4 and REST_ON:
             cost.append(f"#N -{REST_LEV_CURB:g}#! resting [concept_spec_trust] for each month of [concept_spec_leverage] above #v {REST_LEV_FROM:g}#!, not #v -{REST_LEV:g}#!")
         part = lambda head, lines: f"#header {head}#!\\n" + "\\n".join(lines)
-        return "\\n\\n".join([
-            part("Favours", [f"@green_checkmark! {TITLE[k]}" for k in CHARTERS[n][1]]),
-            part("Forgoes", [f"@red_cross! {TITLE[CHARTERS[n][2]]}"]),
-            part("Gains", gain or ["#grey Nothing more#!"]),
-            part("Costs", cost or ["#grey Nothing beyond the path it forgoes#!"])])
+        trade = "\\n\\n".join([part("Gains", gain or ["#grey Nothing more#!"]),
+                               part("Costs", cost or ["#grey Nothing beyond the path it forgoes#!"])])
+        paths = "\\n\\n".join([part("Favours", [f"@green_checkmark! {TITLE[k]}" for k in CHARTERS[n][1]]),
+                               part("Forgoes", [f"@red_cross! {TITLE[CHARTERS[n][2]]}"])])
+        return paths + "\\n\\n" + trade, trade
     only = {n: "#! and #v ".join(TITLE[k] for k in CHARTERS[n][1]) for n in CH}
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     for n in CH:
@@ -2201,7 +2240,8 @@ def _names_loc(ui, known):
         drops = "".join(f"[AddLocalizationIf({gt(v(f'spec_plv_{k}'), 2.5)}, 'SPEC_CHARTER_DROPS_{k}')]"
                         for k, *_ in NAMES if LEVELS_ON and k not in CHARTERS[n][1] and k != CHARTERS[n][2])
         out += (f' SPEC_EXCH_CARD_N_{n}: "{short[n - 1]}"\n'
-                f' SPEC_CHARTER_DESC_{n}: "{desc(n)}"\n'
+                f' SPEC_CHARTER_DESC_{n}: "{desc(n)[0]}"\n'
+                f' SPEC_CHARTER_TRADE_{n}: "{desc(n)[1]}"\n'
                 f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n#lore {CHARTER_LORE[n]}#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_CHARTER_DESC_{n}$'
                 f"[AddLocalizationIf({switching}, 'SPEC_CHARTER_CHANGE_{n}')]"
                 f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_{key}').IsValid(GuiScope.SetRoot({P}).End)), "
