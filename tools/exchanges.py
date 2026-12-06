@@ -2189,20 +2189,8 @@ def known(w):
 """
     parts = exch.charter_card() + rule + exch.race_head()
     from market_tab import block, vhead
-    return block(vhead("SPEC_H_KNOWN"), f"""flowcontainer = {{
-	parentanchor = hcenter
-	direction = vertical
-	minimumsize = {{ {w} 0 }}
-	margin_bottom = 12
-	spacing = 8
-	background = {{
-		using = default_header_bg
-	}}
-	background = {{
-		using = simple_frame
-	}}
-{_ind(parts, 1)}}}
-""")
+    # no frame of its own (owner 2026-12-05: "I dont want that container. its creating bad looking space")
+    return block(vhead("SPEC_H_KNOWN"), parts, gap=8)
 
 
 def overview(w):
