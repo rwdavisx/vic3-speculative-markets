@@ -1428,10 +1428,10 @@ def charter_popup_type():
     """The charters to choose from, as vanilla's power bloc identity selection: a tall card each, the round framed
     picture, the name, what it does and the specialities it opens, its button (the cost and reasons in its tooltip)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
-    cw, ch = 220, 560  # five cards (was 200 x 520); tall enough for the four parts of desc (loc)
+    cw, ch = 250, 600  # five cards (was 220 x 560: the longer descriptions were cut off, owner 2026-12-05)
     card = lambda n, tex: f"""widget = {{
 	size = {{ {cw} {ch} }}
-	tooltip = "SPEC_EXCH_CARD_TT_{n}"
+	tooltip = "SPEC_CHARTER_POP_TT_{n}"
 	using = entry_bg_fancy
 	background = {{
 		using = fade_top_entry_header_colored
@@ -1476,7 +1476,8 @@ def charter_popup_type():
 		}}
 		textbox = {{
 			parentanchor = hcenter
-			size = {{ {cw - 28} {ch - 154 - 50 - 70} }}
+			max_width = {cw - 28}
+			autoresize = yes
 			align = top|left|nobaseline
 			multiline = yes
 			text = "SPEC_CHARTER_DESC_{n}"
@@ -1492,7 +1493,7 @@ def charter_popup_type():
 		onclick = "{sg(f'charter_{n}', 'Execute')}"
 		onclick = "[GetVariableSystem.Clear('{CHARTER_POP}')]"
 		text = "SPEC_CHARTER_BTN_{n}"
-		tooltip = "SPEC_EXCH_CARD_TT_{n}"
+		tooltip = "SPEC_CHARTER_BTN_TT_{n}"
 	}}
 }}
 """
@@ -2207,14 +2208,23 @@ def _names_loc(ui, known):
                 f"'SPEC_CHARTER_WHY_{n}')]\"\n"
                 f' SPEC_CHARTER_CHANGE_{n}: "\\n$SPEC_CHARTER_TRUST_CHANGE$' f'{losses}{drops}"\n'
                 f' SPEC_CHARTER_WHY_{n}: "\\n\\n{sg(key, "BuildTooltip")}"\n'
-                f" SPEC_CHARTER_BTN_{n}: \"[SelectLocalization({held(n)}, 'SPEC_CHARTER_HELD', 'SPEC_CHARTER_GRANT')]\"\n")
+                f" SPEC_CHARTER_BTN_{n}: \"[SelectLocalization({held(n)}, 'SPEC_CHARTER_HELD', 'SPEC_CHARTER_GRANT')]\"\n"
+                # the picker's tooltips say what the card does not (owner 2026-12-05 "the tooltips just show the same
+                # info already on the cards"): the card its flavour, the button what granting it would do or what stops it
+                f' SPEC_CHARTER_POP_TT_{n}: "#header {known[n]}#!\\n#lore {CHARTER_LORE[n]}#!"\n'
+                f" SPEC_CHARTER_BTN_TT_{n}: \"#header {known[n]}#![AddLocalizationIf({held(n)}, 'SPEC_CHARTER_IS_OURS')]"
+                f"[AddLocalizationIf(Not({P}.Var('spec_exch_known').IsSet), 'SPEC_CHARTER_FIRST_FREE')]"
+                f"[AddLocalizationIf(And({switching}, Not({held(n)})), 'SPEC_CHARTER_CHANGE_{n}')]"
+                f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_{key}').IsValid(GuiScope.SetRoot({P}).End)), 'SPEC_CHARTER_WHY_{n}')]\"\n")
     trust = f"Divide_CFixedPoint({v('spec_centre_trust')}, {fx(CALM)})"
     out += (f' SPEC_CHARTER_TRUST_CHANGE: "Tearing up our old charter for this one would cost us #N {CHARTER_COST:.0%}#! of our [concept_spec_trust], '
             f'which would fall from #v [Multiply_CFixedPoint({trust}, {fx(100)})|0]#! to #N [Multiply_CFixedPoint({trust}, {fx(100 * (1 - CHARTER_COST))})|0]#!."\n')
     out += "".join(f' SPEC_CHARTER_LOSES_{k}: "\\nWe would have to give up the #v {title}#! speciality."\n' for k, title, _ in NAMES if BARRED(k))
     if LEVELS_ON:
         out += "".join(f' SPEC_CHARTER_DROPS_{k}: "\\nOur #v {title}#! would fall back to level #v II#!."\n' for k, title, _ in NAMES)
-    out += (' SPEC_CHARTER_NONE: "No Charter"\n'
+    out += (' SPEC_CHARTER_IS_OURS: "\\nOur [concept_spec_exchange] already trades under this charter."\n'
+            ' SPEC_CHARTER_FIRST_FREE: "\\nOur first charter is granted freely, at no cost to our [concept_spec_trust]."\n'
+            ' SPEC_CHARTER_NONE: "No Charter"\n'
             ' SPEC_CHARTER_LBL: "#grey Exchange Charter#!"\n'
             ' SPEC_CHARTER_NONE_D: "Our [concept_spec_exchange] has yet to be granted a charter, and the world does not know what to make of it."\n'
             ' SPEC_CHARTER_PICK_TT: "#instruction Click to see the charters our [concept_spec_exchange] could trade under#!"\n'
