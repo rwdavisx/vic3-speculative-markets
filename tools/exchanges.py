@@ -578,8 +578,12 @@ def found_script():
     sg = lambda name, body: f"{name} = {{\n\tscope = country\n\teffect = {{\n{body}\t}}\n}}\n"
     # owner 2026-12-05: "free form like power blocks": the typed name, made a flag in the GUI (MakeScopeFlag, saved
     # quoted as flag="..."), kept in spec_exch_typed; the die drops it
+    # an empty field comes as flag:spec_none (KEEP_NAME) and keeps the name we have
     out = ("spec_sgui_exch_name_typed = {\n\tscope = country\n\tsaved_scopes = { spec_name }\n\teffect = {\n"
-           "\t\tset_variable = { name = spec_exch_typed value = scope:spec_name }\n\t}\n}\n")
+           "\t\tset_variable = { name = spec_exch_typed_new value = scope:spec_name }\n"
+           "\t\tif = {\n\t\t\tlimit = { NOT = { var:spec_exch_typed_new = flag:spec_none } }\n"
+           "\t\t\tset_variable = { name = spec_exch_typed value = scope:spec_name }\n\t\t}\n"
+           "\t\tremove_variable = spec_exch_typed_new\n\t}\n}\n")
     pick =lambda i: (f"\t\tset_variable = {{ name = spec_exch_style value = {i} }}\n" if i else "\t\tremove_variable = spec_exch_style\n")
     # the die draws only names that suit us (STYLES): our own name and the plain English forms once, our language's
     # own forms four times, Royal and Imperial only under a monarchy
@@ -843,6 +847,10 @@ DESIGN = "spec_exch_design"  # GetVariableSystem: the "Our Exchange" popup is op
 GRID = "spec_exch_grid"  # GetVariableSystem: the popup's emblem grid open
 BGRID = "spec_exch_bgrid"  # GetVariableSystem: the popup's building grid open
 DRAFT = "spec_exch_name_draft"  # GetVariableSystem: the name being typed, not yet kept
+# the draft kept as the typed name; an empty field goes as the flag spec_none, which keeps the name we have
+# (owner 2026-12-05: leaving the designer did not keep what was typed, so its close keeps it too)
+KEEP_NAME = (f"[GetScriptedGui('spec_sgui_exch_name_typed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('spec_name', "
+             f"MakeScopeFlag(Select_CString(StringIsEmpty(GetVariableSystem.Get('{DRAFT}')), 'spec_none', GetVariableSystem.Get('{DRAFT}')))).End)]")
 OPEN_DESIGN = f"[GetVariableSystem.Set('{DESIGN}', '1')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{BGRID}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('{DRAFT}')]\"\n\t\tonclick = \"[GetVariableSystem.Clear('spec_exch_closing')]"  # an onclick's value
 
 
@@ -1233,11 +1241,10 @@ def board(w):
 			using = fontsize_large
 			text = "[Goods.GetNameNoIcon]"
 		}}
-		textbox = {{
+		textbox = {{  # wraps: the Great Issue's line was cut short in its {nw} (owner 2026-12-05)
 			autoresize = yes
+			multiline = yes
 			max_width = {nw}
-			elide = right
-			fontsize_min = 11
 			align = left|nobaseline
 			using = fontsize_small
 			text = "SPEC_BOARD_STATUS"
@@ -1464,9 +1471,7 @@ def _name_row(w):
     (GetVariableSystem DRAFT) and shows the name while it is empty; Enter or the tick keeps the draft as a flag in
     spec_exch_typed; the die beside it draws a name that suits us and drops the typed one."""
     fw = w - 100
-    draft = f"GetVariableSystem.Get('{DRAFT}')"
-    keep = (f"[GetScriptedGui('spec_sgui_exch_name_typed').Execute(GuiScope.SetRoot(GetPlayer.MakeScope)"
-            f".AddScope('spec_name', MakeScopeFlag({draft})).End)]")
+    draft, keep = f"GetVariableSystem.Get('{DRAFT}')", KEEP_NAME
     kept = f"GetVariableSystem.HasValue('{DRAFT}', GetPlayer.MakeScope.Var('spec_exch_typed').GetFlagName)"
     # owner 2026-12-02: "i dont see where I can edit name of exchange": titled as the other options, a hint under it.
     # 2026-12-05: "free form like power blocks", typed (PdxGuiEditboxGetText to MakeScopeFlag, data_types_gui.txt)
@@ -1496,7 +1501,9 @@ widget = {{
 			using = text_edit_bg
 		}}
 		text = "[{draft}]"
-		ontextedited = "[GetVariableSystem.Set('{DRAFT}', PdxGuiEditboxGetText(PdxGuiWidget.AccessSelf))]"
+		# owner 2026-12-05: typing left the draft empty with AccessSelf; a getter takes the const widget, as vanilla's
+		# GetPortraitRenderSize(PdxGuiWidget.Self) (AccessSelf is for changing calls, ToggleAddConsumptionTaxMenu)
+		ontextedited = "[GetVariableSystem.Set('{DRAFT}', PdxGuiEditboxGetText(PdxGuiWidget.Self))]"
 		onreturnpressed = "{keep}"
 		textbox = {{
 			visible = "[StringIsEmpty({draft})]"
@@ -2041,7 +2048,7 @@ def popup_type():
     over the screen while GetVariableSystem has DESIGN (the banner's pencil, the seat line): Identity (name, emblem,
     building, with a preview) and Seat (the market capital browser). Shown by generate.information_panel_bar."""
     import centres as exch
-    close = (f"[GetVariableSystem.Clear('{DESIGN}')]\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]"
+    close = (f"{KEEP_NAME}\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{DESIGN}')]\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{GRID}')]"
              f"\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{BGRID}')]")
     ident = (f"""flowcontainer = {{
 	visible = "[Not({SEAT_TAB})]"

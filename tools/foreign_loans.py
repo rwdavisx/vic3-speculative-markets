@@ -512,7 +512,18 @@ spec_sd_make_loan_now = {{
 				limit = {{ NOT = {{ has_variable = spec_sd_out }} }}
 				set_variable = {{ name = spec_sd_out value = 0 }}
 			}}
-			change_variable = {{ name = spec_sd_out add = scope:spec_sd_borrower.var:spec_sd_pool_cash }}
+			# a script value with its own guard: a tooltip reads this line even when the limit above fails, and the
+			# bare read logged "Value of wrong type ... none" every frame (error.log 2026-12-05, 7366 lines)
+			change_variable = {{
+				name = spec_sd_out
+				add = {{
+					value = 0
+					if = {{
+						limit = {{ scope:spec_sd_borrower ?= {{ has_variable = spec_sd_pool_cash }} }}
+						add = scope:spec_sd_borrower.var:spec_sd_pool_cash
+					}}
+				}}
+			}}
 		}}
 	}}
 	add_treasury = var:spec_sd_lent

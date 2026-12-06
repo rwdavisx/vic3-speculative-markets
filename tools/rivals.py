@@ -3235,9 +3235,10 @@ def block():
 def marker():
     """Leading Exchanges row, Rival column (the row's Country is the listed one): the rivalry icon button, framed
     while we rival them, and a small shield when they rival us."""
-    return ind(_toggle(314) + _lock(314) + f"""icon = {{
+    # x: the Rival column, 360 to 440 since Trust moved beside the Score (centres.HEADS, 2026-12-05)
+    return ind(_toggle(378) + _lock(378) + f"""icon = {{
     visible = "[And(GetMetaPlayer.IsObserver, {shown('rv_is_out')})]"
-    position = {{ 314 0 }}
+    position = {{ 378 0 }}
     size = {{ 32 32 }}
     parentanchor = vcenter
     texture = "{icons.RIVALRY}"
@@ -3245,7 +3246,7 @@ def marker():
 }}
 icon = {{
 	visible = "[And(Not(ObjectsEqual(Country.Self, GetPlayer.Self)), {shown('rv_is_in')})]"
-	position = {{ 350 0 }}
+	position = {{ 414 0 }}
 	size = {{ 22 22 }}
 	parentanchor = vcenter
 	texture = "{icons.path('rival_in')}"

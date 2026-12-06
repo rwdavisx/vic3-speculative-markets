@@ -281,21 +281,21 @@ flowcontainer = {{
 		default_format = "#header"
 		text = "[Company.GetNameNoFormatting]"
 	}}
-	widget = {{
-		size = {{ {bw} 16 }}
+	### owner 2026-12-05: vanilla's line and the status word ran into each other; ours is shorter (the icon says
+	### prosperity, the tooltip the week) and the word follows it in a row, so the two never meet
+	flowcontainer = {{
+		minimumsize = {{ {bw} 16 }}
 		tooltip = "COMPANY_PROSPERITY_TOOLTIP"
+		ignoreinvisible = yes
+		spacing = 10
 		textbox = {{
 			parentanchor = vcenter
 			autoresize = yes
 			align = left|nobaseline
 			using = fontsize_small
-			text = "COMPANY_PROSPERITY_FORMATTED"
+			text = "SPEC_CO_PROSPERITY"
 		}}
-		flowcontainer = {{
-			parentanchor = right|vcenter
-			ignoreinvisible = yes
-{ind(tag(), 3)}		}}
-	}}
+{ind(tag().replace("autoresize = yes", "parentanchor = vcenter" + chr(10) + chr(9) + "autoresize = yes"), 2)}	}}
 	widget = {{
 		size = {{ {bw} 10 }}
 {ind(prosperity(bw), 2)}	}}
@@ -510,6 +510,8 @@ def bc_loc():
             + f"\\n#grey Up to {b.CAP} count. Each also adds #v {companies.BLUE_BONUS:g}#! to our "
             "[concept_spec_company_strength].#!"
             + "\\n$TOOLTIP_DELIMITER$\\n" + b.risk_text() + "\"\n"
+            " SPEC_CO_PROSPERITY: \"@prosperity! [Company.GetProsperity|v0][AddLocalizationIf(NotEqualTo_CFixedPoint(Company.GetProsperity, Company.GetTargetProsperity), 'SPEC_CO_PROSPERITY_TO')]\"\n"
+            " SPEC_CO_PROSPERITY_TO: \" @arrow_right! [Company.GetTargetProsperity|v0]$COMPANY_PROSPERITY_CHANGE$\"\n"
             " SPEC_CO_TAG_COTY: \"#P Company of the Year#!\"\n"
             f" SPEC_CO_TAG_LOW: \"#N Slipping [{_CV('spec_bc_low')}.GetValue|0]/{lo}#!\"\n"
             " SPEC_CO_TAG_PROPPED: \"#P Propped Up#!\"\n"

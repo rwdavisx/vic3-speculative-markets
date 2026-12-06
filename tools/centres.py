@@ -1391,7 +1391,9 @@ def _pursue_ai(t):
         for i, (k, _, ch) in enumerate(NAMES))
     drop = "".join(f"{w}{'if' if i == 0 else 'else_if'} = {{\n{w}\tlimit = {{ local_var:spec_ai_drop = {i} }}\n"
                    f"{w}\tspec_pursue_stop_{k} = yes\n{pun(k, -1).replace(w, w + chr(9))}{w}}}\n" for i, (k, *_) in enumerate(NAMES))
-    swap = (f"{v}if = {{\n{u}limit = {{ var:spec_exch_stand >= 1 NOT = {{ {room} }} }}\n"  # ranked, every slot full
+    # owner 2026-12-05 "fix the AI renown swap bug": it dropped one it could not afford to replace, leaving the slot empty
+    swap = (f"{v}if = {{\n{u}limit = {{\n{w}var:spec_exch_stand >= 1\n{w}NOT = {{ {room} }}\n"  # ranked, every slot full
+            f"{renown.need(renown.COST_SPECIALITY, w)}{u}}}\n"
             f"{u}set_local_variable = {{ name = spec_ai_worst value = 99 }}\n{u}set_local_variable = {{ name = spec_ai_best value = -1 }}\n"
             f"{scan}{u}set_local_variable = {{ name = spec_ai_worst value = {{ value = local_var:spec_ai_worst multiply = {AI_SWITCH} }} }}\n"
             f"{u}if = {{\n{w}limit = {{ local_var:spec_ai_best > local_var:spec_ai_worst }}\n{drop}{u}}}\n{v}}}\n")
@@ -1407,10 +1409,10 @@ def ai_pick(shares):
 
 
 def name_icons():
-    """World tab row: the names this market holds, by their icons, centred under the Specialities head (376 to 476)."""
+    """World tab row: the names this market holds, by their icons, centred under the Specialities head (440 to 540)."""
     if not NAMES_ON:
         return ""
-    return (f"\t\twidget = {{\n\t\t\tposition = {{ 376 0 }}\n\t\t\tsize = {{ 100 {ROW_H} }}\n"
+    return (f"\t\twidget = {{\n\t\t\tposition = {{ 440 0 }}\n\t\t\tsize = {{ 100 {ROW_H} }}\n"
             "\t\t\tflowcontainer = {\n\t\t\t\tparentanchor = center\n\t\t\t\tspacing = 2\n\t\t\t\tignoreinvisible = yes\n"
             + "".join(f"\t\t\t\ticon = {{\n\t\t\t\t\tvisible = \"[{P}.Var('spec_has_{k}').IsSet]\"\n\t\t\t\t\tsize = {{ 22 22 }}\n"
                       f"\t\t\t\t\ttexture = \"{ICON(k)}\"\n\t\t\t\t\ttooltip = \"SPEC_NAME_ICON_TT_{k}\"\n\t\t\t\t}}\n" for k, *_ in NAMES)
@@ -1743,8 +1745,7 @@ def _row_controls(k, x, y):
 		autoresize = yes
 		align = nobaseline
 		using = fontsize_small
-		text = "SPEC_CAMPAIGN_LEFT_{k}"
-		tooltip = "SPEC_CAMPAIGN_TT_{k}"
+		text = "SPEC_CAMPAIGN_LEFT_{k}"  # no tooltip of its own: a textbox's has no Country (error.log, 2026-12-05)
 	}}
 	button = {{
 		visible = "[Not({cp})]"
@@ -3272,12 +3273,12 @@ UNPLACED = (f"And({RANKED}, And({P}.Var('spec_centre_score').IsSet, "
 ROW_HEAD = "#header $SPEC_EXCH_NAME$#!\\n[Country.GetName]\\n" if ON else "#header [Country.GetName]#!\\n"
 # the third column: with the Exchange its trust (the Standing is the tier the row sits in)
 THIRD = "TRUST" if ON else "CALM"
-# the columns: #, flag and name | score | rival | specialities | trust (heads carry a 10 margin each side)
+# the columns: #, flag and name | score | trust | rival | specialities (heads carry a 10 margin each side); owner
+# 2026-12-05: trust beside the score, not on the far right (rivals.marker's x moved with the Rival column)
 HEADS = ([(0, 40, "gfx/interface/buttons/sort_button_icons/sort_icon_rank.dds", "center", "SPEC_CENTRE_COL_RANK_TT"), (40, 176, "SPEC_CENTRE_COL_NAME", "left", False),  # the place numbers' own head
-          (216, 80, "SPEC_CENTRE_COL_SCORE", "right", True)]
-         + ([(296, 80, "SPEC_CENTRE_COL_RIVAL", "center", True)] if RIVAL_ON else [])
-         + ([(376, 100, "SPEC_CENTRE_COL_KNOWN", "center", True)] if NAMES_ON else [])
-         + [(476, 64, f"SPEC_CENTRE_COL_{THIRD}", "right", True)])
+          (216, 80, "SPEC_CENTRE_COL_SCORE", "right", True), (296, 64, f"SPEC_CENTRE_COL_{THIRD}", "right", True)]
+         + ([(360, 80, "SPEC_CENTRE_COL_RIVAL", "center", True)] if RIVAL_ON else [])
+         + ([(440, 100, "SPEC_CENTRE_COL_KNOWN", "center", True)] if NAMES_ON else []))
 STAND_IS = lambda t: f"EqualTo_CFixedPoint({v('spec_exch_stand')}, {fx(t)})"
 TIER_N = lambda t: f"GetGlobalVariable('spec_exch_n_{t}').GetValue"
 ALSO_CLEAR = """	every_country = {
@@ -3368,7 +3369,7 @@ def row(n=None, t=None, item=False):
 			elide = right
 			text = "{'SPEC_EXCH_NAME' if ON else '[Country.GetName]'}"  # D-010: the Exchange's own name
 		}}
-{ind(text(226, 60, "SPEC_CENTRE_SCORE", "right") + text(476, 54, f"SPEC_CENTRE_{THIRD}", "right"), 2)}{rival_button() if RIVAL_ON else ""}{name_icons()}	}}
+{ind(text(226, 60, "SPEC_CENTRE_SCORE", "right") + text(296, 54, f"SPEC_CENTRE_{THIRD}", "right"), 2)}{rival_button() if RIVAL_ON else ""}{name_icons()}	}}
 }}
 """
 
