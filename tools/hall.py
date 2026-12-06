@@ -105,8 +105,10 @@ def triggers():
 """ if NEED_STAND[i] else "") + "\t}\n" for i in range(TOP - 1))
     return f"""
 spec_can_hall_raise = {{
-	has_variable = spec_centre_trust
-	has_variable = spec_hall
+	hidden_trigger = {{  # the track is only drawn with both, so its requirement lines leave them out
+		has_variable = spec_centre_trust
+		has_variable = spec_hall
+	}}
 	custom_tooltip = {{
 		text = spec_hall_idle_tt
 		NOT = {{ has_variable = spec_hall_build }}
@@ -378,8 +380,12 @@ def loc():
             f' SPEC_HALL_RISING_TT: "#header {_name(nxt)}#!\\n$TOOLTIP_DELIMITER$\\nThe masons are at work, and its doors open in #v [{build}.GetValue|0]#! [SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, \'(CFixedPoint)1\'), \'SPEC_HALL_MONTHS\', \'SPEC_HALL_MONTH\')]."\n'
             + f' SPEC_HALL_SEG_TT_1: "#header {NAMES[0]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(0)}\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[0]}#!"\n'
             + "".join(f' SPEC_HALL_SEG_TT_{i + 1}: "#header {NAMES[i]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(i)}\\n#P +{REST * i:g}#! to the resting point of our [concept_spec_trust]'
-                      f'\\n$TOOLTIP_DELIMITER$\\nIt calls for {needs(i - 1)}.\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[i]}#!"\n'
+                      # the next Hall's needs as vanilla's met and unmet lines, while it is next and no work runs (owner
+                      # 2026-12-05 "if some condition needs to be true and its not.. show it"); a later one's in a sentence
+                      f"\\n$TOOLTIP_DELIMITER$\\n[SelectLocalization(And(EqualTo_CFixedPoint({lv}, '(CFixedPoint){i}'), Not({build}.IsSet)), 'SPEC_HALL_SEG_REQ', 'SPEC_HALL_SEG_CALLS_{i + 1}')]"
+                      f'\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[i]}#!"\n SPEC_HALL_SEG_CALLS_{i + 1}: "It calls for {needs(i - 1)}."\n'
                       for i in range(1, TOP))
+            + f" SPEC_HALL_SEG_REQ: \"[GetScriptedGui('spec_sgui_hall_raise').IsValidTooltip(GuiScope.SetRoot({P}).End)]\"\n"
             # each level's needs in one short line, for the Board's locked places (exchanges.board); the share, the cost
             # and the seat are in its tooltip (owner 2026-12-05: "way too long when locked")
             + "".join(f' SPEC_HALL_CALLS_{i + 1}: "Needs {tech(i - 1)}, a level #v {NEED_FD(i)}#! {fd}'

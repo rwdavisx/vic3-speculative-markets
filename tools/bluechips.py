@@ -254,8 +254,9 @@ spec_bluechip.{n} = {{
 
 
 def _option(n, letter, body, ai, trigger="", default=False):
+    # a blocked option shows greyed with its needs, as vanilla's (serbia_events.txt:243), never hidden
     return (f"\n\toption = {{\n\t\tname = spec_bluechip.{n}.{letter}\n" + ("\t\tdefault_option = yes\n" if default else "")
-            + (f"\t\ttrigger = {{ {trigger} }}\n" if trigger else "") + body
+            + (f"\t\ttrigger = {{ {trigger} }}\n\t\tshow_as_unavailable = {{ always = yes }}\n" if trigger else "") + body
             + f"\t\tai_chance = {{\n\t\t\tbase = {ai}\n\t\t}}\n\t}}\n")
 
 

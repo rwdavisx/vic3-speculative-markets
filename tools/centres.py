@@ -1178,12 +1178,12 @@ spec_can_pursue_{k} = {{
 }}
 
 spec_can_pursue_stop_{k} = {{
-	has_variable = spec_pu_{k}
+	hidden_trigger = {{ has_variable = spec_pu_{k} }}  # the row's controls are drawn only for a path we hold
 	{_release_need(k)}
 }}
 
 """ + (f"""spec_can_campaign_{k} = {{
-	has_variable = spec_pu_{k}
+	hidden_trigger = {{ has_variable = spec_pu_{k} }}  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {{
 		text = spec_campaign_running_tt
 		NOT = {{ has_variable = spec_cp_{k} }}
@@ -1191,7 +1191,7 @@ spec_can_pursue_stop_{k} = {{
 {renown.need(renown.COST_CAMPAIGN)}}}
 
 """ if CAMPAIGNS_ON else "") + (f"""spec_can_pursue_up_{k} = {{
-	has_variable = spec_pu_{k}
+	hidden_trigger = {{ has_variable = spec_pu_{k} }}  # the row's controls are drawn only for a path we hold
 	trigger_if = {{
 		limit = {{ has_variable = spec_plv_{k} }}
 		custom_tooltip = {{
@@ -1209,7 +1209,7 @@ spec_can_pursue_stop_{k} = {{
 {renown.need(renown.COST_LEVEL)}}}
 
 """ if LEVELS_ON else "") + f"""spec_can_pursue_left_{k} = {{
-	has_variable = spec_pu_{k}
+	hidden_trigger = {{ has_variable = spec_pu_{k} }}  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {{
 		text = spec_pursue_first_tt
 		var:spec_pu_{k} > 1
@@ -1217,7 +1217,7 @@ spec_can_pursue_stop_{k} = {{
 }}
 
 spec_can_pursue_right_{k} = {{
-	has_variable = spec_pu_{k}
+	hidden_trigger = {{ has_variable = spec_pu_{k} }}  # the row's controls are drawn only for a path we hold
 	custom_tooltip = {{
 		text = spec_pursue_last_tt
 		var:spec_pu_{k} < var:spec_pursue_n
@@ -1601,64 +1601,99 @@ def _charter_block():
 GEN = "gfx/interface/buttons/button_icons/"
 
 
+PAPER_CARD = """texture = "gfx/interface/backgrounds/paper_card_bg.dds"
+spriteType = Corneredtiled
+spriteborder = { 48 48 }
+texture_density = 2
+modify_texture = {
+	texture = "gfx/interface/backgrounds/default_bg_shading.dds"
+	spriteType = Corneredstretched
+	spriteborder = { 0 0 }
+	blend_mode = overlay
+}
+modify_texture = {
+	texture = "gfx/interface/textures/velvet_texture.dds"
+	spriteType = Corneredtiled
+	texture_density = 2
+	spriteborder = { 0 0 }
+	blend_mode = overlay
+}
+"""  # vanilla's concept tooltip card (tooltip.gui:68, glossary_properties), less its tooltip tint
+
+
 def charter_card():
-    """Overview, the head of the house's plaque (exchanges.known): the charter held on a crest plaque, its name on the
-    velvet, its icon in the socket under it and its two signature paths either side, what it does in the tooltip. The
-    plaque itself is the button that opens the charters, a faded plus in the socket while none is held (owner
-    2026-12-05: no pencil, less text, "activated clicking the round icon and frame", then the plaque)."""
+    """Overview, the head of the house's plaque (exchanges.known): the charter held as a document on vanilla's concept
+    tooltip card, its icon, title and #lore line, the two paths it favours ticked and the one it forgoes crossed. The
+    card is the button that opens the charters, a faded plus for the icon while none is held (owner 2026-12-05: of six
+    mock layouts "I kind of like 6", the document, then "I dont like the signatuve part.. but i like B", this card)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
     open_ = f"[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
-    # owner 2026-12-05: "more of a hero element", "I dont like just having those circle frames spammed everywhere",
-    # then #2 of the frame survey: vanilla's tutorial crest plaque (tutorial_popup.gui:46, 622 x 144, its icon 57 at
-    # 0 43 from the centre and its title at 0 -11), scaled to the panel. ponytail: one plaque per state, so the whole
-    # plaque is the click and its tooltip names what is held
-    pw = W - 20
-    s = pw / 622
-    ph, ic, iy = round(144 * s), round(57 * s), round(43 * s)
-    paths = lambda n: "".join(f"""		icon = {{
-			parentanchor = center
-			position = {{ {dx} {iy - 4} }}
-			size = {{ 30 30 }}
+    pw, ph = W - 20, 124
+    mark = lambda tick, k, fmt: f"""flowcontainer = {{
+	spacing = 4
+	icon = {{
+		parentanchor = vcenter
+		size = {{ 18 18 }}
+		texture = "gfx/interface/icons/generic_icons/{tick}.dds"
+	}}
+	icon = {{
+		parentanchor = vcenter
+		size = {{ 22 22 }}
+		texture = "{ICON(k)}"{'' if fmt else chr(10) + chr(9) + chr(9) + 'alpha = 0.5'}
+	}}
+	textbox = {{
+		parentanchor = vcenter
+		autoresize = yes
+		align = nobaseline
+		text = "{fmt or '#grey '}{TITLE[k]}#!"
+	}}
+}}
+"""
+    marks = lambda n: f"""		flowcontainer = {{
+			position = {{ 24 88 }}
+			spacing = 22
 			alwaystransparent = yes
-			texture = "{ICON(k)}"
-		}}
-""" for dx, k in zip((-round(110 * s), round(110 * s)), CHARTERS[n][1])) if n else ""
-    plaque = lambda vis, n, tex, alpha, key: f"""	button = {{
+{ind("".join(mark("green_checkmark", k, "#v ") for k in CHARTERS[n][1]) + mark("red_cross", CHARTERS[n][2], ""), 3)}		}}
+""" if n else ""
+    card = lambda vis, n, tex, alpha, head, lore: f"""	button = {{
 		visible = "[{vis}]"
 		size = {{ 100% 100% }}
-		texture = "gfx/interface/tutorial/tutorial_header_frame.dds"
-		onclick = "{open_}"
+{ind(PAPER_CARD, 2)}		onclick = "{open_}"
 		tooltip = "SPEC_CHARTER_MED_TT_{n}"
 		using = select_button_sound
 		icon = {{
-			parentanchor = center
-			position = {{ -1 {iy} }}
-			size = {{ {ic} {ic} }}
+			position = {{ 22 18 }}
+			size = {{ 46 46 }}
 			alwaystransparent = yes
 			alpha = {alpha}
 			texture = "{tex}"
 		}}
-{paths(n)}		textbox = {{
-			parentanchor = center
-			position = {{ 0 {round(-11 * s)} }}
-			autoresize = yes
-			multiline = yes
-			maximumsize = {{ {round(440 * s)} 40 }}
-			fontsize_min = 16
-			align = center|nobaseline
+		textbox = {{
+			position = {{ 80 16 }}
+			size = {{ {pw - 100} 28 }}
+			fontsize_min = 14
+			align = nobaseline
 			alwaystransparent = yes
 			using = header_font
 			using = header_font_size
 			default_format = "#header"
-			text = "{key}"
+			text = "{head}"
 		}}
-	}}
+		textbox = {{
+			position = {{ 80 46 }}
+			size = {{ {pw - 100} 38 }}
+			multiline = yes
+			align = nobaseline
+			alwaystransparent = yes
+			text = "{lore}"
+		}}
+{marks(n)}	}}
 """
     return f"""widget = {{
 	parentanchor = hcenter
 	size = {{ {pw} {ph} }}
-{"".join(plaque(held(n), n, f"gfx/interface/icons/{tex}.dds", 1, f"SPEC_EXCH_CARD_H_{n}") for n, tex in CARDS)}{plaque(none, 0, f"{GEN}plus.dds", 0.5, "SPEC_CHARTER_NONE")}}}
+{"".join(card(held(n), n, f"gfx/interface/icons/{tex}.dds", 1, f"SPEC_CHARTER_DOC_H_{n}", f"SPEC_CHARTER_LORE_{n}") for n, tex in CARDS)}{card(none, 0, f"{GEN}plus.dds", 0.5, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D")}}}
 """
 
 
@@ -1675,12 +1710,15 @@ def race_head():
     picking = "GetVariableSystem.Exists('spec_pick_slot')"
     ring = f"{P}.Var('spec_renown_ring').GetValueWithDefault('(CFixedPoint)0')"
     bar = framed_bar(120, 14, fill("progressbar_gold", renown.RING, ring)).replace("parentanchor = hcenter", "parentanchor = vcenter", 1)
-    take = lambda vis, key: f"""button = {{
+    # owner 2026-12-05 "if something is blocked .. show it": with every path taken the button stays, greyed, its tooltip
+    # saying why (it was hidden)
+    on = lambda c: f'\n\tenabled = "[{c}]"' if c else ""
+    take = lambda vis, key, can=None: f"""button = {{
 	visible = "[{vis}]"
 	parentanchor = vcenter
 	size = {{ 160 30 }}
 	using = default_button
-	text = "{key}"
+	text = "{key}"{on(can)}
 	tooltip = "SPEC_TAKE_PATH_TT"
 	onclick = "[GetVariableSystem.Toggle('spec_pick_slot')]"
 }}
@@ -1693,14 +1731,15 @@ def race_head():
 {ind(renown_part, 1)}	flowcontainer = {{
 		parentanchor = vcenter
 		spacing = 10
+		tooltip = "SPEC_TAKE_PATH_TT"
 		textbox = {{
 			parentanchor = vcenter
 			autoresize = yes
 			align = nobaseline
-			text = "SPEC_PATHS_HELD"
-			tooltip = "SPEC_TAKE_PATH_TT"
+			alwaystransparent = yes
+			text = "SPEC_PATHS_HELD"  # its tooltip is the flow's: a textbox's has no Country (error.log, 2026-12-05)
 		}}
-{ind(take(f"And({room}, Not({picking}))", "SPEC_TAKE_PATH") + take(picking, "SPEC_TAKE_CANCEL"), 2)}	}}
+{ind(take(f"Not({picking})", "SPEC_TAKE_PATH", room) + take(picking, "SPEC_TAKE_CANCEL"), 2)}	}}
 }}
 """
 
@@ -2155,6 +2194,7 @@ def _names_loc(ui, known):
             ' SPEC_CHARTER_POP_H: "Exchange Charters"\n'
             ' SPEC_CHARTER_POP_INTRO: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each names two specialities in whose races our house counts for more, and one it must forgo. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')
     out += "".join(f' SPEC_CHARTER_MED_TT_{n}: "$SPEC_EXCH_CARD_TT_{n}$\\n\\n$SPEC_CHARTER_PICK_TT$"\n' for n, _ in CARDS)
+    out += "".join(f' SPEC_CHARTER_DOC_H_{n}: "Charter of the {CHARTERS[n][0]}"\n SPEC_CHARTER_LORE_{n}: "#lore {CHARTER_LORE[n]}#!"\n' for n in CH)
     out += "".join(f' SPEC_CHARTER_PATHS_{n}: "Our score in the races for #v {only[n]}#! counts #P +{SIGNATURE_BOOST:.0%}#!. #v {TITLE[CHARTERS[n][2]]}#! is barred to us."\n' for n in CH)
     assert COST_SCALE == [1, 1, 1.5, 2], "SPEC_PLACE_FRAME_TT words COST_SCALE"
     out += (' SPEC_PLACE_FRAME_TT_3: "We led this path last year. Its first effect counts #P four times#! over, its second applies, and its costs #N double#!."\n'
@@ -2239,7 +2279,10 @@ def _names_loc(ui, known):
     # race_head: the paths held and the button that takes up another
     out += (f' SPEC_PATHS_HELD: "#v [{v("spec_pursue_n", 0)}|0]#! of #v [{P}.ScriptValue(\'spec_pursue_slots\')|0]#! paths taken"\n'
             ' SPEC_TAKE_PATH: "Take Up a Path"\n SPEC_TAKE_CANCEL: "Cancel"\n'
-            ' SPEC_TAKE_PATH_TT: "#header Paths to Renown#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_PURSUE_RULE$\\n\\n#instruction Click, then choose a race below#!"\n')
+            ' SPEC_TAKE_PATH_TT: "#header Paths to Renown#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_PURSUE_RULE$\\n\\n'
+            f"[SelectLocalization(GreaterThan_CFixedPoint({P}.ScriptValue('spec_pursue_slots'), {v('spec_pursue_n', 0)}), 'SPEC_TAKE_PATH_CLICK', 'SPEC_TAKE_PATH_FULL')]\"\n"
+            ' SPEC_TAKE_PATH_CLICK: "#instruction Click, then choose a race below#!"\n'
+            ' SPEC_TAKE_PATH_FULL: "@red_cross! Every path our Standing opens is taken. Each rise in Standing opens one more."\n')
     if CAMPAIGNS_ON:
         out += (' spec_campaign_running_tt: "No Campaign is already under way in its race"\n'
                 + "".join(f' SPEC_CAMPAIGN_TT_{k}: "#header Campaign for {title}#!\\n$TOOLTIP_DELIMITER$\\nOur house presses its name in this trade. '
@@ -3115,7 +3158,7 @@ def triggers():
     """As generate.triggers' Credit Policy ones: the reasons a button cannot be used, in its tooltip."""
     move = (f"""
 spec_can_exch_move = {{
-	has_variable = spec_centre_trust
+	hidden_trigger = {{ has_variable = spec_centre_trust }}
 	custom_tooltip = {{
 		text = spec_exch_move_wait_tt
 		NOT = {{ has_variable = spec_exch_moved }}

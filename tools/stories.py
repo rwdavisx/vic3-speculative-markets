@@ -99,9 +99,12 @@ def pops(kind, size, who):
     return f"\t\tadd_{kind} = {{ value = {size}_radicals {who} }}\n"  # vanilla sizes loyalists with these too
 
 
-def option(eid, letter, body, ai, default=False, trigger=""):
+GREY = "\t\tshow_as_unavailable = { always = yes }\n"  # vanilla greys a blocked option with its needs (serbia_events.txt:243)
+
+
+def option(eid, letter, body, ai, default=False, trigger="", grey=False):
     return (f"\toption = {{\n\t\tname = spec_story.{eid}.{letter}\n" + ("\t\tdefault_option = yes\n" if default else "")
-            + (f"\t\ttrigger = {{ {trigger} }}\n" if trigger else "") + body
+            + (f"\t\ttrigger = {{ {trigger} }}\n" if trigger else "") + (GREY if grey else "") + body
             + f"\t\tai_chance = {{\n\t\t\tbase = {ai}\n\t\t}}\n\t}}\n")
 
 
@@ -202,7 +205,7 @@ def events(k):
                          + pops("loyalists", "small", "strata = middle") + ig("petty_bourgeoisie", "spec_story_depositors_saved"), 30),
                   option(3, "b", conf(-5) + pops("radicals", "small", "strata = middle")
                          + ig("petty_bourgeoisie", "spec_story_depositors_abandoned"), 50, default=True),
-                  option(3, "c", RESCUE_OPTION, 20, trigger="spec_can_rescue = yes"),
+                  option(3, "c", RESCUE_OPTION, 20, trigger="spec_can_rescue = yes", grey=True),
               ]),
         # 4: a panic abroad has reached our markets
         event(4, PICS[4], "event_map",
@@ -225,7 +228,7 @@ def events(k):
         event(6, PICS[6], "event_portrait",
               f"\t\tspec_stance_value = -1\n\t\tNOT = {{ has_variable = spec_stance_cooldown }}\n\t\texists = ig:ig_industrialists\n" + no_panic, [
                   option(6, "a", "\t\tcustom_tooltip = {\n\t\t\ttext = spec_story.6.a.tt\n\t\t\tspec_stance_to_normal = yes\n\t\t}\n"
-                         + ig("industrialists", "spec_story_lobby_heard"), 40, trigger="spec_can_stance_normal = yes"),
+                         + ig("industrialists", "spec_story_lobby_heard"), 40, trigger="spec_can_stance_normal = yes", grey=True),
                   option(6, "b", ig("industrialists", "spec_story_lobby_rebuffed") + ig("intelligentsia", "spec_prudent_counsel"),
                          40, default=True),
                   option(6, "c", country("spec_story_industry_subsidy", "short_modifier_time", "small")

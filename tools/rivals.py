@@ -3002,16 +3002,8 @@ def _slots():
 			alwaystransparent = yes
 		}}
 	}}
-	icon = {{
-		visible = "[{shown('rv_is_locked')}]"
-		position = {{ -2 2 }}
-		size = {{ 14 14 }}
-		parentanchor = right
-		tooltip = "SPEC_RV_SLOT_CANCEL_TT"
-		texture = "gfx/interface/buttons/button_icons/lock.dds"
-	}}
 	close_button = {{
-		visible = "[And({CAN_MANAGE}, Not({shown('rv_is_locked')}))]"
+		visible = "[{CAN_MANAGE}]"  # greyed in its first year, the tooltip saying so (owner 2026-12-05: it was a padlock)
 		position = {{ 0 0 }}
 		size = {{ 18 18 }}
 		parentanchor = right
@@ -3032,7 +3024,7 @@ def _slots():
                         f"And({CAN_MANAGE}, And(Not(GreaterThan_int32({n}, '(int32){k - 1}')), GreaterThan_CFixedPoint({sv}, {fx(k - 0.5)})))",
                         (f"GetScriptedGui('spec_sgui_rv_pick').Execute(GuiScope.SetRoot({US}).End)", f"GetVariableSystem.Toggle('{PICK}')"))
                    for k in range(1, NAMED_HIGH + 1))
-    shut = "".join(card(big_icon("gfx/interface/buttons/button_icons/lock.dds", 0.5), "SPEC_RV_SLOT_SHUT_TT",
+    shut = "".join(card(big_icon("gfx/interface/buttons/button_icons/lock.dds", 0.5), f"SPEC_RV_SLOT_SHUT_TT_{k}",
                         f"And(Not(GreaterThan_int32({n}, '(int32){k - 1}')), Not(GreaterThan_CFixedPoint({sv}, {fx(k - 0.5)})))")
                    for k in range(1, NAMED_HIGH + 1))
     some_in = f"GreaterThan_int32(GetDataModelSize({ins}), '(int32)0')"
@@ -3599,9 +3591,9 @@ def loc():
                                    "The contest slot is freed."
                                    f"[SelectLocalization({shown('rv_is_locked')}, 'SPEC_RV_SLOT_CANCEL_LOCKED', 'SPEC_RV_SLOT_CANCEL_CLICK')]"),
         ("SPEC_RV_SLOT_CANCEL_LURE", loss_income + "\\n"),
-        ("SPEC_RV_SLOT_CANCEL_LOCKED", "\\n\\n#N It began less than a year ago, so it can't be ended yet.#!"),
+        ("SPEC_RV_SLOT_CANCEL_LOCKED", "\\n\\n@red_cross! It began less than a year ago, so it can't be ended yet."),
         ("SPEC_RV_SLOT_CANCEL_CLICK", "\\n\\n#instruction Click to end it.#!"),
-        ("SPEC_RV_SLOT_LOCKED", "#N It began less than a year ago, so it can't be ended yet.#!"),
+        ("SPEC_RV_SLOT_LOCKED", "@red_cross! It began less than a year ago, so it can't be ended yet."),
         ("SPEC_RV_SLOT_END", "#instruction Use the cross on this card to end it.#! #N Ending it early counts as losing it#!."),
         ("SPEC_RV_SLOT_FREE_TT", "#header Free Contest Slot#!\\n$TOOLTIP_DELIMITER$\\nPick another [concept_spec_exchange] to compete with.\\n\\n$SPEC_RV_NEED$\\n\\n"
                                  "#instruction Click to choose one from a list#!"),
@@ -3612,7 +3604,9 @@ def loc():
         ("SPEC_RV_PICK_EMPTY", "#weak No other Exchanges yet#!"),
         ("SPEC_RV_PICK_ROW_TT", f"$SPEC_RV_TOGGLE_TT$[AddLocalizationIf({CALL.format('rv_toggle', 'IsValid')}, 'SPEC_RV_PICK_CLICK')]"),
         ("SPEC_RV_PICK_CLICK", "\\n\\n#instruction Click to start the contest#!"),
-        ("SPEC_RV_SLOT_SHUT_TT", f"#header Locked Contest Slot#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] can run more contests at a higher Standing {opens}."),
+        *((f"SPEC_RV_SLOT_SHUT_TT_{k}", f"#header Locked Contest Slot#!\\n$TOOLTIP_DELIMITER$\\nOur [concept_spec_exchange] can run more contests at a higher Standing {opens}."
+           f"\\n\\n@red_cross! Our [concept_spec_exchange] holds #v {stand_w[min(t for t in range(4) if CONTESTS[t] >= k)]}#! Standing")
+          for k in range(1, max(CONTESTS) + 1)),
         ("SPEC_RV_AGAINST", f"Contesting Us #v [GetDataModelSize({INCOMING})]#!"),
         ("SPEC_RV_AGAINST_TT", "#header Contesting Us#!\\n$TOOLTIP_DELIMITER$\\nThe Exchanges that picked ours as a competitor. "
                                "Their contests take none of our slots."),

@@ -2419,7 +2419,7 @@ spec_markets.2 = {{
 	option = {{
 		name = spec_markets.2.b
 		trigger = {{ spec_can_rescue = yes }}
-{stories.RESCUE_OPTION}		# the AI rescues later, by its own roll (credit_ai.py)
+{stories.GREY}{stories.RESCUE_OPTION}		# the AI rescues later, by its own roll (credit_ai.py)
 		ai_chance = {{
 			base = 0
 		}}
