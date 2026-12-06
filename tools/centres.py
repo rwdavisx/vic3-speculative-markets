@@ -1665,7 +1665,7 @@ def charter_card():
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
     open_ = f"[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
-    pw, ph = W, 190  # (160 until owner 2026-12-06 "too cramped": the paths sat on the divider and the frame) the frame's whole width (owner 2026-12-05: "take up the space available instead of being set in")
+    pw, ph = W, 196  # (160 until owner 2026-12-06 "too cramped"; the band's foot clears the paper's border) the frame's whole width (owner 2026-12-05: "take up the space available instead of being set in")
     # the icon fills the card's height (owner 2026-12-05 "make the circle thing take up the vertical height"); the text
     # is one column right of it, clear of the paper's 24px border ("text description line still gets cut off")
     pad = 14
@@ -1676,44 +1676,63 @@ def charter_card():
     # a held charter's text starts right of its smaller icon, so the paths' row has room (owner 2026-12-05: the title clipped)
     HX = pad + 4 + I + pad
     HTW = pw - HX - 30
-    # a held charter's paths (owner 2026-12-05 "weirdly laid out / spaced and would be good to show icons .. maybe put a
-    # divider or something in between the allowed and unallowed paths"): the two it favours on a row, each with its tick
-    # and its own icon, a divider, then the one it forgoes; small text so the Share Market's row fits
-    mark = lambda tick, k, fmt: f"""flowcontainer = {{
-	spacing = 3
+    # a held charter's paths (owner 2026-12-06 "just make it look well spaced and not weird", after a row, a short rule
+    # and a row under the lore): the icon, title and lore above, a rule across the card, then a band of three equal
+    # cells, the two paths it favours ticked, a vertical divider, the one it forgoes crossed and faded
+    TOP = 112  # the held card's head: its icon, title and two lines of lore
+    BX, BW_, BH = pad + 10, pw - 2 * (pad + 10), 34
+    DY = pad + TOP + 2  # the rule; the band under it
+    CW = (BW_ - 12) // 3
+    assert all(len(CHARTERS[n][1]) == 2 for n, _ in CARDS), "the band has two favoured cells"
+    mark = lambda tick, k, fmt, x: f"""widget = {{
+	position = {{ {x} 0 }}
+	size = {{ {CW} {BH} }}
 	tooltip = "SPEC_NAME_TT_{k}"
-	icon = {{
-		parentanchor = vcenter
-		size = {{ 16 16 }}
+	flowcontainer = {{
+		parentanchor = center
+		spacing = 4
 		alwaystransparent = yes
-		texture = "gfx/interface/icons/generic_icons/{tick}.dds"
-	}}
-	icon = {{
-		parentanchor = vcenter
-		size = {{ 24 24 }}
-		alwaystransparent = yes
-		texture = "{ICON(k)}"{'' if fmt else chr(10) + chr(9) + chr(9) + 'alpha = 0.6'}
-	}}
-	textbox = {{
-		parentanchor = vcenter
-		autoresize = yes
-		align = nobaseline
-		alwaystransparent = yes
-		using = fontsize_small
-		raw_text = "{fmt or '#grey '}{TITLE[k]}#!"
+		icon = {{
+			parentanchor = vcenter
+			size = {{ 16 16 }}
+			texture = "gfx/interface/icons/generic_icons/{tick}.dds"
+		}}
+		icon = {{
+			parentanchor = vcenter
+			size = {{ 26 26 }}
+			texture = "{ICON(k)}"{'' if fmt else chr(10) + chr(9) + chr(9) + chr(9) + 'alpha = 0.6'}
+		}}
+		textbox = {{
+			parentanchor = vcenter
+			autoresize = yes
+			max_width = {CW - 52}
+			elide = right
+			align = nobaseline
+			using = fontsize_small
+			raw_text = "{fmt or '#grey '}{TITLE[k]}#!"
+		}}
 	}}
 }}
 """
-    row = lambda body: f"flowcontainer = {{\n\tspacing = 24\n{ind(body, 1)}}}\n"
-    gap = "widget = {\n\tsize = { 1 3 }\n}\n"
-    rule = gap + f"""icon = {{
-	size = {{ {HTW - 40} 3 }}
+    band = lambda n: f"""icon = {{
+	position = {{ {BX} {DY} }}
+	size = {{ {BW_} 3 }}
+	alwaystransparent = yes
 	texture = "gfx/interface/dividers/divider_clean.dds"
 	alpha = 0.6
 }}
-""" + gap
-    marks = lambda n: (row("".join(mark("green_checkmark", k, "#v ") for k in CHARTERS[n][1])) + rule
-                       + row(mark("red_cross", CHARTERS[n][2], ""))) if n else ""
+widget = {{
+	position = {{ {BX} {DY + 8} }}
+	size = {{ {BW_} {BH} }}
+{ind("".join(mark("green_checkmark", k, "#v ", i * CW) for i, k in enumerate(CHARTERS[n][1])), 1)}	icon = {{
+		position = {{ {2 * CW + 5} 3 }}
+		size = {{ 2 {BH - 6} }}
+		alwaystransparent = yes
+		texture = "gfx/interface/dividers/divider_clean_vertical.dds"
+		alpha = 0.6
+	}}
+{ind(mark("red_cross", CHARTERS[n][2], "", 2 * CW + 12), 1)}}}
+""" if n else ""
     ring = lambda n: "" if n else f"""
 			icon = {{
 				size = {{ {S // 3} {S // 3} }}
@@ -1727,7 +1746,7 @@ def charter_card():
 		tooltip = "SPEC_CHARTER_MED_TT_{n}"
 		using = select_button_sound
 		icon = {{
-			position = {{ {pad + 4} {(ph - (I if n else S)) // 2} }}
+			position = {{ {pad + 4} {pad + (TOP - I) // 2 if n else (ph - S) // 2} }}
 			size = {{ {I if n else S} {I if n else S} }}
 			alwaystransparent = yes
 			alpha = {alpha}
@@ -1754,8 +1773,8 @@ def charter_card():
 				align = nobaseline
 				text = "{lore}"  # plain, not #lore: grey on the paper was hard to read (owner 2026-12-05)
 			}}
-{ind(marks(n), 3)}		}}
-	}}
+		}}
+{ind(band(n), 2)}	}}
 """
     return f"""widget = {{
 	parentanchor = hcenter
