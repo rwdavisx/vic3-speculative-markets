@@ -5,7 +5,8 @@ grow on their own over the game and no one builds them, so a share of the larges
 drops it a level. Country variables: spec_hall (1 to 5), spec_hall_build (months left), spec_board_slots (the Board's
 places, read by exchanges.py). Global: spec_fd_top, spec_hall_fd_1..4 (the levels each raise calls for).
 Owner 2026-12-05: "Yes" to building the Hall next; the numbers are the replan's draft (5.1).
-An Exchange first seen without a Hall gets 1 + its Standing, so a save keeps its Board slots.
+An Exchange first seen without a Hall gets 1 + its Standing, so a save keeps its Board slots, but no Hall its finance
+technologies have not opened.
 The AI raises its Hall under the same rules and cost, once its savings cover it. ponytail: no toast when a Hall is
 finished."""
 import tuning
@@ -168,7 +169,11 @@ def month(t):
     if not ON:
         return ""
     u, w = t + "\t", t + "\t\t"
-    first = "value = 1 if = { limit = { has_variable = spec_exch_stand } add = var:spec_exch_stand } min = 2"
+    # never past the Halls its finance technologies open (owner 2026-12-06: countries started above an Exchange Hall
+    # "because they dont have the techs researched yet"): each level above the Exchange Hall needs TECH[1], TECH[2]..
+    cap = " ".join(f"{'if' if i == 1 else 'else_if'} = {{ limit = {{ NOT = {{ has_technology_researched = {TECH[i]} }} }} max = {i + 1} }}"
+                   for i in range(1, TOP - 1))
+    first = f"value = 1 if = {{ limit = {{ has_variable = spec_exch_stand }} add = var:spec_exch_stand }} min = 2 {cap}"
     # on its second pass: a new game's first pass runs before the Standings are given (France a World Centre in a Coffee House).
     # Founding gives an Exchange Hall (owner 2026-12-05: "founding .. bumps you up to the first level after coffee
     # house hall"), so an older save's Exchange in a Coffee House moves up
@@ -432,5 +437,6 @@ if __name__ == "__main__":
     assert track(70, 332).count("hallicon_") == 5 * TOP and track(70, 332).count("button_icon_plus_action") == TOP
     assert track(70, 332, False).count("lock.dds") == TOP and "round_progress_default" in track(70, 332, False)
     assert "SPEC_HALL_MONTHS" in loc()
+    assert month("").count("max = ") == TOP - 2 and f"{TECH[1]} }} }} max = 2" in month("")  # a first Hall stops at the techs
     assert "SPEC_HALL_A_2: \"An Exchange Hall\"" in loc() and "'SPEC_HALL_A_5'" in seat_name("GetPlayer.MakeScope")
     print("hall ok")

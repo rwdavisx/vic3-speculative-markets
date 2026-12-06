@@ -1665,7 +1665,7 @@ def charter_card():
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
     open_ = f"[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
-    pw, ph = W, 160  # (150 before the paths' divider) the frame's whole width (owner 2026-12-05: "take up the space available instead of being set in")
+    pw, ph = W, 190  # (160 until owner 2026-12-06 "too cramped": the paths sat on the divider and the frame) the frame's whole width (owner 2026-12-05: "take up the space available instead of being set in")
     # the icon fills the card's height (owner 2026-12-05 "make the circle thing take up the vertical height"); the text
     # is one column right of it, clear of the paper's 24px border ("text description line still gets cut off")
     pad = 14
@@ -1704,13 +1704,14 @@ def charter_card():
 	}}
 }}
 """
-    row = lambda body: f"flowcontainer = {{\n\tspacing = 14\n{ind(body, 1)}}}\n"
-    rule = f"""icon = {{
+    row = lambda body: f"flowcontainer = {{\n\tspacing = 24\n{ind(body, 1)}}}\n"
+    gap = "widget = {\n\tsize = { 1 3 }\n}\n"
+    rule = gap + f"""icon = {{
 	size = {{ {HTW - 40} 3 }}
 	texture = "gfx/interface/dividers/divider_clean.dds"
 	alpha = 0.6
 }}
-"""
+""" + gap
     marks = lambda n: (row("".join(mark("green_checkmark", k, "#v ") for k in CHARTERS[n][1])) + rule
                        + row(mark("red_cross", CHARTERS[n][2], ""))) if n else ""
     ring = lambda n: "" if n else f"""
@@ -1735,7 +1736,7 @@ def charter_card():
 		flowcontainer = {{
 			position = {{ {HX if n else X} {pad + 2} }}
 			direction = vertical
-			spacing = 4
+			spacing = 7
 			alwaystransparent = yes
 			textbox = {{
 				size = {{ {HTW if n else TW} 30 }}
