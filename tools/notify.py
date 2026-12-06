@@ -127,7 +127,7 @@ if centres.ON:  # its Standing toasts replace the Financial Centre ones
         "spec_exch_closed": (
             NEWS, "rank_down", "neutral",
             "We close our Exchange",
-            "Its upkeep has ended, and with it its [concept_spec_trust], charter and quoted goods."),
+            f"Its upkeep has ended, and with it its [concept_spec_trust], charter and {centres.exchanges.QGS}."),
         "spec_exch_down": (
             NEWS, "rank_down", "bad",
             "Our exchange loses standing",
@@ -142,9 +142,9 @@ if centres.ON:  # its Standing toasts replace the Financial Centre ones
     if centres.RIVAL_ON:  # a rivalry's contest settling (rivals.ROUND years)
         rival = "[SCOPE.sCountry('spec_note_src').GetCustom('spec_exch_full')]"  # exchanges.custom_loc
         NOTES["spec_rival_won"] = (NEWS, "rank_up", "good", "Our Exchange wins a contest",
-                                   f"The {EXCH} has come out ahead in its contest with the {rival}, and its trust has grown.")
+                                   f"The {EXCH} has come out ahead in its contest with the {rival}, and its [concept_spec_trust] has grown.")
         NOTES["spec_rival_lost"] = (NEWS, "rank_down", "bad", "Our Exchange loses a contest",
-                                    f"The {EXCH} has come out behind in its contest with the {rival}, and its trust has fallen.")
+                                    f"The {EXCH} has come out behind in its contest with the {rival}, and its [concept_spec_trust] has fallen.")
         # one of our contest campaigns ended early (rivals.spec_rv_campaigns): unpaid, or a Lure caught by a panic
         WARN = "spec_warning_notification_group"
         NOTES["spec_rv_end_raid"] = (WARN, "rank_down", "bad", f"Our Bear Raid on {SRC} ends",

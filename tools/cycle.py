@@ -318,8 +318,8 @@ def trust_loc():
     out = ""
     for i, d in enumerate(centres.TRUST_BY_LAX):
         pts = d * centres.TRUST_MONTH * 100 / centres.CALM
-        text = (f"#P Our [concept_spec_exchange] gains +{pts:.1f} trust each calm month.#!" if d > 0 else
-                "#N Our [concept_spec_exchange] stops building trust.#!" if d == 0 else
+        text = (f"#P Our [concept_spec_exchange] gains +{pts:.1f} [concept_spec_trust] each calm month.#!" if d > 0 else
+                "#N Our [concept_spec_exchange] stops building [concept_spec_trust].#!" if d == 0 else
                 f"#N Our [concept_spec_exchange] loses {-pts:.1f} trust every month, more with a charter or Path to Renown that raises its trust losses.#!")
         out += f' SPEC_LAX_TRUST_{i}: "{text}"\n'
     return out
@@ -379,7 +379,7 @@ def loc():
             f' SPEC_LAX_REPAIR: "\\n[{fix}|-=2] from [Concept(\'concept_spec_credit_policy\',\'$concept_spec_credit_policy_tight$\')], until they reach #v {SOUND_MID * 100:g}#!"\n'
             f' SPEC_LAX_DRIFT: "{calc.line(drift, "-=2", "a quiet month, as banks loosen")}"\n'
             f' SPEC_LAX_SOBER: "{calc.line(sober_by, "-=2", "the [concept_spec_bad_debts] on their books")}"\n'
-            f' SPEC_LAX_PAUSED: "\\n#v 0#! from lending, which holds still during a [concept_spec_financial_panic], or under $concept_spec_credit_policy_tight$ once they are #v {LAX_WORDS[2]}#!"\n'
+            f' SPEC_LAX_PAUSED: "\\n#v 0#! from lending, which holds still during a [concept_spec_financial_panic], or under [Concept(\'concept_spec_credit_policy\',\'$concept_spec_credit_policy_tight|q$\')] once they are #v {LAX_WORDS[2]}#!"\n'
             f' SPEC_LAX_BOOMS: "{calc.line(booms, "-=2", "booms that ended or were restrained last month")}"\n'
             + trust_loc()
             + f' SPEC_TILE_CYCLE: "[SelectLocalization({gt(good_var("spec_ui_overx"), 1)}, \'SPEC_TILE_OVER_ON\', \'SPEC_GOODS_NONE\')]'

@@ -30,7 +30,7 @@ LEVERAGE_LOC = "" if not leverage.ON else (
     "counted in months of [concept_investment_pool] income. "
     + ((f"Borrowing in calm months grows the [concept_spec_credit_network], the more so the more of it, and carrying it costs construction efficiency"
         + (f" past #v {leverage.CARRY_FROM:g}#! months (the Carrying Cost). " if leverage.CARRY else
-           " past what Normal credit lends (the Carrying Cost). " if leverage.CARRY_ANY else
+           " past what [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal|q$')] lends (the Carrying Cost). " if leverage.CARRY_ANY else
            " under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit past what Normal credit lends (the Carrying Cost). ")
         + (f"Under Normal credit banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of the Lending Limit. Only "
            "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit lends all the way. " if leverage.NORMAL_SHARE < 1 else "")
@@ -40,7 +40,7 @@ LEVERAGE_LOC = "" if not leverage.ON else (
         f"Each whole month of it gives #P {leverage.REWARD * 100:+g}%#! [concept_throughput], up to #P {leverage.REWARD * leverage.REWARD_MAX * 100:+g}%#!. The bonus fades during a ")
        + "[concept_spec_financial_panic] and while [concept_spec_bad_debts] remain.\\n\\n")
     + f"Past #v {leverage.SAFE}#! months it gets risky. "
-    f'A $concept_spec_financial_panic$ then starts sooner, at a higher [concept_spec_market_confidence], and leaves $concept_spec_bad_debts$ behind."\n'
+    f'A {"$concept_spec_financial_panic$" if leverage.BOOM else "[concept_spec_financial_panic]"} then starts sooner, at a higher [concept_spec_market_confidence], and leaves {"$concept_spec_bad_debts$" if leverage.BOOM else "[concept_spec_bad_debts]"} behind."\n'
     ' concept_spec_bad_debts: "Bad Debts"\n concept_spec_bad_debts_desc: "The losses left on the books of a [concept_country]\'s banks. A [concept_spec_financial_panic] leaves more of them '
     + (f"the further [concept_spec_leverage] is past #v {leverage.SAFE}#! months" if leverage.STRESS_FROM == leverage.SAFE and leverage.STRESS_POW == 1 else
        f"the more [concept_spec_leverage] it catches past #v {leverage.STRESS_FROM:g}#! months{', steeply' if leverage.STRESS_POW > 1 else ''} #v {leverage.CRUNCH_MAX * leverage.crunch_stress(4):.1f}#! points at #v 4#! months, "
@@ -67,7 +67,7 @@ DEBT_SERVICE_LOC = "" if not (leverage.NETWORK and leverage.CARRY_ON) else (
     "[concept_spec_credit_network] gives, and appears on the country as the Carrying Cost.\\n\\n"
     + (f"It costs #N -{leverage.pct(leverage.CARRY, 1)}#! for each month of $concept_spec_leverage$ past #v {leverage.CARRY_FROM:g}#!. " if leverage.CARRY else "")
     + (f"{'It costs' if leverage.CARRY_ANY else f'Under {_LOOSE} it costs'} #N -{leverage.pct(leverage.CARRY_HI, 1)}#! for "
-       f"{'each month' if leverage.CARRY_HI_POW == 1 else 'the first month, and steeply more for each month after it,'} past what Normal credit lends"
+       f"{'each month' if leverage.CARRY_HI_POW == 1 else 'the first month, and steeply more for each month after it,'} past what [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal|q$')] lends"
        + (f", #v {leverage.NORMAL_SHARE:.0%}#! of the Lending Limit" if leverage.NORMAL_SHARE < 1 else "")
        + (f", whatever the credit policy. Only {_LOOSE} credit lends past that line." if leverage.CARRY_ANY else
           ". Under Normal or Tight credit there is none." if not leverage.CARRY else ".")
@@ -91,7 +91,7 @@ LENDING_LOC = "" if not cycle.ON else (
     f'carefully a [concept_country]\'s banks lend, from #v {cycle.LAX_WORDS[0]}#! through {", ".join(f"#v {w}#!" for w in cycle.LAX_WORDS[1:-2])} '
     f'and #v {cycle.LAX_WORDS[-2]}#! to #v {cycle.LAX_WORDS[-1]}#!. '
     "Laxer banks lend more into the [concept_investment_pool] and put more of it into booms, so booms end harder, a [concept_spec_financial_panic] calls back more of their loans and a Bank Rescue costs more."
-    f"\\n\\nUnder Normal or Loose Credit, banks get a little laxer each month without a [concept_spec_financial_panic] or [concept_spec_bad_debts], going from #v {cycle.LAX_WORDS[0]}#! to #v {cycle.LAX_WORDS[-1]}#! "
+    f"\\n\\nUnder Normal or [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose|q$')], banks get a little laxer each month without a [concept_spec_financial_panic] or [concept_spec_bad_debts], going from #v {cycle.LAX_WORDS[0]}#! to #v {cycle.LAX_WORDS[-1]}#! "
     f"in about #v {cycle.LAX_QUIET_YEARS}#! quiet years. Under Tight Credit, quiet months bring lax banks back toward #v Sound#!. While [concept_spec_bad_debts] sit on their books they grow stricter, "
     "faster under Tight Credit. They also get stricter when a boom ends and when a $concept_spec_financial_panic$ ends, "
     'though only half as much if the government rescued them."\n')
@@ -153,9 +153,9 @@ def companies_loc():
     return (' concept_spec_blue_chip: "Blue Chip"\n concept_spec_blue_chips: "Blue Chips"\n'
             f' concept_spec_blue_chip_desc: "A star [concept_company] that has held {at} or more for #v {companies.BLUE_MONTHS:g}#! months in a row. '
             f"One month below resets the climb. It loses the status after #v {companies.BLUE_LOSE:g}#! months in a row below, or after one "
-            "while #N Fragile#!, which a Bear Raid against us causes for a year. A [concept_country] that leaves the market economy keeps none.\\n\\n"
+            f"while #N Fragile#!, which a {'[concept_spec_bear_raid]' if centres.RIVAL_ON else 'Bear Raid'} against us causes for a year. A [concept_country] that leaves the market economy keeps none.\\n\\n"
             f"Each one adds #v {companies.BLUE_BONUS:g}#! to our [concept_spec_company_strength], cuts the [concept_spec_market_confidence] lost when booms end and "
-            f"in [Concept('concept_spec_foreign_panic','$concept_spec_foreign_panics$')] by #P {bc.SHELTER * 100:.0f}%#!, adds #P {bc.DIVIDEND / 1.2:.1f}#! [concept_spec_exchange] trust a year, moves our [concept_spec_exchange] "
+            f"in [Concept('concept_spec_foreign_panic','$concept_spec_foreign_panics$')] by #P {bc.SHELTER * 100:.0f}%#!, adds #P {bc.DIVIDEND / 1.2:.1f}#! [concept_spec_exchange] [concept_spec_trust] a year, moves our [concept_spec_exchange] "
             f"contests #P +{bc.PULL_MONTH:.2f}#! a month, and raises the Capitalists' [concept_investment_pool] contribution by #P {pool:.1f}%#!. Up to "
             f"#v {bc.CAP}#! count. Losing one costs #N {bc.FALL_TRUST / 1.2:.1f}#! "
             f"[concept_spec_exchange] trust and #N {bc.FALL_CONF}#! [concept_spec_market_confidence].\\n\\n"
@@ -200,7 +200,7 @@ def loc(k):
  concept_spec_credit_policy_loose: "Loose Credit"
  concept_spec_credit_policy_desc: "How freely banks lend into the [concept_investment_pool], once [GetTechnology('central_banking').GetName] is researched. It can be $concept_spec_credit_policy_tight$, $concept_spec_credit_policy_normal$ or $concept_spec_credit_policy_loose$.\\n\\nTighter credit slows investment, and pulls [{mc}] down when it runs high. Looser credit adds to [concept_spec_outstanding_credit]. Once changed, it is locked for #v {k['STANCE_COOLDOWN']}#! months."
 {LEVERAGE_LOC}{DEBT_SERVICE_LOC}{LENDING_LOC}{companies_loc()} concept_spec_outstanding_credit: "Outstanding Credit"
- concept_spec_outstanding_credit_desc: "Money the banks have lent into the [concept_investment_pool] and not yet got back. Banks lend while [{mc}] is above #v {k['CREDIT_FROM']}#!, up to a Lending Limit of #v {leverage.SAFE}#! months of pool income. [GetTechnology('{leverage.LADDER_TECHS[0]}').GetName] adds #v {leverage.LADDER_STEPS[0]}#! months, and [GetTechnology('{leverage.LADDER_TECHS[1]}').GetName] and [GetTechnology('{leverage.LADDER_TECHS[2]}').GetName] add #v {leverage.LADDER_STEPS[1]}#! each.\\n\\nA little is paid back from the pool each month, and much more under $concept_spec_credit_policy_tight$. When a [concept_spec_financial_panic] starts, the banks pull part of it back."
+ concept_spec_outstanding_credit_desc: "Money the banks have lent into the [concept_investment_pool] and not yet got back. Banks lend while [{mc}] is above #v {k['CREDIT_FROM']}#!, up to a Lending Limit of #v {leverage.SAFE}#! months of pool income. [GetTechnology('{leverage.LADDER_TECHS[0]}').GetName] adds #v {leverage.LADDER_STEPS[0]}#! months, and [GetTechnology('{leverage.LADDER_TECHS[1]}').GetName] and [GetTechnology('{leverage.LADDER_TECHS[2]}').GetName] add #v {leverage.LADDER_STEPS[1]}#! each.\\n\\nA little is paid back from the pool each month, and much more under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight|q$')]. When a [concept_spec_financial_panic] starts, the banks pull part of it back."
  concept_spec_credit_ceiling: "Credit Ceiling"
  concept_spec_credit_ceiling_desc: "The most a [concept_country]'s banks lend into the [concept_investment_pool] in one month, #v {k['CREDIT_CEILING']:.0%}#! of a month of pool income. However high [{mc}] runs and however loose credit is, no more is lent in a month. It is apart from the Lending Limit, which caps all of the [concept_spec_outstanding_credit]."
 """

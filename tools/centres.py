@@ -2098,7 +2098,7 @@ FX_SHORT = {"hype": "Investor Reaction", "flight": "Capital flight in", "loss": 
             "tie_trade": "Trade ties", "blue": "Blue Chip climb", "burst": "Bubble Bursts", "bad": "Bad Debts",
             "ceiling": "Credit ceiling"}
 # a hook's words, and whether more of it helps (1), hurts (-1) or neither (0)
-FX_WORDS = {"hype": ("Investor Reaction", 0), "flight": ("[concept_spec_capital_flight]", 1), "loss": ("Trust losses", -1),
+FX_WORDS = {"hype": ("Investor Reaction", 0), "flight": ("[concept_spec_capital_flight]", 1), "loss": ("[concept_spec_trust] losses", -1),
             "credit": ("Credit lent", 1),
             # levers in the rest of the mod (NX_HOOKS)
             "press": (f"Our {_PRESS}", 1), "raid": (f"Our {_RAID}", 1),
@@ -2115,7 +2115,7 @@ NAMES_ABOUT = (f"A country grants its Exchange one of #v {len(CHARTERS)}#! chart
 
 # a speciality's own effects, one value-first line each as the calculator tooltips (2026-11-19): FX_SHORT's words,
 # with concept links where one exists
-FX_LINE = {**FX_SHORT, "flight": "[concept_spec_capital_flight] received", "crash": "[concept_spec_bust] losses",
+FX_LINE = {**FX_SHORT, "flight": "[concept_spec_capital_flight] received", "loss": "[concept_spec_trust] losses", "crash": "[concept_spec_bust] losses",
            "panic": "[concept_spec_financial_panic] length", "blue": "[concept_spec_blue_chip] climb",
            "bad": "[concept_spec_bad_debts]", "press": _PRESS, "raid": _RAID, "burst": _BURST,
            "ceiling": "[concept_spec_credit_ceiling]"}
@@ -2187,7 +2187,7 @@ def _names_loc(ui, known):
     """The charter cards' and the names' words; replaces the earned cards' (same keys)."""
     tc = "[GetBuildingType('building_trade_center').GetName]"
     by = {"price": ("the value of the goods our market deals in, times our share of the market's [concept_gdp]", "D"),
-          "harbour": ("the [concept_spec_trust] our Exchange holds", "%0"),
+          "harbour": ("the [concept_spec_trust] our [concept_spec_exchange] holds", "%0"),
           "companies": ("[concept_spec_company_strength], which is the [concept_prosperity] of our companies plus "
                         f"#v {companies.BLUE_BONUS:g}#! for each [concept_spec_blue_chip]. We hold #v [{v('spec_bc_n')}|0]#! "
                         f"@spec_blue_chip! [Concept('concept_spec_blue_chip','$concept_spec_blue_chips$')]", "1"), "floor": (f"{tc} levels", "0"),
@@ -2206,7 +2206,7 @@ def _names_loc(ui, known):
             col = "v" if not good else "P" if (x > 1) == (good > 0) else "N"
             return f"#{col} {x - 1:+.0%}#! {FX_LINE[hook]}"
         own = {5: [f"A good needs only #v {exchanges.FREEPORT_SHARE:.0%}#! of the usual share of our trade to be quoted"] * bool(exchanges.QUOTE_ON),
-               1: [f"#P +1#! {exchanges.QG} on our {exchanges.BOARD}"] * bool(hall.ON and hall.MERCHANT) + [f"A boom ending in a {exchanges.QG} counts #v x{CHARTER_QUOTE:g}#! for our [concept_spec_trust], up from #v x{exchanges.QUOTE_TRUST:g}#!"],
+               1: [f"#P +1#! {exchanges.QG} on our {exchanges.BOARD}"] * bool(hall.ON and hall.MERCHANT) + [f"A [concept_spec_boom_end] in a {exchanges.QG} counts #v x{CHARTER_QUOTE:g}#! for our [concept_spec_trust], up from #v x{exchanges.QUOTE_TRUST:g}#!"],
                2: [f"Each point of [concept_spec_bad_debts] lowers the resting point of our [concept_spec_trust] by #N {REST_BAD_BANKERS:g}#!, up from #v {REST_BAD:g}#!"] * bool(REST_ON),
                4: [f"Each month of [concept_spec_leverage] above #v {REST_LEV_FROM:g}#! lowers the resting point of our [concept_spec_trust] by #N {REST_LEV_CURB:g}#!, up from #v {REST_LEV:g}#!"] * bool(REST_ON)}
         return "\\n".join([one(h, x) for h, x in CHARTER_FX.get(n, {}).items()] + own.get(n, []))
@@ -2223,7 +2223,7 @@ def _names_loc(ui, known):
             (gain if (x > 1) == (good > 0) else cost).append(f"#{'P' if (x > 1) == (good > 0) else 'N'} {x - 1:+.0%}#! {FX_LINE[hook]}")
         if n == 1:
             gain += [f"#P +1#! {exchanges.QG} on our {exchanges.BOARD}"] * bool(hall.ON and hall.MERCHANT)
-            gain.append(f"#v x{CHARTER_QUOTE:g}#! [concept_spec_trust] moved by a boom ending in a {exchanges.QG}, not #v x{exchanges.QUOTE_TRUST:g}#!")
+            gain.append(f"#v x{CHARTER_QUOTE:g}#! [concept_spec_trust] moved by a [concept_spec_boom_end] in a {exchanges.QG}, not #v x{exchanges.QUOTE_TRUST:g}#!")
         if n == 5 and exchanges.QUOTE_ON:
             gain.append(f"#P {exchanges.FREEPORT_SHARE - 1:+.0%}#! share of our trade a good needs to be quoted")
         if n == 2 and REST_ON:
@@ -2390,7 +2390,7 @@ def _names_loc(ui, known):
             ' SPEC_RANK_IFPU: " #grey if we pursue it#!"\n SPEC_RANK_NEEDNAT: " #grey once we reach National Standing#!"\n'
             + "".join(f' SPEC_ORD_{n}: "#v {ORD[n - 1]}#!"\n' for n in (1, 2, 3)) +
             ' SPEC_NAME_BAR_RULE: "Each bar is how close we are to the leader, #P gold#! while we catch up and #N red#! while we fall behind."\n'
-            ' SPEC_NAME_NOLEAD: "\\n$TOOLTIP_DELIMITER$\\n#grey No Exchange pursues this path yet#!"\n'
+            ' SPEC_NAME_NOLEAD: "\\n$TOOLTIP_DELIMITER$\\n#grey No [concept_spec_exchange] pursues this path yet#!"\n'
             ' SPEC_NAME_NOONE: "#grey No Exchange holds this place yet#!"\n'
             f' SPEC_H_NAMES_RIGHT: "#v [{v("spec_pursue_n")}|0]#! of #v [{slots}|0]#!"\n'
             ' SPEC_H_CONTEST: "Paths to Renown"\n'
@@ -2433,7 +2433,7 @@ def _names_loc(ui, known):
                                                   f"'SPEC_EXCH_LOST_{k}')]" for k, *_ in NAMES) + '"\n'
             + "".join(f' SPEC_EXCH_LOST_{k}: "\\n#v {title}#! is no longer one of its specialities."\n' for k, title, _ in NAMES))
     return out + (
-        ' SPEC_NAME_RULE: "Every Exchange of #v National#! Standing or higher is ranked every month on each path it pursues."\n'
+        ' SPEC_NAME_RULE: "Every [concept_spec_exchange] of #v National#! Standing or higher is ranked every month on each path it pursues."\n'
         ' SPEC_CHARTER_HELD: "Chartered"\n SPEC_CHARTER_GRANT: "Grant Charter"\n'
         # value-first lines, as the calculator tooltips (2026-11-19)
         f' SPEC_CHARTER_RULE: "#P Free#! to grant the first charter\\n'
@@ -3862,7 +3862,7 @@ def _parts_loc():
                                         f"of #v {len(TECHS)}#! Finance Technologies"),
              "RANK": ("spec_xs_rank_v", f"{x('spec_xs_rank_v')} from [concept_rank]"),
              "ECON": ("spec_xs_econ_v", f"{nest('SPEC_XS_ECON_TT', x('spec_xs_econ_v'))} from Economic System"),
-             "TRUST": ("spec_xs_trust_v", f"{x('spec_xs_trust_v')} from Trust")}
+             "TRUST": ("spec_xs_trust_v", f"{x('spec_xs_trust_v')} from [concept_spec_trust]")}
     issue = (f"[AddLocalizationIf({P}.Var('spec_issue').IsSet, 'SPEC_XS_ROW_ISSUE')]" if levers.ISSUE_ON else "")
     regs = "".join(f"[AddLocalizationIf(EqualTo_CFixedPoint({v('spec_xs_reg')}, {fx(i)}), 'SPEC_XS_REGLINE_{i}')]"
                    for i in range(1, len(REGIONS) + 1))
@@ -4084,7 +4084,7 @@ def pledge_row():
 def _pledge_loc():
     about = (f"The state rescues the banks at once in #P every#! [concept_spec_financial_panic], #P {1 - PLEDGE_SHARE:.0%}#! cheaper, "
              "while the [concept_treasury] can pay from reserves and we are not in [concept_default].\\n"
-             f"#P {PLEDGE_PANIC - 1:+.0%}#! trust lost by our [concept_spec_exchange] in a panic we rescue\\n"
+             f"#P {PLEDGE_PANIC - 1:+.0%}#! [concept_spec_trust] lost by our [concept_spec_exchange] in a panic we rescue\\n"
              f"#P {PLEDGE_FLIGHT - 1:+.0%}#! [concept_spec_capital_flight] received"
              + ("\\n#N Each rescue loosens#! [concept_spec_lending_standards]" if cycle.ON else "") + "\\n$TOOLTIP_DELIMITER$\\n"
              f"If we go into [concept_default], the Pledge breaks, all trust is lost, [concept_spec_market_confidence] falls by "
@@ -4110,7 +4110,7 @@ def _pledge_loc():
            ' spec_pledge_none_tt: "We have made the Pledge"\n'
            ' spec_pledge_leaving_tt: "We are not already withdrawing it"\n'
            # Nested localization in the player's panic popup no longer carries the event ROOT.
-           ' SPEC_PLEDGE_UNMET: "\\n\\n#N The pledged rescue did not take place, so our [concept_spec_exchange] lost trust in full.#!'
+           ' SPEC_PLEDGE_UNMET: "\\n\\n#N The pledged rescue did not take place, so our [concept_spec_exchange] lost [concept_spec_trust] in full.#!'
            + "".join(f"[AddLocalizationIf(EqualTo_CFixedPoint(GetPlayer.MakeScope.Var('spec_pledge_reason').GetValueWithDefault({fx(0)}), {fx(n)}), 'SPEC_PLEDGE_{cause}')]"
                      for n, cause in enumerate(("CASH", "DEFAULT", "TECH"), 1))
            + "\\n[SelectLocalization(GetPlayer.MakeScope.Var('spec_pledge').IsSet, SelectLocalization(GetPlayer.MakeScope.Var('spec_pledge_leave').IsSet, 'SPEC_PLEDGE_NOTICE_STATUS', 'SPEC_PLEDGE_ON'), 'SPEC_PLEDGE_NONE')]\"\n"
@@ -4122,7 +4122,7 @@ def _pledge_loc():
            ' spec_pledge_broken_desc: "The [concept_country] pledged to rescue its banks, then went into [concept_default]."\n'
            ' notification_spec_pledge_broken_name: "Our default breaks the Pledge"\n'
            ' notification_spec_pledge_broken_desc: "Our default has broken our Pledge to Rescue the Banks, and the '
-           '$SPEC_EXCH_NAME_ME$ has lost all the trust it held."\n'
+           '$SPEC_EXCH_NAME_ME$ has lost all the [concept_spec_trust] it held."\n'
            ' notification_spec_pledge_broken_tooltip: "#header $notification_spec_pledge_broken_name$#!\\n$TOOLTIP_DELIMITER$\\n'
            '$notification_spec_pledge_broken_desc$"\n')
     for k in ("pledge", "pledge_leave"):
@@ -4169,7 +4169,7 @@ def loc():
            ' SPEC_CENTRE_COL_RANK_TT: "The [concept_spec_exchange]\'s place among all Exchanges, by score"\n'
            ' SPEC_CENTRE_COL_SCORE: "Score"\n'
            ' SPEC_CENTRE_COL_SCORE_TT: "How strong the [concept_spec_exchange] is. It grows with the money it can draw on, and wealth per head, '
-           'Financial Districts, companies, finance technologies, [concept_rank], economic system and trust all change it. '
+           'Financial Districts, companies, finance technologies, [concept_rank], economic system and [concept_spec_trust] all change it. '
            + ("#v 100#! is the average of the world\'s top three." if ON else "#v 100#! is the leader\'s.") + '"\n'
            ' SPEC_CENTRE_COL_CALM: "Years of Calm"\n'
            ' SPEC_CENTRE_COL_CALM_TT: "Years since the last [concept_spec_financial_panic] in the [concept_country]"\n'
@@ -4272,16 +4272,16 @@ def _exch_loc(centres):
     changes = {c: points(f"spec_trust_{c}_last") for c in TRUST_CAUSES}
     net = points("spec_trust_change")
     nonzero = lambda x: f"Or({gt(x, 0.05)}, LessThan_CFixedPoint({x}, {fx(-0.05)}))"
-    cause_words = {"goods": "boom endings", "panics": "[concept_spec_financial_panic]", "lending": "[concept_spec_lending_standards]",
-                   "debts": "[concept_spec_bad_debts]", "rivals": "rival Exchanges", "chips": "our blue chip companies",
-                   "charter": "changing our charter or moving our Exchange"}
+    cause_words = {"goods": "[Concept('concept_spec_boom_end','$concept_spec_boom_ends|q$')]", "panics": "[concept_spec_financial_panic]", "lending": "[concept_spec_lending_standards]",
+                   "debts": "[concept_spec_bad_debts]", "rivals": "rival Exchanges", "chips": "our [concept_spec_blue_chip] companies",
+                   "charter": "changing our charter or moving our [concept_spec_exchange]"}
     held_pts = pts(held)
     panic_now = f"Multiply_CFixedPoint(Multiply_CFixedPoint({P}.ScriptValue('spec_exch_panic_cut'), {loss}), {held_pts})"
     panic_rest = f"Multiply_CFixedPoint(Multiply_CFixedPoint({fx(PANIC_OVER_CUT)}, {loss}), Subtract_CFixedPoint({held_pts}, {panic_now}))"
     # D-002: the resting point and what sets it (rest_parts), in place of the month's flat changes
-    rest_words = {"base": "a chartered Exchange", "lax": "[concept_spec_lending_standards]",
+    rest_words = {"base": "a chartered [concept_spec_exchange]", "lax": "[concept_spec_lending_standards]",
                   "lev": f"[concept_spec_leverage] above #v {REST_LEV_FROM:g}#! months", "bad": "[concept_spec_bad_debts]",
-                  "reform": "[concept_spec_banking_reforms]", "pledge": "our gold pledge", "hall": "our Hall",
+                  "reform": "[concept_spec_banking_reforms]", "pledge": "our gold pledge", "hall": "our [concept_spec_hall]",
                   "calm": "years without a [concept_spec_financial_panic]"}
     rest_keys = list(dict.fromkeys(k for k, _, _ in rest_parts())) if REST_ON else []
     rsv = lambda k: f"{P}.ScriptValue('spec_trust_rest_{k}')"
@@ -4320,7 +4320,7 @@ def _exch_loc(centres):
                  + (f"\\n#v x{levers.ISSUE_TRUST:g}#! for the good of a Great Issue" if levers.ISSUE_ON else "")
                  + f"#!\\n\\nChanging our charter costs #N {CHARTER_COST:.0%}#! of it"
                  + (f", and moving our Exchange #N {MOVE_TRUST:.0%}#!" if MOVE_ON else "")
-                 + ". Contests with rival Exchanges, their Press Campaigns and our blue chip companies also move it."
+                 + f". Contests with rival Exchanges, their {_PRESS} and our [concept_spec_blue_chip] companies also move it."
                  + '\\n\\n#instruction Hover a level on the bar to see what it does.#!"\n'
                  + rest_loc
                  + "".join(f' SPEC_TRUST_M_{key}: "\\n[{pts(val)}|+=1] from {label}"\n' for key, _, val, label in month)
@@ -4347,7 +4347,7 @@ def _exch_loc(centres):
             parts.append(f"#v {c}#! contest{'s' * (c != 1)}")
         return "".join(f"\\n{p}" for p in parts)
     # 2026-11-19: sectioned as the speciality tooltips, value first, no "Label: value" lines
-    about = ["Every Exchange begins here, trading for its own region.",
+    about = ["Every [concept_spec_exchange] begins here, trading for its own region.",
              "The country's own market, where its companies raise money.",
              "Foreign money trades here, and runs here when panics strike abroad.",
              "One of the few markets that set the world's prices."]
@@ -4367,7 +4367,7 @@ def _exch_loc(centres):
                          + f"\\n$TOOLTIP_DELIMITER$\\n#b Room#!{room(t)}"
                          + (f"\\n$TOOLTIP_DELIMITER$\\n#b To Reach It#!\\n" + "\\n".join(reach[t])
                             + ("\\n#weak It cannot rise while we carry [concept_spec_bad_debts].#!" if CRUNCH else "") if t else ""))
-    card_fx = [f"Investor Reaction #v {up(KNOWN_HYPE)}#!", f"Trust losses #P {KNOWN_LOSS - 1:+.0%}#!",
+    card_fx = [f"Investor Reaction #v {up(KNOWN_HYPE)}#!", f"[concept_spec_trust] losses #P {KNOWN_LOSS - 1:+.0%}#!",
                f"Up to #P {up(KNOWN_CREDIT)}#! credit lent into the [concept_investment_pool] each month"]
     card_by = [(f"{tc} levels", sv("spec_log_ktc"), EARN_TC),
                ("Years of sound lending", f"#v [Divide_CFixedPoint({P}.ScriptValue('spec_log_ksnd'), {fx(12)})|1]#!", EARN_SOUND / 12),
@@ -4387,7 +4387,7 @@ def _exch_loc(centres):
           ' SPEC_CENTRE_COL_KNOWN: "Specialities"\n'
           ' SPEC_CENTRE_COL_KNOWN_TT: "The Paths to Renown the [concept_country]\'s [concept_spec_exchange] has chosen"\n'
           ' SPEC_CENTRE_COL_TRUST_TT: "How much investors trust the [concept_country]\'s [concept_spec_exchange], from #v 0#! to #v 100#!. '
-          'Trust multiplies its score, and low trust raises what the [concept_country] pays to borrow."\n'
+          '[concept_spec_trust] multiplies its score, and low trust raises what the [concept_country] pays to borrow."\n'
           ' SPEC_CENTRE_TRUST: "#v $SPEC_EXCH_TRUST$#!"\n'
           # 2026-11-24 the user: "Exchange Score:" all in the concept's colour, and each headline's monthly change in
           # brackets, green or red, as Market Confidence shows it (SPEC_CONF_LINE)
@@ -4436,14 +4436,14 @@ def _exch_loc(centres):
                + "[concept_spec_banking_reforms]" + (", a gold pledge" if PLEDGE_ON else "")
                + (", a grander [concept_spec_hall]" if hall.rest_part() else "") + " and years of calm raise"
                + (" and that [concept_spec_leverage] and [concept_spec_bad_debts] lower" if leverage.ON else "")
-               + ". A [concept_spec_financial_panic], bust or collapse moves Trust at once. "
+               + ". A [concept_spec_financial_panic], [concept_spec_bust] or [concept_spec_collapse] moves Trust at once. "
                if REST_ON else
                "\\n\\nIt rises in calm months and falls with every [concept_spec_financial_panic], bust and collapse. ")
             +
             'Its level is #N Distrusted#!, Doubted, #v Respected#! or #P Trusted#!, and the lower levels raise what the [concept_country] pays to borrow."\n'
             ' concept_spec_exchange_desc: "A [concept_country]\'s $concept_spec_exchange$ is where its shares, bonds and credit change hands. Its score '
             "grows with the [concept_investment_pool] money it can draw on, and wealth per head, Financial Districts, companies, finance technologies, "
-            "[concept_rank], economic system and trust all change it. The world's top three average #v 100#!, and the best #v "
+            "[concept_rank], economic system and [concept_spec_trust] all change it. The world's top three average #v 100#!, and the best #v "
             f"{PLACES}#! are the [Concept('concept_spec_financial_centre','$concept_spec_financial_centres$')]. Its Standing "
             "follows its score, rising from #v Provincial#! through #v National#! and "
             f"#v International#!, which needs {stock}, to #v World Centre#!, which needs {bank}. A higher Standing makes investors "
@@ -4467,7 +4467,7 @@ def _exch_loc(centres):
             + "".join(f' spec_trust_{i}: "{TRUST_LV[i]} Exchange"\n spec_trust_{i}_desc: "The '
                       f'[concept_country]\'s [concept_spec_exchange] is #v {TRUST_LV[i]}#! by investors."\n' for i, f in enumerate(TRUST_FX) if f) +
             ' spec_exch_national_desc: "The [concept_country]\'s [concept_spec_exchange] is known well beyond its own city, though it '
-            'is not yet one of the $concept_spec_financial_centres$."\n'
+            'is not yet one of the [Concept(\'concept_spec_financial_centre\',\'$concept_spec_financial_centres|q$\')]."\n'
             + (f' SPEC_EXCH_KNOWN_ME: "{known_me}"\n' if EARN else _choice_loc(city)) + links_loc + seat_loc())
 
 

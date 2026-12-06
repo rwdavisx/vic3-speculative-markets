@@ -312,7 +312,7 @@ def build(write):
 def loc():
     pc = lambda x: f"{x:.0%}"
     bc = "[concept_spec_blue_chip]"
-    trust = "[concept_spec_exchange] trust"
+    trust = "[concept_spec_exchange] [concept_spec_trust]"
     return (
         ' spec_coty: "Company of the Year"\n'
         f' spec_coty_desc: "The world\'s most prosperous {bc} is ours this year"\n'
@@ -328,7 +328,7 @@ def loc():
         ' spec_bluechip.1.b: "Let them issue new shares"\n'
         f' spec_bluechip.1.b.tt: "Our [concept_investment_pool] #P +[ROOT.GetCountry.MakeScope.ScriptValue(\'spec_bc_shares\')|D]#! @money!\\n'
         f'{CO} turns fragile for #v {FRAGILE_YEARS}#! years, so one month below #v {__import__("companies").BLUE_PROSPER:g}#! '
-        '[concept_prosperity] means it is no longer a blue chip"\n'
+        '[concept_prosperity] means it is no longer a [concept_spec_blue_chip]"\n'
         ' spec_bluechip.2.t: "A Blue Chip Slips"\n'
         f' spec_bluechip.2.d: "{CO} has fallen below the mark of a blue chip. If its profits do not recover within '
         f'{__import__("companies").BLUE_LOSE} months, the market will strike it from the list, and our Exchange will feel it."\n'
@@ -355,7 +355,7 @@ def effect_lines(val, each=False):
     idx = dict(INDEX)
     # 2026-11-22: modifier lines, the figure first (no "Label: value"); trust in points of 100, as its bar shows
     rows = [("less [concept_spec_market_confidence] lost when booms end and in [Concept('concept_spec_foreign_panic','$concept_spec_foreign_panics$')]", "", SHELTER * 100, "0", "%"),
-            ("[concept_spec_exchange] trust a year", "+", DIVIDEND * 100 / 120, "1", ""),
+            ("[concept_spec_exchange] [concept_spec_trust] a year", "+", DIVIDEND * 100 / 120, "1", ""),
             ("a month in our [concept_spec_exchange] contests", "+", PULL_MONTH, "2", ""),
             ("Capitalists' [concept_investment_pool] contribution", "+", idx["state_capitalists_investment_pool_contribution_add"] * 100, "1", "%")]
     return "\\n".join(f"#P {sign}{val(x, f)}{unit}#! {name}" + (f" #grey ({sign}{x:.{f}f}{unit} each)#!" if each else "")
@@ -367,7 +367,7 @@ def risk_text():
     return (f"We lose one after #v {companies.BLUE_LOSE}#! months in a row below #v {companies.BLUE_PROSPER:g}#! [concept_prosperity]. "
             f"Losing it costs #N -{FALL_TRUST * 100 / 120:.1f}#! [concept_spec_exchange] trust and #N -{FALL_CONF}#! "
             f"[concept_spec_market_confidence].\\n"
-            f"A Bear Raid that hits us makes one #N Fragile#! for a year, so a single month below "
+            f"A {'[concept_spec_bear_raid]' if __import__('centres').RIVAL_ON else 'Bear Raid'} that hits us makes one #N Fragile#! for a year, so a single month below "
             f"#v {companies.BLUE_PROSPER:g}#! [concept_prosperity] is enough to lose it.\\n\\n"
             f"If ours is the world's most prosperous company, it becomes Company of the Year, we gain #P +{COTY_TRUST * 100 / 120:.1f}#! "
             f"[concept_spec_exchange] trust, and #P +{COTY_PRESTIGE:.0%}#! [concept_prestige] for a year.")

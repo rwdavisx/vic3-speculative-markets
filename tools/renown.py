@@ -125,7 +125,7 @@ def loc():
             f' SPEC_RENOWN_PCT: "{ring}%"\n'
             f' SPEC_RENOWN_HAND: "#v {bank}#! [concept_spec_renown]"\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'
-            f"The name our [concept_spec_exchange] has made for itself abroad. A speciality costs us #v {COST_SPECIALITY}#! Renown to take up and #v {COST_RELEASE}#! to give up "
+            f"The name our [concept_spec_exchange] has made for itself abroad. A speciality costs us #v {COST_SPECIALITY}#! [concept_spec_renown] to take up and #v {COST_RELEASE}#! to give up "
             f"before its years are out, a Campaign #v {COST_CAMPAIGN}#! and a new charter #v {COST_CHARTER}#!.\\n\\n"
             f"The next is #v {ring}%#! won and grows by #P [{P}.ScriptValue('spec_renown_month')|+=1]%#! a month. "
             "A higher Standing and greater [concept_spec_trust] bring it sooner.#indent_newline:3 "
