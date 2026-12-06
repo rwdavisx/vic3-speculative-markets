@@ -733,8 +733,8 @@ def _quote_loc():
     locks = ("".join(f' SPEC_BOARD_LOCK_{L}: "Opens with {an(hall.NAMES[L - 1])} #v {hall.NAMES[L - 1]}#!"\n'
                      f" SPEC_BOARD_LOCK_SUB_{L}: \"[SelectLocalization({rising(L)}, 'SPEC_BOARD_RISING', 'SPEC_HALL_CALLS_{L}')]\"\n"
                      for L in range(2, hall.TOP + 1))
-             + f' SPEC_BOARD_RISING: "The masons are at work, and its doors open in #v [{build}.GetValue|0]#! '
-                f"[SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, '(CFixedPoint)1'), 'SPEC_HALL_MONTHS', 'SPEC_HALL_MONTH')].\"\n") if hall.ON else ""
+             + f' SPEC_BOARD_RISING: "Its doors open in #v [{build}.GetValue|0]#! '
+                f"[SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, '(CFixedPoint)1'), 'SPEC_HALL_MONTHS', 'SPEC_HALL_MONTH')]\"\n") if hall.ON else ""
     concept = (' concept_spec_quoted_good: "Quoted Good"\n concept_spec_quoted_goods: "Quoted Goods"\n'
                ' concept_spec_quoted_good_desc: "A [concept_good] whose price a [concept_country]\'s [concept_spec_exchange] calls on its Board, '
                "with the house's good name standing behind it."
@@ -1176,6 +1176,7 @@ def board(w):
     quote, as the emblems' and the buildings' grids. Then a locked row for each Hall not yet raised: its name, what it
     calls for, and on the next one the arrow that raises it. Quoting and the Great Issue are done here alone: they left
     the Speculation tab's Intervention strip, which holds the government's two levers (owner 2026-12-05)."""
+    import icons
     import interest_list
     import levers
     from market_tab import good_var, v, fx, gt, block, vhead
@@ -1355,19 +1356,56 @@ def board(w):
 """
     lv = f"{P}.ScriptValue('spec_hall_lv')"
     raise_ = lambda call: f"[GetScriptedGui('spec_sgui_hall_raise').{call}(GuiScope.SetRoot({P}).End)]"
-    lock = lambda L: f"""widget = {{
+    # owner 2026-12-05 ("way too long when locked"): each locked place shows the Hall that opens it as the Hall track
+    # does (hall.track), dark with the padlock, the plus on the next once it can be raised and the ring while it rises;
+    # one short line under its name, the rest in the tooltip
+    build = f"{P}.Var('spec_hall_build')"
+    can = f"And(Country.IsLocalPlayer, {raise_('IsValid')[1:-1]})"
+    lock = lambda L: (lambda nxt: f"""widget = {{
 	visible = "[LessThan_CFixedPoint({lv}, {fx(L - 0.5)})]"
-	size = {{ {w} 60 }}
+	size = {{ {w} 52 }}
 	tooltip = "SPEC_HALL_SEG_TT_{L}"
 	background = {{
 		using = entry_bg_simple
 	}}
-	icon = {{
-		size = {{ 30 30 }}
-		position = {{ 21 0 }}
+	widget = {{
+		size = {{ 48 48 }}
+		position = {{ 12 0 }}
 		parentanchor = vcenter
-		alpha = 0.7
-		texture = "gfx/interface/buttons/button_icons/lock.dds"
+		icon = {{
+			size = {{ 100% 100% }}
+			texture = "gfx/interface/backgrounds/round_button_bg.dds"
+		}}
+		icon = {{
+			size = {{ 100% 100% }}
+			using = circle_bg_simple_dark
+		}}
+		icon = {{
+			size = {{ 44 44 }}
+			parentanchor = center
+			alpha = 0.4
+			color = {{ 0.35 0.35 0.35 1 }}
+			texture = "{icons.path(f'hallicon_{L}')}"
+		}}
+		icon = {{
+			visible = "[Or(Not({nxt}), And(Not({build}.IsSet), Not({can})))]"
+			size = {{ 22 22 }}
+			parentanchor = center
+			texture = "gfx/interface/buttons/button_icons/lock.dds"
+		}}
+		button_icon_plus_action = {{
+			visible = "[And({nxt}, And(Not({build}.IsSet), {can}))]"
+			size = {{ 28 28 }}
+			parentanchor = center
+			onclick = "{raise_('Execute')}"
+			tooltip = "SPEC_HALL_RAISE_TT"
+		}}
+		round_progress_default = {{
+			visible = "[And({nxt}, {build}.IsSet)]"
+			size = {{ 54 54 }}
+			parentanchor = center
+			value = "[FixedPointToFloat(Divide_CFixedPoint(Subtract_CFixedPoint('(CFixedPoint){hall.MONTHS}', {build}.GetValue), '(CFixedPoint){hall.MONTHS}'))]"
+		}}
 	}}
 	flowcontainer = {{
 		position = {{ 70 0 }}
@@ -1381,27 +1419,16 @@ def board(w):
 		}}
 		textbox = {{
 			autoresize = yes
-			max_width = {w - 130}
-			multiline = yes
+			max_width = {w - 90}
+			elide = right
 			align = left|nobaseline
 			using = fontsize_small
+			default_format = "#weak"
 			text = "SPEC_BOARD_LOCK_SUB_{L}"
 		}}
 	}}
-	### the next Hall's row raises it, with the arrow that raises a speciality (centres.names_ring)
-	button = {{
-		visible = "[And(Country.IsLocalPlayer, GreaterThan_CFixedPoint({lv}, {fx(L - 1.5)}))]"
-		position = {{ -14 0 }}
-		parentanchor = right|vcenter
-		size = {{ 30 30 }}
-		texture = "gfx/interface/icons/generic_icons/upgrade_arrow.dds"
-		alpha = "[TransparentIfFalse({raise_('IsValid')[1:-1]})]"
-		enabled = "{raise_('IsValid')}"
-		onclick = "{raise_('Execute')}"
-		tooltip = "SPEC_HALL_RAISE_TT"
-	}}
 }}
-"""
+""")(gt(lv, L - 1.5))
     # without the Hall the places come from Standing: a Provincial Exchange is told when its first opens
     none = f"Not(Or({gt(v(hall.SLOTS), 0.5)}, {gt(v('spec_quote_n'), 0.5)}))"
     locked = ("".join(lock(L) for L in range(2, hall.TOP + 1)) if hall.ON else

@@ -1563,19 +1563,29 @@ GEN = "gfx/interface/buttons/button_icons/"
 def charter_card():
     """Overview, the head of the house's plaque (exchanges.known): the charter held as a medallion, as vanilla's
     Central Identity (power_bloc_panel.gui:1470), its name and a grey caption under it, and what it does in the
-    tooltip of both. A round button on the medallion's rim opens the charters, vanilla's two arrows while one is
-    held and its plus while none is (owner 2026-12-05: no pencil, less text, the button part of the icon)."""
+    tooltip of both. The medallion itself is the button that opens the charters, framed as vanilla's company charter
+    (company_panel.gui:2203), a faded plus inside while none is held (owner 2026-12-05: no pencil, less text, then
+    "activated clicking the round icon and frame", no separate button)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
     open_ = f"[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
-    pics = "".join(f"""		icon = {{
-			visible = "[{held(n)}]"
-			size = {{ 70% 70% }}
+    # ponytail: one framed button per state, so the whole medallion is the click and the tooltip names what is held
+    medal = lambda vis, n, tex, size, alpha: f"""	button = {{
+		visible = "[{vis}]"
+		parentanchor = hcenter
+		size = {{ 84 84 }}
+		texture = "gfx/interface/backgrounds/round_frame_dec.dds"
+		onclick = "{open_}"
+		tooltip = "SPEC_CHARTER_MED_TT_{n}"
+		button = {{
+			size = {{ {size}% {size}% }}
 			parentanchor = center
-			texture = "gfx/interface/icons/{tex}.dds"
-			tooltip = "SPEC_EXCH_CARD_TT_{n}"
+			alwaystransparent = yes
+			alpha = {alpha}
+			texture = "{tex}"
 		}}
-""" for n, tex in CARDS)
+	}}
+"""
     name = lambda vis, key, tt: f"""	textbox = {{
 		visible = "[{vis}]"
 		parentanchor = hcenter
@@ -1587,34 +1597,11 @@ def charter_card():
 		tooltip = "{tt}"
 	}}
 """
-    rim = lambda kind, vis: f"""		{kind} = {{
-			visible = "[{vis}]"
-			size = {{ 28 28 }}
-			parentanchor = right|bottom
-			onclick = "{open_}"
-			tooltip = "SPEC_CHARTER_PICK_TT"
-		}}
-"""
     return f"""flowcontainer = {{
 	parentanchor = hcenter
 	direction = vertical
 	ignoreinvisible = yes
-	widget = {{
-		parentanchor = hcenter
-		size = {{ 84 84 }}
-		icon = {{
-			size = {{ 100% 100% }}
-			texture = "gfx/interface/backgrounds/round_frame_dec.dds"
-{pics}			icon = {{
-				visible = "[{none}]"
-				size = {{ 50% 50% }}
-				parentanchor = center
-				alpha = 0.5
-				texture = "{GEN}plus.dds"
-			}}
-		}}
-{rim("button_icon_reset", f"Not({none})")}{rim("button_icon_plus_action", none)}	}}
-{"".join(name(held(n), f"SPEC_EXCH_CARD_H_{n}", f"SPEC_EXCH_CARD_TT_{n}") for n, _ in CARDS)}{name(none, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D")}	textbox = {{
+{"".join(medal(held(n), n, f"gfx/interface/icons/{tex}.dds", 70, 1) for n, tex in CARDS)}{medal(none, 0, f"{GEN}plus.dds", 50, 0.5)}{"".join(name(held(n), f"SPEC_EXCH_CARD_H_{n}", f"SPEC_EXCH_CARD_TT_{n}") for n, _ in CARDS)}{name(none, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D")}	textbox = {{
 		parentanchor = hcenter
 		autoresize = yes
 		align = nobaseline
@@ -2158,9 +2145,11 @@ def _names_loc(ui, known):
     out += (' SPEC_CHARTER_NONE: "No Charter"\n'
             ' SPEC_CHARTER_LBL: "#grey Exchange Charter#!"\n'
             ' SPEC_CHARTER_NONE_D: "Our [concept_spec_exchange] has yet to be granted a charter, and the world does not know what to make of it."\n'
-            ' SPEC_CHARTER_PICK_TT: "Read the charters our [concept_spec_exchange] could trade under."\n'
+            ' SPEC_CHARTER_PICK_TT: "#instruction Click to see the charters our [concept_spec_exchange] could trade under#!"\n'
+            ' SPEC_CHARTER_MED_TT_0: "$SPEC_CHARTER_NONE_D$\\n\\n$SPEC_CHARTER_PICK_TT$"\n'
             ' SPEC_CHARTER_POP_H: "Exchange Charters"\n'
             ' SPEC_CHARTER_POP_INTRO: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each names two specialities the house may raise to level #v III#!, and one it must forgo. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')
+    out += "".join(f' SPEC_CHARTER_MED_TT_{n}: "$SPEC_EXCH_CARD_TT_{n}$\\n\\n$SPEC_CHARTER_PICK_TT$"\n' for n, _ in CARDS)
     out += "".join(f' SPEC_CHARTER_PATHS_{n}: "#v {only[n]}#! may rise to level #v III#!. #v {TITLE[CHARTERS[n][2]]}#! is barred to us."\n' for n in CH)
     assert COST_SCALE == [1, 1, 1.5, 2], "SPEC_PLACE_FRAME_TT words COST_SCALE"
     out += (' SPEC_PLACE_FRAME_TT_3: "We led this path last year. Its first effect counts #P four times#! over, its second applies, and its costs #N double#!."\n'

@@ -370,8 +370,11 @@ def loc():
             + "".join(f' SPEC_HALL_SEG_TT_{i + 1}: "#header {NAMES[i]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(i)}\\n#P +{REST * i:g}#! to the resting point of our [concept_spec_trust]'
                       f'\\n$TOOLTIP_DELIMITER$\\nIt calls for {needs(i - 1)}.\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[i]}#!"\n'
                       for i in range(1, TOP))
-            # each level's needs alone, for the Board's locked places (exchanges.board)
-            + "".join(f' SPEC_HALL_CALLS_{i + 1}: "It calls for {needs(i - 1)}."\n' for i in range(1, TOP)) +
+            # each level's needs in one short line, for the Board's locked places (exchanges.board); the share, the cost
+            # and the seat are in its tooltip (owner 2026-12-05: "way too long when locked")
+            + "".join(f' SPEC_HALL_CALLS_{i + 1}: "Needs a level #v {NEED_FD(i)}#! {fd}'
+                      + (f" and #v {STAND_WORDS[NEED_STAND[i - 1]]}#! Standing" if NEED_STAND[i - 1] else "") + '"\n'
+                      for i in range(1, TOP)) +
             f' SPEC_H_HALL_TT: "#header {_name(lv)}#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each Hall grander than a '
             f'#v {NAMES[0]}#! gives our Board room for one more {QG} and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust].\\n\\n'
             f'A new Hall takes #v {MONTHS}#! months to raise. Should our Exchange move its seat, the old building stays behind with any work the masons have begun, and our Hall falls a level.'

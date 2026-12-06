@@ -1294,8 +1294,11 @@ def policy():
 	blockoverride "text_upper" {{
 		text = "SPEC_POLICY_UPPER"
 	}}
+	### owner 2026-12-05: the line under the policy shows Market Confidence, which credit turns on; what the banks
+	### are doing and why moved into the policy's tooltip (SPEC_POLICY_TT)
 	blockoverride "text_lower" {{
-		text = "SPEC_POLICY_LOWER"
+		text = "SPEC_CONF_LINE"
+		tooltip = "SPEC_CARD_CHANGE_TT"
 		max_width = 245
 		fontsize_min = 11
 	}}
@@ -2601,7 +2604,7 @@ def loc(k):
  SPEC_RESCUE_ACTION_TT: "#header Lend to the Banks#!\\n$TOOLTIP_DELIMITER$\\nThe panic ends within #v [{sv('spec_rescue_months')}|0]#! months, and its ongoing penalties are cut by #P {1 - k['RESCUE_CUT']:.0%}#!\\nOur [concept_spec_market_confidence] rises by #P {k['RESCUE_CONF']}#!{no_rescue}\\n\\n{sg('rescue', 'BuildTooltip')}"
  SPEC_H_POLICY: "Credit Policy"
  SPEC_H_POLICY_TT: "#header $concept_spec_credit_policy$#!\\n$TOOLTIP_DELIMITER$\\n$concept_spec_credit_policy_desc$"
- SPEC_POLICY_TT: "[SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(-1)}), 'SPEC_STANCE_TIGHT_TT', SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(1)}), 'SPEC_STANCE_LOOSE_TT', 'SPEC_STANCE_NORMAL_TT'))]"
+ SPEC_POLICY_TT: "[SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(-1)}), 'SPEC_STANCE_TIGHT_TT', SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(1)}), 'SPEC_STANCE_LOOSE_TT', 'SPEC_STANCE_NORMAL_TT'))]\\n$TOOLTIP_DELIMITER$\\n$SPEC_POLICY_LOWER$"
  SPEC_H_RESCUE: "Bank Rescue"
  SPEC_H_RESCUE_TT: "#header Bank Rescue#!\\n$TOOLTIP_DELIMITER$\\nDuring a [concept_spec_financial_panic], #v Lend to the Banks#! ends it within #v [{sv('spec_rescue_months')}|0]#! months, cuts its penalties for the months left by #P {1 - k['RESCUE_CUT']:.0%}#! and raises [concept_spec_market_confidence] by #P {k['RESCUE_CONF']}#!. It costs about #v [{sv('spec_rescue_share_now')}|%1]#! of [concept_gdp], more the longer the panic has left to run, and can be used once per panic."
  SPEC_FINANCE: "Finance"
