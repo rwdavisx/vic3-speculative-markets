@@ -21,6 +21,9 @@ QUOTE_ON = tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_QUOTE_ON", 1)
 QUOTE_TRUST = tuning.get("EXCH_QUOTE_TRUST", 1.5)     # times a quoted good's boom-end trust result (centres.TRUST_END)
 UNQUOTE_TRUST = tuning.get("EXCH_UNQUOTE_TRUST", 3)   # trust lost dropping a quote, for each Investor Interest step above Keen
 QUOTE_SHARE = tuning.get("CENTRES_MAIN_SHARE", 0.01)  # centres.MAIN_SHARE: a good must be this much of our trade to quote
+# the Quoted Good concept's links (owner 2026-12-05), one and many, for the other modules' text
+QG = "[concept_spec_quoted_good]" if QUOTE_ON else "quoted good"
+QGS = "[Concept('concept_spec_quoted_good','$concept_spec_quoted_goods$')]" if QUOTE_ON else "quoted goods"
 AI_QUOTE_W = tuning.get("EXCH_AI_QUOTE_W", 0.08)      # the AI quotes goods of at least this share of its trade
 # spec_weight_<g> is the share over EXPOSURE_FULL, capped at 1: the player's threshold in its units
 _FULL = tuning.get("EXPOSURE_FULL", 0.03)
@@ -668,7 +671,18 @@ def _quote_loc():
                      for L in range(2, hall.TOP + 1))
              + f' SPEC_BOARD_RISING: "The masons are at work, and its doors open in #v [{build}.GetValue|0]#! '
                 f"[SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, '(CFixedPoint)1'), 'SPEC_HALL_MONTHS', 'SPEC_HALL_MONTH')].\"\n") if hall.ON else ""
-    return (f' SPEC_BOARD_QUOTE_TT: "#header Quote [Goods.GetName] on Our Board#!\\n$TOOLTIP_DELIMITER$\\n'
+    concept = (' concept_spec_quoted_good: "Quoted Good"\n concept_spec_quoted_goods: "Quoted Goods"\n'
+               ' concept_spec_quoted_good_desc: "A [concept_good] whose price a [concept_country]\'s [concept_spec_exchange] calls on its Board, '
+               "with the house's good name standing behind it."
+               + (f" Each [concept_spec_hall] grander than a #v {hall.NAMES[0]}#! gives the Board room for one more." if hall.ON else "")
+               + f" A good can be quoted once it makes up #v {QUOTE_SHARE:.0%}#! of the market's trade, and only while "
+               "[concept_spec_investor_interest] in it is #v Keen#! or cooler.\\n\\n"
+               f"When a boom in a $concept_spec_quoted_good$ ends, the [concept_spec_trust] the Exchange wins or loses counts #v x{QUOTE_TRUST:g}#!"
+               + (", and a [concept_spec_correction] or [concept_spec_collapse] wins or costs it [concept_spec_renown]" if renown.ON else "")
+               + ". Dropping one while [concept_spec_investor_interest] in it runs #v Eager#! or hotter costs [concept_spec_trust]."
+               + (" Only a $concept_spec_quoted_good$ can carry a Great Issue, and it stays on the Board while the Issue runs." if levers.ISSUE_ON else "")
+               + '"\n')
+    return (concept + f' SPEC_BOARD_QUOTE_TT: "#header Quote [Goods.GetName] on Our Board#!\\n$TOOLTIP_DELIMITER$\\n'
             f'Our name stands behind every good our brokers quote. {stakes}{issue}\\n\\n{drop}\\n\\n{valid}"\n'
             f' SPEC_BOARD_DROP_TT: "#header Drop [Goods.GetName] from Our Board#!\\n$TOOLTIP_DELIMITER$\\n'
             f'Its place stands open for another good. {drop}\\n\\n{valid}"\n'
@@ -680,7 +694,7 @@ def _quote_loc():
             ' spec_quote_cool_tt: "[concept_spec_investor_interest] in it is #v Keen#! or cooler"\n'
             ' spec_quote_no_issue_tt: "No Great Issue runs in it"\n'
             ' SPEC_H_BOARD: "Our Board"\n'
-            ' SPEC_H_BOARD_TT: "#header Our Board#!\\n$TOOLTIP_DELIMITER$\\nThe goods our brokers quote, with our name behind each. When a boom in one of '
+            f' SPEC_H_BOARD_TT: "#header Our Board#!\\n$TOOLTIP_DELIMITER$\\nOur {QGS}, each with our name behind it. When a boom in one of '
             f'them ends, the [concept_spec_trust] our [concept_spec_exchange] wins or loses counts #v {times}#!.{roof}{levers.ISSUE_CONCEPT}"\n'
             f' SPEC_BOARD_RIGHT: "#v [{val("spec_quote_n")}|0]#! of #v [{val(hall.SLOTS)}|0]#! quoted"\n'
             ' SPEC_BOARD_OPEN: "Quote a Good"\n'
@@ -690,7 +704,7 @@ def _quote_loc():
             f" SPEC_BOARD_STATUS: \"[SelectLocalization({_issue_on()}, 'SPEC_BOARD_ISSUE', 'SPEC_BOARD_SHARE')]\"\n"
             f' SPEC_BOARD_ISSUE: "Our #v Great Issue#! runs #v {months}#! months more"\n'
             f' SPEC_BOARD_SHARE: "#v [{share}|%1]#! of our trade"\n'
-            f' SPEC_MARK_QUOTED_TT: "#header [Goods.GetName] Is Quoted on Our Board#!\\n$TOOLTIP_DELIMITER$\\n{stakes}\\n\\n'
+            f' SPEC_MARK_QUOTED_TT: "#header [Goods.GetName] Is Quoted on Our Board#!\\n$TOOLTIP_DELIMITER$\\nIt is a {QG} of our [concept_spec_exchange]. {stakes}\\n\\n'
             '#weak Our Board is kept on the Trading Floor.#!"\n'
             ' SPEC_BOARD_NONE: "#weak Our Board quotes its first good once our [concept_spec_exchange] reaches #v National#! Standing.#!"\n' + locks)
 
@@ -2327,5 +2341,5 @@ if __name__ == "__main__":
     for s in (board(540), overview(540), hero(540, edit=False), known(540)):
         assert s.count("{") == s.count("}") and s.count('"') % 2 == 0, s[:200]
     assert overview(540).count("cohesion_bar.dds") == 2 and "spec_sgui_hall_raise" not in hero(540, edit=False)
-    assert known(540).count("powerbloc_progressbar_frame") == 1 and hero(540).count("hallicon_") == 20
+    assert known(540).count("powerbloc_progressbar_frame") == 1 and hero(540).count("hallicon_") == 25
     print(len(HOUSES), "houses ok")

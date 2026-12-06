@@ -87,7 +87,7 @@ def spend(n, t="\t\t"):
 
 def ring():
     """The middle of the specialities (centres.names_ring), as vanilla's mandate ring between the principles
-    (power_bloc_panel.gui:1556): how far the next Renown is won."""
+    (power_bloc_panel.gui:1556): how far the next Renown is won, the share alone in its middle (owner 2026-12-05)."""
     pct = f"{P}.Var('spec_renown_ring').GetValueWithDefault('(CFixedPoint)0')"
     return f"""widget = {{
 	size = {{ 120 120 }}
@@ -101,20 +101,13 @@ def ring():
 		size = {{ 80% 80% }}
 		parentanchor = center
 		value = "[FixedPointToFloat(Divide_CFixedPoint({pct}, '(CFixedPoint){RING}'))]"
-	}}
-	flowcontainer = {{
-		parentanchor = center
-		direction = vertical
-		icon = {{
-			size = {{ 30 30 }}
-			parentanchor = hcenter
-			texture = "gfx/interface/icons/generic_icons/prestige.dds"
-		}}
 		textbox = {{
-			parentanchor = hcenter
+			align = hcenter|nobaseline
+			parentanchor = vcenter|hcenter
 			autoresize = yes
-			align = nobaseline
-			using = fontsize_large
+			elide = right
+			fontsize_min = 14
+			using = fontsize_xl
 			text = "SPEC_RENOWN_PCT"
 		}}
 	}}
@@ -123,15 +116,27 @@ def ring():
 
 
 def hand():
-    """Under the specialities, as vanilla's count of mandates under the principles: the Renown we hold."""
-    return """textbox = {
+    """Under the specialities, as vanilla's available mandates under the principles: the Renown icon and what we
+    hold of it."""
+    import icons
+    return f"""flowcontainer = {{
 	parentanchor = hcenter
-	autoresize = yes
-	align = nobaseline
-	using = fontsize_large
-	text = "SPEC_RENOWN_HAND"
+	spacing = 5
 	tooltip = "SPEC_H_RENOWN_TT"
-}
+	icon = {{
+		size = {{ 35 35 }}
+		parentanchor = vcenter
+		texture = "{icons.path('concept_renown')}"
+	}}
+	textbox = {{
+		align = nobaseline
+		parentanchor = vcenter
+		autoresize = yes
+		elide = right
+		fontsize_min = 14
+		text = "SPEC_RENOWN_HAND"
+	}}
+}}
 """
 
 
@@ -144,14 +149,14 @@ def loc():
             ' concept_spec_renown_desc: "The name a [concept_country]\'s [concept_spec_exchange] has made for itself in the counting houses of the world. '
             'It grows month by month, and sooner for a house of high Standing that keeps its [concept_spec_trust]. $concept_spec_renown$ is spent to take up a '
             f'speciality, to raise one a level or to trade under a new charter. No Exchange can keep more than #v {BANK:g}#! in hand."\n'
-            f' SPEC_RENOWN_PCT: "#v {ring}%#!"\n'
-            f' SPEC_RENOWN_HAND: "We hold #v {bank}#! of #v {BANK:g}#! [concept_spec_renown]"\n'
+            f' SPEC_RENOWN_PCT: "{ring}%"\n'
+            f' SPEC_RENOWN_HAND: "#v {bank}#! of #v {BANK:g}#! [concept_spec_renown]"\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'
             f"The name our [concept_spec_exchange] has made for itself abroad. A speciality costs us #v {COST_SPECIALITY}#! Renown to take up and #v {COST_LEVEL}#! to raise a level, and a new charter "
             f"#v {COST_CHARTER}#!. We can keep #v {BANK:g}#! in hand, and win no more until some is spent.\\n\\n"
             f"The next is #v {ring}%#! won and grows by #P [{P}.ScriptValue('spec_renown_month')|+=1]%#! a month. "
             "A higher Standing and greater [concept_spec_trust] bring it sooner.#indent_newline:3 "
-            f"\\n#P +{QUOTE_GOOD:g}%#! when a boom in a quoted good ends in a [concept_spec_correction]"
+            f"\\n#P +{QUOTE_GOOD:g}%#! when a boom in a {__import__('exchanges').QG} ends in a [concept_spec_correction]"
             f"\\n#N {QUOTE_BAD:g}%#! when it ends in a [concept_spec_collapse]"
             f"\\n#P +{CALM_PANIC:g}%#! when a [concept_spec_financial_panic] passes and leaves no [concept_spec_bad_debts]"
             f"\\n#P +{LOAN:g}%#! when a foreign power repays what we lent#!\"\n"

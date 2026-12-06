@@ -19,7 +19,9 @@ CONCEPTS = {"market_sector": "je_markets", "market_confidence": "je_markets", "s
             **({"debt_service": None} if leverage.NETWORK and leverage.CARRY_ON else {}),  # as credit_block.ON
             **({"lending_standards": None} if cycle.ON else {}),
             **({"exchange": None, "trust": None} if tuning.get("EXCHANGE_ON", 1) else {}),
-            **({"renown": None} if renown.ON else {}), **({"hall": None} if hall.ON else {})}  # centres.ON; its text is in centres.loc
+            **({"renown": None} if renown.ON else {}), **({"hall": None} if hall.ON else {}),
+            # its text is in exchanges._quote_loc (exchanges.QUOTE_ON)
+            **({"quoted_good": None} if tuning.get("EXCHANGE_ON", 1) and tuning.get("EXCH_QUOTE_ON", 1) else {})}  # centres.ON; its text is in centres.loc
 LEVERAGE_LOC = "" if not leverage.ON else (
     ' concept_spec_leverage: "Credit Leverage"\n concept_spec_leverage_desc: "How much a [concept_country]\'s banks have lent, its [concept_spec_outstanding_credit] '
     "counted in months of [concept_investment_pool] income. "

@@ -217,7 +217,7 @@ def track(y0, y1, own=True):
     x = TRACK_X
     tip = lambda key: f'\ttooltip = "{key}"\n' if own else ""
 
-    def disc(vis, size, rim, pic, extra=""):
+    def disc(vis, size, rim, pic, extra="", over=""):
         return f"""	widget = {{
 		visible = "[{vis}]"
 		size = {{ 100% 100% }}
@@ -236,19 +236,44 @@ def track(y0, y1, own=True):
 			parentanchor = center
 			texture = "{pic}"
 {extra}		}}
-	}}
+{over}	}}
+"""
+
+    # owner 2026-12-05: a Hall not yet ours looks locked and dark; the next one's lock gives way to the button that
+    # raises it once it can be raised, and while the masons work a ring fills round it over the months
+    grey = "\t\t\talpha = 0.4\n\t\t\tcolor = { 0.35 0.35 0.35 1 }\n"
+    lock = """		icon = {
+			size = { 22 22 }
+			parentanchor = center
+			texture = "gfx/interface/buttons/button_icons/lock.dds"
+		}
+"""
+    can = f"And(Country.IsLocalPlayer, {gui('IsValid')})"
+    ring = f"""		round_progress_default = {{
+			size = {{ {NODE + 8} {NODE + 8} }}
+			parentanchor = center
+			value = "[FixedPointToFloat(Divide_CFixedPoint(Subtract_CFixedPoint('(CFixedPoint){MONTHS}', {build}.GetValue), '(CFixedPoint){MONTHS}'))]"
+		}}
+"""
+    plus = f"""		button_icon_plus_action = {{
+			size = {{ 28 28 }}
+			parentanchor = center
+			onclick = "[{gui('Execute')}]"
+			tooltip = "SPEC_HALL_RAISE_TT"
+		}}
 """
 
     def node(i):
         pic = icons.path(f"hallicon_{i}")
-        rising = f"And({at(i - 1)}, {build}.IsSet)"
+        idle = f"And({at(i - 1)}, Not({build}.IsSet))"
         return (f"widget = {{\n\tposition = {{ {x - OURS // 2} {cy(i) - OURS // 2} }}\n\tsize = {{ {OURS} {OURS} }}\n"
                 + tip(f"SPEC_HALL_SEG_TT_{i}")
                 + disc(at(i), OURS, "circle_bg_simple", pic)
                 + disc(cmp("GreaterThan", i + 0.5), NODE, "circle_bg_simple", pic)
-                + disc(f"And({cmp('LessThan', i - 0.5)}, Not({rising}))", NODE, "circle_bg_simple_dark", pic,
-                       "\t\t\talpha = 0.55\n\t\t\tcolor = { 0.45 0.45 0.45 1 }\n")
-                + disc(rising, NODE, "circle_bg_simple_dark", pic, "\t\t\talpha = 0.9\n")
+                + disc(f"Or({cmp('LessThan', i - 1.5)}, " + (f"And({idle}, Not({can})))" if own else f"{idle})"),
+                       NODE, "circle_bg_simple_dark", pic, grey, lock)
+                + (disc(f"And({idle}, {can})", NODE, "circle_bg_simple_dark", pic, grey, plus) if own else "")
+                + disc(f"And({at(i - 1)}, {build}.IsSet)", NODE, "circle_bg_simple_dark", pic, "\t\t\talpha = 0.7\n", ring)
                 + "}\n")
 
     # ours: its name beside it, in the header's colour and size
@@ -263,40 +288,26 @@ def track(y0, y1, own=True):
 	text = "SPEC_HALL_N_{i}"
 {tip("SPEC_H_HALL_TT")}}}
 """ for i in range(1, TOP + 1))
-    # the next: the button that raises it, its name in grey, and the months left while it rises
-    plus = lambda: f"""	button_icon_plus_action = {{
-		visible = "[And(Country.IsLocalPlayer, Not({build}.IsSet))]"
-		size = {{ 26 26 }}
-		parentanchor = vcenter
-		enabled = "[{gui('IsValid')}]"
-		onclick = "[{gui('Execute')}]"
-		tooltip = "SPEC_HALL_RAISE_TT"
-	}}
-""" if own else ""
+    # the next: its name in grey, and the months left while it rises (the button that raises it is on its disc)
     nexts = "".join(f"""flowcontainer = {{
 	visible = "[{at(i - 1)}]"
 	position = {{ {x + NODE // 2 + 10} {cy(i)} }}
 	widgetanchor = left|vcenter
-	spacing = 6
+	direction = vertical
 	ignoreinvisible = yes
-{plus()}	flowcontainer = {{
-		parentanchor = vcenter
-		direction = vertical
-		ignoreinvisible = yes
-		textbox = {{
-			autoresize = yes
-			align = nobaseline
-			default_format = "#grey"
-			text = "SPEC_HALL_N_{i}"
-	{tip(f"SPEC_HALL_SEG_TT_{i}")}		}}
-		textbox = {{
-			visible = "[{build}.IsSet]"
-			autoresize = yes
-			align = nobaseline
-			using = fontsize_small
-			text = "SPEC_HALL_RISING_N"
-	{tip("SPEC_HALL_RISING_TT")}		}}
-	}}
+	textbox = {{
+		autoresize = yes
+		align = nobaseline
+		default_format = "#grey"
+		text = "SPEC_HALL_N_{i}"
+{tip(f"SPEC_HALL_SEG_TT_{i}")}	}}
+	textbox = {{
+		visible = "[{build}.IsSet]"
+		autoresize = yes
+		align = nobaseline
+		using = fontsize_small
+		text = "SPEC_HALL_RISING_N"
+{tip("SPEC_HALL_RISING_TT")}	}}
 }}
 """ for i in range(2, TOP + 1))
     fill = (f"FixedPointToFloat(Divide_CFixedPoint(Subtract_CFixedPoint({P}.ScriptValue('spec_hall_bar'), '(CFixedPoint)1'), "
@@ -344,12 +355,13 @@ def loc():
     needs = lambda i: (f"a {fd} of level #v {NEED_FD(i + 1)}#! or more in our seat ({share(i)})"
                        + (f", #v {STAND_WORDS[NEED_STAND[i]]}#! Standing" if NEED_STAND[i] else "") + f" and #v {WEEKS[i]:g}#! weeks of our income")
     steps = "".join(f"\\n#v {NAMES[i + 1]}#! calls for {needs(i)}" for i in range(TOP - 1))
-    goods = lambda n: f"#v {n}#! good{'s' * (n != 1)} quoted on our Board"
+    from exchanges import QG, QGS
+    goods = lambda n: f"#v {n}#! {QG if n == 1 else QGS} on our Board"
     return ("".join(f' SPEC_HALL_N_{i}: "{n}"\n' for i, n in enumerate(NAMES, 1))
             + "".join(f' SPEC_HALL_W_{i}: "{w:g}"\n' for i, w in enumerate(WEEKS))
             + ' concept_spec_hall: "Hall"\n'
             f' concept_spec_hall_desc: "The roof a [concept_country]\'s [concept_spec_exchange] trades under. Most begin in the back room of a #v {NAMES[0]}#!, '
-            f'and the greatest end in a #v {NAMES[-1]}#!. Each grander Hall gives the Board room for one more quoted good and raises the resting point of its [concept_spec_trust]."\n'
+            f'and the greatest end in a #v {NAMES[-1]}#!. Each grander Hall gives the Board room for one more {QG} and raises the resting point of its [concept_spec_trust]."\n'
             + "".join(f' SPEC_HALL_A_{i}: "{"An" if n[0] in "AEIOU" else "A"} {n}"\n' for i, n in enumerate(NAMES, 1))
             + f' SPEC_HALL_RISING_N: "#bold [{build}.GetValue|0] [SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, \'(CFixedPoint)1\'), \'SPEC_HALL_MONTHS\', \'SPEC_HALL_MONTH\')]#!"\n'
             ' SPEC_HALL_MONTHS: "months"\n SPEC_HALL_MONTH: "month"\n'
@@ -361,10 +373,10 @@ def loc():
             # each level's needs alone, for the Board's locked places (exchanges.board)
             + "".join(f' SPEC_HALL_CALLS_{i + 1}: "It calls for {needs(i - 1)}."\n' for i in range(1, TOP)) +
             f' SPEC_H_HALL_TT: "#header {_name(lv)}#!\\n$TOOLTIP_DELIMITER$\\nThe roof our [concept_spec_exchange] trades under. Each Hall grander than a '
-            f'#v {NAMES[0]}#! gives our Board room for one more quoted good and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust].\\n\\n'
+            f'#v {NAMES[0]}#! gives our Board room for one more {QG} and adds #P +{REST:g}#! to the resting point of our [concept_spec_trust].\\n\\n'
             f'A new Hall takes #v {MONTHS}#! months to raise. Should our Exchange move its seat, the old building stays behind with any work the masons have begun, and our Hall falls a level.'
             f'#indent_newline:3 {steps}#!"\n'
-            f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nThe masons need #v {MONTHS}#! months to raise our #v {_name(nxt)}#!. When its doors open our Board gains room for one more quoted good, '
+            f' SPEC_HALL_RAISE_TT: "#header Raise the Hall#!\\nThe masons need #v {MONTHS}#! months to raise our #v {_name(nxt)}#!. When its doors open our Board gains room for one more {QG}, '
             f'and the resting point of our [concept_spec_trust] rises by #P {REST:g}#!. The work costs #v {weeks}#! weeks of our income, '
             f"#v @money![{P}.ScriptValue('spec_hall_cost')|D]#!."
             # what stands in the way, only while something does: the cost is in the sentence, and the engine's own line
@@ -386,7 +398,8 @@ if __name__ == "__main__":
     assert values().count("multiply = ") == TOP + 1 and month("").count("value = spec_hall_lv add = 1") == 1
     assert loc().count("SPEC_HALL_N_") >= TOP and "[[" not in loc()
     assert "spec_sgui_hall_raise" not in track(70, 332, False) and "tooltip" not in track(70, 332, False)
-    assert track(70, 332).count("hallicon_") == 4 * TOP and track(70, 332).count("button_icon_plus_action") == TOP - 1
+    assert track(70, 332).count("hallicon_") == 5 * TOP and track(70, 332).count("button_icon_plus_action") == TOP
+    assert track(70, 332, False).count("lock.dds") == TOP and "round_progress_default" in track(70, 332, False)
     assert "SPEC_HALL_MONTHS" in loc()
     assert "SPEC_HALL_A_2: \"An Exchange Hall\"" in loc() and "'SPEC_HALL_A_5'" in seat_name("GetPlayer.MakeScope")
     print("hall ok")

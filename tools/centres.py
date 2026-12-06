@@ -1561,58 +1561,13 @@ GEN = "gfx/interface/buttons/button_icons/"
 
 
 def charter_card():
-    """Overview, the head of the house's plaque (exchanges.known): the charter held, as vanilla's Central Identity
-    (power_bloc_panel.gui:1470) made smaller (owner 2026-12-05: it "seems to take up too much space"): the charter's
-    picture in the decorated round frame, its name and what it does beside it (its lore in the picture's and the
-    name's tooltip), and the pencil that opens the charters."""
+    """Overview, the head of the house's plaque (exchanges.known): the charter held as a medallion, as vanilla's
+    Central Identity (power_bloc_panel.gui:1470), its name and a grey caption under it, and what it does in the
+    tooltip of both. A round button on the medallion's rim opens the charters, vanilla's two arrows while one is
+    held and its plus while none is (owner 2026-12-05: no pencil, less text, the button part of the icon)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
-    tw = W - 16 - 104 - 46
     open_ = f"[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
-    face = lambda vis, name, desc, tt, btn="": f"""	flowcontainer = {{
-		visible = "[{vis}]"
-		position = {{ 104 0 }}
-		parentanchor = vcenter
-		direction = vertical
-		margin = {{ 0 8 }}
-		spacing = 2
-		textbox = {{
-			autoresize = yes
-			align = nobaseline
-			using = fontsize_small
-			text = "SPEC_CHARTER_LBL"
-			tooltip = "SPEC_H_CHARTER_TT"
-		}}
-		textbox = {{
-			text = "{name}"
-			tooltip = "{tt}"
-			default_format = "#header"
-			align = nobaseline
-			using = fontsize_xl
-			autoresize = yes
-			max_width = {tw}
-			elide = right
-			fontsize_min = 14
-		}}
-		textbox = {{
-			text = "{desc}"
-			align = nobaseline
-			autoresize = yes
-			multiline = yes
-			max_width = {tw}
-			fontsize_min = 12
-		}}
-{btn}	}}
-"""
-    grant = f"""		button = {{
-			size = {{ 170 28 }}
-			using = default_button
-			align = center|nobaseline
-			text = "SPEC_CHARTER_GRANT_ONE"
-			tooltip = "SPEC_CHARTER_PICK_TT"
-			onclick = "{open_}"
-		}}
-"""
     pics = "".join(f"""		icon = {{
 			visible = "[{held(n)}]"
 			size = {{ 70% 70% }}
@@ -1621,29 +1576,51 @@ def charter_card():
 			tooltip = "SPEC_EXCH_CARD_TT_{n}"
 		}}
 """ for n, tex in CARDS)
-    return f"""container = {{
-	parentanchor = hcenter
-	minimumsize = {{ {W - 16} 96 }}
-	icon = {{
-		size = {{ 88 88 }}
-		position = {{ 8 0 }}
-		parentanchor = vcenter
-		texture = "gfx/interface/backgrounds/round_frame_dec.dds"
-{pics}		icon = {{
-			visible = "[{none}]"
-			size = {{ 50% 50% }}
-			parentanchor = center
-			alpha = 0.5
-			texture = "{GEN}plus.dds"
-		}}
+    name = lambda vis, key, tt: f"""	textbox = {{
+		visible = "[{vis}]"
+		parentanchor = hcenter
+		autoresize = yes
+		align = nobaseline
+		using = fontsize_large
+		default_format = "#header"
+		text = "{key}"
+		tooltip = "{tt}"
 	}}
-{"".join(face(held(n), f"SPEC_EXCH_CARD_H_{n}", f"SPEC_CHARTER_FX_{n}", f"SPEC_EXCH_CARD_TT_{n}") for n, _ in CARDS)}{face(none, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D", "SPEC_CHARTER_PICK_TT", grant)}	button_icon_edit = {{
-		visible = "[Not({none})]"
-		position = {{ -10 0 }}
-		parentanchor = right|vcenter
-		size = {{ 30 30 }}
-		onclick = "{open_}"
-		tooltip = "SPEC_CHARTER_PICK_TT"
+"""
+    rim = lambda kind, vis: f"""		{kind} = {{
+			visible = "[{vis}]"
+			size = {{ 28 28 }}
+			parentanchor = right|bottom
+			onclick = "{open_}"
+			tooltip = "SPEC_CHARTER_PICK_TT"
+		}}
+"""
+    return f"""flowcontainer = {{
+	parentanchor = hcenter
+	direction = vertical
+	ignoreinvisible = yes
+	widget = {{
+		parentanchor = hcenter
+		size = {{ 84 84 }}
+		icon = {{
+			size = {{ 100% 100% }}
+			texture = "gfx/interface/backgrounds/round_frame_dec.dds"
+{pics}			icon = {{
+				visible = "[{none}]"
+				size = {{ 50% 50% }}
+				parentanchor = center
+				alpha = 0.5
+				texture = "{GEN}plus.dds"
+			}}
+		}}
+{rim("button_icon_reset", f"Not({none})")}{rim("button_icon_plus_action", none)}	}}
+{"".join(name(held(n), f"SPEC_EXCH_CARD_H_{n}", f"SPEC_EXCH_CARD_TT_{n}") for n, _ in CARDS)}{name(none, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D")}	textbox = {{
+		parentanchor = hcenter
+		autoresize = yes
+		align = nobaseline
+		using = fontsize_small
+		text = "SPEC_CHARTER_LBL"
+		tooltip = "SPEC_H_CHARTER_TT"
 	}}
 }}
 """
@@ -2148,7 +2125,7 @@ def _names_loc(ui, known):
             col = "v" if not good else "P" if (x > 1) == (good > 0) else "N"
             return f"#{col} {x - 1:+.0%}#! {FX_LINE[hook]}"
         own = {5: [f"A good needs only #v {exchanges.FREEPORT_SHARE:.0%}#! of the usual share of our trade to be quoted"] * bool(exchanges.QUOTE_ON),
-               1: ["#P +1#! Good quoted on our Board"] * bool(hall.ON and hall.MERCHANT) + [f"The end of a quoted good's boom counts #v x{CHARTER_QUOTE:g}#! for our [concept_spec_trust], up from #v x{exchanges.QUOTE_TRUST:g}#!"],
+               1: [f"#P +1#! {exchanges.QG} on our Board"] * bool(hall.ON and hall.MERCHANT) + [f"A boom ending in a {exchanges.QG} counts #v x{CHARTER_QUOTE:g}#! for our [concept_spec_trust], up from #v x{exchanges.QUOTE_TRUST:g}#!"],
                2: [f"Each point of [concept_spec_bad_debts] lowers the resting point of our [concept_spec_trust] by #N {REST_BAD_BANKERS:g}#!, up from #v {REST_BAD:g}#!"] * bool(REST_ON),
                4: [f"Each month of [concept_spec_leverage] above #v {REST_LEV_FROM:g}#! lowers the resting point of our [concept_spec_trust] by #N {REST_LEV_CURB:g}#!, up from #v {REST_LEV:g}#!"] * bool(REST_ON)}
         return "\\n".join([one(h, x) for h, x in CHARTER_FX.get(n, {}).items()] + own.get(n, []))
@@ -2165,7 +2142,6 @@ def _names_loc(ui, known):
                         for k, *_ in NAMES if LEVELS_ON and k not in CHARTERS[n][1] and k != CHARTERS[n][2])
         out += (f' SPEC_EXCH_CARD_N_{n}: "{short[n - 1]}"\n'
                 f' SPEC_CHARTER_DESC_{n}: "{full[n - 1]}"\n'
-                f' SPEC_CHARTER_FX_{n}: "{full[n - 1]}"\n'  # the Overview's charter row: its lore is in the tooltips
                 f' SPEC_EXCH_CARD_TT_{n}: "#header {known[n]}#!\\n#lore {CHARTER_LORE[n]}#!\\n$TOOLTIP_DELIMITER$\\n{full[n - 1]}\\n$SPEC_CHARTER_PATHS_{n}$'
                 f"[AddLocalizationIf({switching}, 'SPEC_CHARTER_CHANGE_{n}')]"
                 f"[AddLocalizationIf(Not(GetScriptedGui('spec_sgui_{key}').IsValid(GuiScope.SetRoot({P}).End)), "
@@ -2182,7 +2158,6 @@ def _names_loc(ui, known):
     out += (' SPEC_CHARTER_NONE: "No Charter"\n'
             ' SPEC_CHARTER_LBL: "#grey Exchange Charter#!"\n'
             ' SPEC_CHARTER_NONE_D: "Our [concept_spec_exchange] has yet to be granted a charter, and the world does not know what to make of it."\n'
-            ' SPEC_CHARTER_GRANT_ONE: "Grant a Charter"\n'
             ' SPEC_CHARTER_PICK_TT: "Read the charters our [concept_spec_exchange] could trade under."\n'
             ' SPEC_CHARTER_POP_H: "Exchange Charters"\n'
             ' SPEC_CHARTER_POP_INTRO: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each names two specialities the house may raise to level #v III#!, and one it must forgo. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')

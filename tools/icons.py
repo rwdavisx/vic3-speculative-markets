@@ -452,7 +452,7 @@ CONCEPT_ICON = {"market_sector": "je_markets", "market_confidence": "je_markets"
                 "foreign_panic": "driver_foreign", "boom_end": "driver_crash", "correction": "ending_1", "bust": "ending_2",
                 "collapse": "ending_3", "investor_interest": "driver_boom", "speculative_excess": "excess_alert",
                 "blue_chip": "blue_chip", "investor_sentiment": "so_invest", "credit_network": "credit_network",
-                "debt_service": "credit_debt_service", "renown": "concept_renown", "hall": "hallicon_3",
+                "debt_service": "credit_debt_service", "renown": "concept_renown", "hall": "hallicon_3", "quoted_good": "lever_quote",
                 **{n[8:]: n for n in SLOTS if n.startswith("concept_")}}
 
 TEXT_ICONS = [n for n in SLOTS if n.startswith(("interest_", "ending_", "blue_", "sector_"))]  # in loc as @spec_<name>!
