@@ -1630,7 +1630,14 @@ def charter_card():
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
     open_ = f"[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
-    pw, ph = W, 124  # the frame's whole width (owner 2026-12-05: "take up the space available instead of being set in")
+    pw, ph = W, 150  # the frame's whole width (owner 2026-12-05: "take up the space available instead of being set in")
+    # the icon fills the card's height (owner 2026-12-05 "make the circle thing take up the vertical height"); the text
+    # is one column right of it, clear of the paper's 24px border ("text description line still gets cut off")
+    pad = 14
+    S = ph - 2 * pad
+    X = pad + 4 + S + pad
+    TW = pw - X - 30
+    I = 96  # a charter's icon, centred in the ring's box: its painting blurs any larger
     mark = lambda tick, k, fmt: f"""flowcontainer = {{
 	spacing = 4
 	icon = {{
@@ -1646,12 +1653,16 @@ def charter_card():
 	}}
 }}
 """
-    marks = lambda n: f"""		flowcontainer = {{
-			position = {{ 24 88 }}
-			spacing = 16  # ticks and names only: with each path's icon the Share Market's row ran off the card (owner 2026-12-05)
-			alwaystransparent = yes
-{ind("".join(mark("green_checkmark", k, "#v ") for k in CHARTERS[n][1]) + mark("red_cross", CHARTERS[n][2], ""), 3)}		}}
-""" if n else ""
+    # the two it favours on one row, the one it bars under them: one row ran off the card for the Share Market
+    row = lambda body: f"flowcontainer = {{\n\tspacing = 16\n{ind(body, 1)}}}\n"
+    marks = lambda n: (row("".join(mark("green_checkmark", k, "#v ") for k in CHARTERS[n][1]))
+                       + row(mark("red_cross", CHARTERS[n][2], ""))) if n else ""
+    ring = lambda n: "" if n else f"""
+			icon = {{
+				size = {{ {S // 3} {S // 3} }}
+				parentanchor = center
+				texture = "{GEN}plus.dds"
+			}}"""
     card = lambda vis, n, tex, alpha, head, lore: f"""	button = {{
 		visible = "[{vis}]"
 		size = {{ 100% 100% }}
@@ -1659,37 +1670,35 @@ def charter_card():
 		tooltip = "SPEC_CHARTER_MED_TT_{n}"
 		using = select_button_sound
 		icon = {{
-			position = {{ 22 18 }}
-			size = {{ 46 46 }}
+			position = {{ {pad + 4 + (S - (I if n else S)) // 2} {pad + (S - (I if n else S)) // 2} }}
+			size = {{ {I if n else S} {I if n else S} }}
 			alwaystransparent = yes
 			alpha = {alpha}
-			texture = "{tex}"{'' if n else f'''
-			icon = {{
-				size = {{ 24 24 }}
-				parentanchor = center
-				texture = "{GEN}plus.dds"
-			}}'''}
+			texture = "{tex}"{ring(n)}
 		}}
-		textbox = {{
-			position = {{ 80 16 }}
-			size = {{ {pw - 100} 28 }}
-			fontsize_min = 14
-			align = nobaseline
+		flowcontainer = {{
+			position = {{ {X} {pad + 2} }}
+			direction = vertical
+			spacing = 4
 			alwaystransparent = yes
-			using = header_font
-			using = header_font_size
-			default_format = "#header"
-			text = "{head}"
-		}}
-		textbox = {{
-			position = {{ 80 46 }}
-			size = {{ {pw - 100} 38 }}
-			multiline = yes
-			align = nobaseline
-			alwaystransparent = yes
-			text = "{lore}"
-		}}
-{marks(n)}	}}
+			textbox = {{
+				size = {{ {TW} 28 }}
+				fontsize_min = 14
+				align = nobaseline
+				using = header_font
+				using = header_font_size
+				default_format = "#header"
+				text = "{head}"
+			}}
+			textbox = {{
+				max_width = {TW}
+				autoresize = yes
+				multiline = yes
+				align = nobaseline
+				text = "{lore}"
+			}}
+{ind(marks(n), 3)}		}}
+	}}
 """
     return f"""widget = {{
 	parentanchor = hcenter
