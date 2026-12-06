@@ -416,21 +416,32 @@ def footer(vis):
     little notification window pops up in the middle getting player confirmation")."""
     if not ON:
         return ""
-    return f"""divider_clean = {{
+    # vanilla's own structure and sizes (power_bloc_panel.gui:249): an unsized divider stretched the window (owner
+    # 2026-12-05 "its way too wide now and not vanilla size")
+    return f"""flowcontainer = {{
 	visible = "[And({FOUNDED}, {vis})]"
-}}
-flowcontainer = {{
-	visible = "[And({FOUNDED}, {vis})]"
-	parentanchor = hcenter
-	margin_top = 6
-	margin_bottom = 8
+	direction = vertical
+	spacing = 5
+	divider_clean = {{
+		size = {{ 554 4 }}  # vanilla's @panel_width_plus_14 (block_windows.gui), per file
+	}}
+	background = {{
+		using = dark_area
+	}}
+	widget = {{
+		size = {{ 5 5 }}
+	}}
 	button = {{
 		using = default_button_action
+		parentanchor = hcenter
 		size = {{ 520 50 }}
 		using = fontsize_large
 		text = "SPEC_CLOSE_BTN"
 		tooltip = "SPEC_CLOSE_BTN_TT"
 		onclick = "[GetVariableSystem.Set('{CLOSING}', '1')]"
+	}}
+	widget = {{
+		size = {{ 5 5 }}
 	}}
 }}
 """
