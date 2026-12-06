@@ -27,6 +27,7 @@ MIN_INCOME, RATING_MIN = 3000, 40               # a borrower's least weekly inco
 REPAID_TRUST = tuning.get("LOAN_REPAID_TRUST", 3)   # the lender's trust when a loan is repaid (out of centres.CALM)
 REPAID_CONF = tuning.get("LOAN_REPAID_CONF", 2)     # and its confidence
 WRITE_OFF = tuning.get("LOAN_WRITE_OFF", 1)         # Bad Debts points for each month of pool income written off
+ASK_AI, ASK_PLAYER = 30, 180                        # days before a lender is asked again (a player 30 -> 180, owner 2026-12-06)
 
 
 def _log(text, log):
@@ -460,11 +461,20 @@ spec_sd_look_for_lender = {{
 			}}
 		}}
 		save_scope_as = spec_sd_lender
-		set_variable = {{ name = spec_sd_asked days = 30 }}
 		root = {{
 			set_variable = {{ name = spec_sd_offer_pending days = 60 }}
 		}}
-		trigger_event = {{ id = spec_loans.1 days = 0 popup = yes }}
+		# owner 2026-12-06 ("spammed with events asking to send loans"): a player is asked once in {ASK_PLAYER} days, not
+		# {ASK_AI}, and the request waits in the event list instead of opening over the game
+		if = {{
+			limit = {{ is_player = yes }}
+			set_variable = {{ name = spec_sd_asked days = {ASK_PLAYER} }}
+			trigger_event = {{ id = spec_loans.1 days = 0 }}
+		}}
+		else = {{
+			set_variable = {{ name = spec_sd_asked days = {ASK_AI} }}
+			trigger_event = {{ id = spec_loans.1 days = 0 popup = yes }}
+		}}
 	}}
 }}
 
@@ -930,11 +940,11 @@ JOURNAL = """je_spec_sd_foreign_loan = {
 """
 
 
-def _event(n, root, options, immediate=""):
+def _event(n, root, options, immediate="", default=0, duration=3):
     opts = "".join(f"""
 	option = {{
 		name = spec_loans.{n}.{key}
-{"		default_option = yes" + chr(10) if i == 0 else ""}		ai_chance = {{
+{"		default_option = yes" + chr(10) if i == default else ""}		ai_chance = {{
 			base = {chance}
 		}}
 {body}	}}
@@ -957,7 +967,7 @@ spec_loans.{n} = {{
 
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
-	duration = 3
+	duration = {duration}
 {immediate}{opts}}}
 """
 
@@ -987,7 +997,9 @@ def events():
             "\t\t\tspec_sd_make_loan = yes\n\t\t}\n"
             "\t\telse = {\n" + refuse.replace("\t\t", "\t\t\t") + "\t\t}\n")
     return ("namespace = spec_loans\n"
-            + _event(1, "The lender decides whether to make an offer. Root is the lender.", [("a", 80, offer), ("b", 20, "")])
+            # a player's request sits in the event list: it waits 30 days, and one left unanswered is declined, not lent
+            + _event(1, "The lender decides whether to make an offer. Root is the lender.", [("a", 80, offer), ("b", 20, "")],
+                     default=1, duration=30)
             + _event(2, "The borrower accepts or refuses. Root is the borrower.",
                      [("a", 75, take + _tell_lender("spec_loan_taken", " root.var:spec_sd_lender ?= this")),
                       ("b", 25, refuse + _tell_lender("spec_loan_declined"))], SAVED)
