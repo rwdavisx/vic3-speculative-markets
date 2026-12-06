@@ -129,7 +129,7 @@ def level_loc(lax):
                 f'{rng(LAX_PULL, i, True)} share of it lent into booms\\n'
                 f'{rng(LAX_RECALL, i, True)} credit called back in a panic\\n'
                 f'{rng(LAX_BADSTOP, i, False).replace("#P", "#v").replace("#N", "#v")} [concept_spec_bad_debts] the banks will lend through\\n'
-                f'{rng(LAX_COST, i, True)} cost of a Bank Rescue\\n\\n{trust}'
+                f'{rng(LAX_COST, i, True)} cost of a [concept_spec_bank_rescue]\\n\\n{trust}'
                 f'[AddLocalizationIf({here(i)}, \'SPEC_LAXL_HERE\')]"\n')
     return out
 
@@ -370,7 +370,7 @@ def loc():
             f'It moves by #v [{total}|-=2]#! a month as things stand.#indent_newline:3 '
             f'[SelectLocalization({repair}, \'SPEC_LAX_REPAIR\', SelectLocalization({quiet}, \'SPEC_LAX_DRIFT\', SelectLocalization({sober}, \'SPEC_LAX_SOBER\', \'SPEC_LAX_PAUSED\')))][AddLocalizationIf({calc.shows(booms)}, \'SPEC_LAX_BOOMS\')]#!\\n\\n'
             f'Against #v {LAX_WORDS[2]}#! standards, this gives#indent_newline:3 \\n{pct("spec_lax_credit")} credit lent each month\\n{pct("spec_lax_pull")} share of it lent into booms\\n'
-            f'{pct("spec_lax_recall")} credit called back in a [concept_spec_financial_panic]\\n{pct("spec_lax_cost")} cost of a Bank Rescue#!\\n\\n'
+            f'{pct("spec_lax_recall")} credit called back in a [concept_spec_financial_panic]\\n{pct("spec_lax_cost")} cost of a [concept_spec_bank_rescue]#!\\n\\n'
             f'[{picks.replace("SPEC_LAXW_", "SPEC_LAX_TRUST_")}\'SPEC_LAX_TRUST_{len(LAX_CUTS)}\'{")" * len(LAX_CUTS)}]\\n$TOOLTIP_DELIMITER$\\n'
             f'Banks loosen in quiet years and grow careful while [concept_spec_bad_debts] sit on their books, twice as fast under '
             f'[Concept(\'concept_spec_credit_policy\',\'$concept_spec_credit_policy_tight$\')]. They lose #P {LAX_PANIC * 100:g}%#! of their laxness '

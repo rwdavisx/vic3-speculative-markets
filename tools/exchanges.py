@@ -752,7 +752,7 @@ def _quote_loc():
                f"When a boom in a $concept_spec_quoted_good$ ends, the [concept_spec_trust] the Exchange wins or loses counts #v x{QUOTE_TRUST:g}#!"
                + (", and a [concept_spec_correction] or [concept_spec_collapse] wins or costs it [concept_spec_renown]" if renown.ON else "")
                + ". Dropping one while [concept_spec_investor_interest] in it runs #v Eager#! or hotter costs [concept_spec_trust]."
-               + (" Only a $concept_spec_quoted_good$ can carry a Great Issue, and it stays on the Board while the Issue runs." if levers.ISSUE_ON else "")
+               + (" Only a $concept_spec_quoted_good$ can carry a [concept_spec_great_issue], and it stays on the Board while the Issue runs." if levers.ISSUE_ON else "")
                + '"\n'
                ' concept_spec_board: "Board"\n'
                f' concept_spec_board_desc: "The board on the wall of a [concept_country]\'s [concept_spec_exchange] where its brokers call the prices of its {QGS}. '

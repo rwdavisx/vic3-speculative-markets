@@ -441,13 +441,15 @@ def _preview_loc(E):
     """The Found an Exchange card's previews (_previews): the Halls, the charters and paths, the speculation."""
     import centres
     T = centres.TITLE
+    CHARTERS = "[Concept('concept_spec_charter','$concept_spec_charters|q$')]" if centres.NAMES_ON else "charters"
+    SPECIALITIES = "[Concept('concept_spec_speciality','$concept_spec_specialities|q$')]" if centres.NAMES_ON else "specialities"
     out = (' SPEC_FOUND_H_HALLS: "Halls"\n'
            f' SPEC_FOUND_H_HALLS_TT: "#header Halls#!\\nEvery country\'s merchants meet in a Coffee House. Founding an {E} '
            f'raises ours to an Exchange Hall, and each grander [concept_spec_hall] is raised from there."\n'
            ' SPEC_FOUND_HALL_NOW: "Ours now"\n SPEC_FOUND_HALL_NEXT: "With founding"\n'
            ' SPEC_FOUND_H_SPECS: "Specialities"\n'
-           f' SPEC_FOUND_H_SPECS_TT: "#header Specialities#!\\nAn {E} is granted one of five charters. Each favours two '
-           f'specialities and bars a third, and every speciality is a path to {"[concept_spec_renown]" if __import__("renown").ON else "Renown"}."\n'
+           f' SPEC_FOUND_H_SPECS_TT: "#header Specialities#!\\nAn {E} is granted one of five {CHARTERS}. Each favours two '
+           f'{SPECIALITIES} and bars a third, and every speciality is a path to {"[concept_spec_renown]" if __import__("renown").ON else "Renown"}."\n'
            f' SPEC_FOUND_SPECS_D: "None of this is open to us until we found an {E}."\n'
            ' SPEC_FOUND_H_SPECU: "Speculation"\n'
            f' SPEC_FOUND_H_SPECU_TT: "#header Speculation#!\\nConfidence in our market rises and falls with or without an {E}."\n')

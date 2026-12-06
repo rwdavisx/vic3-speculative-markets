@@ -2098,7 +2098,7 @@ FX_SHORT = {"hype": "Investor Reaction", "flight": "Capital flight in", "loss": 
             "tie_trade": "Trade ties", "blue": "Blue Chip climb", "burst": "Bubble Bursts", "bad": "Bad Debts",
             "ceiling": "Credit ceiling"}
 # a hook's words, and whether more of it helps (1), hurts (-1) or neither (0)
-FX_WORDS = {"hype": ("Investor Reaction", 0), "flight": ("[concept_spec_capital_flight]", 1), "loss": ("[concept_spec_trust] losses", -1),
+FX_WORDS = {"hype": ("[concept_spec_investor_reaction]", 0), "flight": ("[concept_spec_capital_flight]", 1), "loss": ("[concept_spec_trust] losses", -1),
             "credit": ("Credit lent", 1),
             # levers in the rest of the mod (NX_HOOKS)
             "press": (f"Our {_PRESS}", 1), "raid": (f"Our {_RAID}", 1),
@@ -2108,14 +2108,14 @@ FX_WORDS = {"hype": ("Investor Reaction", 0), "flight": ("[concept_spec_capital_
             "tie_trade": ("Trade ties to other markets", 0), "blue": ("[concept_spec_blue_chip] climb", 1),
             "burst": (_BURST, -1), "bad": ("[concept_spec_bad_debts] a panic leaves", -1),
             "ceiling": ("[concept_spec_credit_ceiling]", 1)}
-NAMES_ABOUT = (f"A country grants its Exchange one of #v {len(CHARTERS)}#! charters, the promise it makes to the world about the business it means to do. "
-               f"The Exchange takes up #v {PURSUE_BASE}#! to #v {PURSUE_TOP}#! specialities from the #v {len(NAMES)}#! Paths to Renown, more as its "
+NAMES_ABOUT = (f"A country grants its Exchange one of #v {len(CHARTERS)}#! [Concept('concept_spec_charter','$concept_spec_charters|q$')], the promise it makes to the world about the business it means to do. "
+               f"The Exchange takes up #v {PURSUE_BASE}#! to #v {PURSUE_TOP}#! [Concept('concept_spec_speciality','$concept_spec_specialities|q$')] from the #v {len(NAMES)}#! Paths to Renown, more as its "
                f"Standing rises, and cannot drop one in its first #v {PURSUE_LOCK}#! years.")
 
 
 # a speciality's own effects, one value-first line each as the calculator tooltips (2026-11-19): FX_SHORT's words,
 # with concept links where one exists
-FX_LINE = {**FX_SHORT, "flight": "[concept_spec_capital_flight] received", "loss": "[concept_spec_trust] losses", "crash": "[concept_spec_bust] losses",
+FX_LINE = {**FX_SHORT, "hype": "[concept_spec_investor_reaction]", "flight": "[concept_spec_capital_flight] received", "loss": "[concept_spec_trust] losses", "crash": "[concept_spec_bust] losses",
            "panic": "[concept_spec_financial_panic] length", "blue": "[concept_spec_blue_chip] climb",
            "bad": "[concept_spec_bad_debts]", "press": _PRESS, "raid": _RAID, "burst": _BURST,
            "ceiling": "[concept_spec_credit_ceiling]"}
@@ -2276,7 +2276,7 @@ def _names_loc(ui, known):
             ' SPEC_CHARTER_PICK_TT: "#instruction Click to see the charters our [concept_spec_exchange] could trade under#!"\n'
             ' SPEC_CHARTER_MED_TT_0: "$SPEC_CHARTER_NONE_D$\\n\\n$SPEC_CHARTER_PICK_TT$"\n'
             ' SPEC_CHARTER_POP_H: "Exchange Charters"\n'
-            f' SPEC_CHARTER_POP_INTRO: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each favours two specialities, whose races count our score #P +{SIGNATURE_BOOST:.0%}#!, and forgoes one. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')
+            f' SPEC_CHARTER_POP_INTRO: "A [concept_spec_charter] is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each favours two [Concept(\'concept_spec_speciality\',\'$concept_spec_specialities|q$\')], whose races count our score #P +{SIGNATURE_BOOST:.0%}#!, and forgoes one. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')
     out += "".join(f' SPEC_CHARTER_MED_TT_{n}: "$SPEC_EXCH_CARD_TT_{n}$\\n\\n$SPEC_CHARTER_PICK_TT$"\n' for n, _ in CARDS)
     out += "".join(f' SPEC_CHARTER_DOC_H_{n}: "Charter of the {CHARTERS[n][0]}"\n SPEC_CHARTER_LORE_{n}: "#lore {CHARTER_LORE[n]}#!"\n' for n in CH)
     out += "".join(f' SPEC_CHARTER_PATHS_{n}: "Our score in the races for #v {only[n]}#! counts #P +{SIGNATURE_BOOST:.0%}#!. #v {TITLE[CHARTERS[n][2]]}#! is barred to us."\n' for n in CH)
@@ -2378,7 +2378,7 @@ def _names_loc(ui, known):
                           f' SPEC_CAMPAIGN_LEFT_{k}: "[{v(f"spec_cp_{k}")}|0]"\n'
                           for k, title, _ in NAMES))
     # value-first lines, as the calculator tooltips (2026-11-19: the sentences were too long)
-    rule = (f"#v {PURSUE_BASE}#! speciality at Provincial Standing and #v +1#! for each Standing above it, to #v {PURSUE_TOP}#! in all\\n"
+    rule = (f"#v {PURSUE_BASE}#! [concept_spec_speciality] at Provincial [concept_spec_standing] and #v +1#! for each Standing above it, to #v {PURSUE_TOP}#! in all\\n"
             "Only Exchanges pursuing a path are ranked on it\\n"
             f"#N {PURSUE_COST - 1:+.0%}#! to our score on every path for each other speciality we hold\\n"
             f"#v {PURSUE_MONTHS}#! months to reach its full strength, and it is gone at once if dropped\\n"
@@ -2433,7 +2433,7 @@ def _names_loc(ui, known):
                                                   f"'SPEC_EXCH_LOST_{k}')]" for k, *_ in NAMES) + '"\n'
             + "".join(f' SPEC_EXCH_LOST_{k}: "\\n#v {title}#! is no longer one of its specialities."\n' for k, title, _ in NAMES))
     return out + (
-        ' SPEC_NAME_RULE: "Every [concept_spec_exchange] of #v National#! Standing or higher is ranked every month on each path it pursues."\n'
+        ' SPEC_NAME_RULE: "Every [concept_spec_exchange] of #v National#! [concept_spec_standing] or higher is ranked every month on each path it pursues."\n'
         ' SPEC_CHARTER_HELD: "Chartered"\n SPEC_CHARTER_GRANT: "Grant Charter"\n'
         # value-first lines, as the calculator tooltips (2026-11-19)
         f' SPEC_CHARTER_RULE: "#P Free#! to grant the first charter\\n'
@@ -2443,7 +2443,7 @@ def _names_loc(ui, known):
         f' spec_charter_locked_tt: "No charter has been granted in the last #v {CHARTER_LOCK}#! years"\n'
         ' SPEC_H_CHARTER_TT: "#header Exchange Charter $SPEC_H_KNOWN_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\n$SPEC_EXCH_CARD_NOTE$\\n'
         '$TOOLTIP_DELIMITER$\\n$SPEC_CHARTER_RULE$"\n'
-        f' SPEC_EXCH_CARD_NOTE: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each brings its own advantages, names two specialities whose races we enter with #P +{SIGNATURE_BOOST:.0%}#! to our score, and bars one."\n'
+        f' SPEC_EXCH_CARD_NOTE: "A [concept_spec_charter] is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each brings its own advantages, names two [Concept(\'concept_spec_speciality\',\'$concept_spec_specialities|q$\')] whose races we enter with #P +{SIGNATURE_BOOST:.0%}#! to our score, and bars one."\n'
         ' SPEC_H_KNOWN_TT: "#header Specialities $SPEC_H_NAMES_RIGHT$#!\\n$TOOLTIP_DELIMITER$\\nThe trades our [concept_spec_exchange] has made its name in.\\n$TOOLTIP_DELIMITER$\\n$SPEC_PURSUE_RULE$"\n')
 
 
@@ -4313,7 +4313,7 @@ def _exch_loc(centres):
                        if TRUST_LOOSE_CUT or TRUST_BAD_LOOSE_CUT else "")
                     + " A Money Market charter softens its losses.\\n\\n" if cycle.ON else "Trust grows in calm months.\\n\\n")
                  + f"A [concept_spec_financial_panic] now would cost #N [{panic_now}|0]#! of it, and #N [{panic_rest}|0]#! more "
-                 "if it ran its full course without a Bank Rescue."
+                 "if it ran its full course without a [concept_spec_bank_rescue]."
                  + (" The higher our [concept_spec_leverage] when it starts, the more it costs." if leverage.ON else "")
                  + f"\\n\\nThe end of a boom in a good worth #v {MAIN_SHARE:.0%}#! or more of our trade moves it at once.#indent_newline:3 "
                  + "".join(f"\\n[{pts(end_val(d))}|+=1] from a [concept_spec_{ends[sev]}]" for sev, d in sorted(TRUST_END.items()))
@@ -4351,7 +4351,7 @@ def _exch_loc(centres):
              "The country's own market, where its companies raise money.",
              "Foreign money trades here, and runs here when panics strike abroad.",
              "One of the few markets that set the world's prices."]
-    tier_fx = lambda t: (f"#v {up(HYPE[t])}#! Investor Reaction to rising prices"
+    tier_fx = lambda t: (f"#v {up(HYPE[t])}#! [concept_spec_investor_reaction] to rising prices"
                          f"\\n#P +{PRESTIGE:.0%}#! [concept_prestige] while not among the {centres}"
                          + (f"\\n#P x{FLIGHT[t]:g}#! [concept_spec_capital_flight] received from panics abroad" if t >= 2 else "")
                          + (f"\\n#P {WORLD_SHELTER - 1:+.0%}#! losses from a [concept_spec_foreign_panic]\\n{_mod_words(WORLD_FX, chr(92) + 'n')}"
@@ -4367,7 +4367,7 @@ def _exch_loc(centres):
                          + f"\\n$TOOLTIP_DELIMITER$\\n#b Room#!{room(t)}"
                          + (f"\\n$TOOLTIP_DELIMITER$\\n#b To Reach It#!\\n" + "\\n".join(reach[t])
                             + ("\\n#weak It cannot rise while we carry [concept_spec_bad_debts].#!" if CRUNCH else "") if t else ""))
-    card_fx = [f"Investor Reaction #v {up(KNOWN_HYPE)}#!", f"[concept_spec_trust] losses #P {KNOWN_LOSS - 1:+.0%}#!",
+    card_fx = [f"[concept_spec_investor_reaction] #v {up(KNOWN_HYPE)}#!", f"[concept_spec_trust] losses #P {KNOWN_LOSS - 1:+.0%}#!",
                f"Up to #P {up(KNOWN_CREDIT)}#! credit lent into the [concept_investment_pool] each month"]
     card_by = [(f"{tc} levels", sv("spec_log_ktc"), EARN_TC),
                ("Years of sound lending", f"#v [Divide_CFixedPoint({P}.ScriptValue('spec_log_ksnd'), {fx(12)})|1]#!", EARN_SOUND / 12),
@@ -4444,7 +4444,7 @@ def _exch_loc(centres):
             ' concept_spec_exchange_desc: "A [concept_country]\'s $concept_spec_exchange$ is where its shares, bonds and credit change hands. Its score '
             "grows with the [concept_investment_pool] money it can draw on, and wealth per head, Financial Districts, companies, finance technologies, "
             "[concept_rank], economic system and [concept_spec_trust] all change it. The world's top three average #v 100#!, and the best #v "
-            f"{PLACES}#! are the [Concept('concept_spec_financial_centre','$concept_spec_financial_centres$')]. Its Standing "
+            f"{PLACES}#! are the [Concept('concept_spec_financial_centre','$concept_spec_financial_centres$')]. Its [concept_spec_standing] "
             "follows its score, rising from #v Provincial#! through #v National#! and "
             f"#v International#!, which needs {stock}, to #v World Centre#!, which needs {bank}. A higher Standing makes investors "
             "react more strongly to rising prices, and from #v International#! the Exchange receives [concept_spec_capital_flight].\\n\\n"

@@ -118,10 +118,12 @@ def loc():
         return ""
     bank = f"[{P}.Var('spec_renown').GetValueWithDefault('(CFixedPoint){START:g}')|0]"
     ring = f"[{P}.Var('spec_renown_ring').GetValueWithDefault('(CFixedPoint)0')|0]"
+    names = __import__("centres").NAMES_ON  # Speciality and Charter are concepts only with the Paths to Renown
+    term = lambda key: f"[concept_spec_{key}]" if names else key
     return (' concept_spec_renown: "Renown"\n'
             ' concept_spec_renown_desc: "The name a [concept_country]\'s [concept_spec_exchange] has made for itself in the counting houses of the world. '
-            'It grows month by month, and sooner for a house of high Standing that keeps its [concept_spec_trust]. $concept_spec_renown$ is spent to take up a '
-            'speciality, to campaign for a better place in its race, to give one up early or to trade under a new charter."\n'
+            'It grows month by month, and sooner for a house of high [concept_spec_standing] that keeps its [concept_spec_trust]. $concept_spec_renown$ is spent to take up a '
+            f'{term("speciality")}, to campaign for a better place in its race, to give one up early or to trade under a new {term("charter")}."\n'
             f' SPEC_RENOWN_PCT: "{ring}%"\n'
             f' SPEC_RENOWN_HAND: "#v {bank}#! [concept_spec_renown]"\n'
             ' SPEC_H_RENOWN_TT: "#header Renown#!\\n$TOOLTIP_DELIMITER$\\n'

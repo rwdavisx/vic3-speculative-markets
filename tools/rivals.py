@@ -3272,7 +3272,7 @@ def loc():
     opens = [f"#v {CONTESTS[t]}#! at {stand_w[t]}" for t in range(1, 4)]  # "2 at National, 4 at International and 6 at World Centre"
     opens = ", ".join(opens[:-1]) + " and " + opens[-1]
     rule = ("Our [concept_spec_exchange] can contest others for [concept_spec_trust]. This is separate from diplomatic rivalries.\\n"
-            f"Each contest costs #N {UPKEEP[0]}#! to #N {UPKEEP[-1]}#! influence in upkeep, more against a higher Standing, and cannot be ended in its first year.\\n$TOOLTIP_DELIMITER$\\n"
+            f"Each [concept_spec_contest] costs #N {UPKEEP[0]}#! to #N {UPKEEP[-1]}#! influence in upkeep, more against a higher Standing, and cannot be ended in its first year.\\n$TOOLTIP_DELIMITER$\\n"
             f"A contest starts at #v {EVEN}#! and settles after #v {ROUND}#! years, at #v 100#! if all ours and #v 0#! if all theirs. "
             f"Each month the gap between the two scores moves it up to #v {STEP:.2f}#!, and each {bcs}, up to #v {BC.CAP}#! a side, by #v {BC.PULL_MONTH:.2f}#!. "
             f"Each action that works moves it #v {pts(PUSH)}#!, up to #v {PUSHES}#! times a side.\\n"

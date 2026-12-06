@@ -58,7 +58,7 @@ ISSUE_TRUST = tuning.get("EXCH_ISSUE_TRUST", 2)     # times the boom end's trust
 # spec_issue_cool past their timers while spec_issue_<g>, set with them, lapsed (runs/release_gate/pool_perf_106b7_r1)
 ISSUE_MONTHS, COOL_MONTHS = tuning.get("LEVERS_ISSUE_MONTHS", 24), tuning.get("LEVERS_COOL_MONTHS", 12)
 # the Great Issue's paragraph in the Board's tooltip (exchanges._quote_loc); until 2026-12-05 the Intervention concept's
-ISSUE_CONCEPT = (f"\\n\\nA [concept_spec_quoted_good] that runs #v Eager#! or hotter can carry a #b Great Issue#!, shares sold on our floor for #v {ISSUE_MONTHS // 12}#! years. "
+ISSUE_CONCEPT = (f"\\n\\nA [concept_spec_quoted_good] that runs #v Eager#! or hotter can carry a {'[concept_spec_great_issue]' if tuning.get('EXCH_QUOTE_ON', 1) else '#b Great Issue#!'}, shares sold on our floor for #v {ISSUE_MONTHS // 12}#! years. "
                  f"Our [concept_spec_exchange] score rises by up to #P {ISSUE_SCORE - 1:.0%}#! for a $concept_good$ that makes up much of our trade, "
                  f"and the trust won or lost when its boom ends counts #v x{ISSUE_TRUST:g}#!. Only one runs at a time, at least #v {COOL_MONTHS // 12}#! year apart.") if ISSUE_ON else ""
 # as vanilla's tariff levels (NDefines TARIFF_LEVEL_COOLDOWN_MONTHS, TARIFF_LEVEL_COOLDOWN_GRACE_PERIOD_DAYS): once the
