@@ -2236,26 +2236,33 @@ HERE = "State.MakeScope.Var('spec_exch_here')"
 
 
 def map_modes(txt):
-    """Vanilla's map_modes.txt, the journal entry mode drawing city_marker and market_marker (state_effect_marker drew
-    nothing there, 2026-12-03: the engine makes those only for states with an effect)."""
+    """Vanilla's map_modes.txt, the journal entry mode drawing city_marker and country_diplomacy_marker (state_effect_marker drew
+    nothing there, 2026-12-03: the engine makes those only for states with an effect) and the countries' names (owner
+    2026-12-05, "we can add country names back to the map too"; vanilla's mode has none)."""
     i = txt.index(f"\n{MAP_MODE} = {{")
-    j = txt.index("map_markers = {}", i)
-    assert j < txt.index("\n}", i), "vanilla's journal entry map mode changed: recheck D-011"
-    return txt[:j] + "map_markers = { city_marker market_marker }" + txt[j + len("map_markers = {}"):]
+    end = txt.index("\n}", i)
+    block = txt[i:end]
+    assert block.count("map_markers = {}") == 1 and block.count("map_names = none") == 1, \
+        "vanilla's journal entry map mode changed: recheck D-011"
+    block = block.replace("map_markers = {}", "map_markers = { city_marker country_diplomacy_marker }").replace(
+        "map_names = none", "map_names = countries")
+    return txt[:i] + block + txt[end:]
 
 
-def _map_exchange(ctx, vis):
-    """Our marker: the Exchange seated in the state ctx, its emblem, and its name unless zoomed far out."""
+def _map_exchange(ctx, vis, have=f"{HERE}.IsSet", owner=f"{HERE}.GetCountry"):
+    """Our marker: the Exchange seated in the state ctx (have, owner: whether it holds one and whose; a country
+    marker passes no owner, being its own: Country.Self errs every frame there), its emblem, and its name unless
+    zoomed far out."""
+    owner = f'\t\t\tdatacontext = "[{owner}]"\n' if owner else ""
     return f"""
 	widget = {{
 		datacontext = "[{ctx}]"
-		visible = "[And({ON_MAP}, And({vis}, {HERE}.IsSet))]"
+		visible = "[And({ON_MAP}, And({vis}, {have}))]"
 		size = {{ 240 100 }}
 		parentanchor = bottom|hcenter
 
 		flowcontainer = {{
-			datacontext = "[{HERE}.GetCountry]"
-			direction = vertical
+{owner}			direction = vertical
 			parentanchor = hcenter
 			ignoreinvisible = yes
 
@@ -2283,15 +2290,22 @@ def _map_exchange(ctx, vis):
 	}}"""
 
 
+COUNTRY_EXCH = "Country.MakeScope.Var('spec_exch_seat').IsSet"
+
+
 def map_markers(gui):
-    """Vanilla's map_markers.gui carrying the Exchanges on our map; vanilla's own city names and market labels stay off
+    """Vanilla's map_markers.gui carrying the Exchanges on our map; vanilla's own city names and diplomacy marks stay off
     it. The engine makes city markers only close in (owner 2026-12-03: "you just have to zoom in close.. we need to make
-    it so they show when zoomed out"), so further out the market marker, which stands on each market capital, draws
-    the Exchange seated there. ponytail: an Exchange seated away from its market's capital (a subject's) shows close in
-    only; a marker of its own would need a state marker the engine makes for every state."""
+    it so they show when zoomed out"), so further out each country's diplomacy marker draws its Exchange (market_marker
+    drew nothing there: the engine makes those for the goods map modes, seen 2026-12-05). Past the far zoom line (00_interfaces
+    MAP_MARKER_ZOOM_THRESHHOLD_FAR, 900) the engine makes none of these, nor budget, goods or construction markers:
+    only power bloc leaders' (probe 2026-12-05, another layer made no difference). ponytail: further out an Exchange
+    shows where its country's marker stands, not over its seat; a marker on the seat would need a state marker the
+    engine makes for every state."""
     import re
-    for name, ctx, vis in (("city_marker", "CityMarker.GetState", "IsZoomLevelNear"),
-                           ("market_marker", "Market.GetMarketCapital", "Not(IsZoomLevelNear)")):
+    for name, ctx, vis, have, owner in (
+            ("city_marker", "CityMarker.GetState", "IsZoomLevelNear", f"{HERE}.IsSet", f"{HERE}.GetCountry"),
+            ("country_diplomacy_marker", "CountryMarker.GetCountry", "Not(IsZoomLevelNear)", COUNTRY_EXCH, None)):
         a = f'\tname = "{name}"\n'
         assert gui.count(a) == 1, f"vanilla's {name} changed: recheck D-011"
         i = gui.index(a)
@@ -2300,12 +2314,9 @@ def map_markers(gui):
         # vanilla's own children off our map: their visible conditions (two tabs in), and any child without one
         block = re.sub(r'^\t\tvisible = "\[(.*)\]"$', lambda m: f'\t\tvisible = "[And(Not({ON_MAP}), {m.group(1)})]"',
                        block, flags=re.M)
-        if name == "market_marker":
-            assert block.count("\n\tflowcontainer = {\n") == 1, "vanilla's market_marker changed: recheck D-011"
-            block = block.replace("\n\tflowcontainer = {\n", f'\n\tflowcontainer = {{\n\t\tvisible = "[Not({ON_MAP})]"\n')
-        else:
-            assert block.count(f"And(Not({ON_MAP})") == 2, "vanilla's city_marker changed: recheck D-011"
-        gui = gui[:i] + block + _map_exchange(ctx, vis) + gui[end:]
+        assert block.count(f"And(Not({ON_MAP})") == {"city_marker": 2, "country_diplomacy_marker": 1}[name], \
+            f"vanilla's {name} changed: recheck D-011"
+        gui = gui[:i] + block + _map_exchange(ctx, vis, have, owner) + gui[end:]
     return gui
 
 
