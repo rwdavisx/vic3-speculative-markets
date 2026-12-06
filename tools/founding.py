@@ -469,11 +469,11 @@ def close_popup_type():
 		flowcontainer = {{
 			direction = vertical
 			resizeparent = yes
-			margin_top = 70
-			margin_bottom = 24
-			margin_left = 30
-			margin_right = 30
-			spacing = 20
+			margin_top = 80
+			margin_bottom = 40
+			margin_left = 60
+			margin_right = 60
+			spacing = 24
 			textbox = {{
 				parentanchor = hcenter
 				minimumsize = {{ 400 -1 }}
