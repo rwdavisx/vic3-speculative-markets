@@ -85,9 +85,26 @@ spec_sd_rate_pct = {{
 	multiply = 100
 }}
 
-spec_sd_loan_size = {{
+# owner 2026-12-05 ("big random numbers like $287554"): a loan and both its parts are rounded down to two figures,
+# £287,554 to £280,000, by the step for the loan's size (spec_sd_step)
+spec_sd_loan_raw = {{
 	value = fixed_income
 	multiply = {WEEKS}
+}}
+
+spec_sd_step = {{
+	value = 1000
+{"".join(f'''	if = {{
+		limit = {{ spec_sd_loan_raw >= {s * 10} }}
+		value = {s}
+	}}
+''' for s in (10000, 100000, 1000000, 10000000))}}}
+
+spec_sd_loan_size = {{
+	value = spec_sd_loan_raw
+	divide = spec_sd_step
+	floor = yes
+	multiply = spec_sd_step
 }}
 
 # the reserves a lender to this borrower needs
@@ -103,6 +120,9 @@ spec_sd_lender_part = {{
 		value = scope:spec_sd_lender.gold_reserves
 		multiply = {STAKE:g}
 	}}
+	divide = spec_sd_step
+	floor = yes
+	multiply = spec_sd_step
 }}
 
 spec_sd_pool_part = {{
@@ -113,6 +133,9 @@ spec_sd_pool_part = {{
 		min = 0
 	}}
 	min = 0
+	divide = spec_sd_step
+	floor = yes
+	multiply = spec_sd_step
 }}
 
 spec_sd_offer_size = {{
@@ -484,6 +507,7 @@ spec_sd_make_loan_now = {{
 				multiply = -1
 			}}
 			set_variable = spec_sd_lends
+			add_to_variable_list = {{ name = spec_sd_borrowers target = scope:spec_sd_borrower }}
 			if = {{
 				limit = {{ NOT = {{ has_variable = spec_sd_out }} }}
 				set_variable = {{ name = spec_sd_out value = 0 }}
@@ -629,9 +653,15 @@ spec_sd_lender_repaid = {{
 	}}
 }}
 
-# on a lender, monthly: its pool money still out, recounted
+# on a lender, monthly: its pool money still out, recounted, and the countries it lends to (the Banking tab's list,
+# loans_block), rebuilt so a save from before the list has it
 spec_sd_lender_ledger = {{
 	set_variable = {{ name = spec_sd_out value = spec_sd_out_now }}
+	clear_variable_list = spec_sd_borrowers
+	every_country = {{
+		limit = {{ var:spec_sd_lender ?= root }}
+		root = {{ add_to_variable_list = {{ name = spec_sd_borrowers target = prev }} }}
+	}}
 	if = {{
 		limit = {{ spec_sd_loans_out_now < 1 }}
 		remove_variable = spec_sd_lends
@@ -659,6 +689,10 @@ spec_sd_end_loan_treaty = {{
 }}
 
 spec_sd_clear_loan = {{
+	if = {{
+		limit = {{ exists = var:spec_sd_lender }}
+		var:spec_sd_lender = {{ remove_list_variable = {{ name = spec_sd_borrowers target = root }} }}
+	}}
 	remove_variable = spec_sd_lender
 	remove_variable = spec_sd_owed
 	remove_variable = spec_sd_total
@@ -1050,11 +1084,88 @@ def build(write, k, log=False):
     write("events/spec_loan_events.txt", events())
 
 
+def _loan_row(w, ctx, me, kind):
+    """One loan on the Banking tab: the other country's flag and name, then what was lent at what rate, what is still
+    owed and the weekly payment, and any payments missed. ctx: the other country, me: the borrower's scope."""
+    val = lambda name: f"{me}.Var('{name}').GetValueWithDefault('(CFixedPoint)0')"
+    missed = f"GreaterThan_CFixedPoint({val('spec_sd_missed')}, '(CFixedPoint)0')"
+    line = lambda key, vis="": ("\t\ttextbox = {\n" + (f'\t\t\tvisible = "[{vis}]"\n' if vis else "")
+                                + f'\t\t\tparentanchor = right\n\t\t\tautoresize = yes\n\t\t\talign = right|nobaseline\n\t\t\ttext = "{key}"\n\t\t}}\n')
+    return f"""widget = {{
+	datacontext = "[{ctx}]"
+	size = {{ {w} 58 }}
+	tooltip = "SPEC_LOAN_ROW_TT_{kind}"
+	background = {{
+		using = entry_bg_simple
+	}}
+	small_flag = {{
+		position = {{ 12 0 }}
+		parentanchor = vcenter
+	}}
+	flowcontainer = {{
+		position = {{ 72 0 }}
+		parentanchor = vcenter
+		direction = vertical
+		textbox = {{
+			autoresize = yes
+			max_width = {w // 2 - 80}
+			elide = right
+			align = left|nobaseline
+			using = fontsize_large
+			text = "[Country.GetNameNoFormatting]"
+		}}
+		textbox = {{
+			autoresize = yes
+			align = left|nobaseline
+			using = fontsize_small
+			default_format = "#weak"
+			text = "SPEC_LOAN_KIND_{kind}"
+		}}
+	}}
+	flowcontainer = {{
+		position = {{ -14 0 }}
+		parentanchor = right|vcenter
+		direction = vertical
+		ignoreinvisible = yes
+{line(f"SPEC_LOAN_LENT_{kind}")}{line(f"SPEC_LOAN_LEFT_{kind}")}{line(f"SPEC_LOAN_MISSED_{kind}", missed)}	}}
+}}
+"""
+
+
+def loans_block(w):
+    """Banking tab: every loan between our government and a foreign power (owner 2026-12-05: "track this in the banking
+    section ... which countries we have lent to, and what the interest is"). Each country we lend to, from its list
+    on us (spec_sd_borrowers, spec_sd_lender_ledger), then the loan we owe, else a line saying there are none."""
+    me = "GetPlayer.MakeScope"
+    owe = f"{me}.Var('spec_sd_lender').IsSet"
+    lends = f"{me}.GetList('spec_sd_borrowers')"
+    rows = _loan_row(w, "Scope.GetCountry", "Country.MakeScope", "OUT")
+    return f"""flowcontainer = {{
+	datamodel = "[{lends}]"
+	direction = vertical
+	spacing = 4
+	item = {{
+{"".join(chr(9) * 2 + l + chr(10) for l in rows.splitlines())}	}}
+}}
+widget = {{
+	visible = "[{owe}]"
+	size = {{ {w} 58 }}
+{"".join(chr(9) + l + chr(10) for l in _loan_row(w, me + ".Var('spec_sd_lender').GetCountry", me, "IN").splitlines())}}}
+textbox = {{
+	visible = "[And(IsDataModelEmpty({lends}), Not({owe}))]"
+	size = {{ {w} 40 }}
+	align = center|nobaseline
+	multiline = yes
+	text = "SPEC_LOAN_NONE"
+}}
+"""
+
+
 def loc():
     tc = "SCOPE.sCountry('target_country')"
-    size = f"£[{tc}.MakeScope.ScriptValue('spec_sd_loan_size')|0]"
+    size = f"@money![{tc}.MakeScope.ScriptValue('spec_sd_loan_size')|D]"  # vanilla's money format (owner 2026-12-05)
     rate = f"[{tc}.MakeScope.ScriptValue('spec_sd_rate_pct')|1]%"
-    our_size = "£[ROOT.GetCountry.MakeScope.ScriptValue('spec_sd_loan_size')|0]"
+    our_size = "@money![ROOT.GetCountry.MakeScope.ScriptValue('spec_sd_loan_size')|D]"
     our_rate = "[ROOT.GetCountry.MakeScope.ScriptValue('spec_sd_rate_pct')|1]%"
     pool = "[concept_investment_pool]"
     trust = "[concept_spec_exchange] trust" if centres.ON else "standing"
@@ -1091,8 +1202,29 @@ def loc():
                 f' {key}_proposal_notification_name: "{note}"\n {key}_proposal_notification_desc: "{note_desc}"\n'
                 f' {key}_proposal_third_party_accepted_name: "{tp_yes}"\n {key}_proposal_third_party_accepted_desc: "{tp_yes}."\n'
                 f' {key}_proposal_third_party_declined_name: "{tp_no}"\n {key}_proposal_third_party_declined_desc: "{tp_no}."\n')
+    # the Banking tab's list (loans_block): OUT a loan we made, read on the borrower; IN the loan we owe, read on us
+    for kind, me in (("OUT", "Country.MakeScope"), ("IN", "GetPlayer.MakeScope")):
+        val = lambda name: f"{me}.Var('{name}').GetValueWithDefault('(CFixedPoint)0')"
+        lent, owed, total = val("spec_sd_lent"), val("spec_sd_owed"), val("spec_sd_total")
+        rate = (f"Divide_CFixedPoint(Subtract_CFixedPoint(Divide_CFixedPoint({total}, Max_CFixedPoint({lent}, '(CFixedPoint)1')), "
+                f"'(CFixedPoint)1'), '(CFixedPoint){TERM}')")
+        whose = "Their" if kind == "OUT" else "Our"
+        out += (f' SPEC_LOAN_LENT_{kind}: "#v @money![{lent}|D]#! at #v [{rate}|%1]#! a year"\n'
+                f' SPEC_LOAN_LEFT_{kind}: "#v @money![{owed}|D]#! still owed, #v @money![{val("spec_sd_payment")}|D]#! a week"\n'
+                f' SPEC_LOAN_MISSED_{kind}: "#N @money![{val("spec_sd_missed")}|D]#! in missed payments"\n'
+                f' SPEC_LOAN_ROW_TT_{kind}: "#header A Loan {"to" if kind == "OUT" else "from"} [Country.GetName]#!\\n$TOOLTIP_DELIMITER$\\n'
+                f'{"We lent" if kind == "OUT" else "We borrowed"} #v @money![{lent}|D]#! at #v [{rate}|%1]#! interest a year, repaid weekly over #v {TERM}#! years. '
+                f'#v @money![{owed}|D]#! of the #v @money![{total}|D]#! due is still owed.\\n\\n'
+                f"{whose} credit rating is #v [{me}.ScriptValue('spec_sd_rating_now')|0]#! out of 100."
+                + (f" What our {pool} put up counts toward our [concept_spec_leverage] until it is repaid, and a default there would be felt here." if kind == "OUT" else "")
+                + '"\n')
+    out += (' SPEC_LOAN_KIND_OUT: "Borrows from us"\n SPEC_LOAN_KIND_IN: "Lends to us"\n'
+            ' SPEC_H_LOANS: "Foreign Loans"\n'
+            f' SPEC_H_LOANS_TT: "#header Foreign Loans#!\\n$TOOLTIP_DELIMITER$\\nLoans between our government and foreign powers, each repaid weekly over #v {TERM}#! years. '
+            'A country\'s diplomacy panel can offer or seek one."\n'
+            ' SPEC_LOAN_NONE: "#weak We have no loans with foreign powers. A country\'s diplomacy panel can offer or seek one.#!"\n')
     borrower, lender = "SCOPE.sCountry('spec_sd_borrower')", "SCOPE.sCountry('spec_sd_lender')"
-    b_size = f"£[{borrower}.MakeScope.ScriptValue('spec_sd_loan_size')|0]"
+    b_size = f"@money![{borrower}.MakeScope.ScriptValue('spec_sd_loan_size')|D]"
     b_rate = f"[{borrower}.MakeScope.ScriptValue('spec_sd_rate_pct')|1]%"
     return out + f""" SPEC_SD_ACCEPT_NEED: "from #b needing the money#!"
  SPEC_SD_ACCEPT_SAFE: "from #b sound finances#!"
@@ -1106,14 +1238,14 @@ def loc():
  spec_sd_loan_effects_desc: "• The borrower received the money when the treaty was signed. Weekly payments continue until the loan is repaid."
  spec_sd_loan_article_short_desc: "[SOURCE_COUNTRY.GetNameNoFormatting] has lent money to [TARGET_COUNTRY.GetNameNoFormatting]"
  je_spec_sd_foreign_loan: "Foreign Loan"
- je_spec_sd_foreign_loan_reason: "We owe a foreign government #bold £[GetPlayer.MakeScope.ScriptValue('spec_sd_owed_now')|0]#!, paid at #bold £[GetPlayer.MakeScope.ScriptValue('spec_sd_payment_now')|0]#! a week. Our credit rating is #bold [GetPlayer.MakeScope.ScriptValue('spec_sd_rating_now')|0]#! out of 100."
+ je_spec_sd_foreign_loan_reason: "We owe a foreign government #bold @money![GetPlayer.MakeScope.ScriptValue('spec_sd_owed_now')|D]#!, paid at #bold @money![GetPlayer.MakeScope.ScriptValue('spec_sd_payment_now')|D]#! a week. Our credit rating is #bold [GetPlayer.MakeScope.ScriptValue('spec_sd_rating_now')|0]#! out of 100."
  spec_loans.1.t: "[{borrower}.GetName] Seeks a Loan"
  spec_loans.1.d: "The government of [{borrower}.GetName] needs money and would borrow up to #bold {b_size}#!, repaying it with #bold {b_rate}#! interest a year over {TERM} years. Our treasury would lend what it can spare and our investors would put up the rest from the {pool}. A loan would bring steady payments{rights('SPEC_SD_RIGHTS_LEND')}, but until it is repaid what our investors lent counts toward our [concept_spec_leverage], and a default there would be felt here."
  spec_loans.1.f: "Money buys more friends than cannon."
  spec_loans.1.a: "Make them an offer."
  spec_loans.1.b: "We will not lend."
  spec_loans.2.t: "An Offer from [{lender}.GetName]"
- spec_loans.2.d: "[{lender}.GetName] offers us a loan of #bold £[ROOT.GetCountry.Var('spec_sd_offer').GetValue|0]#!. We would repay #bold £[ROOT.GetCountry.Var('spec_sd_offer_week').GetValue|0]#! a week for {TERM} years{rights('SPEC_SD_RIGHTS_OFFER')}."
+ spec_loans.2.d: "[{lender}.GetName] offers us a loan of #bold @money![ROOT.GetCountry.Var('spec_sd_offer').GetValue|D]#!. We would repay #bold @money![ROOT.GetCountry.Var('spec_sd_offer_week').GetValue|D]#! a week for {TERM} years{rights('SPEC_SD_RIGHTS_OFFER')}."
  spec_loans.2.f: "Every loan has a price, and not all of it is interest."
  spec_loans.2.a: "We need the money."
  spec_loans.2.b: "We will not sell ourselves."

@@ -672,7 +672,7 @@ def name_keys():
 
 def loc():
     import icons
-    out = name_keys() + found_loc() + glance_loc()
+    out = name_keys() + found_loc() + overview_loc()
     out += ' SPEC_HOUSE_LORE_G: "A market of local renown, where the merchants of the province meet to settle their bills."\n'
     for k, _, name, instr, fx, lore, _, need in HOUSES:
         cond = (" while the country is on the #v Gold Standard#!" if need else
@@ -962,7 +962,7 @@ def hero(w, edit=True, stats=True, full=False):
 			tooltip = "SPEC_HOUSE_LORE"
 		}}
 """
-    plate = "" if full else "\tbackground = {\n\t\tusing = default_header_bg\n\t}\n"
+    plate = "\tbackground = {\n\t\tusing = default_header_bg\n\t}\n"  # owner 2026-12-05: the plate back on the Overview, the frame not
     frame = "" if full else ("\twidget = {\n\t\tsize = { 100% 100% }\n\t\talwaystransparent = yes\n"
                              "\t\tbackground = {\n\t\t\tusing = simple_frame\n\t\t}\n\t}\n")
     return f"""widget = {{
@@ -1136,13 +1136,34 @@ def _conf_ring():
     """The Overview banner's right edge under the pencil, across from the Halls: Market Confidence's ring and state
     icon as on Speculation (market_tab.conf_gauge), the figure and its month's change under it (owner 2026-12-05: "to
     help give a view into market confidence in the exchange")."""
+    import icons
     from market_tab import conf_gauge
+    # owner 2026-12-05 ("hard to see it against the background image"): set as the emblem is, in vanilla's gold ring
+    # on a dark disc with the emblem's soft shadow under it
     return f"""flowcontainer = {{
-	position = {{ -14 46 }}
+	position = {{ -10 44 }}
 	parentanchor = top|right
 	direction = vertical
 	spacing = 4
-{_ind(conf_gauge(96, chr(9) + "parentanchor = hcenter" + chr(10)), 1)}	textbox = {{
+	widget = {{
+		parentanchor = hcenter
+		size = {{ 112 112 }}
+		icon = {{
+			size = {{ 156 156 }}
+			parentanchor = center
+			texture = "{icons.DIR}/{icons.SHADOW}.dds"
+		}}
+		icon = {{
+			size = {{ 100% 100% }}
+			texture = "gfx/interface/backgrounds/round_button_bg.dds"
+		}}
+{_ind(conf_gauge(88, chr(9) + "parentanchor = center" + chr(10)), 2)}		icon = {{
+			size = {{ 100% 100% }}
+			alwaystransparent = yes
+			texture = "gfx/interface/backgrounds/round_frame_dec.dds"
+		}}
+	}}
+	textbox = {{
 		parentanchor = hcenter
 		autoresize = yes
 		align = nobaseline
@@ -2156,7 +2177,7 @@ def known(w):
 
 def overview(w):
     """Overview tab, as vanilla's power bloc overview (D-009): the Exchange's banner with the five Halls down the painting's left edge (hero),
-    the plaque of what it is known for (known), the Confidence chart, then a row for each other tab with its figures."""
+    Market Confidence's ring on it, the plaque of what it is known for (known), then the Paths to Renown."""
     import centres as exch
     from market_tab import block, header, vhead
     out = hero(HERO_W, full=True)  # owner 2026-12-05: no header, the whole panel's width
@@ -2169,93 +2190,31 @@ def overview(w):
     if founding.ON:  # without an Exchange, the card that founds one (D-012)
         out = (f'flowcontainer = {{\n\tvisible = "[{founding.FOUNDED}]"\n\tdirection = vertical\n\tparentanchor = hcenter\n'
                f'{_ind(out, 1)}}}\n' + founding.card(w))
+    # owner 2026-12-05: the Paths to Renown under the specialities that enter them ("the tracability between selecting
+    # them on the overview screen and tracking them down on the trading floor screen isnt a great experience"); shown
+    # without an Exchange too, as on the Trading Floor
+    if exch.NAMES_ON:
+        out += block(vhead("SPEC_H_CONTEST"), exch.contest_block())
     # closing it is the page's last word, as leaving a power bloc is at the foot of its panel (owner 2026-12-05: not
     # "in the customization panel")
-    # owner 2026-12-05: the Confidence chart is gone, its ring stands on the banner (hero)
-    return out + block(vhead("SPEC_H_GLANCE"), _glance(w), gap=4) + founding.close_row(w)
+    # owner 2026-12-05: the Confidence chart is gone, its ring stands on the banner (hero); then "Our Markets" went too
+    # ("kind of useless"), the tab bar opens each tab
+    return out + founding.close_row(w)
 
 
 def floor(w):
-    """Trading Floor tab: the Board and the Paths to Renown; the companies follow (company_section)."""
-    import centres as exch
-    from market_tab import block, vhead
+    """Trading Floor tab: the Board; the companies follow (company_section). The Paths to Renown moved to the Overview."""
     import founding
     out = board(w) if QUOTE_ON else ""
     if out and founding.ON:  # no Board without an Exchange
         out = f'flowcontainer = {{\n\tvisible = "[{founding.FOUNDED}]"\n\tdirection = vertical\n\tparentanchor = hcenter\n{_ind(out, 1)}}}\n'
-    return out + (block(vhead("SPEC_H_CONTEST"), exch.contest_block()) if exch.NAMES_ON else "")
+    return out
 
 
-GLANCE = [("exchange", "concept_financial_centre"), ("booms", "concept_market_mood"),
-          ("banking", "concept_credit_policy"), ("world", "concept_exchange")]
-
-
-def _glance(w):
-    """A row for each other tab: its name, its key figures (SPEC_OV_<tab>), a click opens it."""
-    import icons
-    from market_tab import FIN_TAB
-    return "".join(f"""button = {{
-	size = {{ {w} 58 }}
-	using = default_button
-	tooltip = "SPEC_FIN_TAB_{t.upper()}_TT"
-	onclick = "[GetVariableSystem.Set('{FIN_TAB}', '{t}')]"
-	icon = {{
-		size = {{ 42 42 }}
-		position = {{ 10 0 }}
-		parentanchor = vcenter
-		texture = "{icons.DIR}/{tex}.dds"
-	}}
-	textbox = {{
-		position = {{ 64 6 }}
-		size = {{ {w - 110} 24 }}
-		align = left|nobaseline
-		using = fontsize_large
-		default_format = "#header"
-		text = "SPEC_FIN_TAB_{t.upper()}"
-	}}
-	textbox = {{
-		position = {{ 64 -6 }}
-		parentanchor = bottom|left
-		size = {{ {w - 110} 22 }}
-		align = left|nobaseline
-		elide = right
-		text = "SPEC_OV_{t.upper()}"
-	}}
-	icon = {{
-		size = {{ 26 26 }}
-		position = {{ -14 0 }}
-		parentanchor = right|vcenter
-		texture = "gfx/interface/buttons/button_icons/move_right.dds"
-	}}
-}}
-""" for t, tex in GLANCE)
-
-
-def glance_loc():
-    """The Overview's rows: what each other tab shows now, in a line."""
-    import journal
-    from market_tab import CONF, STANCE, P, fx, SHOWN, nonzero, v
-    stage = "'SPEC_MAP_STAGE_0'"
-    for n, _ in reversed(journal.STAGES[:-1]):
-        stage = (f"SelectLocalization(GreaterThanOrEqualTo_CFixedPoint({P}.ScriptValue('spec_stage'), {fx(n)}), "
-                 f"'SPEC_MAP_STAGE_{n}', {stage})")
-    stance = (f"SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(-1)}), 'SPEC_OV_TIGHT', "
-              f"SelectLocalization(EqualTo_CFixedPoint({STANCE}, {fx(1)}), 'SPEC_OV_LOOSE', 'SPEC_OV_NORMAL'))")
-    rank = f"{P}.Var('spec_centre_rank').IsSet"
-    return (' SPEC_H_GLANCE: "Our Markets"\n'
-            f' SPEC_HERO_CONF: "#v [{SHOWN}|0]#![SelectLocalization({nonzero(v("spec_c_total"))}, \'SPEC_CONF_CHANGE\', \'SPEC_CONF_NO_CHANGE\')]"\n'
-            ' SPEC_H_GLANCE_TT: "The other tabs of this window, and where each stands now. Click a row to open its tab."\n'
-            ' SPEC_FIN_TAB_OVERVIEW: "Overview"\n'
-            ' SPEC_FIN_TAB_OVERVIEW_TT: "Our [concept_spec_exchange] at a glance, and how our markets stand"\n'
-            ' SPEC_OV_EXCHANGE: "$SPEC_BOARD_RIGHT$ on our Board"\n'
-            f' SPEC_OV_BOOMS: "$concept_spec_market_confidence$ #v [{CONF}|0]#!, [{stage}]"\n'
-            f' SPEC_OV_BANKING: "$concept_spec_credit_policy$ #v [{stance}]#!, $concept_spec_leverage$ $SPEC_EFFECT_LEV_VALUE$'
-            f"[AddLocalizationIf({P}.Var('spec_crunch').IsSet, 'SPEC_OV_BAD')]\"\n"
-            ' SPEC_OV_TIGHT: "Tight"\n SPEC_OV_NORMAL: "Normal"\n SPEC_OV_LOOSE: "Loose"\n'
-            ' SPEC_OV_BAD: ", $concept_spec_bad_debts$ $SPEC_EFFECT_BAD_ON$"\n'
-            f" SPEC_OV_WORLD: \"[SelectLocalization({rank}, 'SPEC_HERO_RANK', 'SPEC_OV_UNRANKED')]\"\n"
-            ' SPEC_HERO_RANK: "$SPEC_CENTRE_PLACE$ of the world\'s Exchanges"\n'
-            ' SPEC_OV_UNRANKED: "Not among the world\'s leading Exchanges"\n')
+def overview_loc():
+    """The Overview tab's name (the banner's Market Confidence figure, SPEC_HERO_CONF, is market_tab's)."""
+    return (' SPEC_FIN_TAB_OVERVIEW: "Overview"\n'
+            ' SPEC_FIN_TAB_OVERVIEW_TT: "Our [concept_spec_exchange], its specialities and the Paths to Renown"\n')
 
 
 def found_loc():

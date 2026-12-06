@@ -2022,7 +2022,8 @@ def tabs(k):
         ("banking", section("CHARTS", "spec_show_charts_bank", charts.lent() + charts.credit_history() + charts.credit_effect_history(), open_by_default=False)
          + __import__("credit_block").section()
          + block(header("SPEC_H_POLICY", "SPEC_H_POLICY_RIGHT", "SPEC_EFFECT_GIVEN_TT", gt(v("spec_credit_given"))), policy())
-         + block(header("SPEC_H_RESCUE"), panic_block() + (exch.pledge_row() if exch.ON else ""), gap=GAP)),
+         + block(header("SPEC_H_RESCUE"), panic_block() + (exch.pledge_row() if exch.ON else ""), gap=GAP)
+         + block(header("SPEC_H_LOANS"), __import__("foreign_loans").loans_block(W), gap=4)),
         ("world", exch.section() + (block(header("SPEC_H_RIVAL", "SPEC_H_RIVAL_RIGHT"), exch.rival_block())
                                      if exch.ON and exch.RIVAL_ON else "")),
     ]
@@ -2450,6 +2451,7 @@ def loc(k):
     conf_move = f"Subtract_CFixedPoint({conf_next}, {CONF})"
     return f""" SPEC_OFF: "Investors do not speculate under the current $ECONOMIC_SYSTEM_GC_LINK$."
  SPEC_CONF_LINE: "[concept_spec_market_confidence] #v [{SHOWN}|0]#![SelectLocalization({nonzero(v('spec_c_total'))}, 'SPEC_CONF_CHANGE', 'SPEC_CONF_NO_CHANGE')]"
+ SPEC_HERO_CONF: "#v [{SHOWN}|0]#![SelectLocalization({nonzero(v('spec_c_total'))}, 'SPEC_CONF_CHANGE', 'SPEC_CONF_NO_CHANGE')]"
  SPEC_CONF_CHANGE: " ([{v('spec_c_total')}|+=1])"
  SPEC_CONF_NO_CHANGE: ""
  SPEC_CARD_CHANGE_TT: "$SPEC_GAUGE_HEAD$\\n$SPEC_GAUGE_CHANGE$\\n$SPEC_CONF_FORECAST${member}"
@@ -2612,11 +2614,11 @@ def loc(k):
  SPEC_FINANCE_BUTTON_TT: "#header $SPEC_FINANCE$#!\\nBooms and panics, the banks{', our [concept_spec_exchange] and the world rankings' if exch.ON else ''}"
  SPEC_FINANCE_BTN: "Finance"
  SPEC_FIN_TAB_EXCHANGE: "Trading Floor"
- SPEC_FIN_TAB_EXCHANGE_TT: "Our Board of quoted goods, the Paths to Renown and our companies"
+ SPEC_FIN_TAB_EXCHANGE_TT: "Our Board of quoted goods and our companies"
  SPEC_FIN_TAB_BOOMS: "Speculation"
  SPEC_FIN_TAB_BOOMS_TT: "[concept_spec_market_confidence] and [concept_spec_investor_interest] in each good"
  SPEC_FIN_TAB_BANKING: "Banking"
- SPEC_FIN_TAB_BANKING_TT: "[concept_spec_credit_policy], [concept_spec_leverage], [concept_spec_bad_debts] and Bank Rescues"
+ SPEC_FIN_TAB_BANKING_TT: "[concept_spec_credit_policy], [concept_spec_leverage], [concept_spec_bad_debts], Bank Rescues and our foreign loans"
  SPEC_FIN_TAB_WORLD: "Exchanges"
  SPEC_FIN_TAB_WORLD_TT: "Where our [concept_spec_exchange] ranks among the world's Exchanges, and our competitors"
  SPEC_H_POLICY_RIGHT: "#v @money![{v('spec_credit_given')}|+D]#! this month"

@@ -1734,9 +1734,8 @@ def names_ring(center="", below=""):
                            f"SPEC_NAME_H_{k}", head(i), held_extra(k), frames=place(k)) for k, *_ in NAMES)
         room = f"GreaterThan_CFixedPoint({slots}, {at(i)})"
         out += card(f"And({room}, EqualTo_CFixedPoint({n_held}, {fx(i - 1)}))", "SPEC_SLOT_OPEN_TT", GEN + "plus.dds",
-                    "SPEC_SLOT_OPEN", head(i), lit, "\t\tonclick = \"[GetVariableSystem.Toggle('spec_pick_slot')]\"\n"
-                    # D-009: the Paths to Renown are on the Trading Floor tab
-                    "\t\tonclick = \"[GetVariableSystem.Set('spec_finance_tab', 'exchange')]\"\n")
+                    # owner 2026-12-05: the Paths to Renown are under the specialities on the Overview, no tab to change
+                    "SPEC_SLOT_OPEN", head(i), lit, "\t\tonclick = \"[GetVariableSystem.Toggle('spec_pick_slot')]\"\n")
         if i > 1:
             out += card(f"And({room}, LessThan_CFixedPoint({n_held}, {at(i - 1)}))", "SPEC_SLOT_LATER_TT", GEN + "plus.dds",
                         "SPEC_SLOT_OPEN", head(i), dim=True)
