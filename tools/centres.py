@@ -1600,55 +1600,63 @@ GEN = "gfx/interface/buttons/button_icons/"
 
 
 def charter_card():
-    """Overview, the head of the house's plaque (exchanges.known): the charter held as a medallion, as vanilla's
-    Central Identity (power_bloc_panel.gui:1470), its name and a grey caption under it, and what it does in the
-    tooltip of both. The medallion itself is the button that opens the charters, framed as vanilla's company charter
-    (company_panel.gui:2203), a faded plus inside while none is held (owner 2026-12-05: no pencil, less text, then
-    "activated clicking the round icon and frame", no separate button)."""
+    """Overview, the head of the house's plaque (exchanges.known): the charter held on a crest plaque, its name on the
+    velvet, its icon in the socket under it and its two signature paths either side, what it does in the tooltip. The
+    plaque itself is the button that opens the charters, a faded plus in the socket while none is held (owner
+    2026-12-05: no pencil, less text, "activated clicking the round icon and frame", then the plaque)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
     open_ = f"[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
-    # ponytail: one framed button per state, so the whole medallion is the click and the tooltip names what is held
-    medal = lambda vis, n, tex, size, alpha: f"""	button = {{
+    # owner 2026-12-05: "more of a hero element", "I dont like just having those circle frames spammed everywhere",
+    # then #2 of the frame survey: vanilla's tutorial crest plaque (tutorial_popup.gui:46, 622 x 144, its icon 57 at
+    # 0 43 from the centre and its title at 0 -11), scaled to the panel. ponytail: one plaque per state, so the whole
+    # plaque is the click and its tooltip names what is held
+    pw = W - 20
+    s = pw / 622
+    ph, ic, iy = round(144 * s), round(57 * s), round(43 * s)
+    paths = lambda n: "".join(f"""		icon = {{
+			parentanchor = center
+			position = {{ {dx} {iy - 4} }}
+			size = {{ 30 30 }}
+			alwaystransparent = yes
+			texture = "{ICON(k)}"
+		}}
+""" for dx, k in zip((-round(110 * s), round(110 * s)), CHARTERS[n][1])) if n else ""
+    plaque = lambda vis, n, tex, alpha, key: f"""	button = {{
 		visible = "[{vis}]"
-		parentanchor = hcenter
-		size = {{ 84 84 }}
-		texture = "gfx/interface/backgrounds/round_frame_dec.dds"
+		size = {{ 100% 100% }}
+		texture = "gfx/interface/tutorial/tutorial_header_frame.dds"
 		onclick = "{open_}"
 		tooltip = "SPEC_CHARTER_MED_TT_{n}"
-		button = {{
-			size = {{ {size}% {size}% }}
+		using = select_button_sound
+		icon = {{
 			parentanchor = center
+			position = {{ -1 {iy} }}
+			size = {{ {ic} {ic} }}
 			alwaystransparent = yes
 			alpha = {alpha}
 			texture = "{tex}"
 		}}
+{paths(n)}		textbox = {{
+			parentanchor = center
+			position = {{ 0 {round(-11 * s)} }}
+			autoresize = yes
+			multiline = yes
+			maximumsize = {{ {round(440 * s)} 40 }}
+			fontsize_min = 16
+			align = center|nobaseline
+			alwaystransparent = yes
+			using = header_font
+			using = header_font_size
+			default_format = "#header"
+			text = "{key}"
+		}}
 	}}
 """
-    name = lambda vis, key, tt: f"""	textbox = {{
-		visible = "[{vis}]"
-		parentanchor = hcenter
-		autoresize = yes
-		align = nobaseline
-		using = fontsize_large
-		default_format = "#header"
-		text = "{key}"
-		tooltip = "{tt}"
-	}}
-"""
-    return f"""flowcontainer = {{
+    return f"""widget = {{
 	parentanchor = hcenter
-	direction = vertical
-	ignoreinvisible = yes
-{"".join(medal(held(n), n, f"gfx/interface/icons/{tex}.dds", 70, 1) for n, tex in CARDS)}{medal(none, 0, f"{GEN}plus.dds", 50, 0.5)}{"".join(name(held(n), f"SPEC_EXCH_CARD_H_{n}", f"SPEC_EXCH_CARD_TT_{n}") for n, _ in CARDS)}{name(none, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D")}	textbox = {{
-		parentanchor = hcenter
-		autoresize = yes
-		align = nobaseline
-		using = fontsize_small
-		text = "SPEC_CHARTER_LBL"
-		tooltip = "SPEC_H_CHARTER_TT"
-	}}
-}}
+	size = {{ {pw} {ph} }}
+{"".join(plaque(held(n), n, f"gfx/interface/icons/{tex}.dds", 1, f"SPEC_EXCH_CARD_H_{n}") for n, tex in CARDS)}{plaque(none, 0, f"{GEN}plus.dds", 0.5, "SPEC_CHARTER_NONE")}}}
 """
 
 
