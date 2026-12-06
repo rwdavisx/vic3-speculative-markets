@@ -1624,7 +1624,8 @@ modify_texture = {
 def charter_card():
     """Overview, the head of the house's plaque (exchanges.known): the charter held as a document on vanilla's concept
     tooltip card, its icon, title and #lore line, the two paths it favours ticked and the one it forgoes crossed. The
-    card is the button that opens the charters, a faded plus for the icon while none is held (owner 2026-12-05: of six
+    card is the button that opens the charters, a faded blank document for the icon while none is held (the plus
+    disliked 2026-12-05) (owner 2026-12-05: of six
     mock layouts "I kind of like 6", the document, then "I dont like the signatuve part.. but i like B", this card)."""
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
@@ -1637,22 +1638,17 @@ def charter_card():
 		size = {{ 18 18 }}
 		texture = "gfx/interface/icons/generic_icons/{tick}.dds"
 	}}
-	icon = {{
-		parentanchor = vcenter
-		size = {{ 22 22 }}
-		texture = "{ICON(k)}"{'' if fmt else chr(10) + chr(9) + chr(9) + 'alpha = 0.5'}
-	}}
 	textbox = {{
 		parentanchor = vcenter
 		autoresize = yes
 		align = nobaseline
-		text = "{fmt or '#grey '}{TITLE[k]}#!"
+		raw_text = "{fmt or '#grey '}{TITLE[k]}#!"
 	}}
 }}
 """
     marks = lambda n: f"""		flowcontainer = {{
 			position = {{ 24 88 }}
-			spacing = 22
+			spacing = 16  # ticks and names only: with each path's icon the Share Market's row ran off the card (owner 2026-12-05)
 			alwaystransparent = yes
 {ind("".join(mark("green_checkmark", k, "#v ") for k in CHARTERS[n][1]) + mark("red_cross", CHARTERS[n][2], ""), 3)}		}}
 """ if n else ""
@@ -1693,7 +1689,7 @@ def charter_card():
     return f"""widget = {{
 	parentanchor = hcenter
 	size = {{ {pw} {ph} }}
-{"".join(card(held(n), n, f"gfx/interface/icons/{tex}.dds", 1, f"SPEC_CHARTER_DOC_H_{n}", f"SPEC_CHARTER_LORE_{n}") for n, tex in CARDS)}{card(none, 0, f"{GEN}plus.dds", 0.5, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D")}}}
+{"".join(card(held(n), n, f"gfx/interface/icons/{tex}.dds", 1, f"SPEC_CHARTER_DOC_H_{n}", f"SPEC_CHARTER_LORE_{n}") for n, tex in CARDS)}{card(none, 0, "gfx/interface/icons/invention_icons/identification_documents.dds", 0.5, "SPEC_CHARTER_NONE", "SPEC_CHARTER_NONE_D")}}}
 """
 
 
