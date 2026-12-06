@@ -18,6 +18,7 @@ ponytail: a company with several grain farms shows grain once for each.
 import companies
 import icons
 import levers
+import positions
 from market_tab import P, W, fx, gt, sv, v, ind, good_var, block, header, heads, expiry_date, WORDS, WARNING, FIN
 
 WORD = good_var("spec_word")  # 0 not traded here, 1 Fleeing to 6 Feverish
@@ -356,12 +357,13 @@ flowcontainer = {{
 		}}
 	}}
 {ind(cell("name", name) + cell("strength", f"""textbox = {{
-	size = {{ 100% 100% }}
+	size = {{ 100% 36 }}
+	position = {{ 0 4 }}
 	align = center|nobaseline
 	default_format = "#header"
 	text = "[{str_row()}|1]"
 }}
-""", "SPEC_CO_STR_ROW_TT") + cell("goods", goods), 1)}}}
+""" + positions.toggle(), "SPEC_CO_STR_ROW_TT") + cell("goods", goods), 1)}}}
 """
 
 
@@ -469,6 +471,7 @@ flowcontainer = {{
 def section():
     """Trading Floor, last (2026-11-22, from the Speculation tab: everything a blue chip does is the Exchange's): the
     blue chip card, then one table of our companies, blue chips first."""
+    # owner 2026-12-05: each row's shares toggle (positions.toggle) opens its actions under it (positions.strip)
     rows = lambda shown, lit: f"""flowcontainer = {{
 	direction = vertical
 	parentanchor = hcenter
@@ -476,7 +479,12 @@ def section():
 	spacing = 2
 	datamodel = "[Country.GetCompanies]"
 	item = {{
-{ind(row(shown, lit), 2)}	}}
+		flowcontainer = {{
+			direction = vertical
+			ignoreinvisible = yes
+			visible = "[{shown}]"
+{ind(row("", lit) + positions.strip(), 3)}		}}
+	}}
 }}
 """
     body = (card() + f"widget = {{\n\tsize = {{ {W} 12 }}\n}}\n" + heads(HEADS) + rows(BC, True) + f"widget = {{\n\tsize = {{ {W} 2 }}\n}}\n" + rows(f"Not({BC})", False)
@@ -488,7 +496,7 @@ def section():
 	text = "SPEC_CO_NONE"
 }}
 """)
-    return block(header("SPEC_H_COMPANIES", "SPEC_H_COMPANIES_RIGHT", "SPEC_H_COMPANIES_RIGHT_TT"), body)
+    return block(header("SPEC_H_COMPANIES", "SPEC_H_COMPANIES_RIGHT", "SPEC_H_COMPANIES_RIGHT_TT"), body) + positions.positions()
 
 
 def bc_loc():

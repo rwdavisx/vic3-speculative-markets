@@ -2957,10 +2957,12 @@ def main(log=False):
     ig_stances.build(write, GOODS)
     power_bloc.build(write)
     __import__("foreign_loans").build(write, k, log)  # Loans Between Powers
+    __import__("positions").build(write)  # company tools: guarantees, stakes, shorts, options (and the companies panel)
     english = (
           loc() + journal.loc(k) + market_tab.loc(k) + hero.loc() + market_tab.item_loc(GOODS, k) + concepts.loc(k) + levers.loc() + stories.loc(k) + notify.loc(PANIC) + movements.loc() + vanilla_ties.loc(k) + companies.loc() + __import__("company_section").loc() + __import__("centres").loc() + market_visual.loc(k) + goods_panel.loc() + depression.loc() + tech_ties.loc() + cycle.loc() + ig_stances.loc())
     english += power_bloc.loc()
     english += __import__("foreign_loans").loc()
+    english += __import__("positions").loc()
     english += __import__("monetary").loc()
     english = tuning.plain(english)
     write("localization/english/spec_markets_l_english.yml", english)
