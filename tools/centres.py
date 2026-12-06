@@ -1810,27 +1810,74 @@ def race_head():
 """
 
 
-CAMP_W = 84  # a held row's Campaign button, at the name line's right (owner 2026-12-05 "it needs to just be on the row")
-ACT_ROOM = CAMP_W + 10 if CAMPAIGNS_ON else 0
-
-
-def _row_actions(k, x, y):
-    """A held path's Campaign button on its row (its months while one runs) and an X in the row's top right corner
-    that drops the path (owner 2026-12-06 "I just want an X in the right corner"). Not a strip under the row."""
-    vis = f"And({P}.Var('spec_pu_{k}').IsSet, Not(GetVariableSystem.Exists('spec_pick_slot')))"
-    camp = f"""button = {{
-	visible = "[{vis}]"
-	position = {{ {x} {y} }}
-	size = {{ {CAMP_W} 22 }}
-	using = default_button
-	using = fontsize_small
-	text = "SPEC_PATH_CAMPAIGN_{k}"
-	tooltip = "SPEC_CAMPAIGN_TT_{k}"
-	enabled = "{sg(f'campaign_{k}', 'IsValid')}"
-	onclick = "{sg(f'campaign_{k}', 'Execute')}"
-}}
+def _path_icon(k):
+    """A row's path icon. On a held row it is the Campaign button: it grows a little under the mouse, and while our
+    Campaign runs a gold ring sits behind it with the months left on a disc at its corner (owner 2026-12-06 chose
+    "Click the path icon" over a labelled button)."""
+    held = f"And({P}.Var('spec_pu_{k}').IsSet, Not(GetVariableSystem.Exists('spec_pick_slot')))"
+    cp = f"{P}.Var('spec_cp_{k}').IsSet"
+    camp = f"""	icon = {{
+		visible = "[{cp}]"
+		size = {{ 100% 100% }}
+		texture = "gfx/interface/backgrounds/round_frame_dec.dds"
+	}}
+	button = {{
+		visible = "[{held}]"
+		parentanchor = center
+		size = {{ 48 48 }}
+		texture = "{ICON(k)}"
+		tooltip = "SPEC_CAMPAIGN_TT_{k}"
+		enabled = "{sg(f'campaign_{k}', 'IsValid')}"
+		onclick = "{sg(f'campaign_{k}', 'Execute')}"
+		using = bolster_button_sound
+		state = {{
+			name = _mouse_enter
+			size = {{ 54 54 }}
+			duration = 0.1
+		}}
+		state = {{
+			name = _mouse_leave
+			size = {{ 48 48 }}
+			duration = 0.1
+		}}
+	}}
+	widget = {{
+		visible = "[{cp}]"
+		parentanchor = right|bottom
+		size = {{ 22 22 }}
+		alwaystransparent = yes  # the icon under it keeps the click and the tooltip
+		icon = {{
+			size = {{ 100% 100% }}
+			texture = "{ROUND}"
+		}}
+		textbox = {{
+			size = {{ 100% 100% }}
+			align = center|nobaseline
+			alwaystransparent = yes
+			using = fontsize_small
+			text = "SPEC_CAMPAIGN_LEFT_{k}"
+		}}
+	}}
 """ if CAMPAIGNS_ON else ""
-    return camp + f"""close_button = {{
+    still = f'visible = "[Not({held})]"' if CAMPAIGNS_ON else ""
+    return f"""widget = {{
+	position = {{ 6 0 }}
+	size = {{ 56 56 }}
+	parentanchor = vcenter
+	icon = {{
+		{still}
+		parentanchor = center
+		size = {{ 48 48 }}
+		texture = "{ICON(k)}"
+	}}
+{camp}}}
+"""
+
+
+def _row_actions(k):
+    """An X in a held row's top right corner drops the path (owner 2026-12-06 "I just want an X in the right corner")."""
+    vis = f"And({P}.Var('spec_pu_{k}').IsSet, Not(GetVariableSystem.Exists('spec_pick_slot')))"
+    return f"""close_button = {{
 	visible = "[{vis}]"
 	parentanchor = right|top
 	position = {{ -4 3 }}
@@ -1845,8 +1892,8 @@ def _row_actions(k, x, y):
 def contest_block():
     """Exchange tab, Paths to Renown: a row a path with its icon, our tally beside its name, last year's three
     leaders under 1st, 2nd and 3rd, and what it gives. The paths any Exchange can follow come first, the charters'
-    own after. Take Up a Path (race_head) lights the rows that can be chosen; a row we hold carries its Campaign
-    button beside its name and an X in its corner (_row_actions)."""
+    own after. Take Up a Path (race_head) lights the rows that can be chosen; a row we hold runs a Campaign
+    from its icon (_path_icon) and drops from an X in its corner (_row_actions)."""
     from market_tab import FLAT, CLEAR, BARS
     order = [x for x in NAMES if not x[2]] + [x for x in NAMES if x[2]]
     rh = 66  # beta.12: name, then the bar across the column, then our tally under it, so nothing is squeezed
@@ -2000,13 +2047,7 @@ def contest_block():
 		visible = "[And({pu}, Not({picking}))]"
 		using = highlighted_square_selection
 	}}
-{ind(lit, 1)}	icon = {{
-		position = {{ 10 0 }}
-		size = {{ 48 48 }}
-		parentanchor = vcenter
-		texture = "{ICON(k)}"
-	}}
-	flowcontainer = {{
+{ind(lit, 1)}{ind(_path_icon(k), 1)}	flowcontainer = {{
 		position = {{ {NX} 4 }}
 		spacing = 6
 		ignoreinvisible = yes
@@ -2025,16 +2066,15 @@ def contest_block():
 				text = "SPEC_PURSUE_SLOT_{k}"
 			}}
 		}}
-{"".join(f'''		textbox = {{
-			visible = "[{vis}]"
-			size = {{ {w} 24 }}
+		textbox = {{
+			size = {{ {NW - 30} 24 }}
 			align = left|nobaseline
 			elide = right
 			fontsize_min = 13  # shrinks to fit the longest name (Home of Great Companies), as vanilla's elide_fontsize_min
 			text = "SPEC_NAME_H_{k}"
 		}}
-''' for vis, w in ((f"Not({pu})", NW - 30), (pu, NW - 30 - ACT_ROOM)))}	}}
-{ind(_row_actions(k, NX + NW - ACT_ROOM + 6, 3), 1)}
+	}}
+{ind(_row_actions(k), 1)}
 	# framed as market_tab.framed_bar is: the frame sits 3 outside the fill, under it, so it never covers the fill
 	widget = {{
 		position = {{ {NX + 3} {BAR_Y} }}
@@ -2365,14 +2405,12 @@ def _names_loc(ui, known):
                           f'For #v {CAMPAIGN_MONTHS}#! months our score in its race counts #P +{CAMPAIGN_BOOST:.0%}#!, to win a better place or keep the one we hold. '
                           f'It costs us #v {renown.COST_CAMPAIGN}#! [concept_spec_renown].'
                           f"[AddLocalizationIf({P}.Var('spec_cp_{k}').IsSet, 'SPEC_CAMPAIGN_ON_{k}')]"
-                          f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"campaign_{k}", "BuildTooltip")}"\n'
+                          f'\\n$TOOLTIP_DELIMITER$\\n{sg(f"campaign_{k}", "BuildTooltip")}'
+                          f"[AddLocalizationIf({sg(f'campaign_{k}', 'IsValid')[1:-1]}, 'SPEC_CAMPAIGN_CLICK')]\"\n"
                           f' SPEC_CAMPAIGN_ON_{k}: "\\n\\n#v [{v(f"spec_cp_{k}")}|0]#! months of our Campaign remain"\n'
                           f' SPEC_CAMPAIGN_LEFT_{k}: "[{v(f"spec_cp_{k}")}|0]"\n'
-                          # the held row's Campaign button (_row_actions): its months left while one runs
-                          f" SPEC_PATH_CAMPAIGN_{k}: \"[SelectLocalization({P}.Var('spec_cp_{k}').IsSet, 'SPEC_PATH_CAMPAIGN_ON_{k}', 'SPEC_PATH_CAMPAIGN')]\"\n"
-                          f' SPEC_PATH_CAMPAIGN_ON_{k}: "#P [{v(f"spec_cp_{k}")}|0] months#!"\n'
                           for k, title, _ in NAMES)
-                + ' SPEC_PATH_CAMPAIGN: "Campaign"\n')
+                + ' SPEC_CAMPAIGN_CLICK: "\\n\\n#instruction Click the path\'s icon to run a Campaign#!"\n')
     # value-first lines, as the calculator tooltips (2026-11-19: the sentences were too long)
     rule = (f"#v {PURSUE_BASE}#! speciality at Provincial Standing and #v +1#! for each Standing above it, to #v {PURSUE_TOP}#! in all\\n"
             "Only Exchanges pursuing a path are ranked on it\\n"
