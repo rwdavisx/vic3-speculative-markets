@@ -2748,7 +2748,10 @@ def information_panel_bar(k):
 """ if centres.ON else "") + (f"""		spec_charter_popup = {{
 			visible = "[And(GetVariableSystem.Exists('{market_tab.FIN}'), GetVariableSystem.Exists('{centres.CHARTER_POP}'))]"
 		}}
-""" if centres.NAMES_ON else "") + """		# the flag's pole and drape, then the rank badge, again over the Finance window, as vanilla's panels leave them
+""" if centres.NAMES_ON else "") + (f"""		spec_close_popup = {{
+			visible = "[And(GetVariableSystem.Exists('{market_tab.FIN}'), GetVariableSystem.Exists('{__import__("founding").CLOSING}'))]"
+		}}
+""" if __import__("founding").ON else "") + """		# the flag's pole and drape, then the rank badge, again over the Finance window, as vanilla's panels leave them
 		# showing (flags.gui:353 fancy_flag, ingame_hud.gui:271); cut at the window's top so the 3D flag stays the top bar's
 		widget = {
 			position = { 0 78 }

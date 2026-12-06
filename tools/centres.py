@@ -1665,32 +1665,53 @@ def charter_card():
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
     open_ = f"[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
-    pw, ph = W, 150  # the frame's whole width (owner 2026-12-05: "take up the space available instead of being set in")
+    pw, ph = W, 160  # (150 before the paths' divider) the frame's whole width (owner 2026-12-05: "take up the space available instead of being set in")
     # the icon fills the card's height (owner 2026-12-05 "make the circle thing take up the vertical height"); the text
     # is one column right of it, clear of the paper's 24px border ("text description line still gets cut off")
     pad = 14
     S = ph - 2 * pad
     X = pad + 4 + S + pad
     TW = pw - X - 30
-    I = 96  # a charter's icon, centred in the ring's box: its painting blurs any larger
+    I = 96  # a charter's icon: its painting blurs any larger
+    # a held charter's text starts right of its smaller icon, so the paths' row has room (owner 2026-12-05: the title clipped)
+    HX = pad + 4 + I + pad
+    HTW = pw - HX - 30
+    # a held charter's paths (owner 2026-12-05 "weirdly laid out / spaced and would be good to show icons .. maybe put a
+    # divider or something in between the allowed and unallowed paths"): the two it favours on a row, each with its tick
+    # and its own icon, a divider, then the one it forgoes; small text so the Share Market's row fits
     mark = lambda tick, k, fmt: f"""flowcontainer = {{
-	spacing = 4
+	spacing = 3
+	tooltip = "SPEC_NAME_TT_{k}"
 	icon = {{
 		parentanchor = vcenter
-		size = {{ 18 18 }}
+		size = {{ 16 16 }}
+		alwaystransparent = yes
 		texture = "gfx/interface/icons/generic_icons/{tick}.dds"
+	}}
+	icon = {{
+		parentanchor = vcenter
+		size = {{ 24 24 }}
+		alwaystransparent = yes
+		texture = "{ICON(k)}"{'' if fmt else chr(10) + chr(9) + chr(9) + 'alpha = 0.6'}
 	}}
 	textbox = {{
 		parentanchor = vcenter
 		autoresize = yes
 		align = nobaseline
+		alwaystransparent = yes
+		using = fontsize_small
 		raw_text = "{fmt or '#grey '}{TITLE[k]}#!"
 	}}
 }}
 """
-    # the two it favours on one row, the one it bars under them: one row ran off the card for the Share Market
-    row = lambda body: f"flowcontainer = {{\n\tspacing = 16\n{ind(body, 1)}}}\n"
-    marks = lambda n: (row("".join(mark("green_checkmark", k, "#v ") for k in CHARTERS[n][1]))
+    row = lambda body: f"flowcontainer = {{\n\tspacing = 14\n{ind(body, 1)}}}\n"
+    rule = f"""icon = {{
+	size = {{ {HTW - 40} 3 }}
+	texture = "gfx/interface/dividers/divider_clean.dds"
+	alpha = 0.6
+}}
+"""
+    marks = lambda n: (row("".join(mark("green_checkmark", k, "#v ") for k in CHARTERS[n][1])) + rule
                        + row(mark("red_cross", CHARTERS[n][2], ""))) if n else ""
     ring = lambda n: "" if n else f"""
 			icon = {{
@@ -1705,32 +1726,32 @@ def charter_card():
 		tooltip = "SPEC_CHARTER_MED_TT_{n}"
 		using = select_button_sound
 		icon = {{
-			position = {{ {pad + 4 + (S - (I if n else S)) // 2} {pad + (S - (I if n else S)) // 2} }}
+			position = {{ {pad + 4} {(ph - (I if n else S)) // 2} }}
 			size = {{ {I if n else S} {I if n else S} }}
 			alwaystransparent = yes
 			alpha = {alpha}
 			texture = "{tex}"{ring(n)}
 		}}
 		flowcontainer = {{
-			position = {{ {X} {pad + 2} }}
+			position = {{ {HX if n else X} {pad + 2} }}
 			direction = vertical
 			spacing = 4
 			alwaystransparent = yes
 			textbox = {{
-				size = {{ {TW} 28 }}
+				size = {{ {HTW if n else TW} 30 }}
 				fontsize_min = 14
 				align = nobaseline
 				using = header_font
-				using = header_font_size
+				using = fontsize_large  # header_font_size clipped Charter of the Merchants' Bourse (owner 2026-12-05)
 				default_format = "#header"
 				text = "{head}"
 			}}
 			textbox = {{
-				max_width = {TW}
+				max_width = {HTW if n else TW}
 				autoresize = yes
 				multiline = yes
 				align = nobaseline
-				text = "{lore}"
+				text = "{lore}"  # plain, not #lore: grey on the paper was hard to read (owner 2026-12-05)
 			}}
 {ind(marks(n), 3)}		}}
 	}}
@@ -2278,7 +2299,7 @@ def _names_loc(ui, known):
             ' SPEC_CHARTER_POP_H: "Exchange Charters"\n'
             f' SPEC_CHARTER_POP_INTRO: "A charter is the promise our [concept_spec_exchange] makes to the world about the business it means to do. Each favours two specialities, whose races count our score #P +{SIGNATURE_BOOST:.0%}#!, and forgoes one. The first is granted freely, and a later change of heart will cost us [concept_spec_trust]."\n')
     out += "".join(f' SPEC_CHARTER_MED_TT_{n}: "$SPEC_EXCH_CARD_TT_{n}$\\n\\n$SPEC_CHARTER_PICK_TT$"\n' for n, _ in CARDS)
-    out += "".join(f' SPEC_CHARTER_DOC_H_{n}: "Charter of the {CHARTERS[n][0]}"\n SPEC_CHARTER_LORE_{n}: "#lore {CHARTER_LORE[n]}#!"\n' for n in CH)
+    out += "".join(f' SPEC_CHARTER_DOC_H_{n}: "Charter of the {CHARTERS[n][0]}"\n SPEC_CHARTER_LORE_{n}: "{CHARTER_LORE[n]}"\n' for n in CH)
     out += "".join(f' SPEC_CHARTER_PATHS_{n}: "Our score in the races for #v {only[n]}#! counts #P +{SIGNATURE_BOOST:.0%}#!. #v {TITLE[CHARTERS[n][2]]}#! is barred to us."\n' for n in CH)
     assert COST_SCALE == [1, 1, 1.5, 2], "SPEC_PLACE_FRAME_TT words COST_SCALE"
     out += (' SPEC_PLACE_FRAME_TT_3: "We led this path last year. Its first effect counts #P four times#! over, its second applies, and its costs #N double#!."\n'

@@ -735,11 +735,8 @@ def _quote_loc():
     roof = f" Each [concept_spec_hall] grander than a #v {hall.NAMES[0]}#! gives it room for one more." if hall.ON else ""
     build, lv = f"{P}.Var('spec_hall_build')", f"{P}.ScriptValue('spec_hall_lv')"
     an = lambda name: "an" if name[0] in "AEIOU" else "a"
-    # a locked place's second line: what its Hall calls for, or the months left while the masons raise it
-    rising = lambda L: (f"And({build}.IsSet, And(GreaterThan_CFixedPoint({lv}, '(CFixedPoint){L - 1.5:g}'), "
-                        f"LessThan_CFixedPoint({lv}, '(CFixedPoint){L - 0.5:g}')))")
+    # a locked place's second line only while the masons raise it; what its Hall calls for is in its tooltip
     locks = ("".join(f' SPEC_BOARD_LOCK_{L}: "Opens with {an(hall.NAMES[L - 1])} #v {hall.NAMES[L - 1]}#!"\n'
-                     f" SPEC_BOARD_LOCK_SUB_{L}: \"[SelectLocalization({rising(L)}, 'SPEC_BOARD_RISING', 'SPEC_HALL_CALLS_{L}')]\"\n"
                      for L in range(2, hall.TOP + 1))
              + f' SPEC_BOARD_RISING: "Its doors open in #v [{build}.GetValue|0]#! '
                 f"[SelectLocalization(GreaterThan_CFixedPoint({build}.GetValue, '(CFixedPoint)1'), 'SPEC_HALL_MONTHS', 'SPEC_HALL_MONTH')]\"\n") if hall.ON else ""
@@ -1453,13 +1450,14 @@ def board(w):
 			text = "SPEC_BOARD_LOCK_{L}"
 		}}
 		textbox = {{
+			visible = "[And({nxt}, {build}.IsSet)]"  # what it calls for is in the row's tooltip as requirement lines (owner 2026-12-05)
 			autoresize = yes
 			max_width = {w - 90}
 			elide = right
 			align = left|nobaseline
 			using = fontsize_small
 			default_format = "#weak"
-			text = "SPEC_BOARD_LOCK_SUB_{L}"
+			text = "SPEC_BOARD_RISING"
 		}}
 	}}
 }}
@@ -2227,7 +2225,7 @@ def overview(w):
     # "in the customization panel")
     # owner 2026-12-05: the Confidence chart is gone, its ring stands on the banner (hero); then "Our Markets" went too
     # ("kind of useless"), the tab bar opens each tab
-    return out + founding.close_row(w)
+    return out  # closing it is in the window's foot (founding.footer), as the power bloc panel's Leave
 
 
 def floor(w):

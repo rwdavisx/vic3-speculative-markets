@@ -410,29 +410,91 @@ def _ind(text, n):
     return ind(text, n)
 
 
-def close_row(w):
-    """The Overview's foot: close the Exchange, asked twice, as vanilla asks before leaving a power bloc."""
-    from market_tab import sg
-    ask = f"GetVariableSystem.Exists('{CLOSING}')"
-    btn = lambda vis, key, click, tt, use="default_button": f"""		button = {{
-			visible = "[{vis}]"
-			size = {{ {(w - 20) // 2} 38 }}
-			using = {use}
-			text = "{key}"
-			tooltip = "{tt}"
-{click}		}}
+def footer(vis):
+    """The Finance window's foot on the Overview, as the power bloc panel's Leave button (power_bloc_panel.gui:472, its
+    "fixed_bottom"): Close the Exchange, which opens close_popup_type to confirm (owner 2026-12-05 "click it and the
+    little notification window pops up in the middle getting player confirmation")."""
+    if not ON:
+        return ""
+    return f"""divider_clean = {{
+	visible = "[And({FOUNDED}, {vis})]"
+}}
+flowcontainer = {{
+	visible = "[And({FOUNDED}, {vis})]"
+	parentanchor = hcenter
+	margin_top = 6
+	margin_bottom = 8
+	button = {{
+		using = default_button_action
+		size = {{ 520 50 }}
+		using = fontsize_large
+		text = "SPEC_CLOSE_BTN"
+		tooltip = "SPEC_CLOSE_BTN_TT"
+		onclick = "[GetVariableSystem.Set('{CLOSING}', '1')]"
+	}}
+}}
 """
-    yes = (f"\t\t\tonclick = \"{sg('exch_close', 'Execute')}\"\n\t\t\tonclick = \"[GetVariableSystem.Clear('{CLOSING}')]\"\n"
-           "\t\t\tonclick = \"[GetVariableSystem.Clear('spec_exch_design')]\"\n")
-    return f"""widget = {{
-	visible = "[{FOUNDED}]"
-	size = {{ {w} 58 }}
-	flowcontainer = {{
-		parentanchor = bottom|hcenter
-		spacing = 10
-{btn(f"Not({ask})", "SPEC_CLOSE_BTN", f"			onclick = \"[GetVariableSystem.Set('{CLOSING}', '1')]\"\n", "SPEC_CLOSE_BTN_TT")}\
-{btn(ask, "SPEC_CLOSE_YES", yes, "SPEC_CLOSE_BTN_TT", "default_button_action")}\
-{btn(ask, "SPEC_CLOSE_NO", f"			onclick = \"[GetVariableSystem.Clear('{CLOSING}')]\"\n", "SPEC_CLOSE_NO_TT")}	}}
+
+
+def close_popup_type():
+    """The confirmation in the middle of the screen, as vanilla's confirmation window (popups.gui:156): what closing
+    costs, Keep It and Close It. A popup of our own: PopupManager.AskConfirmation takes vanilla commands only."""
+    if not ON:
+        return ""
+    from market_tab import sg
+    return f"""type spec_close_popup = default_popup {{
+	datacontext = "[GetPlayer]"
+	blockoverride "window_header_name" {{
+		text = "SPEC_CLOSE_BTN"
+	}}
+	blockoverride "header_close_button_visibility" {{
+		visible = yes
+	}}
+	blockoverride "header_close_button" {{
+		visible = yes
+		onclick = "[GetVariableSystem.Clear('{CLOSING}')]"
+	}}
+	blockoverride "content" {{
+		flowcontainer = {{
+			direction = vertical
+			resizeparent = yes
+			margin_top = 70
+			margin_bottom = 24
+			margin_left = 30
+			margin_right = 30
+			spacing = 20
+			textbox = {{
+				parentanchor = hcenter
+				minimumsize = {{ 400 -1 }}
+				maximumsize = {{ 400 -1 }}
+				autoresize = yes
+				multiline = yes
+				align = center|nobaseline
+				text = "SPEC_CLOSE_POP_D"
+			}}
+			flowcontainer = {{
+				parentanchor = hcenter
+				spacing = 10
+				button = {{
+					using = default_button
+					size = {{ 180 42 }}
+					text = "SPEC_CLOSE_NO"
+					tooltip = "SPEC_CLOSE_NO_TT"
+					onclick = "[GetVariableSystem.Clear('{CLOSING}')]"
+				}}
+				button = {{
+					using = default_button_action
+					using = confirm_button_sound
+					size = {{ 180 42 }}
+					text = "SPEC_CLOSE_YES"
+					enabled = "{sg('exch_close', 'IsValid')}"
+					onclick = "{sg('exch_close', 'Execute')}"
+					onclick = "[GetVariableSystem.Clear('{CLOSING}')]"
+					onclick = "[GetVariableSystem.Clear('spec_exch_design')]"
+				}}
+			}}
+		}}
+	}}
 }}
 """ if ON else ""
 
@@ -481,7 +543,8 @@ def loc():
             f'It costs [concept_bureaucracy] as an [concept_institution] does."\n'
             f' alert_spec_found_alert_action: "$SPEC_FINANCE$"\n'
             f' SPEC_CLOSE_BTN: "Close the Exchange"\n'
-            f' SPEC_CLOSE_BTN_TT: "#header Close the Exchange#!\\nThe bell rings for the last time and the brokers go back to their coffee houses. '
+            f' SPEC_CLOSE_BTN_TT: "#header Close the Exchange#!\\n$SPEC_CLOSE_POP_D$"\n'
+            f' SPEC_CLOSE_POP_D: "The bell rings for the last time and the brokers go back to their coffee houses. '
             f'Its upkeep ends, and its Trust, charter, specialities and quoted goods are lost with it. We could not found another for #v {CLOSED_YEARS}#! years."\n'
             f' SPEC_CLOSE_YES: "Close It"\n'
             f' SPEC_CLOSE_NO: "Keep It"\n'

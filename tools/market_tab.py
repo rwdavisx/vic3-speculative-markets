@@ -1974,6 +1974,7 @@ CLOSE = (f"[GetVariableSystem.Clear('{FIN}')]\"\n\t\t\t\tonclick = \"[GetVariabl
          f"\t\t\t\tonclick = \"[GetVariableSystem.Clear('{DESIGN}')]\"\n"
          f"\t\t\t\tonclick = \"[GetVariableSystem.Clear('{VIEWING}')]\"\n"
          f"\t\t\t\tonclick = \"[GetVariableSystem.Clear('{CHARTER}')]\"\n"
+         "\t\t\t\tonclick = \"[GetVariableSystem.Clear('spec_exch_closing')]\"\n"  # founding.CLOSING: the close popup
          "\t\t\t\tonclick = \"[InformationPanelBar.ClosePanel]")
 
 
@@ -2071,6 +2072,7 @@ blockoverride "{n}_button_selected" {{
 {ind(__import__("exchanges").popup_type(), 1) if __import__("centres").ON else ""}
 {ind(__import__("exchanges").view_popup_type(), 1) if __import__("centres").ON else ""}
 {ind(__import__("centres").charter_popup_type(), 1) if __import__("centres").NAMES_ON else ""}
+{ind(__import__("founding").close_popup_type(), 1)}
 	type spec_finance_window = {"default_block_window_two_lines" if __import__("centres").ON else "default_block_window"} {{
 		visible = "[GetVariableSystem.Exists('{FIN}')]"
 		datacontext = "[GetPlayer]"
@@ -2106,6 +2108,8 @@ blockoverride "{n}_button_selected" {{
 {ind(off_notice(), 4)}
 {ind(bodies, 4)}			}}
 		}}
+		blockoverride "fixed_bottom" {{
+{ind(__import__("founding").footer(on(0)), 3)}		}}
 	}}
 }}
 """
