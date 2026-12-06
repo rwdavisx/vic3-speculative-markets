@@ -1,0 +1,96 @@
+{
+  "id": "speculative_markets_cmf_compat",
+  "version": "1.1.0",
+  "source": "G:\\GameDev\\speculative-markets\\.claude\\worktrees\\focused-benz-957276\\compatibility\\cmf\\mod",
+  "built_against": "1.15.3",
+  "packaged_utc": "2026-12-06T08:02:53.419988+00:00",
+  "archive": "Speculative_Markets_CMF_Compatibility_1.1.0.zip",
+  "archive_sha256": "5cbd3f47f54f8541f572d1b647f96804434586fda69ff4199061d9fe330cfc39",
+  "file_count": 6,
+  "files_sha256": {
+    ".metadata/metadata.json": "d7a91380ac0f1eb0a69ed98356f51cf1b33716503d3ab043ab94bb39310d5a6f",
+    "gui/00_com_topfrontend.gui": "1c21c2680ae2c1a54edfece31a7cdbb2309e183cd50e869a28487fcf1b6ef21e",
+    "gui/com_gui_journal_entry.gui": "3baa22fecba974626c069670893e03156637a7b05136c9f27cd88f337314ac9e",
+    "gui/com_gui_sidebar.gui": "4810b2572d0366ffadd16d1f0b4d57b113b511284deb0e15086e022f9c0c4308",
+    "gui/information_panel_bar.gui": "734a0a8a8a118a4f0d9d9850599aced636d885f4cf47e80301812fd5c304105c",
+    "gui/topfrontend.gui": "c4c0e1ca095737c27d60d64508944caeed36d8ba875200d739cb1ee02f9032bf"
+  },
+  "build_provenance": {
+    "built_at_utc": "2026-12-06T08:02:28.009969+00:00",
+    "builder_version": "1.1.0",
+    "output": "G:\\GameDev\\speculative-markets\\.claude\\worktrees\\focused-benz-957276\\compatibility\\cmf\\mod",
+    "parents": {
+      "speculative_markets": {
+        "path": "G:\\GameDev\\speculative-markets\\.claude\\worktrees\\focused-benz-957276\\mod",
+        "metadata": {
+          "name": "Speculative Markets",
+          "id": "speculative_markets",
+          "version": "1.5.0",
+          "supported_game_version": "1.15.*",
+          "short_description": "Investors chase rising prices, booms turn to panics, and you set credit policy.",
+          "tags": [
+            "Economy And Buildings",
+            "Events",
+            "Journal Entries"
+          ],
+          "relationships": [],
+          "game_custom_data": {
+            "multiplayer_synchronized": true
+          }
+        },
+        "files": {
+          "gui/information_panel_bar.gui": "04414b5a116eeb2c43d1831963d46f2ab75ef27347e79e041859176486ca84bd",
+          ".metadata/metadata.json": "5ba240f77c9d9b845e80669de645be5df0dafe963ac06e2e6166a9e389715330",
+          "gui/topfrontend.gui": "a15a09edd6b55297631bdebb1e871d18ff8979513022c5411dc86aae8ea4c3ac",
+          "gui/journal_entry.gui": "8a9d3c08d5babade0de4bcd45f2bd380a478e1f8909937dc59bd05a164d23543"
+        }
+      },
+      "community_mod_framework": {
+        "path": "G:\\SteamLibrary\\steamapps\\workshop\\content\\529340\\3385002128",
+        "metadata": {
+          "name": "[1.15] Community Mod Framework",
+          "id": "com.github.Victoria-3-Modding-Co-op.Community-Mod-Framework",
+          "version": "1.68.1",
+          "game_id": "victoria3",
+          "supported_game_version": "1.15.*",
+          "short_description": "This is a framework to enable easy integration between mods.",
+          "tags": [
+            "Utilities",
+            "1.15"
+          ],
+          "relationships": [],
+          "game_custom_data": {
+            "multiplayer_synchronized": true
+          }
+        },
+        "files": {
+          "gui/com_gui_sidebar.gui": "2b6dfe6067f45cc55fd807392c13e31d7d20f54dbadf76d70af19c6ad97402b4",
+          ".metadata/metadata.json": "138776e6d9e8834758183c47d5e3cef1c2d707fd148d781fbf5f9556ae73eb9b",
+          "gui/00_com_topfrontend.gui": "7438102164c20ecb15bcf6c4df57d6142891ff214f19ab03e74dc0a22c49aa13",
+          "gui/com_gui_journal_entry.gui": "76f47d7f4966a87f2cfd811f23fa20917edc10dcdbcab00465139b5411de92c8"
+        }
+      }
+    },
+    "output_files": {
+      "gui/com_gui_sidebar.gui": "4810b2572d0366ffadd16d1f0b4d57b113b511284deb0e15086e022f9c0c4308",
+      "gui/information_panel_bar.gui": "734a0a8a8a118a4f0d9d9850599aced636d885f4cf47e80301812fd5c304105c",
+      ".metadata/metadata.json": "d7a91380ac0f1eb0a69ed98356f51cf1b33716503d3ab043ab94bb39310d5a6f",
+      "gui/topfrontend.gui": "c4c0e1ca095737c27d60d64508944caeed36d8ba875200d739cb1ee02f9032bf",
+      "gui/00_com_topfrontend.gui": "1c21c2680ae2c1a54edfece31a7cdbb2309e183cd50e869a28487fcf1b6ef21e",
+      "gui/com_gui_journal_entry.gui": "3baa22fecba974626c069670893e03156637a7b05136c9f27cd88f337314ac9e"
+    },
+    "load_order": [
+      "speculative_markets",
+      "com.github.Victoria-3-Modding-Co-op.Community-Mod-Framework",
+      "speculative_markets_cmf_compat"
+    ],
+    "notes": [
+      "The two parents may be swapped; this patch must follow both.",
+      "Built from Speculative Markets 1.5.0; enable either stable or the matching beta, never both.",
+      "Only CMF is a mandatory metadata dependency; the required SM channel choice is documented for players.",
+      "Set load order manually: the 1.15.1 game rejects launcher-only load_after metadata.",
+      "No parent files are modified. Runtime compatibility is validated separately.",
+      "CMF sidebar attribution is preserved in the merged GUI."
+    ]
+  }
+}
