@@ -816,6 +816,16 @@ def _emblem_textures():
             + [(H + G + E + j, icons.path(f"house_nation_{t.lower()}"), t) for j, (t, _) in enumerate(NATIONS, 1)])
 
 
+FRAME_IN = 0.76  # round_frame_dec's dark opening across, as a share of the ring's size (measured 2026-12-05)
+
+
+def in_ring(ring):
+    """An emblem's size inside a round_frame_dec ring of size ring: its round reach (icons.EMBLEM_R) spans 0.85 of the
+    opening (owner 2026-12-05: "they should basically take up most of that space in the circle")."""
+    import icons
+    return round(ring * FRAME_IN * 0.85 / (2 * icons.EMBLEM_R))
+
+
 def emblem(c, size, x=0, tooltip="", anchor="vcenter", y=0):
     """The Exchange's emblem for the scope c (GetPlayer, Country): the designer's pick, else its house's, else its
     country's (NATIONS), else its region's. ponytail: one stacked icon per emblem, as a texture cannot come from
@@ -1012,7 +1022,7 @@ def hero(w, edit=True, stats=True, full=False):
 			size = {{ 100% 100% }}
 			texture = "gfx/interface/backgrounds/round_frame_dec.dds"
 		}}
-{_ind(emblem("GetPlayer", round(RING * 0.64), 0, "SPEC_HERO_EMBLEM_TT", "center"), 2)}	}}
+{_ind(emblem("GetPlayer", in_ring(RING), 0, "SPEC_HERO_EMBLEM_TT", "center"), 2)}	}}
 	### the name in the header font (lore in its tooltip), and under it the seat with its map finder between two
 	### gold lines (owner 2026-12-03: "put the location under the name")
 	flowcontainer = {{
@@ -2183,7 +2193,6 @@ def known(w):
 	parentanchor = hcenter
 	direction = vertical
 	minimumsize = {{ {w} 0 }}
-	margin_top = 6
 	margin_bottom = 12
 	spacing = 8
 	background = {{
@@ -2212,10 +2221,12 @@ def overview(w):
         out = (f'flowcontainer = {{\n\tvisible = "[{founding.FOUNDED}]"\n\tdirection = vertical\n\tparentanchor = hcenter\n'
                f'{_ind(out, 1)}}}\n' + founding.card(w))
     # owner 2026-12-05: the Paths to Renown under the specialities that enter them ("the tracability between selecting
-    # them on the overview screen and tracking them down on the trading floor screen isnt a great experience"); shown
-    # without an Exchange too, as on the Trading Floor
+    # them on the overview screen and tracking them down on the trading floor screen isnt a great experience"); then
+    # hidden until we found one ("the player cant interact with that stuff yet"), the founding card previews them
     if exch.NAMES_ON:
-        out += block(vhead("SPEC_H_CONTEST"), exch.contest_block())
+        races = block(vhead("SPEC_H_CONTEST"), exch.contest_block())
+        out += (f'flowcontainer = {{\n\tvisible = "[{founding.FOUNDED}]"\n\tdirection = vertical\n\tparentanchor = hcenter\n'
+                f'{_ind(races, 1)}}}\n' if founding.ON else races)
     # closing it is the page's last word, as leaving a power bloc is at the foot of its panel (owner 2026-12-05: not
     # "in the customization panel")
     # owner 2026-12-05: the Confidence chart is gone, its ring stands on the banner (hero); then "Our Markets" went too
@@ -2322,16 +2333,39 @@ def map_modes(txt):
     return txt[:i] + block + txt[end:]
 
 
+MAP_RING = 80  # the marker's gold ring, a little over vanilla's near power bloc emblem (75)
+
+
+def _map_click(own):
+    """A marker's onclicks, as a power bloc's opens its panel (owner 2026-12-05: "when you click one it opens the
+    exchange view of that exchange"): the Finance window, on the Overview for ours, else with that Exchange's view
+    (centres.VIEW_CLICK) over whatever tab it shows. No panel is closed or opened, so the journal entry panel this map
+    mode follows stays, and 'journal_map' keeps the window beside it (market_tab.navigation_guard)."""
+    import centres
+    import market_tab as mt
+    steps = [f"GetVariableSystem.Clear('{v}')" for v in (mt.PICK, mt.DESIGN, mt.CHARTER, "spec_finance_next")]
+    steps += ([f"GetVariableSystem.Clear('{mt.VIEWING}')", f"GetVariableSystem.Set('{mt.FIN_TAB}', 'overview')"] if own else [])
+    steps.append(f"GetVariableSystem.Set('{mt.FIN}', 'journal_map')")
+    return "".join(f'onclick = "[{s}]"\n' for s in steps) + ("" if own else f'onclick = "{centres.VIEW_CLICK}"\n')
+
+
 def _map_exchange(ctx, vis, have=f"{HERE}.IsSet", owner=f"{HERE}.GetCountry"):
     """Our marker: the Exchange seated in the state ctx (have, owner: whether it holds one and whose; a country
-    marker passes no owner, being its own: Country.Self errs every frame there), its emblem, and its name unless
-    zoomed far out."""
+    marker passes no owner, being its own: Country.Self errs every frame there), its emblem in the hero's gold ring
+    (owner 2026-12-05: "we should add that circle behind those exchange icons"), a click opening it (_map_click), and
+    its name unless zoomed far out."""
     owner = f'\t\t\tdatacontext = "[{owner}]"\n' if owner else ""
+    click = "".join(f"""button = {{
+	visible = "[{'Country.IsLocalPlayer' if own else 'Not(Country.IsLocalPlayer)'}]"
+	size = {{ 100% 100% }}
+	tooltip = "SPEC_MAP_EXCH_TT"
+{_ind(_map_click(own), 1)}}}
+""" for own in (True, False))
     return f"""
 	widget = {{
 		datacontext = "[{ctx}]"
 		visible = "[And({ON_MAP}, And({vis}, {have}))]"
-		size = {{ 240 100 }}
+		size = {{ 240 {MAP_RING + 36} }}
 		parentanchor = bottom|hcenter
 
 		flowcontainer = {{
@@ -2340,9 +2374,13 @@ def _map_exchange(ctx, vis, have=f"{HERE}.IsSet", owner=f"{HERE}.GetCountry"):
 			ignoreinvisible = yes
 
 			widget = {{
-				size = {{ 64 64 }}
+				size = {{ {MAP_RING} {MAP_RING} }}
 				parentanchor = hcenter
-{_ind(emblem("Country", 64, 0, "SPEC_MAP_EXCH_TT", "center"), 4)}			}}
+				icon = {{
+					size = {{ 100% 100% }}
+					texture = "gfx/interface/backgrounds/round_frame_dec.dds"
+				}}
+{_ind(emblem("Country", in_ring(MAP_RING), 0, "", "center") + click, 4)}			}}
 
 			textbox = {{
 				visible = "[Not(IsZoomLevelFar)]"
@@ -2401,4 +2439,7 @@ if __name__ == "__main__":
         assert s.count("{") == s.count("}") and s.count('"') % 2 == 0, s[:200]
     assert overview(540).count("cohesion_bar.dds") == 2 and "spec_sgui_hall_raise" not in hero(540, edit=False)
     assert "powerbloc_progressbar_frame" not in known(540) and "SPEC_PATHS_HELD" in known(540) and hero(540).count("hallicon_") == 25
+    m = _map_exchange("CountryMarker.GetCountry", "Not(IsZoomLevelNear)", COUNTRY_EXCH, None)
+    assert m.count("{") == m.count("}") and m.count('"') % 2 == 0 and "Country.Self" not in m
+    assert m.count("spec_sgui_exch_view") == 1 and m.count("'spec_finance', 'journal_map'") == 2 and "ClosePanel" not in m
     print(len(HOUSES), "houses ok")

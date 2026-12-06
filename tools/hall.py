@@ -44,7 +44,11 @@ def values():
                    for i, w in enumerate(WEEKS)) + "\telse = {\n\t\tmultiply = 0\n\t}\n"
     return (f"""# the Hall (hall.py)
 spec_hall_lv = {{
-	value = 1
+	value = 1  # every country trades in a Coffee House (owner 2026-12-05); founding opens an Exchange Hall
+	if = {{
+		limit = {{ has_variable = spec_exch_on }}
+		value = 2
+	}}
 	if = {{
 		limit = {{ has_variable = spec_hall }}
 		value = var:spec_hall
@@ -136,7 +140,7 @@ spec_hall_drop = {{
 		remove_variable = spec_hall_build
 	}}
 	if = {{
-		limit = {{ has_variable = spec_hall var:spec_hall > 1 }}
+		limit = {{ has_variable = spec_hall var:spec_hall > 2 }}  # never below the Exchange Hall founding gave
 		change_variable = {{ name = spec_hall add = -1 }}
 	}}
 	set_variable = {{ name = spec_board_slots value = spec_board_slots_v }}
@@ -164,9 +168,13 @@ def month(t):
     if not ON:
         return ""
     u, w = t + "\t", t + "\t\t"
-    first = "value = 1 if = { limit = { has_variable = spec_exch_stand } add = var:spec_exch_stand }"
-    # on its second pass: a new game's first pass runs before the Standings are given (France a World Centre in a Coffee House)
+    first = "value = 1 if = { limit = { has_variable = spec_exch_stand } add = var:spec_exch_stand } min = 2"
+    # on its second pass: a new game's first pass runs before the Standings are given (France a World Centre in a Coffee House).
+    # Founding gives an Exchange Hall (owner 2026-12-05: "founding .. bumps you up to the first level after coffee
+    # house hall"), so an older save's Exchange in a Coffee House moves up
     return (f"{t}if = {{\n{u}limit = {{ NOT = {{ has_variable = spec_hall }} has_variable = spec_hall_seen }}\n{u}set_variable = {{ name = spec_hall value = {{ {first} }} }}\n{t}}}\n"
+            f"{t}if = {{\n{u}limit = {{ has_variable = spec_hall var:spec_hall < 2 }}\n{u}set_variable = {{ name = spec_hall value = 2 }}\n"
+            f"{u}remove_variable = spec_hall_build  # the masons' raise to it is done by that\n{t}}}\n"
             f"{t}set_variable = spec_hall_seen\n"
             f"{t}if = {{\n{u}limit = {{ has_variable = spec_hall_build }}\n{u}change_variable = {{ name = spec_hall_build add = -1 }}\n"
             f"{u}if = {{\n{w}limit = {{ var:spec_hall_build <= 0 }}\n{w}remove_variable = spec_hall_build\n"
@@ -382,8 +390,10 @@ def loc():
             + "".join(f' SPEC_HALL_SEG_TT_{i + 1}: "#header {NAMES[i]}#!\\n$TOOLTIP_DELIMITER$\\n{goods(i)}\\n#P +{REST * i:g}#! to the resting point of our [concept_spec_trust]'
                       # the next Hall's needs as vanilla's met and unmet lines, while it is next and no work runs (owner
                       # 2026-12-05 "if some condition needs to be true and its not.. show it"); a later one's in a sentence
-                      f"\\n$TOOLTIP_DELIMITER$\\n[SelectLocalization(And(EqualTo_CFixedPoint({lv}, '(CFixedPoint){i}'), Not({build}.IsSet)), 'SPEC_HALL_SEG_REQ', 'SPEC_HALL_SEG_CALLS_{i + 1}')]"
-                      f'\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[i]}#!"\n SPEC_HALL_SEG_CALLS_{i + 1}: "It calls for {needs(i - 1)}."\n'
+                      # the Exchange Hall comes with founding (owner 2026-12-05), not with a raise
+                      + ("\\n$TOOLTIP_DELIMITER$\\nFounding our [concept_spec_exchange] opens it." if i == 1 else
+                         f"\\n$TOOLTIP_DELIMITER$\\n[SelectLocalization(And(EqualTo_CFixedPoint({lv}, '(CFixedPoint){i}'), Not({build}.IsSet)), 'SPEC_HALL_SEG_REQ', 'SPEC_HALL_SEG_CALLS_{i + 1}')]")
+                      + f'\\n$TOOLTIP_DELIMITER$\\n#lore {LORE[i]}#!"\n SPEC_HALL_SEG_CALLS_{i + 1}: "It calls for {needs(i - 1)}."\n'
                       for i in range(1, TOP))
             + f" SPEC_HALL_SEG_REQ: \"[GetScriptedGui('spec_sgui_hall_raise').IsValidTooltip(GuiScope.SetRoot({P}).End)]\"\n"
             # each level's needs in one short line, for the Board's locked places (exchanges.board); the share, the cost

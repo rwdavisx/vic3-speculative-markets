@@ -1,9 +1,11 @@
 """The mod's own icons. Codex paints each one into art/raw/<name>.png; build() trims, squares and resizes it into a
 DDS in the mod. A slot without art yet falls back to the vanilla icon it replaces (or to nothing), so the mod
 always builds and each icon switches over as soon as its painting exists."""
+import math
 import re
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 import law_metal
@@ -566,6 +568,22 @@ def rings(mod, vanilla, colours):
 
 
 
+# every Exchange emblem reaches this far from its centre, as a fraction of its side, so all read the same size and fit
+# a round frame (owner 2026-12-05: "they all need to visually basically take up the same radius")
+EMBLEM_R = 0.47
+
+
+def fit_round(im, r=EMBLEM_R, cut=32):
+    """im on a square canvas, centred on its opaque pixels' box (alpha above cut; fainter haze may be clipped) and
+    scaled so the farthest of them lies r of the side from the centre."""
+    xs, ys = np.nonzero(np.asarray(im.getchannel("A")).T > cut)
+    cx, cy = (xs.min() + xs.max() + 1) / 2, (ys.min() + ys.max() + 1) / 2
+    side = math.ceil(np.hypot(xs + 0.5 - cx, ys + 0.5 - cy).max() / r)
+    canvas = Image.new("RGBA", (side, side))
+    canvas.paste(im, (round(side / 2 - cx), round(side / 2 - cy)))
+    return canvas
+
+
 def build(mod):
     out = []
     for name, (size, *_) in SLOTS.items():
@@ -585,14 +603,17 @@ def build(mod):
             out.append(name)
             continue
         im = grade(im)
-        im = im.crop(im.getbbox() or (0, 0, *im.size))
-        side = max(im.size)
-        sq = Image.new("RGBA", (side, side))
-        sq.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
-        # a little breathing room like vanilla icons, then down to the size the game uses
-        pad = round(side * 0.06)
-        canvas = Image.new("RGBA", (side + 2 * pad, side + 2 * pad))
-        canvas.paste(sq, (pad, pad))
+        if name.startswith("house_"):  # the Exchange emblems: house_, house_generic_, house_extra_, house_nation_
+            canvas = fit_round(im)
+        else:
+            im = im.crop(im.getbbox() or (0, 0, *im.size))
+            side = max(im.size)
+            sq = Image.new("RGBA", (side, side))
+            sq.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
+            # a little breathing room like vanilla icons, then down to the size the game uses
+            pad = round(side * 0.06)
+            canvas = Image.new("RGBA", (side + 2 * pad, side + 2 * pad))
+            canvas.paste(sq, (pad, pad))
         if name.startswith("ending_"):
             canvas = medallion(canvas, int(name[-1]))
         canvas = canvas.resize((size, size), Image.LANCZOS)
@@ -719,4 +740,11 @@ if __name__ == "__main__":
     assert concept_icons("concept_spec_baseline_desc", d, allow=set()).count("@") == 0
     assert strip_concept_icons(d).count("@") == 0 and strip_concept_icons(t).count("@") == 0
     assert concept_icons("k", "@spec_interest_keen! #v Keen#!") == "@spec_interest_keen! #v Keen#!"
+    for box in ((10, 20, 50, 40), (70, 5, 90, 95)):  # a wide and a tall shape, off centre: both centred, same reach
+        im = Image.new("RGBA", (120, 100))
+        ImageDraw.Draw(im).rectangle(box, fill=(200, 0, 0, 255))
+        c = fit_round(im)
+        xs, ys = np.nonzero(np.asarray(c.getchannel("A")).T > 32)
+        assert abs(xs.min() + xs.max() + 1 - c.width) <= 1 and abs(ys.min() + ys.max() + 1 - c.height) <= 1, box
+        assert abs(np.hypot(xs + 0.5 - c.width / 2, ys + 0.5 - c.height / 2).max() / c.width - EMBLEM_R) < 0.02, box
     print("icons ok")

@@ -485,7 +485,7 @@ def _regions(t="\t"):
 
 def values():
     return ("spec_log_issue = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_issue }\n\t\tvalue = 1\n\t}\n}\n\n"
-            if levers.ISSUE_ON else "") + rest_values() + renown.values(CALM) + hall.values() + f"""# the Financial Centres (centres.py)
+            if levers.ISSUE_ON else "") + rest_values() + renown.values(CALM) + hall.values() + founding.values() + f"""# the Financial Centres (centres.py)
 spec_centre_calm_mult = {{
 	value = 0
 	if = {{
@@ -1629,7 +1629,7 @@ def charter_card():
     held = lambda n: f"EqualTo_CFixedPoint({v('spec_exch_known')}, {fx(n)})"
     none = f"LessThan_CFixedPoint({v('spec_exch_known')}, {fx(0.5)})"
     open_ = f"[GetVariableSystem.Set('{CHARTER_POP}', '1')]"
-    pw, ph = W - 20, 124
+    pw, ph = W, 124  # the frame's whole width (owner 2026-12-05: "take up the space available instead of being set in")
     mark = lambda tick, k, fmt: f"""flowcontainer = {{
 	spacing = 4
 	icon = {{
