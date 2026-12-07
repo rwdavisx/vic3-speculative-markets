@@ -1,5 +1,6 @@
-# Blind A/B judging for one batch folder (runs/rewrite/batches/NN).
+﻿# Blind A/B judging for one batch folder (runs/rewrite/batches/NN).
 #   blind.py make DIR   orig.json + rewrite.json (+ ctx.json) -> pairs.md for the judges, answers.json kept back
+#   blind.py make DIR player   the same, but each version shown as the player sees it in game (player_view.render)
 #   blind.py tally DIR  answers.json + every vote_*.json -> final.json; a rewrite stays only if the judges net-prefer it
 #   blind.py ops DIR [EXISTING.json] [N]  -> ops_N.json chunks of 50 text-editor writes, skipping keys already in the editor
 import json, sys, hashlib, re
@@ -16,12 +17,17 @@ if mode == "make":
     ans, md = {}, ["Each pair is the same game string written two ways. Markup: [concept_x] is a highlighted game term, "
                    "[SCOPE...] or [Something.GetName] is a name the game fills in, #v 3#! is a highlighted number, "
                    "$X$ inserts another string, \\n is a line break.\n"]
+    if sys.argv[3:] == ["player"]:
+        sys.path.insert(0, str(Path(__file__).parent)); from player_view import load_loc, render
+        loc, show = load_loc(), lambda t: "\n" + render(t, loc).strip() + "\n"
+        md = ["Each pair is one game string as the player sees it in game, written two ways. Numbers are sample values.\n"]
+    else: show = lambda t: t
     for k in orig:
         if new.get(k, orig[k]) == orig[k]: continue
         flip = hashlib.md5(k.encode()).digest()[0] % 2  # stable shuffle
         a, b = (new[k], orig[k]) if flip else (orig[k], new[k])
         ans[k] = "A" if flip else "B"  # which letter is the rewrite
-        md.append(f"## {k}\n({ctx.get(k, '')})\nA: {a}\nB: {b}\n")
+        md.append(f"## {k}\n({ctx.get(k, '')})\nA: {show(a)}\nB: {show(b)}\n")
     (d / "pairs.md").write_text("\n".join(md), encoding="utf-8")
     (d / "answers.json").write_text(json.dumps(ans, indent=1))
     print(len(ans), "pairs")

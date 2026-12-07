@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Text rewrite, before and after</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,6 +51,7 @@ ins{color:var(--add);background:var(--addbg);text-decoration:none;border-bottom:
 .more{display:block;margin:20px auto;font:inherit;min-height:44px;padding:0 22px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
 .empty{padding:40px 0;color:var(--mute)}
 @media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.cols>div+div{border-left:0;border-top:1px solid var(--rule)}.parts .hide{display:none}}
+[hidden]{display:none!important}
 </style></head><body>
 <div class="band">
 <h1>Every string we rewrote, before and after</h1>
@@ -58,6 +59,7 @@ ins{color:var(--add);background:var(--addbg);text-decoration:none;border-bottom:
 <table class="parts"><thead><tr><th>Part of the mod</th><th class="n">Reviewed</th><th class="n">Rewritten</th><th class="hide">Share rewritten</th></tr></thead><tbody id="parts"></tbody></table>
 <div class="bar">
 <input id="q" type="search" placeholder="Search the old or new text, or a key" aria-label="Search">
+<button id="play" aria-pressed="true">As the player sees it</button><button id="raw" aria-pressed="false">Game code</button>
 <button id="side" aria-pressed="true">Side by side</button><button id="inline" aria-pressed="false">One line</button>
 <span class="count" id="count"></span>
 </div>
@@ -104,9 +106,10 @@ function paint(ops,keep){ // keep: which ops to draw; '-' drawn as <del>, '+' as
   }
   return h+'</span>'.repeat(open);
 }
-let D,part=null,mode='side',shown=0;const PAGE=40;
+let D,part=null,mode='side',view='play',shown=0;const PAGE=40;
 const card=it=>{
-  const ops=lcs(tokens(it.b),tokens(it.a));
+  const nl=s=>s.replace(/\n/g,'\\n');
+  const ops=view==='play'?lcs(tokens(nl(it.pb)),tokens(nl(it.pa))):lcs(tokens(it.b),tokens(it.a));
   const copies=it.n>1?`<details class="copies"><summary>Same change in ${it.n} strings</summary><p>${esc(it.keys.slice(0,40).join(', '))}${it.keys.length>40?`, and ${it.keys.length-40} more`:''}</p></details>`:'';
   const body=mode==='side'
     ?`<div class="cols"><div><div class="lab">Before</div><div class="txt">${paint(ops,'=-')}</div></div><div><div class="lab">After</div><div class="txt">${paint(ops,'=+')}</div></div></div>`
@@ -114,7 +117,7 @@ const card=it=>{
   return `<article class="card"><header><span class="key">${esc(it.k)}</span><span class="where">${esc(it.w)}</span>${copies}</header>${body}</article>`;
 };
 const pick=()=>{const q=$('q').value.trim().toLowerCase();
-  return D.items.filter(it=>(!part||it.p===part)&&(!q||(it.b+' '+it.a+' '+it.k+' '+(it.keys||[]).join(' ')).toLowerCase().includes(q)))};
+  return D.items.filter(it=>(!part||it.p===part)&&(!q||(it.b+' '+it.a+' '+it.pb+' '+it.pa+' '+it.k+' '+(it.keys||[]).join(' ')).toLowerCase().includes(q)))};
 function draw(reset){
   const L=pick();if(reset){shown=0;$('list').innerHTML=''}
   const next=L.slice(shown,shown+PAGE);shown+=next.length;
@@ -130,10 +133,11 @@ $('parts').addEventListener('click',e=>{const r=e.target.closest('tr.row');if(!r
 $('parts').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
 $('q').addEventListener('input',()=>draw(true));
 $('more').addEventListener('click',()=>draw(false));
+for(const id of ['play','raw'])$(id).addEventListener('click',()=>{view=id;$('play').setAttribute('aria-pressed',id==='play');$('raw').setAttribute('aria-pressed',id==='raw');draw(true)});
 for(const id of ['side','inline'])$(id).addEventListener('click',()=>{mode=id;$('side').setAttribute('aria-pressed',id==='side');$('inline').setAttribute('aria-pressed',id==='inline');draw(true)});
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;
   const R=Object.values(d.parts).reduce((s,p)=>s+p[0],0),C=Object.values(d.parts).reduce((s,p)=>s+p[1],0);
-  $('lede').innerHTML=`<b>${C}</b> of the mod's <b>${R}</b> written strings were rewritten to read the way Victoria 3's own text does, and a change was kept only when two blind judges, who did not know which version was new, liked it better on balance. Strings built from the same template were then given one wording. Red is what was cut, teal is what replaced it. Strings made from one template show once, with the number of copies. Click a part to see only its strings.`;
+  $('lede').innerHTML=`<b>${C}</b> of the mod's <b>${R}</b> written strings were changed. Each string went through two passes, one to make it read like Victoria 3's own text and one read as a player sees it in game, asking whether it tells the player what is going on. A change was kept only when two blind judges, who did not know which version was new, liked it better. Red is what was cut, teal is what replaced it. Strings are shown as the player sees them, with sample numbers, and the Game code button shows the text as written. Strings made from one template show once, with the number of copies. Click a part to see only its strings.`;
   parts();draw(true)}).catch(()=>{$('lede').textContent='The data file did not load.'});
 }
 </script>
