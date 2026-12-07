@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text rewrite, before and after</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm, exact, an editor's desk
+   IDEA   printer's proofs: the old line struck in red, the new one written in above it
+   PICTURE the ruled table of the mod's parts, how much of each changed, which filters the proofs below
+   COLOUR and TYPE stone ground, black ink, brick red for cuts, deep teal for insertions; Schibsted Grotesk
+   LAYOUT table-led header, one row of controls, then the proofs as two-column cards that stack on phones */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#151413,#ece8e1);--mute:light-dark(#615c55,#a39d94);
+--panel:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac2,#3a3530);--cut:light-dark(#c8371e,#ff7a5c);--cutbg:light-dark(#fbe3dd,#4a1f16);
+--add:light-dark(#0d6e6e,#5fd0c8);--addbg:light-dark(#d9f0ee,#143b39);--term:light-dark(#6b4a12,#e3c27a);--chip:light-dark(#efece7,#2c2824)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 24px;max-width:66ch}
+.lede b{color:var(--ink)}
+table.parts{width:100%;border-collapse:collapse;background:var(--panel);font-size:15px}
+.parts th,.parts td{padding:9px 12px;border-bottom:1px solid var(--rule);text-align:left}
+.parts th{font-weight:500;color:var(--mute);font-size:13px}
+.parts td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.parts tr.row{cursor:pointer}.parts tr.row:hover td,.parts tr.on td{background:var(--chip)}
+.parts tr.on td:first-child{box-shadow:inset 4px 0 var(--cut)}
+.meter{height:10px;background:var(--chip);width:100%;min-width:60px}.meter i{display:block;height:100%;background:var(--cut)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:28px 0 18px}
+.bar input{flex:1 1 240px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);min-height:44px}
+.bar button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--add);outline-offset:2px}
+.count{color:var(--mute);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--rule);margin:0 0 14px}
+.card header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.key{font:13px/1.3 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.where{color:var(--mute);font-size:13px}
+.copies{font-size:13px;color:var(--mute)}.copies summary{cursor:pointer;color:var(--add)}
+.copies p{font:12px/1.5 ui-monospace,Consolas,monospace;margin:6px 0 0;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cols>div{padding:12px 14px}.cols>div+div{border-left:1px solid var(--rule)}
+.lab{font-size:13px;color:var(--mute);margin-bottom:4px}
+.txt{font-size:16px;line-height:1.6}
+del{color:var(--cut);background:var(--cutbg);text-decoration-thickness:2px}
+ins{color:var(--add);background:var(--addbg);text-decoration:none;border-bottom:2px solid var(--add)}
+.term{color:var(--term);font-weight:500;border-bottom:1px dotted var(--term)}
+.chip{font-size:12px;padding:1px 6px;background:var(--chip);color:var(--mute);border-radius:3px;white-space:nowrap}
+.s-v,.s-b,.s-bold,.s-header{font-weight:700}.s-header{display:inline-block;margin-bottom:2px}
+.s-N,.s-n,.s-negative_value{color:var(--cut)}.s-P,.s-p,.s-positive_value{color:var(--add)}.s-weak,.s-i{color:var(--mute);font-style:italic}
+.more{display:block;margin:20px auto;font:inherit;min-height:44px;padding:0 22px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.empty{padding:40px 0;color:var(--mute)}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.cols>div+div{border-left:0;border-top:1px solid var(--rule)}.parts .hide{display:none}}
+</style></head><body>
+<div class="band">
+<h1>Every string we rewrote, before and after</h1>
+<p class="lede" id="lede">Loading the proofs…</p>
+<table class="parts"><thead><tr><th>Part of the mod</th><th class="n">Reviewed</th><th class="n">Rewritten</th><th class="hide">Share rewritten</th></tr></thead><tbody id="parts"></tbody></table>
+<div class="bar">
+<input id="q" type="search" placeholder="Search the old or new text, or a key" aria-label="Search">
+<button id="side" aria-pressed="true">Side by side</button><button id="inline" aria-pressed="false">One line</button>
+<span class="count" id="count"></span>
+</div>
+<div id="list"></div>
+<button class="more" id="more" hidden>Show more</button>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOK=/\[[^\]]*\]|\$[^$\s]+\$|#[A-Za-z_]+(?::\S*)?[ ;]?|#!|@[A-Za-z0-9_]+!|\\n|\s+|[A-Za-z0-9'’]+|./g;
+const tokens=s=>s.match(TOK)||[];
+const kind=t=>t==='#!'?'close':/^#[A-Za-z_]/.test(t)?'open':/^\s+$/.test(t)?'space':'show';
+const nice=w=>w.replace(/^(concept_)?(spec_)?/,'').replace(/_/g,' ');
+function show(t){
+  if(t==='\\n')return '<br>';
+  if(t[0]==='['){
+    const c=t.match(/^\[concept_(\w+)\]$/);
+    if(c)return `<span class="term">${esc(nice(c[1]).replace(/\b\w/g,m=>m.toUpperCase()))}</span>`;
+    const lab=/AddLocalizationIf/.test(t)?'optional line':/GetName|GetGoods/.test(t)?'name':/Value|Var\(|\|/.test(t)?'number':'game text';
+    return `<span class="chip" title="${esc(t)}">${lab}</span>`;
+  }
+  if(t[0]==='$'&&t.length>2)return `<span class="chip" title="${esc(t)}">${esc(nice(t.slice(1,-1).toLowerCase()))}</span>`;
+  if(t[0]==='@'&&t.endsWith('!'))return `<span class="chip" title="${esc(t)}">icon</span>`;
+  return esc(t);
+}
+function lcs(a,b){ // which tokens of a and b are shared, in order
+  const n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const ops=[];let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){ops.push(['=',a[i]]);i++;j++}else if(L[i+1][j]>=L[i][j+1])ops.push(['-',a[i++]]);else ops.push(['+',b[j++]])}
+  while(i<n)ops.push(['-',a[i++]]);while(j<m)ops.push(['+',b[j++]]);
+  return ops;
+}
+function paint(ops,keep){ // keep: which ops to draw; '-' drawn as <del>, '+' as <ins>
+  let h='',open=0;
+  for(const [o,t] of ops){
+    if(!keep.includes(o))continue;
+    const k=kind(t);
+    if(k==='open'){h+=`<span class="s-${esc(t.slice(1).replace(/[: ;].*$/,'').trim())}">`;open++;continue}
+    if(k==='close'){if(open){h+='</span>';open--}continue}
+    const s=show(t);
+    h+=o==='='||k==='space'?s:o==='-'?`<del>${s}</del>`:`<ins>${s}</ins>`;
+  }
+  return h+'</span>'.repeat(open);
+}
+let D,part=null,mode='side',shown=0;const PAGE=40;
+const card=it=>{
+  const ops=lcs(tokens(it.b),tokens(it.a));
+  const copies=it.n>1?`<details class="copies"><summary>Same change in ${it.n} strings</summary><p>${esc(it.keys.slice(0,40).join(', '))}${it.keys.length>40?`, and ${it.keys.length-40} more`:''}</p></details>`:'';
+  const body=mode==='side'
+    ?`<div class="cols"><div><div class="lab">Before</div><div class="txt">${paint(ops,'=-')}</div></div><div><div class="lab">After</div><div class="txt">${paint(ops,'=+')}</div></div></div>`
+    :`<div class="cols" style="grid-template-columns:minmax(0,1fr)"><div><div class="txt">${paint(ops,'=-+')}</div></div></div>`;
+  return `<article class="card"><header><span class="key">${esc(it.k)}</span><span class="where">${esc(it.w)}</span>${copies}</header>${body}</article>`;
+};
+const pick=()=>{const q=$('q').value.trim().toLowerCase();
+  return D.items.filter(it=>(!part||it.p===part)&&(!q||(it.b+' '+it.a+' '+it.k+' '+(it.keys||[]).join(' ')).toLowerCase().includes(q)))};
+function draw(reset){
+  const L=pick();if(reset){shown=0;$('list').innerHTML=''}
+  const next=L.slice(shown,shown+PAGE);shown+=next.length;
+  $('list').insertAdjacentHTML('beforeend',next.map(card).join('')||(shown?'':'<p class="empty">Nothing matches.</p>'));
+  $('more').hidden=shown>=L.length;
+  $('count').textContent=`${L.length} ${L.length===1?'entry':'entries'}${part?` in ${part}`:''}`;
+}
+function parts(){
+  const rows=Object.entries(D.parts).sort((a,b)=>b[1][1]-a[1][1]);
+  $('parts').innerHTML=rows.map(([p,[r,c]])=>`<tr class="row${p===part?' on':''}" tabindex="0" data-p="${esc(p)}"><td>${esc(p)}</td><td class="n">${r}</td><td class="n">${c}</td><td class="hide"><div class="meter"><i style="width:${r?Math.round(100*c/r):0}%"></i></div></td></tr>`).join('');
+}
+$('parts').addEventListener('click',e=>{const r=e.target.closest('tr.row');if(!r)return;part=part===r.dataset.p?null:r.dataset.p;parts();draw(true)});
+$('parts').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
+$('q').addEventListener('input',()=>draw(true));
+$('more').addEventListener('click',()=>draw(false));
+for(const id of ['side','inline'])$(id).addEventListener('click',()=>{mode=id;$('side').setAttribute('aria-pressed',id==='side');$('inline').setAttribute('aria-pressed',id==='inline');draw(true)});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;
+  const R=Object.values(d.parts).reduce((s,p)=>s+p[0],0),C=Object.values(d.parts).reduce((s,p)=>s+p[1],0);
+  $('lede').innerHTML=`<b>${C}</b> of the mod's <b>${R}</b> written strings were rewritten to read the way Victoria 3's own text does, and a change was kept only when two blind judges, who did not know which version was new, liked it better on balance. Strings built from the same template were then given one wording. Red is what was cut, teal is what replaced it. Strings made from one template show once, with the number of copies. Click a part to see only its strings.`;
+  parts();draw(true)}).catch(()=>{$('lede').textContent='The data file did not load.'});
+}
+</script>
+</body></html>
