@@ -2965,7 +2965,7 @@ def main(log=False):
     english += power_bloc.loc()
     english += __import__("foreign_loans").loc()
     english += __import__("monetary").loc()
-    english = tuning.plain(english)
+    english = __import__("handwritten").apply(tuning.plain(english))  # text/english.yml, written by hand, wins
     write("localization/english/spec_markets_l_english.yml", english)
     write("localization/english/replace/spec_markets_replace_l_english.yml", pool_breakdown())
     write("common/game_rules/spec_game_rules.txt", "spec_market_volatility = {\n\tdefault = spec_volatility_historical\n\n"
