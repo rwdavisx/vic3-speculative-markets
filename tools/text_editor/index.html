@@ -14,7 +14,7 @@
    LAYOUT: progress band, one row of filters, a single column of proofs. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111318);--paper:light-dark(#fff,#171a21);--ink:light-dark(#16181d,#e9eaee);
 --mute:light-dark(#667085,#98a0b0);--line:light-dark(#e4e6eb,#2a2f3a);--pen:light-dark(#1f4fd1,#7ea2ff);--penbg:light-dark(#edf2ff,#1b2540);
---slug:light-dark(#eef0f3,#262b36);--warn:light-dark(#b42318,#ff8a80);--warnbg:light-dark(#fef3f2,#3a1d1d);--ok:light-dark(#067647,#6fd3a2)}
+--slug:light-dark(#eef0f3,#262b36);--neg:light-dark(#c4320a,#ff7a59);--pos:light-dark(#067647,#5fd39a);--warn:light-dark(#b42318,#ff8a80);--warnbg:light-dark(#fef3f2,#3a1d1d);--ok:light-dark(#067647,#6fd3a2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -44,6 +44,9 @@ main{padding:8px max(5vw,16px) 40px;max-width:1000px}
 .was{font:15px/1.55 "Source Serif 4",Georgia,serif;color:var(--mute);white-space:pre-wrap;text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--pen) 50%,transparent);margin-top:4px}
 .c{font:13px Inter,sans-serif;background:var(--slug);border-radius:4px;padding:0 5px;color:var(--mute);white-space:nowrap}
 .s{color:var(--pen);font-weight:600}.s.b{color:inherit}.s.i{font-style:italic;font-weight:400;color:inherit}
+.s.neg{color:var(--neg)}.s.pos{color:var(--pos)}.s.t{color:inherit;font-weight:400;text-decoration:underline dotted}
+.where{font-size:13px;color:var(--mute);margin:-2px 0 6px}.where b{font-weight:500;color:var(--ink)}
+.legend{font-size:13px;color:var(--mute);margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 textarea{width:100%;min-height:90px;border:1px solid var(--pen);border-radius:8px;padding:10px 12px;background:var(--paper);font:17px/1.6 "Source Serif 4",Georgia,serif;resize:vertical}
 .lab{font-size:13px;color:var(--mute);margin:10px 0 2px}
@@ -58,11 +61,12 @@ textarea{width:100%;min-height:90px;border:1px solid var(--pen);border-radius:8p
   <h1>Speculative Markets text</h1>
   <p class="sub">Every English string in the mod. Rewrite one, or mark it Keep as is. Grey slugs are game code: leave them where they are. Edits save as you go, and Claude folds them into text/english.yml when you ask.</p>
   <div class="prog"><div class="bar" id="bar"><i class="r"></i><i class="k"></i></div><span class="stat" id="stat">Loading the strings</span></div>
+  <div class="legend"><span><span class="s pos">Green</span> is good for the player and <span class="s neg">red</span> is bad, as in the game</span><span><span class="s">Blue</span> is a figure or a hover term</span><span><span class="c">a number</span> slugs are filled in by the game</span></div>
 </div>
 <div class="tools">
   <input type="search" id="q" placeholder="Search text or key" aria-label="Search">
   <select id="kind" aria-label="Kind"><option value="">All kinds</option></select>
-  <select id="topic" aria-label="Topic"><option value="">All topics</option></select>
+  <select id="topic" aria-label="Part of the mod"><option value="">All parts of the mod</option></select>
   <select id="st" aria-label="Status"><option value="todo">To do</option><option value="">Everything</option><option value="r">Rewritten</option><option value="k">Kept as is</option><option value="f">Flagged punctuation</option></select>
   <label class="chk"><input type="checkbox" id="code"> Code-only strings</label>
   <button id="copy" title="Copies your rewrites as JSON, a backup if saving fails">Copy edits</button>
@@ -84,20 +88,34 @@ const styles = t => { const s = t.replace(CODE, ''); return (s.match(/#[A-Za-z]/
 const flags = t => { const b = bare(t), f = [];
   if (/[A-Za-z)] ?:(?!\d)/.test(b)) f.push('colon'); if (b.includes(';')) f.push('semicolon');
   if (/[—–]| - /.test(b)) f.push('dash'); return f; };
-const nameOf = k => { const r = byKey.get(k); return r ? bare(dec(cur(r))).replace(/\s+/g, ' ').trim() : ''; };
+let N = {};  // the game's own text for terms our strings name (names.json)
+const nameOf = k => { const r = byKey.get(k); if (!r) return N[k] ? bare(dec(N[k])).trim() : ''; return bare(dec(cur(r))).replace(/\s+/g, ' ').trim(); };
+const STYLE = { N: 'neg', n: 'neg', negative_value: 'neg', P: 'pos', p: 'pos', positive_value: 'pos', b: 'b', bold: 'b', i: 'i', italic: 'i', tooltippable: 't', tooltip: 't' };
+function slug(code) {  // what a [data function] shows, in words
+  const c = code.match(/Concept\(\s*'[^']*'\s*,\s*'\$([\w.]+)\$'/) || code.match(/^\[(concept_\w+)\]$/) || code.match(/Get\w+\('([\w.]+)'\)\.GetName/);
+  const n = c ? nameOf(c[1]) : '';
+  if (n) return `<span class="s">${esc(n)}</span>`;
+  const label = /SelectLocalization|Localize|AddLocalizationIf/.test(code) ? 'text the game picks'
+    : /GetName|GetNameNoFormatting|GetAdjective/.test(code) ? 'a name' : /\|[%+=\d]|GetValue|Var\(|ScriptValue|Get\w*(Amount|Count|Size|Days|Months)/.test(code) ? 'a number' : 'game value';
+  return `<span class="c" title="${esc(code)}">${label}</span>`;
+}
 function render(t) {
   let out = '', last = 0, depth = 0; t = dec(t); TOK.lastIndex = 0;
   for (const m of t.matchAll(TOK)) {
     out += esc(t.slice(last, m.index)); last = m.index + m[0].length;
-    if (m[1]) { const c = m[1].match(/Concept\(\s*'[^']*'\s*,\s*'\$([\w.]+)\$'/) || m[1].match(/^\[(concept_\w+)\]$/), n = c ? nameOf(c[1]) : '';
-      out += n ? `<span class="s">${esc(n)}</span>` : `<span class="c" title="${esc(m[1])}">value</span>`; }
+    if (m[1]) out += slug(m[1]);
     else if (m[2]) { const n = nameOf(m[2].slice(1, -1).split('|')[0]);
-      out += n && n.length < 60 ? `<span class="s">${esc(n)}</span>` : `<span class="c" title="${esc(m[2])}">${esc(m[2].slice(1, -1))}</span>`; }
-    else if (m[3]) out += `<span class="c" title="${esc(m[3])}">icon</span>`;
+      out += n && n.length < 60 ? `<span class="s">${esc(n)}</span>` : `<span class="c" title="${esc(m[2])}">a number</span>`; }
+    else if (m[3]) out += `<span class="c" title="${esc(m[3])}">${esc(m[3].slice(1, -1).replace(/^spec_/, '').replace(/_/g, ' '))} icon</span>`;
     else if (m[4]) { if (depth) { out += '</span>'; depth--; } }
-    else { const w = m[5].slice(1).trim().split(':')[0]; out += `<span class="s ${w === 'b' ? 'b' : w === 'i' ? 'i' : ''}">`; depth++; }
+    else { const w = m[5].slice(1).trim().split(':')[0]; out += `<span class="s ${STYLE[w] || ''}">`; depth++; }
   }
   return out + esc(t.slice(last)) + '</span>'.repeat(depth);
+}
+function place(r) {
+  const base = r.k.match(/^(.+?)_(desc|tt|tooltip|fx|effect|title|name)$/i), b = base && byKey.get(base[1]);
+  const goes = b && !r.where ? `Goes with <b>${esc(bare(dec(cur(b))).trim().slice(0, 60))}</b>. ` : '';
+  return `<div class="where">${goes}${r.where ? (r.where.startsWith('inside ') ? `Used ${esc(r.where)}. ` : `Shows in ${esc(r.where)}. `) : ''}Part of <b>${esc(r.part)}</b>.</div>`;
 }
 const cur = r => { const e = E.get(r.k); return e && e.text != null ? e.text : r.t; };
 const status = r => { const e = E.get(r.k); return !e ? 'todo' : e.kept ? 'k' : e.text !== r.t ? 'r' : 'k'; };
@@ -125,7 +143,7 @@ function card(r) {
   const s = status(r), f = flags(cur(r));
   return `<article class="card" data-k="${esc(r.k)}"><div class="meta"><span class="tag">${esc(r.kind)}</span><code>${esc(r.k)}</code>` +
     (s === 'r' ? '<span class="tag r">Rewritten</span>' : s === 'k' ? '<span class="tag k">Kept as is</span>' : '') +
-    f.map(x => `<span class="tag f">${x}</span>`).join('') + `</div><div class="prev">${render(cur(r))}</div>` +
+    f.map(x => `<span class="tag f">${x}</span>`).join('') + `</div>${place(r)}<div class="prev">${render(cur(r))}</div>` +
     (s === 'r' ? `<div class="was">${render(r.t)}</div>` : '') +
     `<div class="act"><button class="pri" data-a="edit">Rewrite</button>` +
     (s === 'todo' ? '<button data-a="keep">Keep as is</button>' : '<button data-a="undo">Undo</button>') + '</div></article>';
@@ -185,13 +203,14 @@ async function load() {
   const res = await fetch('strings.json'), rd = res.body.getReader(), parts = []; let got = 0;
   for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('stat').textContent = `Loading the strings, ${(got / 1048576).toFixed(1)} MB`; }
   const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
-  S = JSON.parse(new TextDecoder().decode(all)).map(([k, t, kind]) => ({ k, t, kind,
-    topic: k.toLowerCase().replace(/\./g, '_').split('_').slice(0, 2).join('_'), prose: (bare(dec(t)).match(/[A-Za-z]{2,}/g) || []).length >= 3 }));
+  S = JSON.parse(new TextDecoder().decode(all)).map(([k, t, kind, where, part]) => ({ k, t, kind, where: where || '', part: part || 'Other',
+    topic: part || 'Other', prose: (bare(dec(t)).match(/[A-Za-z]{2,}/g) || []).length >= 3 }));
   for (const r of S) byKey.set(r.k, r);
+  try { N = await (await fetch('names.json')).json(); } catch { N = {}; }
   const kinds = [...new Set(S.map(r => r.kind))].sort(), tc = new Map();
-  for (const r of S) tc.set(r.topic, (tc.get(r.topic) || 0) + 1);
+  for (const r of S) if (r.prose) tc.set(r.topic, (tc.get(r.topic) || 0) + 1);
   $('kind').insertAdjacentHTML('beforeend', kinds.map(k => `<option>${esc(k)}</option>`).join(''));
-  $('topic').insertAdjacentHTML('beforeend', [...tc].filter(([, n]) => n >= 8).sort().map(([t, n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join(''));
+  $('topic').insertAdjacentHTML('beforeend', [...tc].sort().map(([t, n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join(''));
   stats(); draw();
 }
 load().then(async () => {

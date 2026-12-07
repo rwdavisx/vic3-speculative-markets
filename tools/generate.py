@@ -2960,11 +2960,19 @@ def main(log=False):
     ig_stances.build(write, GOODS)
     power_bloc.build(write)
     __import__("foreign_loans").build(write, k, log)  # Loans Between Powers
-    english = (
-          loc() + journal.loc(k) + market_tab.loc(k) + hero.loc() + market_tab.item_loc(GOODS, k) + concepts.loc(k) + levers.loc() + stories.loc(k) + notify.loc(PANIC) + movements.loc() + vanilla_ties.loc(k) + companies.loc() + __import__("company_section").loc() + __import__("centres").loc() + market_visual.loc(k) + goods_panel.loc() + depression.loc() + tech_ties.loc() + cycle.loc() + ig_stances.loc())
-    english += power_bloc.loc()
-    english += __import__("foreign_loans").loc()
-    english += __import__("monetary").loc()
+    parts = [("generate", loc()), ("journal", journal.loc(k)), ("market_tab", market_tab.loc(k)), ("hero", hero.loc()),
+             ("market_tab", market_tab.item_loc(GOODS, k)), ("concepts", concepts.loc(k)), ("levers", levers.loc()), ("stories", stories.loc(k)),
+             ("notify", notify.loc(PANIC)), ("movements", movements.loc()), ("vanilla_ties", vanilla_ties.loc(k)), ("companies", companies.loc()),
+             ("company_section", __import__("company_section").loc()), ("centres", __import__("centres").loc()), ("market_visual", market_visual.loc(k)),
+             ("goods_panel", goods_panel.loc()), ("depression", depression.loc()), ("tech_ties", tech_ties.loc()), ("cycle", cycle.loc()),
+             ("ig_stances", ig_stances.loc()), ("power_bloc", power_bloc.loc()), ("foreign_loans", __import__("foreign_loans").loc()),
+             ("monetary", __import__("monetary").loc())]
+    english = "".join(t for _, t in parts)
+    # which generator wrote each key, for the text editor page (tools/text_editor.py)
+    src = Path(__file__).resolve().parent.parent / "runs/text_editor/sources.json"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_text(__import__("json").dumps(
+        {m[1]: n for n, t in parts for m in re.finditer(r"^ ([A-Za-z0-9_.\-]+):\d* \"", t, re.M)}), encoding="utf-8")
     english = __import__("handwritten").apply(tuning.plain(english))  # text/english.yml, written by hand, wins
     write("localization/english/spec_markets_l_english.yml", english)
     write("localization/english/replace/spec_markets_replace_l_english.yml", pool_breakdown())
