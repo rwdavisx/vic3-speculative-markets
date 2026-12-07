@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speculative Markets text</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet working tool for a writer, calm and exact.
+   IDEA: a printer's proof sheet marked up with an editor's blue pencil.
+   PICTURE: the strings themselves, set as print, with game code shown as grey slugs you cannot type over by accident.
+   COLOUR and TYPE: white paper, ink, one blue pencil; Source Serif for the text, Inter for the controls.
+   LAYOUT: progress band, one row of filters, a single column of proofs. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111318);--paper:light-dark(#fff,#171a21);--ink:light-dark(#16181d,#e9eaee);
+--mute:light-dark(#667085,#98a0b0);--line:light-dark(#e4e6eb,#2a2f3a);--pen:light-dark(#1f4fd1,#7ea2ff);--penbg:light-dark(#edf2ff,#1b2540);
+--slug:light-dark(#eef0f3,#262b36);--warn:light-dark(#b42318,#ff8a80);--warnbg:light-dark(#fef3f2,#3a1d1d);--ok:light-dark(#067647,#6fd3a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px max(5vw,16px) 18px;border-bottom:1px solid var(--line)}
+h1{font:600 clamp(26px,4vw,38px)/1.1 "Source Serif 4",Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.prog{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar{flex:1 1 260px;height:10px;background:var(--slug);border-radius:6px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}.bar .r{background:var(--pen)}.bar .k{background:color-mix(in srgb,var(--pen) 35%,transparent)}
+.stat{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}.stat b{color:var(--ink)}
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+input,select,button,textarea{font:inherit;color:inherit}
+input[type=search],select{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 10px;font-size:15px}
+input[type=search]{flex:1 1 220px}
+label.chk{display:flex;align-items:center;gap:6px;color:var(--mute);height:40px}
+button{min-height:40px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:0 14px;cursor:pointer}
+button.pri{background:var(--pen);border-color:var(--pen);color:#fff}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+.note{margin:12px max(5vw,16px) 0;padding:10px 14px;border-radius:8px;background:var(--penbg);color:var(--ink)}
+main{padding:8px max(5vw,16px) 40px;max-width:1000px}
+.card{border-bottom:1px solid var(--line);padding:16px 0}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.meta code{font:12px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.tag{border-radius:20px;padding:1px 9px;background:var(--slug)}.tag.r{background:var(--pen);color:#fff}.tag.k{background:var(--penbg);color:var(--pen)}
+.tag.f{background:var(--warnbg);color:var(--warn)}
+.prev{font:17px/1.6 "Source Serif 4",Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.was{font:15px/1.55 "Source Serif 4",Georgia,serif;color:var(--mute);white-space:pre-wrap;text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--pen) 50%,transparent);margin-top:4px}
+.c{font:13px Inter,sans-serif;background:var(--slug);border-radius:4px;padding:0 5px;color:var(--mute);white-space:nowrap}
+.s{color:var(--pen);font-weight:600}.s.b{color:inherit}.s.i{font-style:italic;font-weight:400;color:inherit}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+textarea{width:100%;min-height:90px;border:1px solid var(--pen);border-radius:8px;padding:10px 12px;background:var(--paper);font:17px/1.6 "Source Serif 4",Georgia,serif;resize:vertical}
+.lab{font-size:13px;color:var(--mute);margin:10px 0 2px}
+.iss{margin-top:8px;font-size:14px}.iss div{color:var(--warn)}.iss .good{color:var(--ok)}
+.pager{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:16px 0}
+.empty{padding:40px 0;color:var(--mute)}
+@media(max-width:600px){.prev,textarea{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Speculative Markets text</h1>
+  <p class="sub">Every English string in the mod. Rewrite one, or mark it Keep as is. Grey slugs are game code: leave them where they are. Edits save as you go, and Claude folds them into text/english.yml when you ask.</p>
+  <div class="prog"><div class="bar" id="bar"><i class="r"></i><i class="k"></i></div><span class="stat" id="stat">Loading the strings</span></div>
+</div>
+<div class="tools">
+  <input type="search" id="q" placeholder="Search text or key" aria-label="Search">
+  <select id="kind" aria-label="Kind"><option value="">All kinds</option></select>
+  <select id="topic" aria-label="Topic"><option value="">All topics</option></select>
+  <select id="st" aria-label="Status"><option value="todo">To do</option><option value="">Everything</option><option value="r">Rewritten</option><option value="k">Kept as is</option><option value="f">Flagged punctuation</option></select>
+  <label class="chk"><input type="checkbox" id="code"> Code-only strings</label>
+  <button id="copy" title="Copies your rewrites as JSON, a backup if saving fails">Copy edits</button>
+</div>
+<div class="note" id="note" hidden></div>
+<main id="list"><p class="empty">Loading the strings</p></main>
+<script>
+{
+const PAGE = 25, $ = id => document.getElementById(id);
+let S = [], byKey = new Map(), E = new Map(), db = null, page = 0, open = null;
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dec = t => t.replace(/\\n/g, '\n').replace(/\\"/g, '"');
+const enc = t => t.replace(/\r/g, '').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+const TOK = /(\[[^\]]*\])|(\$[A-Za-z0-9_.]+(?:\|[A-Za-z0-9%+=*]*)?\$)|(@[A-Za-z0-9_]+!)|(#!)|(#[A-Za-z_]+(?::\S*)?\s?)/g;
+const CODE = /\[[^\]]*\]|\$[A-Za-z0-9_.]+(?:\|[A-Za-z0-9%+=*]*)?\$|@[A-Za-z0-9_]+!/g;
+const bare = t => t.replace(TOK, ' ');
+const codes = t => (t.match(CODE) || []).sort().join('\u0000');
+const styles = t => { const s = t.replace(CODE, ''); return (s.match(/#[A-Za-z]/g) || []).length - (s.match(/#!/g) || []).length; };
+const flags = t => { const b = bare(t), f = [];
+  if (/[A-Za-z)] ?:(?!\d)/.test(b)) f.push('colon'); if (b.includes(';')) f.push('semicolon');
+  if (/[—–]| - /.test(b)) f.push('dash'); return f; };
+const nameOf = k => { const r = byKey.get(k); return r ? bare(dec(cur(r))).replace(/\s+/g, ' ').trim() : ''; };
+function render(t) {
+  let out = '', last = 0, depth = 0; t = dec(t); TOK.lastIndex = 0;
+  for (const m of t.matchAll(TOK)) {
+    out += esc(t.slice(last, m.index)); last = m.index + m[0].length;
+    if (m[1]) { const c = m[1].match(/Concept\(\s*'[^']*'\s*,\s*'\$([\w.]+)\$'/) || m[1].match(/^\[(concept_\w+)\]$/), n = c ? nameOf(c[1]) : '';
+      out += n ? `<span class="s">${esc(n)}</span>` : `<span class="c" title="${esc(m[1])}">value</span>`; }
+    else if (m[2]) { const n = nameOf(m[2].slice(1, -1).split('|')[0]);
+      out += n && n.length < 60 ? `<span class="s">${esc(n)}</span>` : `<span class="c" title="${esc(m[2])}">${esc(m[2].slice(1, -1))}</span>`; }
+    else if (m[3]) out += `<span class="c" title="${esc(m[3])}">icon</span>`;
+    else if (m[4]) { if (depth) { out += '</span>'; depth--; } }
+    else { const w = m[5].slice(1).trim().split(':')[0]; out += `<span class="s ${w === 'b' ? 'b' : w === 'i' ? 'i' : ''}">`; depth++; }
+  }
+  return out + esc(t.slice(last)) + '</span>'.repeat(depth);
+}
+const cur = r => { const e = E.get(r.k); return e && e.text != null ? e.text : r.t; };
+const status = r => { const e = E.get(r.k); return !e ? 'todo' : e.kept ? 'k' : e.text !== r.t ? 'r' : 'k'; };
+function stats() {
+  const p = S.filter(r => r.prose); let rw = 0, kp = 0;
+  for (const r of p) { const s = status(r); if (s === 'r') rw++; else if (s === 'k') kp++; }
+  const [a, b] = $('bar').children; a.style.width = (100 * rw / p.length) + '%'; b.style.width = (100 * kp / p.length) + '%';
+  $('stat').innerHTML = `<b>${rw}</b> rewritten, <b>${kp}</b> kept, <b>${p.length - rw - kp}</b> to do of ${p.length} with prose`;
+}
+function rows() {
+  const q = $('q').value.trim().toLowerCase(), kind = $('kind').value, topic = $('topic').value, st = $('st').value, code = $('code').checked;
+  return S.filter(r => (code || r.prose) && (!kind || r.kind === kind) && (!topic || r.topic === topic)
+    && (!st || (st === 'f' ? flags(cur(r)).length : status(r) === st))
+    && (!q || r.k.toLowerCase().includes(q) || bare(dec(cur(r))).toLowerCase().includes(q)));
+}
+function draw() {
+  const R = rows(), n = Math.max(1, Math.ceil(R.length / PAGE)); page = Math.min(page, n - 1);
+  const L = $('list');
+  if (!R.length) { L.innerHTML = '<p class="empty">Nothing matches these filters.</p>'; return; }
+  L.innerHTML = R.slice(page * PAGE, page * PAGE + PAGE).map(card).join('') +
+    `<div class="pager"><button data-go="-1" ${page ? '' : 'disabled'}>Previous</button><span class="stat">Page ${page + 1} of ${n}, ${R.length} strings</span><button data-go="1" ${page < n - 1 ? '' : 'disabled'}>Next</button></div>`;
+  if (open) { const c = L.querySelector(`[data-k="${CSS.escape(open)}"]`); if (c) edit(c); else open = null; }
+}
+function card(r) {
+  const s = status(r), f = flags(cur(r));
+  return `<article class="card" data-k="${esc(r.k)}"><div class="meta"><span class="tag">${esc(r.kind)}</span><code>${esc(r.k)}</code>` +
+    (s === 'r' ? '<span class="tag r">Rewritten</span>' : s === 'k' ? '<span class="tag k">Kept as is</span>' : '') +
+    f.map(x => `<span class="tag f">${x}</span>`).join('') + `</div><div class="prev">${render(cur(r))}</div>` +
+    (s === 'r' ? `<div class="was">${render(r.t)}</div>` : '') +
+    `<div class="act"><button class="pri" data-a="edit">Rewrite</button>` +
+    (s === 'todo' ? '<button data-a="keep">Keep as is</button>' : '<button data-a="undo">Undo</button>') + '</div></article>';
+}
+function edit(c) {
+  const r = byKey.get(c.dataset.k); open = r.k;
+  c.querySelector('.act').outerHTML = `<div class="ed"><textarea aria-label="New text"></textarea><div class="lab">Preview</div><div class="prev" data-p></div><div class="iss" data-i></div>
+    <div class="act"><button class="pri" data-a="save">Save</button><button data-a="cancel">Cancel</button><button data-a="orig">Start from the original</button></div></div>`;
+  const ta = c.querySelector('textarea'); ta.value = dec(cur(r)); check(c, r); ta.focus();
+  ta.style.height = Math.max(90, ta.scrollHeight + 4) + 'px';
+  ta.addEventListener('input', () => { check(c, r); ta.style.height = 'auto'; ta.style.height = Math.max(90, ta.scrollHeight + 4) + 'px'; });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) save(c, r); if (e.key === 'Escape') { open = null; draw(); } });
+}
+function check(c, r) {
+  const t = enc(c.querySelector('textarea').value), out = [];
+  c.querySelector('[data-p]').innerHTML = render(t);
+  if (codes(t) !== codes(r.t)) {
+    const a = r.t.match(CODE) || [], b = t.match(CODE) || [];
+    const miss = a.filter(x => !b.includes(x)), extra = b.filter(x => !a.includes(x));
+    out.push(`<div>Game code changed${miss.length ? '. Missing ' + miss.map(esc).join(', ') : ''}${extra.length ? '. New ' + extra.map(esc).join(', ') : ''}. The game shows raw code if a slug is broken.</div>`);
+  }
+  if (styles(t) !== styles(r.t)) out.push('<div>A colour or bold mark (#word ... #!) is missing its pair.</div>');
+  const f = flags(t); if (f.length) out.push(`<div>Has a ${f.join(', ')}. The mod's voice avoids them.</div>`);
+  c.querySelector('[data-i]').innerHTML = out.join('') || '<span class="good">Game code intact.</span>';
+}
+async function put(k, v) {
+  if (v) E.set(k, v); else E.delete(k);
+  stats(); draw();
+  try { if (db) { const d = db.collection('edits').doc(k); v ? await d.set(v) : await d.delete(); } else localStorage.setItem('sm-text', JSON.stringify([...E])); }
+  catch (e) { note(`Saving failed (${esc(e.code || e.message || 'error')}). Use Copy edits so nothing is lost.`); }
+}
+function save(c, r) {
+  const t = enc(c.querySelector('textarea').value.replace(/\s+$/, '')); open = null;
+  put(r.k, t === r.t ? { text: r.t, kept: true, at: Date.now() } : { text: t, kept: false, at: Date.now() });
+}
+const note = h => { $('note').innerHTML = h; $('note').hidden = !h; };
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.go) { page += +b.dataset.go; open = null; draw(); scrollTo(0, 0); return; }
+  const c = b.closest('.card'); if (!c) return; const r = byKey.get(c.dataset.k), a = b.dataset.a;
+  if (a === 'edit') { open = null; draw(); edit($('list').querySelector(`[data-k="${CSS.escape(r.k)}"]`)); }
+  else if (a === 'keep') put(r.k, { text: r.t, kept: true, at: Date.now() });
+  else if (a === 'undo') put(r.k, null);
+  else if (a === 'save') save(c, r);
+  else if (a === 'cancel') { open = null; draw(); }
+  else if (a === 'orig') { const ta = c.querySelector('textarea'); ta.value = dec(r.t); check(c, r); }
+});
+for (const id of ['q', 'kind', 'topic', 'st', 'code']) $(id).addEventListener('input', () => { page = 0; open = null; draw(); });
+addEventListener('keydown', e => { if (e.key === '/' && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('q').focus(); } });
+$('copy').addEventListener('click', async () => {
+  const o = {}; for (const r of S) if (status(r) === 'r') o[r.k] = cur(r);
+  try { await navigator.clipboard.writeText(JSON.stringify(o, null, 1)); $('copy').textContent = `Copied ${Object.keys(o).length}`; }
+  catch { $('copy').textContent = 'Copy refused'; }
+  setTimeout(() => $('copy').textContent = 'Copy edits', 2500);
+});
+async function load() {
+  const res = await fetch('strings.json'), rd = res.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('stat').textContent = `Loading the strings, ${(got / 1048576).toFixed(1)} MB`; }
+  const all = new Uint8Array(got); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+  S = JSON.parse(new TextDecoder().decode(all)).map(([k, t, kind]) => ({ k, t, kind,
+    topic: k.toLowerCase().replace(/\./g, '_').split('_').slice(0, 2).join('_'), prose: (bare(dec(t)).match(/[A-Za-z]{2,}/g) || []).length >= 3 }));
+  for (const r of S) byKey.set(r.k, r);
+  const kinds = [...new Set(S.map(r => r.kind))].sort(), tc = new Map();
+  for (const r of S) tc.set(r.topic, (tc.get(r.topic) || 0) + 1);
+  $('kind').insertAdjacentHTML('beforeend', kinds.map(k => `<option>${esc(k)}</option>`).join(''));
+  $('topic').insertAdjacentHTML('beforeend', [...tc].filter(([, n]) => n >= 8).sort().map(([t, n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join(''));
+  stats(); draw();
+}
+load().then(async () => {
+  const timer = setTimeout(() => note('Saved edits cannot be reached yet. Edits made now may not save.'), 10000);
+  try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch { db = null; }
+  if (!db) { clearTimeout(timer);
+    try { E = new Map(JSON.parse(localStorage.getItem('sm-text') || '[]')); } catch {}
+    note('Edits are kept in this browser only, so Claude cannot read them. Open the page on claude.ai, or use Copy edits.'); stats(); draw(); return; }
+  db.collection('edits').onSnapshot(s => {
+    if (!s.metadata.fromCache) { clearTimeout(timer); note(''); }
+    E = new Map(s.docs.filter(d => d.exists && typeof d.data().text === 'string').map(d => [d.id, d.data()]));
+    stats(); if (!open) draw();
+  }, e => { clearTimeout(timer); note(`Saved edits could not be loaded (${esc(e.code || 'error')}). Use Copy edits so nothing is lost.`); });
+}).catch(e => { $('list').innerHTML = `<p class="empty">The strings did not load (${esc(String(e.message || e))}).</p>`; });
+}
+</script>
+</body>
+</html>
