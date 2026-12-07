@@ -48,7 +48,10 @@ main{padding:8px max(5vw,16px) 40px;max-width:1000px}
 .where{font-size:13px;color:var(--mute);margin:-2px 0 6px}.where b{font-weight:500;color:var(--ink)}
 .legend{font-size:13px;color:var(--mute);margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-textarea{width:100%;min-height:90px;border:1px solid var(--pen);border-radius:8px;padding:10px 12px;background:var(--paper);font:17px/1.6 "Source Serif 4",Georgia,serif;resize:vertical}
+.vis{border:1px solid var(--pen);border-radius:8px;padding:10px 12px;min-height:60px;background:var(--paper);outline:none;cursor:text}
+.vis:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--pen) 25%,transparent)}.vis[contenteditable=false]{border-style:dashed;cursor:default}
+.vis [contenteditable=false]{cursor:default;user-select:all}
+textarea{width:100%;min-height:90px;margin-top:8px;border:1px solid var(--pen);border-radius:8px;padding:10px 12px;background:var(--paper);font:17px/1.6 "Source Serif 4",Georgia,serif;resize:vertical}
 .lab{font-size:13px;color:var(--mute);margin:10px 0 2px}
 .iss{margin-top:8px;font-size:14px}.iss div{color:var(--warn)}.iss .good{color:var(--ok)}
 .pager{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:16px 0}
@@ -78,8 +81,9 @@ textarea{width:100%;min-height:90px;border:1px solid var(--pen);border-radius:8p
 const PAGE = 25, $ = id => document.getElementById(id);
 let S = [], byKey = new Map(), E = new Map(), db = null, page = 0, open = null;
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dec = t => t.replace(/\\n/g, '\n').replace(/\\"/g, '"');
-const enc = t => t.replace(/\r/g, '').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+// ponytail: quotes stay as written; the game reads a line from its first quote to its last, so inner ones need no escape
+const dec = t => t.replace(/\\n/g, '\n');
+const enc = t => t.replace(/\r/g, '').replace(/\n/g, '\\n');
 const TOK = /(\[[^\]]*\])|(\$[A-Za-z0-9_.]+(?:\|[A-Za-z0-9%+=*]*)?\$)|(@[A-Za-z0-9_]+!)|(#!)|(#[A-Za-z_]+(?::\S*)?\s?)/g;
 const CODE = /\[[^\]]*\]|\$[A-Za-z0-9_.]+(?:\|[A-Za-z0-9%+=*]*)?\$|@[A-Za-z0-9_]+!/g;
 const bare = t => t.replace(TOK, ' ');
@@ -94,21 +98,21 @@ const STYLE = { N: 'neg', n: 'neg', negative_value: 'neg', P: 'pos', p: 'pos', p
 function slug(code) {  // what a [data function] shows, in words
   const c = code.match(/Concept\(\s*'[^']*'\s*,\s*'\$([\w.]+)\$'/) || code.match(/^\[(concept_\w+)\]$/) || code.match(/Get\w+\('([\w.]+)'\)\.GetName/);
   const n = c ? nameOf(c[1]) : '';
-  if (n) return `<span class="s">${esc(n)}</span>`;
+  if (n) return `<span class="s" contenteditable="false" data-code="${esc(code)}">${esc(n)}</span>`;
   const label = /SelectLocalization|Localize|AddLocalizationIf/.test(code) ? 'text the game picks'
     : /GetName|GetNameNoFormatting|GetAdjective/.test(code) ? 'a name' : /\|[%+=\d]|GetValue|Var\(|ScriptValue|Get\w*(Amount|Count|Size|Days|Months)/.test(code) ? 'a number' : 'game value';
-  return `<span class="c" title="${esc(code)}">${label}</span>`;
+  return `<span class="c" contenteditable="false" data-code="${esc(code)}" title="${esc(code)}">${label}</span>`;
 }
 function render(t) {
   let out = '', last = 0, depth = 0; t = dec(t); TOK.lastIndex = 0;
   for (const m of t.matchAll(TOK)) {
     out += esc(t.slice(last, m.index)); last = m.index + m[0].length;
     if (m[1]) out += slug(m[1]);
-    else if (m[2]) { const n = nameOf(m[2].slice(1, -1).split('|')[0]);
-      out += n && n.length < 60 ? `<span class="s">${esc(n)}</span>` : `<span class="c" title="${esc(m[2])}">a number</span>`; }
-    else if (m[3]) out += `<span class="c" title="${esc(m[3])}">${esc(m[3].slice(1, -1).replace(/^spec_/, '').replace(/_/g, ' '))} icon</span>`;
-    else if (m[4]) { if (depth) { out += '</span>'; depth--; } }
-    else { const w = m[5].slice(1).trim().split(':')[0]; out += `<span class="s ${STYLE[w] || ''}">`; depth++; }
+    else if (m[2]) { const n = nameOf(m[2].slice(1, -1).split('|')[0]), a = `contenteditable="false" data-code="${esc(m[2])}"`;
+      out += n && n.length < 60 ? `<span class="s" ${a}>${esc(n)}</span>` : `<span class="c" ${a} title="${esc(m[2])}">a number</span>`; }
+    else if (m[3]) out += `<span class="c" contenteditable="false" data-code="${esc(m[3])}" title="${esc(m[3])}">${esc(m[3].slice(1, -1).replace(/^spec_/, '').replace(/_/g, ' '))} icon</span>`;
+    else if (m[4]) { if (depth) { out += '</span>'; depth--; } else out += '<span contenteditable="false" data-code="#!"></span>'; }
+    else { const w = m[5].slice(1).trim().split(':')[0]; out += `<span class="s ${STYLE[w] || ''}" data-open="${esc(m[5])}">`; depth++; }
   }
   return out + esc(t.slice(last)) + '</span>'.repeat(depth);
 }
@@ -148,18 +152,44 @@ function card(r) {
     `<div class="act"><button class="pri" data-a="edit">Rewrite</button>` +
     (s === 'todo' ? '<button data-a="keep">Keep as is</button>' : '<button data-a="undo">Undo</button>') + '</div></article>';
 }
+// The edit box holds the rendered text: words are typed over, game code sits in fixed pieces (data-code), and a
+// coloured run (data-open) keeps its #tag ... #! around whatever is typed inside it.
+function ser(el) {
+  let s = '';
+  for (const n of el.childNodes) {
+    if (n.nodeType === 3) s += n.nodeValue.replace(/ /g, ' ');
+    else if (n.nodeName === 'BR') s += '\n';
+    else if (n.nodeType !== 1) continue;
+    else if (n.dataset.code !== undefined) s += n.dataset.code;
+    else if (n.dataset.open !== undefined) { const inner = ser(n); if (inner.trim()) s += n.dataset.open + inner + '#!'; }
+    else if (n.nodeName === 'DIV' || n.nodeName === 'P') s += (s && !s.endsWith('\n') ? '\n' : '') + ser(n);
+    else s += ser(n);
+  }
+  return s;
+}
+const val = c => { const ta = c.querySelector('textarea'); return ta.hidden ? ser(c.querySelector('.vis')) : ta.value; };
 function edit(c) {
   const r = byKey.get(c.dataset.k); open = r.k;
-  c.querySelector('.act').outerHTML = `<div class="ed"><textarea aria-label="New text"></textarea><div class="lab">Preview</div><div class="prev" data-p></div><div class="iss" data-i></div>
-    <div class="act"><button class="pri" data-a="save">Save</button><button data-a="cancel">Cancel</button><button data-a="orig">Start from the original</button></div></div>`;
-  const ta = c.querySelector('textarea'); ta.value = dec(cur(r)); check(c, r); ta.focus();
-  ta.style.height = Math.max(90, ta.scrollHeight + 4) + 'px';
-  ta.addEventListener('input', () => { check(c, r); ta.style.height = 'auto'; ta.style.height = Math.max(90, ta.scrollHeight + 4) + 'px'; });
-  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) save(c, r); if (e.key === 'Escape') { open = null; draw(); } });
+  c.querySelector('.act').outerHTML = `<div class="ed"><div class="prev vis" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="New text"></div>
+    <textarea aria-label="New text as game code" hidden></textarea><div class="iss" data-i></div>
+    <div class="act"><button class="pri" data-a="save">Save</button><button data-a="cancel">Cancel</button><button data-a="orig">Start from the original</button><button data-a="code">Edit the code</button></div></div>`;
+  const vis = c.querySelector('.vis'), ta = c.querySelector('textarea');
+  vis.innerHTML = render(cur(r)); check(c, r); vis.focus();
+  const keys = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(c, r); }
+    else if (e.key === 'Escape') { open = null; draw(); }
+    else if (e.key === 'Enter' && e.target === vis) { e.preventDefault(); document.execCommand('insertLineBreak'); } };
+  vis.addEventListener('keydown', keys); ta.addEventListener('keydown', keys);
+  vis.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
+  vis.addEventListener('input', () => check(c, r));
+  ta.addEventListener('input', () => { vis.innerHTML = render(enc(ta.value)); check(c, r); ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 4 + 'px'; });
+}
+function mode(c, code) {  // switch the edit box between the coloured text and the raw game code
+  const vis = c.querySelector('.vis'), ta = c.querySelector('textarea'), b = c.querySelector('[data-a="code"]');
+  if (code) { ta.value = ser(vis); ta.hidden = false; vis.contentEditable = 'false'; b.textContent = 'Edit the coloured text'; ta.style.height = ta.scrollHeight + 4 + 'px'; ta.focus(); }
+  else { vis.innerHTML = render(enc(ta.value)); ta.hidden = true; vis.contentEditable = 'true'; b.textContent = 'Edit the code'; vis.focus(); }
 }
 function check(c, r) {
-  const t = enc(c.querySelector('textarea').value), out = [];
-  c.querySelector('[data-p]').innerHTML = render(t);
+  const t = enc(val(c)), out = [];
   if (codes(t) !== codes(r.t)) {
     const a = r.t.match(CODE) || [], b = t.match(CODE) || [];
     const miss = a.filter(x => !b.includes(x)), extra = b.filter(x => !a.includes(x));
@@ -176,7 +206,7 @@ async function put(k, v) {
   catch (e) { note(`Saving failed (${esc(e.code || e.message || 'error')}). Use Copy edits so nothing is lost.`); }
 }
 function save(c, r) {
-  const t = enc(c.querySelector('textarea').value.replace(/\s+$/, '')); open = null;
+  const t = enc(val(c).replace(/\s+$/, '')); open = null;
   put(r.k, t === r.t ? { text: r.t, kept: true, at: Date.now() } : { text: t, kept: false, at: Date.now() });
 }
 const note = h => { $('note').innerHTML = h; $('note').hidden = !h; };
@@ -189,7 +219,8 @@ $('list').addEventListener('click', e => {
   else if (a === 'undo') put(r.k, null);
   else if (a === 'save') save(c, r);
   else if (a === 'cancel') { open = null; draw(); }
-  else if (a === 'orig') { const ta = c.querySelector('textarea'); ta.value = dec(r.t); check(c, r); }
+  else if (a === 'orig') { const ta = c.querySelector('textarea'); ta.value = dec(r.t); c.querySelector('.vis').innerHTML = render(r.t); check(c, r); }
+  else if (a === 'code') mode(c, c.querySelector('textarea').hidden);
 });
 for (const id of ['q', 'kind', 'topic', 'st', 'code']) $(id).addEventListener('input', () => { page = 0; open = null; draw(); });
 addEventListener('keydown', e => { if (e.key === '/' && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('q').focus(); } });
