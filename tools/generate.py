@@ -44,6 +44,7 @@ import cycle
 import centres
 import exposure
 import finance_icon
+import cmf_button
 import charts
 import interest_list
 import ig_stances
@@ -2718,7 +2719,7 @@ def information_panel_bar(k):
     # the bar becomes a screen-sized host: the Finance window laid out as ingame_hud lays out vanilla's panels, and
     # over it the bar itself, as it was
     sub(r"\t\tallow_outside = yes\s+focuspolicy = all\s+position = \{ 0 200 \}\n", "\t\tsize = { 100% 100% }\n")
-    sub(r"\t\t### BACKGROUND FOR LABEL BUTTONS\n", lambda m: """		spec_finance_navigation_guard = {}
+    host = """		spec_finance_navigation_guard = {}
 		widget = {
 			position = { 0 78 }
 			size = { 100% 100% }
@@ -2751,7 +2752,8 @@ def information_panel_bar(k):
 """ if centres.NAMES_ON else "") + (f"""		spec_close_popup = {{
 			visible = "[And(GetVariableSystem.Exists('{market_tab.FIN}'), GetVariableSystem.Exists('{__import__("founding").CLOSING}'))]"
 		}}
-""" if __import__("founding").ON else "") + """		# the flag's pole and drape, then the rank badge, again over the Finance window, as vanilla's panels leave them
+""" if __import__("founding").ON else "")
+    overlay = """		# the flag's pole and drape, then the rank badge, again over the Finance window, as vanilla's panels leave them
 		# showing (flags.gui:353 fancy_flag, ingame_hud.gui:271); cut at the window's top so the 3D flag stays the top bar's
 		widget = {
 			position = { 0 78 }
@@ -2777,7 +2779,8 @@ def information_panel_bar(k):
 			}
 		}
 		topbar_rank = {}
-
+"""
+    sub(r"\t\t### BACKGROUND FOR LABEL BUTTONS\n", lambda m: cmf_button.MARK + "\t\tspec_finance_host = {}\n" + overlay + """
 		widget = {
 		allow_outside = yes
 		focuspolicy = all
@@ -2785,7 +2788,7 @@ def information_panel_bar(k):
 
 """ + m[0])
     sub(r"\n\t\}\n(?=\s*type power_bloc_icon_button_widget)", "\n\t}\n\t}\n")
-    return gui
+    return gui, cmf_button.host_gui(host)
 
 
 def pool_breakdown():
@@ -2966,7 +2969,7 @@ def main(log=False):
              ("company_section", __import__("company_section").loc()), ("centres", __import__("centres").loc()), ("market_visual", market_visual.loc(k)),
              ("goods_panel", goods_panel.loc()), ("depression", depression.loc()), ("tech_ties", tech_ties.loc()), ("cycle", cycle.loc()),
              ("ig_stances", ig_stances.loc()), ("power_bloc", power_bloc.loc()), ("foreign_loans", __import__("foreign_loans").loc()),
-             ("monetary", __import__("monetary").loc())]
+             ("monetary", __import__("monetary").loc()), ("cmf_button", cmf_button.loc())]
     english = "".join(t for _, t in parts)
     # which generator wrote each key, for the text editor page (tools/text_editor.py)
     src = Path(__file__).resolve().parent.parent / "runs/text_editor/sources.json"
@@ -3001,7 +3004,10 @@ def main(log=False):
           f" setting_spec_impact_strong_desc: \"{ind} and {panics} will affect your economy more, about three fifths more\"\n")
     write("common/game_concepts/spec_concepts.txt", concepts.definitions())
     write("gui/spec_market_tab.gui", market_tab.tab_type(k))
-    write("gui/information_panel_bar.gui", information_panel_bar(k))
+    sidebar, finance_host = information_panel_bar(k)
+    write("gui/information_panel_bar.gui", sidebar)
+    write("gui/spec_finance_host.gui", finance_host)
+    cmf_button.build(write)
     write("gui/topbar.gui", topbar())
     write("gui/topfrontend.gui", alert_row())
     write("gui/journal_entry.gui", journal_entry_gui())

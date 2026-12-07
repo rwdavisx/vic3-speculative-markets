@@ -227,7 +227,8 @@ class FinanceUiTests(unittest.TestCase):
         self.assertEqual(clears, [mt.FIN, mt.PICK])
         self.assertNotIn("InformationPanelBar.ClosePanel", guard)
         self.assertNotIn("visible =", guard)
-        host = generate.information_panel_bar(self.constants)
+        bar, host = generate.information_panel_bar(self.constants)
+        self.assertEqual(bar.count("spec_finance_host = {}"), 1)
         self.assertEqual(host.count("spec_finance_navigation_guard = {}"), 1)
         self.assertLess(host.index("spec_finance_navigation_guard = {}"), host.index("spec_finance_window = {}"))
 

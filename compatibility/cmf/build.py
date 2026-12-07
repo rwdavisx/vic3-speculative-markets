@@ -108,7 +108,7 @@ def merge_gui(spec_text, cmf_text):
 
     for pattern, expected, label in (
         (r"(?m)^\s*@spec_finance_position\s*=\s*300\s*$", 1, "Finance position"),
-        (r"(?m)^\s*spec_finance_window\s*=\s*\{\s*\}", 1, "Finance host"),
+        (r"(?m)^\s*spec_finance_(?:window|host)\s*=\s*\{\s*\}", 1, "Finance host"),
         (r"(?m)^\s*custom_sidebar\s*=\s*\{\s*\}", 0, "unmerged sidebar"),
     ):
         if len(re.findall(pattern, spec_text)) != expected:
@@ -146,6 +146,14 @@ def merge_gui(spec_text, cmf_text):
                    f'{m["indent"]}onclick = "[GetVariableSystem.Clear(\'spec_pick_slot\')]"\n' + m[0]),
         2, "CMF click paths",
     )
+    # SM 1.5.1+ also registers Finance in CMF's list, for players without this patch. Here the merged sidebar
+    # already has the big Finance button, so that entry stays hidden and never counts as a visible CMF item.
+    shown = "GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End)"
+    not_ours = "Not(ObjectsEqual(Scope.GetFlagName, 'spec_finance_sgui'))"
+    custom = _replace(custom, re.escape(shown), f"And({shown}, {not_ours})", 4, "CMF item visibility")
+    buttons = _replace(buttons, re.escape('visible = "[ScriptedGui.IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"'),
+                       f'visible = "[And(ScriptedGui.IsShown(GuiScope.SetRoot(Country.MakeScope).End), {not_ours})]"',
+                       1, "CMF button visibility")
     # The shared background marker exists in both SM 1.0.0 and 1.0.1. Do not
     # depend on 1.0.1's separate native-panel watcher being present.
     merged = _replace(

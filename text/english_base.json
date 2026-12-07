@@ -5782,5 +5782,8 @@
 "SPEC_STANCE_LOOSE_VS_TIGHT": "Predicted Lending: @money![Country.MakeScope.ScriptValue('spec_credit_preview_loose')|D]\\nChange in lending from current policy: #variable @money![Subtract_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_preview_loose'), '(CFixedPoint)0')|+=D]#!",
 "SPEC_STANCE_LOOSE_VS_NORMAL": "Predicted Lending: @money![Country.MakeScope.ScriptValue('spec_credit_preview_loose')|D]\\nChange in lending from current policy: #variable @money![Subtract_CFixedPoint(Country.MakeScope.ScriptValue('spec_credit_preview_loose'), Country.MakeScope.ScriptValue('spec_credit_preview'))|+=D]#!",
 "SPEC_STANCE_LOOSE_VS_LOOSE": "Current Lending: @money![Country.MakeScope.ScriptValue('spec_credit_preview_loose')|D]",
-"SPEC_STANCE_CURRENT_MARK": " $TAX_OR_EXPENSE_LEVEL_CURRENT$"
+"SPEC_STANCE_CURRENT_MARK": " $TAX_OR_EXPENSE_LEVEL_CURRENT$",
+"spec_finance_sgui_desc": "$SPEC_FINANCE_BTN$",
+"spec_finance_sgui_tooltip": "$SPEC_FINANCE_BUTTON_TT$",
+"spec_finance_sgui": "spec_finance_sgui"
 }
