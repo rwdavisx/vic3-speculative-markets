@@ -338,7 +338,7 @@ def values(panic, near):
                            f"spec_crunch_stress = {{\n{power_lines('spec_crunch_stress_lin', STRESS_POW)}}}")
     # Bad Debts' cap at a panic: with a burst's own cap, a total above CRUNCH_MAX stays (engine: max(CRUNCH_MAX, crunch))
     crunch_top = f"{{ value = {CRUNCH_MAX} min = spec_crunch_sv }}" if BURST_MAX_KEY > 0 else f"{CRUNCH_MAX}"
-    loose_fade = (f"\telse_if = {{\n\t\tlimit = {{ spec_stance_value = 1 }}\n\t\tvalue = {num(CRUNCH_FADE_LOOSE)}\n\t}}\n" if CRUNCH_FADE_LOOSE >= 0 else "")
+    loose_fade = (f"\tadd = {{\n\t\tvalue = spec_rate_cheap\n\t\tmultiply = {num(CRUNCH_FADE_LOOSE - CRUNCH_FADE)}\n\t}}\n" if CRUNCH_FADE_LOOSE >= 0 else "")
 
     return [
         f"spec_lev_floor = {{\n\tvalue = gdp\n\tmultiply = {INCOME_FLOOR:g}\n}}",
@@ -392,7 +392,8 @@ def values(panic, near):
         # but a burst this month (ON_BURST) adds to it
         "spec_xs_bad_sv = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_xs_bad }\n\t\tvalue = var:spec_xs_bad\n\t}\n}",
         f"spec_crunch_if = {{\n\tvalue = spec_crunch_stress\n\tmultiply = {CRUNCH_MAX}\n\tmultiply = spec_nx_bad\n\tadd = spec_xs_bad_sv\n\tmin = spec_crunch_sv\n\tmax = {crunch_top}\n}}",
-        f"spec_crunch_fade = {{\n\tvalue = {CRUNCH_FADE}\n\tif = {{\n\t\tlimit = {{ spec_stance_value = -1 }}\n\t\tvalue = {CRUNCH_FADE_TIGHT}\n\t}}\n{loose_fade}}}",
+        # Bad Debts clear fastest at the ends of the Bank Rate, halfway there at Easy and Dear Money
+        f"spec_crunch_fade = {{\n\tvalue = {CRUNCH_FADE}\n\tadd = {{\n\t\tvalue = spec_rate_dear\n\t\tmultiply = {num(CRUNCH_FADE_TIGHT - CRUNCH_FADE)}\n\t}}\n{loose_fade}}}",
         # the months still biting in, when nothing fades, then the months fading at this credit policy's rate
         months("spec_crunch_months"),
         # display only: each finance technology's step of the credit limit (limit), for the Lending Limit's breakdown
@@ -417,7 +418,9 @@ def limit(extra=""):
     out = f"spec_credit_limit = {{\n\tvalue = {SAFE}\n{steps}{extra}\tmax = {RUIN}\n}}"
     # 1.4.0 hands-off lending (NORMAL_SHARE): Normal and Tight credit lend to spec_normal_limit, Loose to the whole limit
     return out + (f"\n\nspec_normal_limit = {{\n\tvalue = spec_credit_limit\n\tmultiply = {num(NORMAL_SHARE)}\n}}"
-                  "\n\nspec_lend_limit = {\n\tvalue = spec_normal_limit\n\tif = {\n\t\tlimit = { spec_stance_value = 1 }\n\t\tvalue = spec_credit_limit\n\t}\n}")
+                  # Easy Money lends to halfway between the two
+                  f"\n\nspec_easy_limit = {{\n\tvalue = spec_credit_limit\n\tmultiply = {num((1 + NORMAL_SHARE) / 2)}\n}}"
+                  f"\n\nspec_lend_limit = {{\n\tvalue = spec_credit_limit\n\tmultiply = {{\n\t\tvalue = spec_rate_cheap\n\t\tmultiply = {num(1 - NORMAL_SHARE)}\n\t\tadd = {num(NORMAL_SHARE)}\n\t}}\n}}")
 
 
 def cap(months, limit="spec_lend_limit"):
@@ -694,7 +697,8 @@ def carry_value():
         pre += (f"spec_lev_carry_rate_mkt = {{\n\tvalue = 1\n{terms}\tmin = {num(R['RATE_MIN'])}\n\tmax = {num(R['RATE_MAX'])}\n}}\n\n"
                 f"spec_lev_carry_trust = {{\n\tvalue = 1\n{trust}}}\n\n"
                 # in hundredths, as the engine keeps it
-                "spec_lev_carry_rate = {\n\tvalue = spec_lev_carry_rate_mkt\n\tmultiply = spec_lev_carry_trust\n\tmultiply = 100\n\tfloor = yes\n\tdivide = 100\n}\n\n")
+                # spec_rate_price: the Bank Rate's share, half at Cheap Money to RATE_PRICE_CRISIS at the Crisis Rate (generate.RATE_PRICE)
+                "spec_lev_carry_rate = {\n\tvalue = spec_lev_carry_rate_mkt\n\tmultiply = spec_lev_carry_trust\n\tmultiply = spec_rate_price\n\tmultiply = 100\n\tfloor = yes\n\tdivide = 100\n}\n\n")
         # display only, the Finance tab's Price of Credit tooltip: each market term on its own (RATE_PARTS), as above
         parts = {"conf": f"\tif = {{\n\t\tlimit = {{ has_variable = spec_conf }}\n\t\tadd = {{\n\t\t\tvalue = 50\n\t\t\tsubtract = var:spec_conf\n"
                          f"\t\t\tmultiply = {num(R['RATE_CONF'] / 50)}\n\t\t}}\n\t}}\n" if R["RATE_CONF"] else "",
@@ -1039,7 +1043,7 @@ CARRY_TEXT = "" if not CARRY_ON else (
     "Servicing the country's debts ties up builders and money, "
     + (f"#N -{pct(CARRY, 1)}#! construction efficiency for each month of [concept_spec_leverage] past #v {CARRY_FROM:g}#!" if CARRY else "")
     + (((", and " if CARRY else "") if CARRY_ANY else ", and under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit " if CARRY else "under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit ")
-       + f"#N -{pct(CARRY_HI, 1)}#! for the first month past what [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal|q$')] would lend, {'and as much again for each month more' if CARRY_HI_POW == 1 else 'rising with the square of the months past it' if CARRY_HI_POW == 2 else f'rising steeply with the months past it (to the power #v {CARRY_HI_POW:.1f}#!)'}"
+       + f"#N -{pct(CARRY_HI, 1)}#! for the first month past what the [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal$')] would lend, {'and as much again for each month more' if CARRY_HI_POW == 1 else 'rising with the square of the months past it' if CARRY_HI_POW == 2 else f'rising steeply with the months past it (to the power #v {CARRY_HI_POW:.1f}#!)'}"
        if CARRY_HI and CARRY_HI_FROM < 0 else f", and #N -{pct(CARRY_HI, 1)}#! more for each month past #v {CARRY_HI_FROM:g}#!" if CARRY_HI else "") + ".")
 NET_LOC = ("" if not NETWORK else f' spec_credit_net_mod: "Credit Network"\n spec_credit_net_mod_desc: "{NET_TEXT}"\n'
            ' concept_spec_credit_network: "Credit Network"\n'

@@ -253,7 +253,22 @@ RESCUE_REF_MONTHS, RESCUE_SCALE = tuning.get("RESCUE_REF_MONTHS", 6), tuning.get
 RESCUE_CONF = tuning.get("RESCUE_CONF", 20)
 RESCUE_CUT = tuning.get("RESCUE_CUT", 0.5)            # a rescued panic's ongoing penalties, as a share of an unrescued one's
 STANCE_HYPE = tuning.get("STANCE_HYPE", {"tight": 0.5, "loose": 1.3})  # credit stance's multiplier on investor reaction (loose: to rising prices only)
-STANCE_CREDIT = {"tight": 0, "loose": tuning.get("LOOSE_CREDIT", 1.6)}  # credit stance's multiplier on new lending (spec_stance_credit)
+# Bank Rate's multiplier on new lending (spec_stance_credit). 2026-12-07: the Crisis Rate still lends, dear (was 0)
+STANCE_CREDIT = {"tight": tuning.get("TIGHT_CREDIT", 0.25), "loose": tuning.get("LOOSE_CREDIT", 1.6)}
+# Bank Rate (BANK_RATE.md): five levels of spec_stance, from the Crisis Rate (-1, the old Tight) through the Steady Rate
+# (0, Normal) to Cheap Money (1, Loose), with Dear and Easy Money halfway (-0.5, 0.5). spec_rate_dear and spec_rate_cheap
+# are how far the rate stands to either side (0, 0.5 or 1), and every effect is rate_mix(): its Steady value, moved
+# toward its Loose or Tight value by that much. So the three old settings do what they did
+RATE_PRICE = {"tight": tuning.get("RATE_PRICE_CRISIS", 2.5), "loose": tuning.get("RATE_PRICE_CHEAP", 0.5)}  # times Debt Service
+RATE_FRIGHT = tuning.get("RATE_FRIGHT", 8)  # Market Confidence lost for each level skipped on the way up, outside a panic
+RATE_RESCUE = tuning.get("RATE_RESCUE", 0.75)  # the bank rescue's cost at the Crisis Rate; the banks then learn as if unrescued
+RATE_PCT = {"tight": 10, "dear": 6, "normal": 4, "easy": 3, "loose": 2}  # the rate each level shows
+
+
+def rate_mix(base, loose, tight, t="\t"):
+    """Script value lines: base at the Steady Rate, loose at Cheap Money, tight at the Crisis Rate, halfway between."""
+    side = lambda name, to: f"{t}add = {{\n{t}\tvalue = {name}\n{t}\tmultiply = {to - base:.6g}\n{t}}}\n" if to != base else ""
+    return f"{t}value = {base:.6g}\n" + side("spec_rate_cheap", loose) + side("spec_rate_dear", tight)
 MANIA_CAUTION = tuning.get("MANIA_CAUTION", 10)          # confidence the mania event's warning takes off
 MANIA_TAX, MANIA_TAX_CONF = tuning.get("MANIA_TAX", 0.0025), tuning.get("MANIA_TAX_CONF", 5)   # the mania event's levy: share of GDP raised, confidence lost
 # the AI's ai_chance in the mania event (spec_markets.1): ride it, the warning, the levy; each with its temperament's addition
@@ -294,7 +309,7 @@ LAWS = [("laissez_faire", 1.5, 1.2), ("interventionism", 0.7, 0.7), ("extraction
         ("agrarianism", 0.5, 0.6), ("traditionalism", 0.5, 0.6), ("industry_banned", 0.3, 0.6),
         ("command_economy", 0, 0), ("cooperative_ownership", 0, 0)]
 CREDIT_TECHS = ["stock_exchange", "investment_banks", "mutual_funds", "modern_financial_instruments"]  # each adds half the base credit
-STANCES = [("tight", -1), ("normal", 0), ("loose", 1)]
+STANCES = [("tight", -1), ("dear", -0.5), ("normal", 0), ("easy", 0.5), ("loose", 1)]
 
 # building -> the good its investors watch
 SELLS = {
@@ -624,9 +639,7 @@ def values():
                f"\t\tmultiply = {PANIC_LEV_LEN:g}\n\t}}\n") if leverage.ON else ""
     sv.append(f"spec_panic_lev_len = {{\n\tvalue = 1\n{lev_len}}}")
     # hype scaling: tight credit halves it, loose credit adds 30% (to rising prices only, spec_hype_mult_down)
-    sv.append("spec_stance_hype = {\n\tvalue = 1\n"
-              f"\tif = {{\n\t\tlimit = {{ spec_stance_value = -1 }}\n\t\tvalue = {STANCE_HYPE['tight']:g}\n\t}}\n"
-              f"\telse_if = {{\n\t\tlimit = {{ spec_stance_value = 1 }}\n\t\tvalue = {STANCE_HYPE['loose']:g}\n\t}}\n}}")
+    sv.append("spec_stance_hype = {\n" + rate_mix(1, STANCE_HYPE["loose"], STANCE_HYPE["tight"]) + "}")
     # spec_depth: Financial Districts against the size of the economy (vanilla_ties.py)
     sv.append("spec_band_gain = {\n\tvalue = 1\n\tif = {\n\t\tlimit = { has_variable = spec_conf }\n"
               f"\t\tif = {{\n\t\t\tlimit = {{ var:spec_conf < {market_tab.TIERS[1][2]} }}\n\t\t\tvalue = {BAND_GAIN['wary']:g}\n\t\t}}\n"
@@ -648,9 +661,9 @@ def values():
     techs = "".join(f"\tif = {{\n\t\tlimit = {{ has_technology_researched = {t} }}\n\t\tadd = 0.5\n\t}}\n"
                     for t in CREDIT_TECHS)
     sv.append(f"spec_tech_credit = {{\n\tvalue = 0.5\n{techs}}}")
-    sv.append("spec_stance_credit = {\n\tvalue = 1\n"
-              f"\tif = {{\n\t\tlimit = {{ spec_stance_value = -1 }}\n\t\tvalue = {STANCE_CREDIT['tight']:g}\n\t}}\n"
-              f"\telse_if = {{\n\t\tlimit = {{ spec_stance_value = 1 }}\n\t\tvalue = {STANCE_CREDIT['loose']:g}\n\t}}\n}}")
+    sv.append("spec_stance_credit = {\n" + rate_mix(1, STANCE_CREDIT["loose"], STANCE_CREDIT["tight"]) + "}")
+    # the rate's share in the Price of Credit (leverage.carry_value): the same debt costs more to carry at a dearer rate
+    sv.append("spec_rate_price = {\n" + rate_mix(1, RATE_PRICE["loose"], RATE_PRICE["tight"]) + "}")
     sv.append("spec_credit_mult = {\n\tvalue = spec_law_mult\n\tmultiply = spec_tech_credit\n\tmultiply = spec_stance_credit\n\tmultiply = spec_reform_credit\n}")
     # every factor of the month's lending: the rows of the Credit Lent tooltip, and its Lending rate word
     sv.append(f"spec_credit_rate = {{\n\tvalue = spec_credit_mult\n{cycle.CREDIT}{centres.CREDIT}{leverage.CREDIT}}}")
@@ -667,7 +680,7 @@ def values():
     if leverage.ON:
         sv.append(leverage.limit(centres.LIMIT_REF + power_bloc.LIMIT_REF))
     # this stance's room, and Normal's and Loose's for the stance previews (1.4.0: Normal lends to leverage.NORMAL_SHARE of the limit)
-    for name, lim in (("spec_credit_room", "spec_lend_limit"), ("spec_credit_room_normal", "spec_normal_limit"), ("spec_credit_room_loose", "spec_credit_limit")):
+    for name, lim in (("spec_credit_room", "spec_lend_limit"), ("spec_credit_room_normal", "spec_normal_limit"), ("spec_credit_room_easy", "spec_easy_limit"), ("spec_credit_room_loose", "spec_credit_limit")):
         sv.append(f"{name} = {{\n\tvalue = {'spec_lev_income' if leverage.ON else 'spec_pool_month'}\n{leverage.cap(CREDIT_CAP_MONTHS, lim)}"
                   "\tif = {\n\t\tlimit = { has_variable = spec_debt }\n\t\tsubtract = var:spec_debt\n\t}\n\tmin = 0\n}")
     capped = "\tmax = spec_credit_ceiling\n\tmax = spec_credit_room\n\tmin = 0\n"
@@ -678,8 +691,11 @@ def values():
     preview = (f"{base}\tmultiply = spec_law_mult\n\tmultiply = spec_tech_credit\n\tmultiply = spec_reform_credit\n{cycle.CREDIT}{centres.CREDIT}{leverage.CREDIT}"
                "{loose}\tif = {\n\t\tlimit = { " + leverage.BLOCKED + " }\n\t\tvalue = 0\n\t}\n" + capped
                + "\tif = {\n\t\tlimit = { var:spec_ld ?= 2 }\n\t\tmultiply = " + f"{depression.HALF_CREDIT:g}" + "\n\t}\n")  # depression.LESS_CREDIT, as spec_monthly lends
-    sv.append("spec_credit_preview = {\n" + preview.replace("{loose}", "").replace("max = spec_credit_room\n", "max = spec_credit_room_normal\n") + "}")
-    sv.append("spec_credit_preview_loose = {\n" + preview.replace("{loose}", f"\tmultiply = {STANCE_CREDIT['loose']:g}\n").replace("max = spec_credit_room\n", "max = spec_credit_room_loose\n") + "}")
+    for k, n in STANCES:  # spec_credit_preview is the Steady Rate's, as before the five levels
+        mult = 1 + max(n, 0) * (STANCE_CREDIT["loose"] - 1) + max(-n, 0) * (STANCE_CREDIT["tight"] - 1)
+        room = {"easy": "easy", "loose": "loose"}.get(k, "normal")
+        sv.append(f"spec_credit_preview{'' if k == 'normal' else '_' + k} = {{\n"
+                  + preview.replace("{loose}", f"\tmultiply = {mult:g}\n" if mult != 1 else "").replace("max = spec_credit_room\n", f"max = spec_credit_room_{room}\n") + "}")
     sv.append("spec_reach = {\n\tvalue = " + f"{REACH_MINOR:g}\n" + "".join(
         f"\t{'if' if i == 0 else 'else_if'} = {{\n\t\tlimit = {{ country_rank = rank_value:{r} }}\n\t\tvalue = {REACH[v]:g}\n\t}}\n"
         for i, (v, r) in enumerate([(7, "great_power"), (6, "major_power"), (5, "unrecognized_major_power")])) + "}")
@@ -698,15 +714,17 @@ def values():
     if leverage.ON:
         sv.append(f"spec_claw_share = {{\n\tvalue = spec_lev\n\tdivide = {leverage.DANGER}\n\tmin = {CLAW_FLOOR}\n\tmax = 1\n}}")
     # this month's runoff of outstanding credit, and what the investment pool repays of it: never more than the pool holds
-    sv.append(f"spec_credit_runoff = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ has_variable = spec_debt }}\n\t\tvalue = var:spec_debt\n\t\tmultiply = {CREDIT_RUNOFF}\n\t\tmin = 0\n\t\tif = {{\n\t\t\tlimit = {{ spec_stance_value = -1 }}\n\t\t\tmin = spec_credit_payoff\n\t\t}}\n\t}}\n}}")
-    # Tight credit pays loans off faster, but only out of what the pool holds: it never writes a loan off
-    sv.append(f"spec_credit_payoff = {{\n\tvalue = var:spec_debt\n\tmultiply = {CREDIT_RUNOFF_TIGHT}\n\tmax = investment_pool\n}}")
+    sv.append(f"spec_credit_runoff = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ has_variable = spec_debt }}\n\t\tvalue = var:spec_debt\n\t\tmultiply = {CREDIT_RUNOFF}\n\t\tmin = 0\n\t\tif = {{\n\t\t\tlimit = {{ spec_stance_value < 0 }}\n\t\t\tmin = spec_credit_payoff\n\t\t}}\n\t}}\n}}")
+    # a dear Bank Rate pays loans off faster (CREDIT_RUNOFF_TIGHT at the Crisis Rate), but only out of what the pool holds: it never writes a loan off
+    sv.append(f"spec_credit_payoff = {{\n\tvalue = var:spec_debt\n\tmultiply = {CREDIT_RUNOFF_TIGHT}\n\tmultiply = spec_rate_dear\n\tmax = investment_pool\n}}")
     # the share of the loans that is, in percent
     sv.append("spec_credit_runoff_pct = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_debt var:spec_debt > 0 }\n\t\tvalue = spec_credit_runoff\n\t\tdivide = var:spec_debt\n\t\tmultiply = 100\n\t}\n}")
     sv.append("spec_credit_repay = {\n\tvalue = spec_credit_runoff\n\tmax = investment_pool\n\tmin = 0\n}")
     # to the nearest 1,000, as spec_speculator_tax: event tooltips show it whole
     sv.append(f"spec_rescue_share = {{\n\tvalue = {RESCUE_COST_PRIVATE}\n\tif = {{\n\t\tlimit = {{ has_technology_researched = central_banking }}\n"
-              f"\t\tvalue = {RESCUE_COST}\n\t}}\n\tmultiply = spec_reform_rescue\n{cycle.COST}{centres.PLEDGE_COST}\tmin = {RESCUE_FLOOR}\n}}")
+              f"\t\tvalue = {RESCUE_COST}\n\t}}\n\tmultiply = spec_reform_rescue\n{cycle.COST}{centres.PLEDGE_COST}"
+              # lending freely at a penalty rate (the Crisis Rate): the rescue costs less, and teaches the banks as if there were none (cycle.panic_over)
+              f"\tif = {{\n\t\tlimit = {{ spec_stance_value = -1 }}\n\t\tmultiply = {RATE_RESCUE:g}\n\t}}\n\tmin = {RESCUE_FLOOR}\n}}")
     sv.append(f"spec_rescue_months = {{\n\tvalue = {RESCUE_MONTHS_PRIVATE}\n\tif = {{\n\t\tlimit = {{ has_technology_researched = central_banking }}\n"
               f"\t\tvalue = {RESCUE_MONTHS}\n\t}}\n\tadd = spec_reform_rescue_months\n"
               "\tif = { limit = { has_variable = spec_panic } max = { value = var:spec_panic divide = 2 ceiling = yes min = 1 } }\n}")
@@ -722,7 +740,7 @@ def values():
     sv.append("spec_impact = {\n\tvalue = 1\n" + "".join(f"\tif = {{\n\t\tlimit = {{ has_game_rule = spec_impact_{n} }}\n\t\tvalue = {x:g}\n\t}}\n"
               for n, x in IMPACT.items() if x != 1) + "}")
     sv += [rule("spec_heat_from", "heat"), rule("spec_burst_per_heat", "per"), rule("spec_boom_rule", "boom"),
-           f"spec_heat_cool = {{\n\tvalue = {HEAT_COOL:g}\n\tif = {{\n\t\tlimit = {{ spec_stance_value < 0 }}\n\t\tvalue = {HEAT_COOL_TIGHT:g}\n\t}}\n}}"]
+           "spec_heat_cool = {\n" + rate_mix(HEAT_COOL, HEAT_COOL, HEAT_COOL_TIGHT) + "}"]
     sv.append(f"spec_macro = {{\n\tvalue = 1\n{tech(MACRO[0])}\t\tvalue = {MACRO[1]:g}\n\t}}\n}}")
     # display only: the drift's rate this month, its slump, euphoria and aftermath shares in it (the Return to Baseline tooltip)
     sv.append(f"spec_recover_pct = {{\n\tvalue = {CONF_RECOVER * 100:g}\n\tmultiply = spec_macro\n{centres.RECOVER_REF}\tmultiply = spec_recover_mult\n}}")
@@ -735,7 +753,7 @@ def values():
     sv.append(f"spec_flight_mult = {{\n\tvalue = {FLIGHT_BASE:g}\n" + "".join(f"{tech(t)}\t\tadd = {n:g}\n\t}}\n" for t, n in FLIGHT_TECHS.items()) + centres.FLIGHT_REF + "}")
     sv.append(f"spec_world_shelter = {{\n\tvalue = 1\n\tif = {{\n\t\tlimit = {{ has_variable = spec_exch_stand var:spec_exch_stand = 3 }}\n\t\tvalue = {centres.WORLD_SHELTER:g}\n\t}}\n}}")
     sv.append(f"spec_foreign_loss_mult = {{\n\tvalue = {UNSTANDARD[1]:g}\n{tech(UNSTANDARD[0])}\t\tvalue = 1\n\t}}\n}}")
-    sv.append(f"spec_flight_gain_max = {{\n\tvalue = {FLIGHT_GAIN:g}\n\tmultiply = spec_flight_mult\n}}")  # display only
+    sv.append(f"spec_flight_gain_max = {{\n\tvalue = spec_rate_dear\n\tmultiply = {tuning.get('RATE_FLIGHT', 0.5):g}\n\tadd = 1\n\tmultiply = {FLIGHT_GAIN:g}\n\tmultiply = spec_flight_mult\n}}")  # display only
     # the share scales with the panic left to cut short: x(months left / RESCUE_REF_MONTHS), within RESCUE_SCALE
     sv.append(f"spec_rescue_scale = {{\n\tvalue = 1\n\tif = {{\n\t\tlimit = {{ has_variable = spec_panic }}\n"
               f"\t\tvalue = var:spec_panic\n\t\tdivide = {RESCUE_REF_MONTHS}\n\t\tmin = {RESCUE_SCALE[0]:g}\n\t\tmax = {RESCUE_SCALE[1]:g}\n\t}}\n}}")
@@ -765,7 +783,7 @@ def values():
               "\tadd = var:spec_c_crash\n\tadd = var:spec_c_restrain\n\tadd = var:spec_c_turmoil\n\tadd = var:spec_c_debt\n\tadd = var:spec_c_foreign\n\tadd = var:spec_c_world\n"
               "\tadd = var:spec_c_mood\n\tadd = var:spec_c_growth\n\tadd = var:spec_c_business\n"
               + ("\tadd = var:spec_c_rival\n" if centres.RIVAL_ON else "") + "}")
-    sv.append(f"spec_tight_pull = {{\n\tvalue = {TIGHT_FROM}\n\tsubtract = spec_conf_pre\n\tmultiply = {TIGHT_PULL:g}\n\tmax = 0\n}}")
+    sv.append(f"spec_tight_pull = {{\n\tvalue = {TIGHT_FROM}\n\tsubtract = spec_conf_pre\n\tmultiply = {TIGHT_PULL:g}\n\tmultiply = spec_rate_dear\n\tmax = 0\n}}")
     sv.append("spec_conf_next = {\n\tvalue = spec_conf_pre\n\tadd = var:spec_c_tight\n\tmin = 0\n\tmax = 100\n}")
     # deeper speculation falls harder, Manor Houses steady it (vanilla_ties.py)
     sv.append(f"spec_crash_scale = {{\n\tvalue = var:spec_conf\n\tdivide = {CONF_START}\n\tmultiply = spec_depth\n\tmultiply = spec_steady\n\tmultiply = spec_fin_risk\n\tmultiply = spec_nx_crash\n\tmultiply = spec_bc_shelter\n}}")
@@ -851,7 +869,15 @@ def values():
            flag("spec_rescued_value", "has_variable = spec_rescued"),
            # the Bank Rescue halved the panic's penalties; a suspended Bank Act leaves them in full (1.4.1)
            flag("spec_eased_value", "has_variable = spec_rescued NOT = { has_variable = spec_suspended }"),
-           "spec_stance_value = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_stance }\n\t\tvalue = var:spec_stance\n\t}\n}"]
+           "spec_stance_value = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_stance }\n\t\tvalue = var:spec_stance\n\t}\n}",
+           # how far the Bank Rate stands toward Cheap Money and toward the Crisis Rate, 0 to 1 (rate_mix)
+           "spec_rate_cheap = {\n\tvalue = spec_stance_value\n\tmin = 0\n}", "spec_rate_dear = {\n\tvalue = spec_stance_value\n\tmultiply = -1\n\tmin = 0\n}",
+           # the month's first level, which a sharp rise is counted from (spec_set_stance), and the levels of it already paid for
+           "spec_rate_start_value = {\n\tvalue = spec_stance_value\n\tif = {\n\t\tlimit = { has_variable = spec_rate_start }\n\t\tvalue = var:spec_rate_start\n\t}\n}",
+           "spec_rate_paid_value = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_rate_paid }\n\t\tvalue = var:spec_rate_paid\n\t}\n}",
+           # Market Confidence a move to each level would cost now: RATE_FRIGHT for each level skipped on the way up
+           *(f"spec_rate_fright_{k} = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ NOT = {{ has_variable = spec_panic }} }}\n\t\tvalue = spec_rate_start_value\n\t\tsubtract = {n}\n"
+             f"\t\tmultiply = 2\n\t\tsubtract = 1\n\t\tsubtract = spec_rate_paid_value\n\t\tmin = 0\n\t\tmultiply = {RATE_FRIGHT:g}\n\t}}\n}}" for k, n in STANCES)]
     # a trusted government steadies the market: panic length x1.2 at 0 legitimacy, x1 at 50, x0.8 at 100
     sv.append("spec_trust_mult = {\n\tvalue = 1.2\n\tsubtract = {\n\t\tvalue = government_legitimacy\n\t\tdivide = 250\n\t}\n"
               "\tmin = 0.8\n\tmax = 1.2\n}")
@@ -908,7 +934,7 @@ def state_vars():
     """Every variable the mod keeps on a country, so leaving the market economy can clear them."""
     per_good = [f"spec_{k}_{g}" for g in GOODS for k in ("fast", "slow", "hype", "hprev", "peak", "start")]
     ranks = [f"spec_{k}{s}" for k in ("top1", "top2", "top3", "low1", "low2") for s in ("", "_v")]
-    return (["spec_centre_score", "spec_conf", "spec_conf_shown", "spec_conf_aim", "spec_conf_step", "spec_stance", "spec_stance_cooldown", "spec_panic", "spec_panic_len", "spec_panic_elapsed", "spec_panic_cut", "spec_rescued", "spec_suspended",
+    return (["spec_centre_score", "spec_conf", "spec_conf_shown", "spec_conf_aim", "spec_conf_step", "spec_stance", "spec_stance_cooldown", "spec_rate_start", "spec_rate_paid", "spec_rescued_dear", "spec_panic","spec_panic_len", "spec_panic_elapsed", "spec_panic_cut", "spec_rescued", "spec_suspended",
              "spec_panic_cooldown", "spec_mania", "spec_debt", "spec_clawed", "spec_crashed", "spec_crash_top",
              "spec_foreign_pending", "spec_foreign_src", "spec_caught", "spec_src_gdp", "spec_je_added", "spec_temper",
              "spec_calm", "spec_inquired"]
@@ -1501,7 +1527,7 @@ spec_monthly = {{
 {centres.LEAN}			change_variable = {{ name = spec_c_mood add = var:spec_mood_shift }}
 			set_variable = {{ name = spec_c_recover value = spec_conf_recover }}
 			if = {{
-				limit = {{ spec_stance_value = -1 }}
+				limit = {{ spec_stance_value < 0 }}
 				set_variable = {{ name = spec_c_tight value = spec_tight_pull }}
 			}}
 			set_variable = {{ name = spec_c_total value = {{ value = spec_conf_next subtract = var:spec_conf }} }}
@@ -1553,7 +1579,6 @@ spec_monthly = {{
 				limit = {{
 					var:spec_conf > {CREDIT_FROM}
 					NOT = {{ has_variable = spec_panic }}
-					NOT = {{ spec_stance_value = -1 }}
 {depression.NO_CREDIT}{leverage.NO_CREDIT}				}}
 				set_variable = {{ name = spec_credit_given value = spec_credit }}
 {depression.LESS_CREDIT}				set_local_variable = {{ name = spec_lent value = var:spec_credit_given }}
@@ -1641,14 +1666,10 @@ spec_monthly = {{
 			spec_refresh_credit_igs = yes
 
 			# countdowns in months so the tab can show them
-			if = {{
-				limit = {{ has_variable = spec_stance_cooldown }}
-				change_variable = {{ name = spec_stance_cooldown add = -1 }}
-				if = {{
-					limit = {{ var:spec_stance_cooldown <= 0 }}
-					remove_variable = spec_stance_cooldown
-				}}
-			}}
+			# the Bank Rate's month begins here: one level up from this is a measured move (spec_set_stance)
+			set_variable = {{ name = spec_rate_start value = spec_stance_value }}
+			remove_variable = spec_rate_paid
+			remove_variable = spec_stance_cooldown  # saves from before the Bank Rate
 			if = {{
 				limit = {{ has_variable = spec_panic_cooldown }}
 				change_variable = {{ name = spec_panic_cooldown add = -1 }}
@@ -1742,7 +1763,8 @@ spec_monthly = {{
 
 
 def stance_effects():
-    out = [f"spec_stance_to_{k} = {{\n\tset_variable = {{ name = spec_stance value = {n} }}\n\tspec_set_stance = yes\n}}\n"
+    start = "\tif = {\n\t\tlimit = { NOT = { has_variable = spec_rate_start } }\n\t\tset_variable = { name = spec_rate_start value = spec_stance_value }\n\t}\n"
+    out = [f"spec_stance_to_{k} = {{\n{start}\tset_variable = {{ name = spec_stance value = {n} }}\n\tspec_set_stance = yes\n}}\n"
            for k, n in STANCES]
     return "\n".join(out)
 
@@ -2070,6 +2092,7 @@ spec_end_panic = {{
 	remove_variable = spec_panic_elapsed
 	remove_variable = spec_panic_cut
 	remove_variable = spec_rescued
+	remove_variable = spec_rescued_dear
 	remove_variable = spec_suspended
 	remove_modifier = spec_panic
 	remove_modifier = spec_panic_crunch
@@ -2099,6 +2122,10 @@ spec_rescue = {{
 	set_variable = {{ name = spec_panic value = {{ value = var:spec_panic max = spec_rescue_months }} }}
 	# the jump, after the 100 limit, shown in the tab until the next monthly update
 {journal.conf_jump("spec_c_rescue", f"add = {RESCUE_CONF} max = 100")}	set_variable = spec_rescued
+	if = {{
+		limit = {{ spec_stance_value = -1 }}
+		set_variable = spec_rescued_dear
+	}}
 {cycle.rescued()}	spec_pick_driver = yes
 	spec_update_band = yes
 }}
@@ -2119,8 +2146,28 @@ spec_cool_conf = {{
 }}
 
 spec_set_stance = {{
-	set_variable = {{ name = spec_stance_cooldown value = {STANCE_COOLDOWN} }}
-	# the stance buttons' tooltips give the approval in words (credit_ai.ig_lines); hidden here so it is not listed twice
+	# the buttons' tooltips give the approval and the fright in words (credit_ai.ig_lines, SPEC_RATE_FRIGHT); hidden here so neither is listed twice
+	hidden_effect = {{
+		spec_update_credit_igs = yes
+		# a sharp rise frightens the market: RATE_FRIGHT for each level skipped above the month's first, each paid for
+		# once in the month. A panic excuses it. spec_rate_start is set by spec_stance_to_*, before the level moves
+		if = {{
+			limit = {{ NOT = {{ has_variable = spec_panic }} }}
+			set_variable = {{ name = spec_rate_up value = {{ value = spec_rate_start_value subtract = spec_stance_value multiply = 2 subtract = 1 min = 0 }} }}
+			if = {{
+				limit = {{ var:spec_rate_up > spec_rate_paid_value }}
+				set_variable = {{ name = spec_rate_fright value = {{ value = var:spec_rate_up subtract = spec_rate_paid_value multiply = {RATE_FRIGHT:g} }} }}
+				set_variable = {{ name = spec_rate_paid value = var:spec_rate_up }}
+				spec_cool_conf = {{ AMOUNT = var:spec_rate_fright }}
+				remove_variable = spec_rate_fright
+			}}
+			remove_variable = spec_rate_up
+		}}
+	}}
+}}
+
+# an event's own Bank Rate: no fright
+spec_set_stance_calm = {{
 	hidden_effect = {{
 		spec_update_credit_igs = yes
 	}}
@@ -2182,10 +2229,6 @@ def triggers():
 	custom_tooltip = {{
 		text = spec_stance_current_tt
 		NOT = {{ spec_stance_value = {n} }}
-	}}
-	custom_tooltip = {{
-		text = spec_stance_cooldown_tt
-		NOT = {{ has_variable = spec_stance_cooldown }}
 	}}
 }}
 """ for k, n in STANCES]
@@ -2489,23 +2532,15 @@ def loc():
     root = "ROOT.GetCountry.MakeScope"
     goods = "[Concept('concept_good','$concept_goods$')]"
     bailout = next(a for key, _, a, _ in EVENT_MODIFIERS if key == "spec_bank_bailout")
-    requires = (f"Locks [concept_spec_credit_policy] for #v {STANCE_COOLDOWN}#! months\\n"
-                "Needs [GetTechnology('central_banking').GetName]")
     return f"""l_english:
  spec_confidence_bar: "Market Confidence"
  spec_confidence_bar_desc: "[concept_spec_market_confidence] #v [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|0]#!"
  spec_stance_current_tt: "This is not the current [concept_spec_credit_policy]"
- spec_stance_cooldown_tt: "[concept_spec_credit_policy] has not changed in the last #v {STANCE_COOLDOWN}#! months"
  spec_rescued_tt: "We have neither lent to the banks nor suspended the Bank Act during this [concept_spec_financial_panic]"
- spec_credit_tight: "Tight Credit"
- spec_credit_tight_fx: "[concept_spec_credit_policy] becomes #v Tight#!"
- spec_credit_normal_fx: "[concept_spec_credit_policy] becomes #v Normal#!"
- spec_credit_loose_fx: "[concept_spec_credit_policy] becomes #v Loose#!"
- spec_credit_tight_desc: "#N Banks stop lending#! into the [concept_investment_pool]\\n#P {CREDIT_RUNOFF_TIGHT:.0%}#! of our [concept_spec_outstanding_credit] is paid back each month, instead of #v {CREDIT_RUNOFF * 100:.2g}%#!\\nInvestors react #N {1 - STANCE_HYPE['tight']:.0%}#! less to price moves\\n#P Smaller booms#!, gentler endings and milder panics{f"\\n[concept_spec_bad_debts] clear #P {leverage.CRUNCH_FADE_TIGHT / leverage.CRUNCH_FADE - 1:.0%}#! faster" if leverage.ON else ""}\\nEach month, #N {TIGHT_PULL:.0%}#! of any [concept_spec_market_confidence] above #v {TIGHT_FROM}#! wears off\\n\\n{requires}\\n\\n{credit_ai.ig_lines('tight')}"
- spec_credit_normal: "Normal Credit"
- spec_credit_normal_desc: "Banks lend into the [concept_investment_pool] while [concept_spec_market_confidence] is above #v {CREDIT_FROM}#!\\n\\n{requires}"
- spec_credit_loose: "Loose Credit"
- spec_credit_loose_desc: "Banks lend #P {STANCE_CREDIT['loose'] - 1:.0%}#! more into the [concept_investment_pool]\\nInvestors react #P {STANCE_HYPE['loose'] - 1:.0%}#! more to rising prices\\n#P Bigger booms#!, but #N bigger losses#! when they end\\n\\n{requires}\\n\\n{credit_ai.ig_lines('loose')}"
+ spec_credit_tight: "Crisis Rate"
+ spec_credit_tight_fx: "[concept_spec_credit_policy] rises to the #v Crisis Rate#!"
+ spec_credit_normal_fx: "[concept_spec_credit_policy] returns to the #v Steady Rate#!"
+ spec_credit_loose_fx: "[concept_spec_credit_policy] falls to #v Cheap Money#!"
  spec_rescue_banks: "Lend to the Banks"
  spec_rescue_banks_desc: "The [concept_treasury] lends to the banks to stop the panic. It costs about #v [{root}.ScriptValue('spec_rescue_share_now')|%1]#! of [concept_gdp], more the longer the panic has left to run.\\n\\n#P Ends#! the [concept_spec_financial_panic] within #v [{root}.ScriptValue('spec_rescue_months')|0]#! months\\nIts penalties for the months it has left are cut by #P {1 - RESCUE_CUT:.0%}#!\\n[concept_spec_market_confidence] rises by #P {RESCUE_CONF}#!\\n\\nIt does not cut $spec_panic_relief$ payments{", clear the [concept_spec_bad_debts] the panic leaves behind" if leverage.ON else ""} or win back people already radicalized. It can be used once per $concept_spec_financial_panic$, and [GetTechnology('central_banking').GetName] makes it cheaper and faster."
  spec_conf_panic: "Shaken Investors"
@@ -2524,9 +2559,9 @@ def loc():
  spec_panic_desc: "Effects of a [concept_spec_financial_panic] in the [concept_market]"
  spec_panic_crunch: "Credit Crunch"
  spec_panic_crunch_desc: "The banks have stopped lending for the duration of the [concept_spec_financial_panic], and [concept_private_construction] has slowed sharply"
-{leverage.LOC}{leverage.boom_loc()} spec_loose_credit: "Loose Credit"
+{leverage.LOC}{leverage.boom_loc()} spec_loose_credit: "Cheap Bank Rate"
  spec_loose_credit_desc: "Effects of the [concept_spec_credit_policy]"
- spec_tight_credit: "Tight Credit"
+ spec_tight_credit: "Dear Bank Rate"
  spec_tight_credit_desc: "Effects of the [concept_spec_credit_policy]"
  spec_markets.1.t: "Speculative Mania"
  spec_markets.1.d: "Fortunes are being made in [ROOT.GetCountry.GetCapital.GetCityHubName] faster than they can be counted. The prices of [{root}.Var('spec_top1').GetGoods.GetName], [{root}.Var('spec_top2').GetGoods.GetName] and [{root}.Var('spec_top3').GetGoods.GetName] climb by the week, new companies to produce them are floated almost daily, and the banks lend against their shares without a second look. Few stop to ask what any of it is worth.\\n\\nSome $capitalists_no_icon$ and $shopkeepers_no_icon$ credit the government with their new wealth and become [Concept('concept_loyalist','$concept_loyalists$')]. {movements.MANIA_LINE}"

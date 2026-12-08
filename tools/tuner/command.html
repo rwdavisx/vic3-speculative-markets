@@ -808,7 +808,7 @@ function render() {
   txt("s-excess", F.burst ? "Burst" : F.xs_grow > 0 ? "Building" : F.heat > 0 ? "Cooling" : "None", "ns" + (F.burst ? " bad" : F.xs_grow > 0 ? " warn" : ""));
   setW("f-excess", clamp(F.heat / 400, 0, 1) * 172); $("f-excess").setAttribute("fill", cssv("--wary"));
   num("v-banks", F.lent, money); txt("u-banks", "lent a month");
-  txt("s-banks", F.lent > 0 ? (F.lent >= F.room - 1 ? "At the Lending Limit" : "Lending") : F.in_panic ? "Closed by the panic" : F.stance === -1 ? "Closed, Tight credit" : F.conf <= K.CREDIT_FROM ? `Closed, under ${K.CREDIT_FROM}` : F.crunch_lend <= 0 ? "Closed by Bad Debts" : "Closed, at the limit", "ns" + (F.lent > 0 ? " good" : " bad"));
+  txt("s-banks", F.lent > 0 ? (F.lent >= F.room - 1 ? "At the Lending Limit" : "Lending") : F.in_panic ? "Closed by the panic" : F.conf <= K.CREDIT_FROM ? `Closed, under ${K.CREDIT_FROM}` : F.crunch_lend <= 0 ? "Closed by Bad Debts" : "Closed, at the limit", "ns" + (F.lent > 0 ? " good" : " bad"));
   setW("f-banks", clamp(F.lent / (pm * K.CREDIT_CEILING), 0, 1) * 172); $("f-banks").setAttribute("fill", cssv("--gold"));
   txt("v-lax", F.lax_word); txt("u-lax", `${Math.round(F.lax * 100)} points`);
   txt("s-lax", `lends ×${F.lax_credit.toFixed(2)}, recalls ${pct(K.CLAWBACK * F.lax_recall)}`, "ns");
@@ -876,14 +876,14 @@ function record() {
 }
 function cursor() { const c = $("cur"); if (c) { const x = 44 + fi / Math.max(frames.length - 1, 1) * 604; c.setAttribute("x1", x); c.setAttribute("x2", x); } }
 function news(F) {
-  const out = [], sv = { "-1": "Tight", "0": "Normal", "1": "Loose" };
+  const out = [], sv = { 8: "Crisis Rate", 9: "Dear Money", 10: "Steady Rate", 11: "Easy Money", 12: "Cheap Money" };
   if (F.panic_start) out.push(["bad", `Financial Panic: confidence ${f1(F.conf)} under the line ${f1(F.panic_at)}; ${money(F.recall)} recalled${F.crunch > 0 ? `, Bad Debts ${f1(F.crunch)}` : ""}.`]);
   if (F.panic_end) out.push(["good", "The panic ends."]);
   if (F.new_mania) out.push(["act", `Mania: confidence reaches ${f1(F.conf)}.`]);
   if (F.burst) out.push(["bad", `Speculative Excess bursts: ${f1(F.c_burst)} confidence${F.xs_bad > 0 ? `, ${f1(F.xs_bad)} Bad Debts` : ""}.`]);
   if (F.rescue_now) out.push(["act", `Lend to the Banks, about ${pct(F.rescue_cost, 1)} of GDP.`]);
   if (F.bailout_now) out.push(["act", `Buy Up Bad Loans, about ${pct(F.bailout_cost, 1)} of GDP.`]);
-  if (F.stance_now) out.push(["act", `Credit Policy: ${sv[F.stance_now - 10]}.`]);
+  if (F.stance_now) out.push(["act", `Bank Rate: ${sv[F.stance_now]}.`]);
   return out;
 }
 const logItem = (m, k, t) => { const li = document.createElement("li"); li.className = k; li.innerHTML = `<time>${MONTHS[m % 12].slice(0, 3)} ${1836 + Math.floor(m / 12)}</time><span>${esc(t)}</span>`; return li; };

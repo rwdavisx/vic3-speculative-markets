@@ -187,18 +187,19 @@ def monthly(t="\t\t\t", light=False):
     a = (f"{t}# lending standards and boom construction (cycle.py)\n"
          f"{t}if = {{\n{t}\tlimit = {{ NOT = {{ has_variable = spec_lax }} }}\n"
          f"{t}\tset_variable = {{ name = spec_lax value = {LAX_START} }}\n{t}}}\n"
-         # no drift to Reckless in a panic, under Tight credit or while Bad Debts last
-         f"{t}if = {{\n{t}\tlimit = {{\n{t}\t\tNOT = {{ has_variable = spec_panic }}\n{t}\t\tNOT = {{ spec_stance_value = -1 }}\n"
+         # no drift to Reckless in a panic, at the Crisis Rate (half of it at Dear Money) or while Bad Debts last
+         f"{t}if = {{\n{t}\tlimit = {{\n{t}\t\tNOT = {{ has_variable = spec_panic }}\n"
          f"{t}\t\tNOT = {{ has_variable = spec_crunch }}\n{t}\t}}\n"
-         f"{t}\tchange_variable = {{ name = spec_lax add = {{ value = 1 subtract = var:spec_lax multiply = {LAX_SCALE / (12 * LAX_QUIET_YEARS):.5f} }} }}\n{t}}}\n"
-         f"{t}else_if = {{\n{t}\tlimit = {{ spec_stance_value = -1 var:spec_lax > {SOUND_MID:g} "
-         f"NOR = {{ has_variable = spec_panic has_variable = spec_crunch }} }}\n"
-         f"{t}\tset_variable = {{ name = spec_lax value = {{ value = var:spec_lax subtract = {1 / (12 * LAX_QUIET_YEARS):.5f} min = {SOUND_MID:g} }} }}\n{t}}}\n"
-         # Bad Debts on the books make banks careful, Tight credit twice as fast
+         f"{t}\tchange_variable = {{ name = spec_lax add = {{ value = 1 subtract = var:spec_lax multiply = {LAX_SCALE / (12 * LAX_QUIET_YEARS):.5f} "
+         f"multiply = {{ value = 1 subtract = spec_rate_dear }} }} }}\n"
+         # a dear Bank Rate pulls reckless banks back to Sound, as fast as it is dear
+         f"{t}\tif = {{\n{t}\t\tlimit = {{ spec_stance_value < 0 var:spec_lax > {SOUND_MID:g} }}\n"
+         f"{t}\t\tset_variable = {{ name = spec_lax value = {{ value = var:spec_lax subtract = {{ value = spec_rate_dear multiply = {1 / (12 * LAX_QUIET_YEARS):.5f} }} min = {SOUND_MID:g} }} }}\n{t}\t}}\n{t}}}\n"
+         # Bad Debts on the books make banks careful, twice as fast at the Crisis Rate
          f"{t}else_if = {{\n{t}\tlimit = {{ has_variable = spec_crunch NOT = {{ has_variable = spec_panic }} }}\n"
          f"{t}\tset_variable = {{ name = spec_lax value = {{ value = var:spec_lax subtract = {SOBER_STEP:.5f} min = 0 }} }}\n"
-         f"{t}\tif = {{\n{t}\t\tlimit = {{ spec_stance_value = -1 }}\n"
-         f"{t}\t\tset_variable = {{ name = spec_lax value = {{ value = var:spec_lax subtract = {SOBER_STEP:.5f} min = 0 }} }}\n{t}\t}}\n{t}}}\n"
+         f"{t}\tif = {{\n{t}\t\tlimit = {{ spec_stance_value < 0 }}\n"
+         f"{t}\t\tset_variable = {{ name = spec_lax value = {{ value = var:spec_lax subtract = {{ value = spec_rate_dear multiply = {SOBER_STEP:.5f} }} min = 0 }} }}\n{t}\t}}\n{t}}}\n"
          # spec_c_crash and spec_c_restrain are the month's loss from booms ending and wound down, negative numbers
          f"{t}change_variable = {{ name = spec_lax add = {{ value = var:spec_c_crash add = var:spec_c_restrain multiply = {LAX_PER_CONF * LAX_SCALE:g} multiply = var:spec_lax }} }}\n"
          f"{t}set_variable = {{ name = spec_lax value = {{ value = var:spec_lax min = 0 max = 1 }} }}\n")
@@ -234,7 +235,9 @@ def panic_over(t="\t"):
     if not ON:
         return ""
     cut = lambda k: f"{t}\tset_variable = {{ name = spec_lax value = {{ value = var:spec_lax multiply = {1 - k:g} }} }}\n"
-    return (f"{t}if = {{\n{t}\tlimit = {{\n{t}\t\thas_variable = spec_lax\n{t}\t\tNOT = {{ has_variable = spec_rescued }}\n{t}\t}}\n"
+    # spec_rescued_dear: rescued at the Crisis Rate (generate's spec_rescue), which teaches the banks as no rescue does
+    return (f"{t}if = {{\n{t}\tlimit = {{\n{t}\t\thas_variable = spec_lax\n{t}\t\tOR = {{\n{t}\t\t\tNOT = {{ has_variable = spec_rescued }}\n"
+            f"{t}\t\t\thas_variable = spec_rescued_dear\n{t}\t\t}}\n{t}\t}}\n"
             + cut(LAX_PANIC) + f"{t}}}\n{t}else_if = {{\n{t}\tlimit = {{ has_variable = spec_lax }}\n"
             + cut(LAX_PANIC * LAX_PANIC_RESCUED) + f"{t}}}\n")
 
@@ -331,16 +334,18 @@ def lax_terms():
     from market_tab import IN_PANIC, P, STANCE, fx, v
     lax = v("spec_lax", LAX_START)
     crunch = f"{P}.Var('spec_crunch').IsSet"
-    quiet = f"And(Not({IN_PANIC}), And(Not(EqualTo_CFixedPoint({STANCE}, {fx(-1)})), Not({crunch})))"
-    repair = f"And(Not({IN_PANIC}), And(EqualTo_CFixedPoint({STANCE}, {fx(-1)}), And(Not({crunch}), GreaterThan_CFixedPoint({lax}, {fx(SOUND_MID + 0.0005)}))))"  # past 50.05: the last sliver read "-0.0"
-    drift = f"Multiply_CFixedPoint(Subtract_CFixedPoint({fx(1)}, {lax}), {fx(LAX_SCALE * 100 / (12 * LAX_QUIET_YEARS))})"
-    fix = f"Max_CFixedPoint({fx(-100 / (12 * LAX_QUIET_YEARS))}, Multiply_CFixedPoint(Subtract_CFixedPoint({fx(SOUND_MID)}, {lax}), {fx(100)}))"
+    dear = f"Max_CFixedPoint(Multiply_CFixedPoint({STANCE}, {fx(-1)}), {fx(0)})"  # spec_rate_dear: 1 at the Crisis Rate, 0.5 at Dear Money
+    quiet = f"And(Not({IN_PANIC}), And(GreaterThan_CFixedPoint({STANCE}, {fx(-1)}), Not({crunch})))"
+    repair = f"And(Not({IN_PANIC}), And(LessThan_CFixedPoint({STANCE}, {fx(0)}), And(Not({crunch}), GreaterThan_CFixedPoint({lax}, {fx(SOUND_MID + 0.0005)}))))"  # past 50.05: the last sliver read "-0.0"
+    drift = (f"Multiply_CFixedPoint(Multiply_CFixedPoint(Subtract_CFixedPoint({fx(1)}, {lax}), {fx(LAX_SCALE * 100 / (12 * LAX_QUIET_YEARS))}), "
+             f"Subtract_CFixedPoint({fx(1)}, {dear}))")
+    fix = f"Max_CFixedPoint(Multiply_CFixedPoint({dear}, {fx(-100 / (12 * LAX_QUIET_YEARS))}), Multiply_CFixedPoint(Subtract_CFixedPoint({fx(SOUND_MID)}, {lax}), {fx(100)}))"
     booms = f"Multiply_CFixedPoint(Multiply_CFixedPoint(Add_CFixedPoint({v('spec_c_crash')}, {v('spec_c_restrain')}), {fx(LAX_PER_CONF * LAX_SCALE * 100)}), {lax})"
     sober = f"And(Not({IN_PANIC}), And({crunch}, GreaterThan_CFixedPoint({lax}, {fx(0.0005)})))"
     sober_by = (f"Max_CFixedPoint(Multiply_CFixedPoint({lax}, {fx(-100)}), "
-                f"Select_CFixedPoint(EqualTo_CFixedPoint({STANCE}, {fx(-1)}), {fx(-200 * SOBER_STEP)}, {fx(-100 * SOBER_STEP)}))")
-    total = (f"Add_CFixedPoint(Select_CFixedPoint({repair}, {fix}, Select_CFixedPoint({quiet}, {drift}, "
-             f"Select_CFixedPoint({sober}, {sober_by}, {fx(0)}))), {booms})")
+                f"Multiply_CFixedPoint(Add_CFixedPoint({fx(1)}, {dear}), {fx(-100 * SOBER_STEP)}))")
+    part = lambda when, by: f"Select_CFixedPoint({when}, {by}, {fx(0)})"
+    total = f"Add_CFixedPoint(Add_CFixedPoint({part(repair, fix)}, {part(quiet, drift)}), Add_CFixedPoint({part(sober, sober_by)}, {booms}))"
     return lax, quiet, repair, drift, fix, booms, total, sober, sober_by
 
 
@@ -368,18 +373,19 @@ def loc():
             f' SPEC_EFFECT_LAX_TT: "#header [concept_spec_lending_standards]#!\\n$TOOLTIP_DELIMITER$\\n'
             f'Our banks lend to $SPEC_EFFECT_LAX_WORD$ standards, #v [{pts}|1]#! out of #v 100#!. The higher it is, the laxer they lend.\\n\\n'
             f'It moves by #v [{total}|-=2]#! a month as things stand.#indent_newline:3 '
-            f'[SelectLocalization({repair}, \'SPEC_LAX_REPAIR\', SelectLocalization({quiet}, \'SPEC_LAX_DRIFT\', SelectLocalization({sober}, \'SPEC_LAX_SOBER\', \'SPEC_LAX_PAUSED\')))][AddLocalizationIf({calc.shows(booms)}, \'SPEC_LAX_BOOMS\')]#!\\n\\n'
+            f'[AddLocalizationIf({quiet}, \'SPEC_LAX_DRIFT\')][AddLocalizationIf({repair}, \'SPEC_LAX_REPAIR\')][AddLocalizationIf({sober}, \'SPEC_LAX_SOBER\')]'
+            f'[AddLocalizationIf(Not(Or({quiet}, Or({repair}, {sober}))), \'SPEC_LAX_PAUSED\')][AddLocalizationIf({calc.shows(booms)}, \'SPEC_LAX_BOOMS\')]#!\\n\\n'
             f'Against #v {LAX_WORDS[2]}#! standards, this gives#indent_newline:3 \\n{pct("spec_lax_credit")} credit lent each month\\n{pct("spec_lax_pull")} share of it lent into booms\\n'
             f'{pct("spec_lax_recall")} credit called back in a [concept_spec_financial_panic]\\n{pct("spec_lax_cost")} cost of a [concept_spec_bank_rescue]#!\\n\\n'
             f'[{picks.replace("SPEC_LAXW_", "SPEC_LAX_TRUST_")}\'SPEC_LAX_TRUST_{len(LAX_CUTS)}\'{")" * len(LAX_CUTS)}]\\n$TOOLTIP_DELIMITER$\\n'
-            f'Banks loosen in quiet years and grow careful while [concept_spec_bad_debts] sit on their books, twice as fast under '
+            f'Banks loosen in quiet years and grow careful while [concept_spec_bad_debts] sit on their books, twice as fast at the '
             f'[Concept(\'concept_spec_credit_policy\',\'$concept_spec_credit_policy_tight$\')]. They lose #P {LAX_PANIC * 100:g}%#! of their laxness '
-            f'when a [concept_spec_financial_panic] ends, or #P {LAX_PANIC * LAX_PANIC_RESCUED * 100:g}%#! if we rescued them. The laxer they are, the slower they loosen and the harder each loss sobers them. In calm months, [Concept(\'concept_spec_credit_policy\',\'$concept_spec_credit_policy_tight$\')] brings them back toward #v {LAX_WORDS[2]}#!.'
+            f'when a [concept_spec_financial_panic] ends, or #P {LAX_PANIC * LAX_PANIC_RESCUED * 100:g}%#! if we rescued them. The laxer they are, the slower they loosen and the harder each loss sobers them. In calm months, a dear [concept_spec_credit_policy] slows their loosening and brings them back toward #v {LAX_WORDS[2]}#!.'
             f'\\n\\n#instruction Hover a level under the bar to see what it does.#!"\n'
-            f' SPEC_LAX_REPAIR: "\\n[{fix}|-=2] from [Concept(\'concept_spec_credit_policy\',\'$concept_spec_credit_policy_tight$\')], until they reach #v {SOUND_MID * 100:g}#!"\n'
+            f' SPEC_LAX_REPAIR: "\\n[{fix}|-=2] from our dear [concept_spec_credit_policy], until they reach #v {SOUND_MID * 100:g}#!"\n'
             f' SPEC_LAX_DRIFT: "{calc.line(drift, "-=2", "a quiet month, as banks loosen")}"\n'
             f' SPEC_LAX_SOBER: "{calc.line(sober_by, "-=2", "the [concept_spec_bad_debts] on their books")}"\n'
-            f' SPEC_LAX_PAUSED: "\\n#v 0#! from lending, which holds still during a [concept_spec_financial_panic], or under [Concept(\'concept_spec_credit_policy\',\'$concept_spec_credit_policy_tight|q$\')] once they are #v {LAX_WORDS[2]}#!"\n'
+            f' SPEC_LAX_PAUSED: "\\n#v 0#! from lending, which holds still during a [concept_spec_financial_panic], or at the [Concept(\'concept_spec_credit_policy\',\'$concept_spec_credit_policy_tight$\')] once they are #v {LAX_WORDS[2]}#!"\n'
             f' SPEC_LAX_BOOMS: "{calc.line(booms, "-=2", "booms that ended or were restrained last month")}"\n'
             + trust_loc()
             + f' SPEC_TILE_CYCLE: "[SelectLocalization({gt(good_var("spec_ui_overx"), 1)}, \'SPEC_TILE_OVER_ON\', \'SPEC_GOODS_NONE\')]'
@@ -423,5 +429,5 @@ if __name__ == "__main__":
     # a rescued panic still sobers the banks, by less; Bad Debts and Tight bring them down during the crunch
     assert lax * (1 - LAX_PANIC) < lax * (1 - LAX_PANIC * LAX_PANIC_RESCUED) < lax
     m, po = monthly(), panic_over()
-    assert m.count(f"subtract = {SOBER_STEP:.5f} min = 0 }}") == 2 and po.count("multiply = ") == 2
+    assert m.count(f"subtract = {SOBER_STEP:.5f} min = 0 }}") == 1 and m.count(f"multiply = {SOBER_STEP:.5f} }} min = 0 }}") == 1 and po.count("multiply = ") == 2
     print("cycle ok", {k: len(v) for k, v in _GROUPS.items()})

@@ -226,7 +226,7 @@ def events(k):
               ]),
         # 6: the Industrialists want the banks lending again
         event(6, PICS[6], "event_portrait",
-              f"\t\tspec_stance_value = -1\n\t\tNOT = {{ has_variable = spec_stance_cooldown }}\n\t\texists = ig:ig_industrialists\n" + no_panic, [
+              "\t\tspec_stance_value < 0\n\t\texists = ig:ig_industrialists\n" + no_panic, [
                   option(6, "a", "\t\tcustom_tooltip = {\n\t\t\ttext = spec_story.6.a.tt\n\t\t\tspec_stance_to_normal = yes\n\t\t}\n"
                          + ig("industrialists", "spec_story_lobby_heard"), 40, trigger="spec_can_stance_normal = yes", grey=True),
                   option(6, "b", ig("industrialists", "spec_story_lobby_rebuffed") + ig("intelligentsia", "spec_prudent_counsel"),
@@ -269,7 +269,7 @@ def test_events():
         (98, 4, "random_country = { limit = { NOT = { this = root } gdp > 0 } save_scope_as = spec_test_src } "
                 "set_variable = { name = spec_story_src value = scope:spec_test_src } set_variable = { name = spec_story_foreign value = yes days = 90 }"),
         (99, 5, "set_variable = { name = spec_panic_cooldown value = 12 } set_variable = { name = spec_conf value = 45 }"),
-        (100, 6, "spec_stance_to_tight = yes remove_variable = spec_stance_cooldown"),
+        (100, 6, "spec_stance_to_tight = yes"),
         (101, 7, "set_variable = { name = spec_conf value = 85 } set_variable = spec_mania set_variable = spec_story_mania_seen"),
         (102, 8, "set_variable = { name = spec_conf value = 70 } remove_variable = spec_mania set_variable = { name = spec_top1_v value = 4 } "
                  "set_variable = { name = spec_exposure value = 12 }"),
@@ -562,7 +562,7 @@ def loc(k):
             text = (text,) if isinstance(text, str) else text
             out += [f' spec_story.{eid}.{field}{suffix}: "{t.replace("[GC]", GC)}"' for suffix, t in zip(("", "_generic"), text)]
         out += [f' spec_story.{eid}.{chr(97 + i)}: "{o}"' for i, o in enumerate(opts)]
-    out.append(f' spec_story.6.a.tt: "[concept_spec_credit_policy] goes back to #v Normal#! and cannot be changed for #v {k["STANCE_COOLDOWN"]}#! months"')
+    out.append(' spec_story.6.a.tt: "[concept_spec_credit_policy] goes back to the #v Steady Rate#!"')
     out += [f' {conf_key(n)}: "[concept_spec_market_confidence] {"#P +" if n > 0 else "#N -"}{abs(n)}#!"'
             for n in sorted(CONF_STEPS)]
     out += [f' {key}: "{name}"' for key, *_, name in IG_MODS + COUNTRY_MODS]

@@ -60,6 +60,7 @@ NOTE_SRC = "".join(f"""		{'if' if n == 1 else 'else_if'} = {{
                    for n in range(1, SOURCES + 1))
 FLIGHT_GAIN = tuning.get("DIPLOMACY_FLIGHT_GAIN", 2)             # confidence a safe Great Power gains when a panic starts, before scaling by the two GDPs
 FLIGHT_FROM = tuning.get("DIPLOMACY_FLIGHT_FROM", 40)            # only at Steady or better
+RATE_FLIGHT = tuning.get("RATE_FLIGHT", 0.5)                     # more flight received at the Crisis Rate (generate's spec_rate_dear)
 # the Exchange (centres.py, which imports market_tab and so cannot be imported here): an International or World
 # Centre Exchange receives flight without being a Great Power
 SAFE = ("OR = {\n\t\t\t\tcountry_rank = rank_value:great_power\n\t\t\t\tAND = {\n\t\t\t\t\thas_variable = spec_exch_stand\n"
@@ -127,6 +128,12 @@ def effects(rival):
 				max = 1
 				multiply = {FLIGHT_GAIN}
 				multiply = spec_flight_mult
+				# a dear Bank Rate draws the fleeing money: half of RATE_FLIGHT at Dear Money, all of it at the Crisis Rate
+				multiply = {{
+					value = spec_rate_dear
+					multiply = {RATE_FLIGHT:g}
+					add = 1
+				}}
 {more}			}}
 		}}
 		set_variable = {{ name = spec_foreign_src value = root }}

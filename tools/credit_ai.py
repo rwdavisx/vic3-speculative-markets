@@ -410,10 +410,12 @@ def script(k):
     skip_adds = [(trigger, -delta) for trigger, delta in rescue_adds]
     clear = lambda ig, pref: "".join(f"\t\tif = {{\n\t\t\tlimit = {{ has_modifier = spec_{s}_credit }}\n\t\t\tremove_modifier = spec_{s}_credit\n\t\t}}\n"
                                      for s in ("loose", "tight"))
+    # the approval at each level of the Bank Rate: whole at its ends (n 1 or -1), half at Easy and Dear Money
     add = lambda n, s: lambda ig, pref: (f"\t\tif = {{\n\t\t\tlimit = {{ is_in_government = yes }}\n"
-                                         f"\t\t\tadd_modifier = {{ name = spec_{s}_credit{'' if pref == n else ' multiplier = -1'} }}\n\t\t}}\n")
-    # under stance n, an interest group in government without the stance's modifier, or out of it with it
-    stale = lambda n, s: (f"\t\t\t\tAND = {{\n\t\t\t\t\tspec_stance_value = {n}\n\t\t\t\t\tOR = {{\n"
+                                         f"\t\t\tadd_modifier = {{ name = spec_{s}_credit multiplier = {abs(n) * (1 if pref * n > 0 else -1):g} }}\n\t\t}}\n")
+    level = lambda word, n, s: f"\t{word} = {{\n\t\tlimit = {{ spec_stance_value = {n:g} }}\n{_ig_mods(add(n, s))}\t}}\n"
+    # on side n of the Steady Rate, an interest group in government without that side's modifier, or out of it with it
+    stale = lambda n, s: (f"\t\t\t\tAND = {{\n\t\t\t\t\tspec_stance_value {'>' if n > 0 else '<'} 0\n\t\t\t\t\tOR = {{\n"
                           + "".join(f"\t\t\t\t\t\tig:ig_{ig} ?= {{ is_in_government = yes NOT = {{ has_modifier = spec_{s}_credit }} }}\n"
                                     f"\t\t\t\t\t\tig:ig_{ig} ?= {{ is_in_government = no has_modifier = spec_{s}_credit }}\n" for ig in PREFS)
                           + "\t\t\t\t\t}\n\t\t\t\t}\n")
@@ -457,13 +459,7 @@ spec_remove_credit_igs = {{
 # from a stance change, and from spec_refresh_credit_igs when the government changes
 spec_update_credit_igs = {{
 	spec_remove_credit_igs = yes
-	if = {{
-		limit = {{ spec_stance_value = 1 }}
-{_ig_mods(add(1, 'loose'))}	}}
-	else_if = {{
-		limit = {{ spec_stance_value = -1 }}
-{_ig_mods(add(-1, 'tight'))}	}}
-}}
+{level('if', 1, 'loose')}{level('else_if', 0.5, 'loose')}{level('else_if', -0.5, 'tight')}{level('else_if', -1, 'tight')}}}
 
 # monthly: only when an interest group has entered or left the government since the modifiers were set
 spec_refresh_credit_igs = {{
@@ -482,8 +478,7 @@ spec_refresh_credit_igs = {{
 
 
 # the AI's monthly choice of Credit Policy, for generate.monthly. A Mania fever (leverage.FEVER) keeps it from tightening
-_EXIT = f"""spec_stance_value = -1
-spec_lev < spec_ai_lev_limit
+_EXIT = f"""spec_lev < spec_ai_lev_limit
 NOT = {{ has_variable = spec_crunch }}
 OR = {{
 	spec_lev < {AI_MARGIN_FROM}
@@ -498,12 +493,17 @@ def _tabs(text, n):
     return "\n".join("\t" * n + line for line in text.split("\n"))
 
 
-def _choice(word, limit, stance):
-    return f"\t\t\t\t{word} = {{\n\t\t\t\t\tlimit = {{\n{_tabs(limit, 6)}\n\t\t\t\t\t\tspec_can_stance_{stance} = yes\n\t\t\t\t\t}}\n\t\t\t\t\tspec_stance_to_{stance} = yes\n\t\t\t\t}}\n"
+def _choice(word, limit, to):
+    return f"\t\t\t\t\t{word} = {{\n\t\t\t\t\t\tlimit = {{\n{_tabs(limit, 7)}\n\t\t\t\t\t\t}}\n\t\t\t\t\t\tset_local_variable = {{ name = spec_rate_to value = {to} }}\n\t\t\t\t\t}}\n"
 
 
+# the Bank Rate (BANK_RATE.md): the level the AI wants, then one level toward it a month, as a measured move costs
+# nothing (generate's spec_set_stance); in a panic, straight there. It waits at Dear Money until it may leave the
+# Crisis Rate's side (_EXIT), and at Easy Money while its leverage leaves no room for Cheap Money
 STANCE = (
-    _choice("if", f"""OR = {{
+    "\t\t\t\tif = {\n\t\t\t\t\tlimit = { has_technology_researched = central_banking }\n"
+    "\t\t\t\t\tset_local_variable = { name = spec_rate_to value = 0 }\n"
+    + _choice("if", f"""OR = {{
 	spec_lev >= spec_ai_lev_limit
 	has_variable = spec_crunch
 	AND = {{
@@ -511,32 +511,35 @@ STANCE = (
 		spec_ai_margin < {AI_MARGIN}
 	}}
 }}
-NOT = {{ has_variable = spec_ai_fever }}
-NOT = {{ spec_stance_value = -1 }}""", "tight")
-    + _choice("else_if", f"""OR = {{
-	spec_stance_value = 0
+NOT = {{ has_variable = spec_ai_fever }}""", -1)
+    + _choice("else_if", f"""spec_stance_value < 0
+NOT = {{
 	AND = {{
 {_tabs(_EXIT, 2)}
 	}}
-}}
-{_LOOSE}""", "loose")
-    + _choice("else_if", _EXIT, "normal")
-    + _choice("else_if", f"""spec_stance_value = 1
-NOT = {{
-	AND = {{
-{_tabs(_LOOSE, 2)}
-	}}
-}}""", "normal"))
+}}""", -0.5)
+    + _choice("else_if", _LOOSE, 1)
+    + _choice("else_if", f"""spec_stance_value > 0
+spec_ai_margin > {AI_MARGIN_LOOSE}
+spec_lev < spec_ai_lev_limit
+NOT = {{ has_variable = spec_panic }}""", 0.5)
+    + "\t\t\t\t\tif = {\n\t\t\t\t\t\tlimit = { NOT = { has_variable = spec_panic } }\n"
+      "\t\t\t\t\t\tset_local_variable = { name = spec_rate_to value = { value = local_var:spec_rate_to "
+      "min = { value = spec_stance_value subtract = 0.5 } max = { value = spec_stance_value add = 0.5 } } }\n\t\t\t\t\t}\n"
+      "\t\t\t\t\tif = {\n\t\t\t\t\t\tlimit = { NOT = { local_var:spec_rate_to = spec_stance_value } }\n"
+      "\t\t\t\t\t\tset_variable = { name = spec_stance value = local_var:spec_rate_to }\n\t\t\t\t\t\tspec_set_stance = yes\n\t\t\t\t\t}\n"
+      "\t\t\t\t}\n")
 
 
 def ig_lines(stance):
     """Tooltip lines for a stance's button, as vanilla's modifier lines: the icon, the value (red where it hurts), then
     whom it moves, like "-10% Attraction of Interest Groups In Government"."""
-    n = {"loose": 1, "tight": -1}[stance]
-    yes = [ig for ig, p in PREFS.items() if p == n]
-    no = [ig for ig, p in PREFS.items() if p == -n]
+    n = {"loose": 1, "easy": 0.5, "dear": -0.5, "tight": -1}[stance]
+    yes = [ig for ig, p in PREFS.items() if p * n > 0]
+    no = [ig for ig, p in PREFS.items() if p * n < 0]
+    by = f"{IG_APPROVAL * abs(n):g}"
     row = lambda ig, v: f"@{ig}! {v}#! #yellow [concept_approval] for the {NAMES[ig]} [concept_in_government]#!"
-    return "\\n".join([row(ig, f"#v +{IG_APPROVAL}") for ig in yes] + [row(ig, f"#N -{IG_APPROVAL}") for ig in no])
+    return "\\n".join([row(ig, f"#v +{by}") for ig in yes] + [row(ig, f"#N -{by}") for ig in no])
 
 
 if __name__ == "__main__":

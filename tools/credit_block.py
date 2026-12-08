@@ -356,7 +356,7 @@ def loc():
     # the Carrying Cost's parts as breakdown lines, from the tuned values
     carry_lines = ((f"\\n#N -{pct(leverage.CARRY, 1)}#! for each month past #v {leverage.CARRY_FROM:g}#!" if leverage.CARRY else "")
                    + (f"\\n#N -{pct(leverage.CARRY_HI, 1)}#! for {'each month' if leverage.CARRY_HI_POW == 1 else 'the first month, and steeply more for each after it,'} "
-                      f"past the #v [{NORMAL}|1]#! that [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal|q$')] lends{'' if leverage.CARRY_ANY else ', under ' + loose}" if leverage.CARRY_HI and leverage.CARRY_HI_FROM < 0 else
+                      f"past the #v [{NORMAL}|1]#! that the [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal$')] lends{'' if leverage.CARRY_ANY else ', under ' + loose}" if leverage.CARRY_HI and leverage.CARRY_HI_FROM < 0 else
                       f"\\n#N -{pct(leverage.CARRY_HI, 1)}#! more for each month past #v {leverage.CARRY_HI_FROM:g}#!" if leverage.CARRY_HI else "")
                    + (f"\\n#v x[{RATE}|2]#! from the Price of Credit" if leverage.CARRY_RATE else ""))
     # the price of credit's market terms, each a line while it moves the price (leverage.RATE, spec_rate_part_*)
@@ -409,9 +409,9 @@ def loc():
  SPEC_NETB_PRICE_HI: "#N x[{RATE}|2]#!"
  SPEC_NETB_PRICE_LO: "#P x[{RATE}|2]#!"
  SPEC_NETB_PRICE_EVEN: "#v x[{RATE}|2]#!"
- SPEC_NETB_PRICE_TT: "#header Price of Credit#!\\n$SPEC_NETB_PRICE_X$ on our {service}\\n$TOOLTIP_DELIMITER$\\nHow costly our {service} is. It rises when the market is nervous or investors distrust our [concept_spec_exchange].\\n\\n#v x[{MKT}|2]#! from the market{calc.lines(rate_rows, lambda n: sv(n))}\\n#v x[{TRUST}|2]#! from our [concept_spec_exchange]'s [concept_spec_trust]"
+ SPEC_NETB_PRICE_TT: "#header Price of Credit#!\\n$SPEC_NETB_PRICE_X$ on our {service}\\n$TOOLTIP_DELIMITER$\\nHow costly our {service} is. It rises when the market is nervous or investors distrust our [concept_spec_exchange].\\n\\n#v x[{MKT}|2]#! from the market{calc.lines(rate_rows, lambda n: sv(n))}\\n#v x[{TRUST}|2]#! from our [concept_spec_exchange]'s [concept_spec_trust]\\n#v x[{sv('spec_rate_price')}|2]#! from our [concept_spec_credit_policy]"
  SPEC_CREDIT_DEAR: "#N Credit is getting expensive#!"
- SPEC_CREDIT_DEAR_TT: "#header Credit Is Getting Expensive#!\\n$TOOLTIP_DELIMITER$\\nOur {service} is growing faster than our [concept_spec_credit_network], so what credit gives our builders, now $SPEC_NETB_NET$, is shrinking.\\n\\nPaying loans off, or going back under what [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal|q$')] lends, brings it down."
+ SPEC_CREDIT_DEAR_TT: "#header Credit Is Getting Expensive#!\\n$TOOLTIP_DELIMITER$\\nOur {service} is growing faster than our [concept_spec_credit_network], so what credit gives our builders, now $SPEC_NETB_NET$, is shrinking.\\n\\nPaying loans off, or going back under what the [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal$')] lends, brings it down."
 """
     # each a line under the market's figure, as calc.line writes a breakdown
     out += "".join(f' {key}: "{calc.line(sv(n), "-=2", rate_words[n[len("spec_rate_part_"):]])}"\n' for n, key in rate_rows)

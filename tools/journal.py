@@ -139,7 +139,8 @@ def excess_calc(k):
     one = lambda name, cond, value: (f"{name} = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ {cond} }}\n\t\tvalue = var:spec_heat\n"
                                      f"\t\tmultiply = {value:.4g}\n\t}}\n}}\n")
     script = (grow + one("spec_xs_cool_0", cooling, k["HEAT_COOL"] - 1)
-              + one("spec_xs_cool_1", f"{cooling} spec_stance_value < 0", k["HEAT_COOL_TIGHT"] - k["HEAT_COOL"])
+              # the dear Bank Rate's share, as generate's spec_heat_cool: all of it at the Crisis Rate, half at Dear Money
+              + one("spec_xs_cool_1", f"{cooling} spec_stance_value < 0", k["HEAT_COOL_TIGHT"] - k["HEAT_COOL"]).replace("\t}\n}\n", "\t\tmultiply = spec_rate_dear\n\t}\n}\n")
               + "spec_xs_cool = {\n\tvalue = spec_xs_cool_0\n\tadd = spec_xs_cool_1\n}\n"
               + one("spec_xs_pop", f"has_variable = spec_heat has_variable = spec_conf var:spec_conf < {k['BURST_BELOW']}", -1)
               + "spec_xs_next = {\n\tvalue = spec_xs_grow\n\tadd = spec_xs_cool\n\tadd = spec_xs_pop\n}\n"
@@ -152,7 +153,7 @@ def excess_calc(k):
              ("spec_xs_mania", "SPEC_XS_PMANIA", f"a Mania, [concept_spec_market_confidence] above #v {k['MANIA']}#!")]
             + [(n, f"SPEC_XS_P{i}", l) for i, (n, l) in enumerate(zip(names, labels)) if i]
             + [("spec_xs_cool_0", "SPEC_XS_PCOOL", f"cooling, #v {1 - k['HEAT_COOL']:.0%}#! a month"),
-               ("spec_xs_cool_1", "SPEC_XS_PTIGHT", f"a {TIGHT} credit policy, #v {k['HEAT_COOL'] - k['HEAT_COOL_TIGHT']:.0%}#! more"),
+               ("spec_xs_cool_1", "SPEC_XS_PTIGHT", f"a dear [concept_spec_credit_policy], up to #v {k['HEAT_COOL'] - k['HEAT_COOL_TIGHT']:.0%}#! more"),
                ("spec_xs_pop", "SPEC_XS_PPOP", f"bursting, [concept_spec_market_confidence] below #v {k['BURST_BELOW']}#!")])
     return script, rows
 
@@ -1065,10 +1066,10 @@ def loc(k):
     # the status line is also shown outside the entry's panel, where only ROOT is the country (as vanilla's status texts)
     R = "ROOT.GetCountry.MakeScope"
     rsv = lambda name: f"{R}.ScriptValue('{name}')"
-    stance = (f"[SelectLocalization(GreaterThan_CFixedPoint({rsv('spec_has_central_banking')}, '(CFixedPoint)0'), "
-              f"SelectLocalization(GreaterThan_CFixedPoint({rsv('spec_stance_value')}, "
-              f"'(CFixedPoint)0'), 'SPEC_JE_CREDIT_LOOSE', SelectLocalization(GreaterThan_CFixedPoint('(CFixedPoint)0', "
-              f"{rsv('spec_stance_value')}), 'SPEC_JE_CREDIT_TIGHT', 'SPEC_JE_CREDIT_NORMAL')), 'SPEC_JE_NONE')]")
+    level = "'SPEC_JE_CREDIT_NORMAL'"  # the Bank Rate's five levels, by the midpoints between them
+    for key, test, cut in (("DEAR", "LessThan", 0), ("TIGHT", "LessThan", -0.75), ("EASY", "GreaterThan", 0), ("LOOSE", "GreaterThan", 0.75)):
+        level = f"SelectLocalization({test}_CFixedPoint({rsv('spec_stance_value')}, '(CFixedPoint){cut}'), 'SPEC_JE_CREDIT_{key}', {level})"
+    stance = f"[SelectLocalization(GreaterThan_CFixedPoint({rsv('spec_has_central_banking')}, '(CFixedPoint)0'), {level}, 'SPEC_JE_NONE')]"
     # Bad Debts take the credit policy's place on the status line: no bank is lending while they last
     stance = f"[SelectLocalization({R}.Var('spec_crunch').IsSet, 'SPEC_JE_BAD_DEBTS', {stance[len('[') :-1]})]"
     mc, fp = "[concept_spec_market_confidence]", "[concept_spec_financial_panic]"
@@ -1092,7 +1093,7 @@ def loc(k):
            f"[SelectLocalization({on('spec_reform_open_v')}, 'SPEC_JE_INQUIRY_HINT', 'SPEC_JE_NONE')]",
         3: f"The exchange in {cap} has gone mad. Clerks and widows buy shares in {top} with borrowed money, and every "
            f"month that {mc} stands at #v [{sv('spec_heat_from')}|0]#! or more adds to the {excess}. When $concept_spec_market_confidence$ falls below #v {k['BURST_BELOW']}#! the "
-           "bubble bursts, and the greater the excess, the harder the fall.\\n\\nTightening credit, once we have Central "
+           "bubble bursts, and the greater the excess, the harder the fall.\\n\\nRaising the Bank Rate, once we have Central "
            "Banking, or restraining the hottest goods would let the air out slowly.",
         2: f"Money is easy and investors are buoyant. New companies in {top} are oversubscribed within the hour, and the "
            f"banks lend freely against their shares. With {mc} at #v [{sv('spec_heat_from')}|0]#! or more, the {excess} starts to build."
@@ -1100,7 +1101,7 @@ def loc(k):
         1: f"Trade on the exchange in {cap} is orderly. Investors favor {top} and shun {low}. "
            "The market needs nothing from us in ordinary times.",
         0: f"Investors in {cap} are wary. Burned by recent losses, they keep their money close and shun {low}. "
-           "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose|q$')], or encouragement to invest in a good, may coax them back.",
+           "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')], or encouragement to invest in a good, may coax them back.",
     }
     # the headline above the status: as the stage chain, read on the player (the widgets' context)
     gp = "GetPlayer.MakeScope"
@@ -1151,9 +1152,8 @@ def loc(k):
         **{f"SPEC_JE_STAGE_{n}": t for n, t in stage.items()},
         **{f"spec_je_status_{key}": f"{t}{stance}" for key, t in status.items()},
         "SPEC_JE_BAD_DEBTS": f", [concept_spec_bad_debts] #N -[{G}('spec_crunch_tp_pct')|1]%#! for #v [{G}('spec_crunch_months')|0]#! months",
-        "SPEC_JE_CREDIT_TIGHT": ", [concept_spec_credit_policy] #v Tight#!",
-        "SPEC_JE_CREDIT_NORMAL": ", [concept_spec_credit_policy] #v Normal#!",
-        "SPEC_JE_CREDIT_LOOSE": ", [concept_spec_credit_policy] #v Loose#!",
+        **{f"SPEC_JE_CREDIT_{key}": f", [concept_spec_credit_policy] #v {pct}%#!"
+           for key, pct in (("TIGHT", 10), ("DEAR", 6), ("NORMAL", 4), ("EASY", 3), ("LOOSE", 2))},
         "SPEC_JE_NONE": "",
         "SPEC_JE_SUSPEND_HINT": " Suspending the Bank Act ends it quickly at no cost to the treasury, but teaches investors "
                                 "to count on the next rescue.",
@@ -1167,7 +1167,7 @@ def loc(k):
         "SPEC_JE_INST_COMPANY": "\\n#bold Company Law#! makes booms cost less when they end.",
         "spec_excess_bar": "Speculative Excess",
         "concept_spec_speculative_excess": "Speculative Excess",
-        "concept_spec_speculative_excess_desc": f"The size of the bubble in a [concept_country]'s [concept_market], once it has {tech('stock_exchange')}. It grows each month [concept_spec_market_confidence] is #v [{G}('spec_heat_from')|0]#! or more, faster the higher $concept_spec_market_confidence$ is. Between #v {k['BURST_BELOW']}#! and #v [{G}('spec_heat_from')|0]#! it slowly shrinks, faster under a [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')] credit policy.\\n\\nIf $concept_spec_market_confidence$ falls below #v {k['BURST_BELOW']}#!, the bubble bursts and $concept_spec_market_confidence$ loses #N [{G}('spec_burst_per_heat')|%0]#! of its size{'. Whatever it cannot cover becomes [concept_spec_bad_debts], one point for every #v ' + format(1 / leverage.POINT_SCALE, '.1f') + '#! it falls short' if leverage.ON else ', down to zero at most'}.",
+        "concept_spec_speculative_excess_desc": f"The size of the bubble in a [concept_country]'s [concept_market], once it has {tech('stock_exchange')}. It grows each month [concept_spec_market_confidence] is #v [{G}('spec_heat_from')|0]#! or more, faster the higher $concept_spec_market_confidence$ is. Between #v {k['BURST_BELOW']}#! and #v [{G}('spec_heat_from')|0]#! it slowly shrinks, faster at a dear [concept_spec_credit_policy].\\n\\nIf $concept_spec_market_confidence$ falls below #v {k['BURST_BELOW']}#!, the bubble bursts and $concept_spec_market_confidence$ loses #N [{G}('spec_burst_per_heat')|%0]#! of its size{'. Whatever it cannot cover becomes [concept_spec_bad_debts], one point for every #v ' + format(1 / leverage.POINT_SCALE, '.1f') + '#! it falls short' if leverage.ON else ', down to zero at most'}.",
         "concept_spec_bubble_burst": "Bubble Burst",
         "concept_spec_bubble_bursts": "Bubble Bursts",
         "concept_spec_bubble_burst_desc": f"The end of a bubble of [concept_spec_speculative_excess]. When [concept_spec_market_confidence] falls below #v {k['BURST_BELOW']}#! while any excess has built up, the bubble bursts at once and $concept_spec_market_confidence$ loses #N [{G}('spec_burst_per_heat')|%0]#! of the bubble's size{'. Whatever it cannot cover becomes [concept_spec_bad_debts], one point for every #v ' + format(1 / leverage.POINT_SCALE, '.1f') + '#! it falls short' if leverage.ON else ', down to zero at most'}. The excess is then gone.",
@@ -1179,12 +1179,12 @@ def loc(k):
         "alert_spec_panic_risk_alert_name": "Panic Risk",
         "spec_panic_risk_alert_setting_name": "Panic Risk",
         "alert_spec_panic_risk_alert_desc": f"If our current risks all strike, {mc} drops to #N [{G}('spec_after_risks')|0]#!.\\nA {fp} starts below #v {f"[{G}('spec_panic_at')|0]" if leverage.ON else k['PANIC']}#!.",
-        "alert_spec_panic_risk_alert_hint": "To lower the risk, tighten [concept_spec_credit_policy] on the #bold $SPEC_FIN_TAB_BANKING$#! tab. Restraining the riskiest goods on the #bold $SPEC_FIN_TAB_BOOMS$#! tab helps too.",
+        "alert_spec_panic_risk_alert_hint": "To lower the risk, raise the [concept_spec_credit_policy] on the #bold $SPEC_FIN_TAB_BANKING$#! tab. Restraining the riskiest goods on the #bold $SPEC_FIN_TAB_BOOMS$#! tab helps too.",
         "alert_spec_panic_risk_alert_action": "$SPEC_FINANCE$",
         "alert_spec_bubble_alert_name": "Speculative Excess",
         "spec_bubble_alert_setting_name": "Speculative Excess",
         "alert_spec_bubble_alert_desc": f"Our {excess} is #v [GetPlayer.MakeScope.Var('spec_heat').GetValue|0]#!. It bursts if {mc} drops below #v {k['BURST_BELOW']}#!. If it burst now, $concept_spec_market_confidence$ would fall by #N [{G}('spec_burst_now')|0]#! at once.",
-        "alert_spec_bubble_alert_hint": f"To let it down gently, tighten [concept_spec_credit_policy] or restrain the booming goods.\\n#P Grows#! while {mc} is #v [{G}('spec_heat_from')|0]#! or more\\n#v Shrinks#! slowly while it is between #v {k['BURST_BELOW']}#! and #v [{G}('spec_heat_from')|0]#!, faster with a [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')] credit policy",
+        "alert_spec_bubble_alert_hint": f"To let it down gently, raise the [concept_spec_credit_policy] or restrain the booming goods.\\n#P Grows#! while {mc} is #v [{G}('spec_heat_from')|0]#! or more\\n#v Shrinks#! slowly while it is between #v {k['BURST_BELOW']}#! and #v [{G}('spec_heat_from')|0]#!, faster at a dear [concept_spec_credit_policy]",
         "alert_spec_bubble_alert_action": "$SPEC_FINANCE$",
         "alert_spec_rescue_alert_name": "Bank Rescue Available",
         "spec_rescue_alert_setting_name": "Bank Rescue Available",
