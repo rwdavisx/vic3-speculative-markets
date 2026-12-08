@@ -179,6 +179,18 @@ SLOTS["blue_chip"] = (64, f"{V}/company_charter_icons/investment_charter.dds",
                       "a round deep blue enamel medal with a polished gold rim and a small gold five-pointed star in its "
                       "centre, hanging from a short deep blue silk ribbon" + _OUTLINE)
 
+# the Bank Rate's five buttons (market_tab.STANCE_ICONS), replacing vanilla's budget coins at their size: one purse,
+# open and spilling at Cheap Money, chained shut at the Crisis Rate (owner 2026-12-08 "unique icons for each level")
+_PURSE = ("a soft brown leather drawstring coin purse", "; simple chunky shapes with little fine detail like the attached "
+          "coin icons, so it reads at 24 pixels; the same purse in every icon of its family")
+SLOTS.update({f"rate_{k}": (70, f"gfx/interface/budget/budget_set_{fb}.dds", f"{_PURSE[0]} {d}{_PURSE[1]}") for k, fb, d in [
+    ("loose", "very_low", "lying open on its side, a generous spill of gold coins pouring out of its mouth"),
+    ("easy", "low", "standing upright with its mouth loosely open, two gold coins resting beside it"),
+    ("normal", "medium", "standing upright, full and closed, its drawstring tied in a neat bow"),
+    ("dear", "high", "standing upright, its neck pulled tight and closed with a small dark iron padlock"),
+    ("tight", "very_high", "standing upright, bound round twice with a heavy dark iron chain fastened by a large iron padlock"),
+]})
+
 # the Speculative Excess alert (journal.spec_bubble_alert), replacing vanilla's expensive goods
 SLOTS["excess_alert"] = (100, f"{V}/alert_icons/expensive_goods.dds",
                          "a large iridescent soap bubble swelling up out of a heap of share certificates and gold coins, "

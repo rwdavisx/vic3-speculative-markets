@@ -12,7 +12,8 @@ $refs = @{ excess = 'refs/alert_expensive_goods.png refs/alert_market_over_capac
            lever = 'raw/lever_restrain.png raw/lever_encourage.png raw/lever_issue.png'
            charter = 'refs/inv_banking.png refs/inv_stock_exchanges.png'
            hallicon = 'refs/inv_banking.png refs/inv_stock_exchanges.png raw/ending_3.png'
-           house = 'refs/company_hbc.png refs/company_krupp.png refs/company_eic.png refs/company_sumitomo.png' }
+           house = 'refs/company_hbc.png refs/company_krupp.png refs/company_eic.png refs/company_sumitomo.png'
+           rate = 'refs/budget_set_very_low.png refs/budget_set_medium.png refs/budget_set_very_high.png raw/rate_normal.png' }
 $jobs = foreach ($n in $Names) {
     if (Test-Path "raw/$n.png") { "skip $n"; continue }
     $desc = py -3 -c "import sys; sys.path.insert(0, '../tools'); import icons; print(icons.PICTURES.get('$n') or icons.BACKDROPS.get('$n') or icons.SLOTS['$n'][2])"
@@ -25,7 +26,7 @@ $jobs = foreach ($n in $Names) {
     } else {
         $ask = "Read style.md. Using your image generation tool, create ONE icon in exactly that style, matching the attached Victoria 3 icons in rendering, lighting and palette: $desc. Transparent background. Save the final PNG as raw/$n.png in this directory. Do not create any other files. Reply with only the saved path."
     }
-    $r = $refs[$n.Split('_')[0]].Split(' ')
+    $r = $refs[$n.Split('_')[0]].Split(' ') | Where-Object { Test-Path $_ }  # a family's first icon, once painted, guides the rest
     Start-Job -Name $n -ScriptBlock {
         param($dir, $n, $ask, $r, $Model)
         Set-Location $dir

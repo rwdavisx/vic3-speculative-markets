@@ -1127,9 +1127,10 @@ def panic_block():
 
 # -- credit policy -----------------------------------------------------------------------------------------
 
-# the Bank Rate's five levels as a rate: the lowest (Cheap Money) on the left with the fewest coins, the Crisis Rate on the right
-STANCE_ICONS = [("loose", 1, "budget_set_very_low", 1), ("easy", 0.5, "budget_set_low", 2), ("normal", 0, "budget_set_medium", 3),
-                ("dear", -0.5, "budget_set_high", 4), ("tight", -1, "budget_set_very_high", 5)]
+# the Bank Rate's five levels as a rate: the lowest (Cheap Money) on the left, the purse open, the Crisis Rate on the
+# right, the purse chained shut (icons.SLOTS rate_*; vanilla's budget coins until painted)
+STANCE_ICONS = [(k, n, icons.path(f"rate_{k}"), lv) for k, n, lv in
+                [("loose", 1, 1), ("easy", 0.5, 2), ("normal", 0, 3), ("dear", -0.5, 4), ("tight", -1, 5)]]
 EFFECTS = (["owed"] if leverage.ON else []) + ["debt"] + (["lax"] if cycle.ON else []) + (["lev"] if leverage.ON else [])  # Leverage last: its bar follows  # credit lent this month, and the lending rate, are the section header figure and its tooltip
 
 
@@ -1138,7 +1139,7 @@ def level_items(icons, current, tt="SPEC_STANCE"):
     return "".join(f"""set_level_bar_item = {{
 	tooltip = "{tt}_{key.upper()}_TT"
 	blockoverride "button_texture" {{
-		texture = "gfx/interface/budget/{icon}.dds"
+		texture = "{icon}"
 	}}
 	blockoverride "click" {{
 		enabled = "{sg(key, 'IsValid')}"
@@ -1444,9 +1445,10 @@ def bad_debts():
 		}}
 		blockoverride "text_2" {{
 		}}
+		# at the row's right edge as every other row's figure (vanilla's text_2): over the short bar's end, the longer
+		# "if a panic began now" figure ran into the label (owner 2026-12-08)
 		textbox = {{
 			autoresize = yes
-			position = {{ {(W - BAR_W) // 2 + BAD_W - (W - 530) // 2 - 530} 0 }}  # right edge over the bar's (bar row BAR_W, this frame 530)
 			parentanchor = right|vcenter
 			margin_bottom = 6
 			text = "SPEC_EFFECT_BAD_VALUE"
