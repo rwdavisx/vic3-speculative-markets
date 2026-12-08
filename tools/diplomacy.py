@@ -128,9 +128,9 @@ def effects(rival):
 				max = 1
 				multiply = {FLIGHT_GAIN}
 				multiply = spec_flight_mult
-				# a dear Bank Rate draws the fleeing money: half of RATE_FLIGHT at Dear Money, all of it at the Crisis Rate
+				# a dear Bank Rate draws the fleeing money: 30% of RATE_FLIGHT at the High, all of it at the Maximum
 				multiply = {{
-					value = spec_rate_dear
+					value = spec_rate_dear_round
 					multiply = {RATE_FLIGHT:g}
 					add = 1
 				}}

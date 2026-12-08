@@ -252,7 +252,9 @@ RESCUE_COST_PRIVATE, RESCUE_MONTHS_PRIVATE = tuning.get("RESCUE_COST_PRIVATE", 0
 RESCUE_REF_MONTHS, RESCUE_SCALE = tuning.get("RESCUE_REF_MONTHS", 6), tuning.get("GENERATE_RESCUE_SCALE", (1, 2))
 RESCUE_CONF = tuning.get("RESCUE_CONF", 20)
 RESCUE_CUT = tuning.get("RESCUE_CUT", 0.5)            # a rescued panic's ongoing penalties, as a share of an unrescued one's
-STANCE_HYPE = tuning.get("STANCE_HYPE", {"tight": 0.5, "loose": 1.3})  # credit stance's multiplier on investor reaction (loose: to rising prices only)
+# credit stance's multiplier on investor reaction (loose: to rising prices only). 2026-12-08: the cheap side's risk alone
+# (tight was 0.5), the dear side cools the market through confidence and Speculative Excess instead
+STANCE_HYPE = tuning.get("STANCE_HYPE", {"tight": 1, "loose": 1.3})
 # Bank Rate's multiplier on new lending (spec_stance_credit). 2026-12-07: the Crisis Rate still lends, dear (was 0)
 STANCE_CREDIT = {"tight": tuning.get("TIGHT_CREDIT", 0.25), "loose": tuning.get("LOOSE_CREDIT", 1.6)}
 # Bank Rate (BANK_RATE.md): seven levels of spec_stance, named as vanilla's tax levels (owner 2026-12-08), from the
@@ -263,12 +265,21 @@ RATE_PRICE = {"tight": tuning.get("RATE_PRICE_CRISIS", 2.5), "loose": tuning.get
 RATE_FRIGHT = tuning.get("RATE_FRIGHT", 8)  # Market Confidence lost for each level skipped on the way up, outside a panic
 RATE_RESCUE = tuning.get("RATE_RESCUE", 0.75)  # the bank rescue's cost at the Crisis Rate; the banks then learn as if unrescued
 RATE_PCT = {"tight": 10, "steep": 8, "dear": 6, "normal": 4, "easy": 3, "cheap": 2, "loose": 1}  # the rate each level shows
+RATE_CURVES = credit_ai.RATE_CURVES  # spec_rate_cheap_round, spec_rate_dear_late, ...
 
 
-def rate_mix(base, loose, tight, t="\t"):
-    """Script value lines: base at the Medium, loose at the Minimum, tight at the Maximum, by thirds between."""
+def rate_curve(side, curve):
+    """spec_rate_<side>_<curve>: the share of the end's change at the level the rate stands at."""
+    sign = 1 if side == "cheap" else -1
+    return (f"spec_rate_{side}_{curve} = {{\n\tvalue = 0\n" + "".join(
+        f"\tif = {{\n\t\tlimit = {{ spec_stance_value = {sign * i} }}\n\t\tadd = {w:g}\n\t}}\n"
+        for i, w in enumerate(RATE_CURVES[curve], 1) if w) + "}")
+
+
+def rate_mix(base, loose, tight, t="\t", cheap="spec_rate_cheap", dear="spec_rate_dear"):
+    """Script value lines: base at the Medium, loose at the Minimum, tight at the Maximum, by thirds between (or a curve's)."""
     side = lambda name, to: f"{t}add = {{\n{t}\tvalue = {name}\n{t}\tmultiply = {to - base:.6g}\n{t}}}\n" if to != base else ""
-    return f"{t}value = {base:.6g}\n" + side("spec_rate_cheap", loose) + side("spec_rate_dear", tight)
+    return f"{t}value = {base:.6g}\n" + side(cheap, loose) + side(dear, tight)
 MANIA_CAUTION = tuning.get("MANIA_CAUTION", 10)          # confidence the mania event's warning takes off
 MANIA_TAX, MANIA_TAX_CONF = tuning.get("MANIA_TAX", 0.0025), tuning.get("MANIA_TAX_CONF", 5)   # the mania event's levy: share of GDP raised, confidence lost
 # the AI's ai_chance in the mania event (spec_markets.1): ride it, the warning, the levy; each with its temperament's addition
@@ -664,7 +675,7 @@ def values():
     sv.append(f"spec_tech_credit = {{\n\tvalue = 0.5\n{techs}}}")
     sv.append("spec_stance_credit = {\n" + rate_mix(1, STANCE_CREDIT["loose"], STANCE_CREDIT["tight"]) + "}")
     # the rate's share in the Price of Credit (leverage.carry_value): the same debt costs more to carry at a dearer rate
-    sv.append("spec_rate_price = {\n" + rate_mix(1, RATE_PRICE["loose"], RATE_PRICE["tight"]) + "}")
+    sv.append("spec_rate_price = {\n" + rate_mix(1, RATE_PRICE["loose"], RATE_PRICE["tight"], cheap="spec_rate_cheap_round") + "}")
     sv.append("spec_credit_mult = {\n\tvalue = spec_law_mult\n\tmultiply = spec_tech_credit\n\tmultiply = spec_stance_credit\n\tmultiply = spec_reform_credit\n}")
     # every factor of the month's lending: the rows of the Credit Lent tooltip, and its Lending rate word
     sv.append(f"spec_credit_rate = {{\n\tvalue = spec_credit_mult\n{cycle.CREDIT}{centres.CREDIT}{leverage.CREDIT}}}")
@@ -717,7 +728,7 @@ def values():
     # this month's runoff of outstanding credit, and what the investment pool repays of it: never more than the pool holds
     sv.append(f"spec_credit_runoff = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ has_variable = spec_debt }}\n\t\tvalue = var:spec_debt\n\t\tmultiply = {CREDIT_RUNOFF}\n\t\tmin = 0\n\t\tif = {{\n\t\t\tlimit = {{ spec_stance_value < 0 }}\n\t\t\tmin = spec_credit_payoff\n\t\t}}\n\t}}\n}}")
     # a dear Bank Rate pays loans off faster (CREDIT_RUNOFF_TIGHT at the Crisis Rate), but only out of what the pool holds: it never writes a loan off
-    sv.append(f"spec_credit_payoff = {{\n\tvalue = var:spec_debt\n\tmultiply = {CREDIT_RUNOFF_TIGHT}\n\tmultiply = spec_rate_dear\n\tmax = investment_pool\n}}")
+    sv.append(f"spec_credit_payoff = {{\n\tvalue = var:spec_debt\n\tmultiply = {CREDIT_RUNOFF_TIGHT}\n\tmultiply = spec_rate_dear_round\n\tmax = investment_pool\n}}")
     # the share of the loans that is, in percent
     sv.append("spec_credit_runoff_pct = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_debt var:spec_debt > 0 }\n\t\tvalue = spec_credit_runoff\n\t\tdivide = var:spec_debt\n\t\tmultiply = 100\n\t}\n}")
     sv.append("spec_credit_repay = {\n\tvalue = spec_credit_runoff\n\tmax = investment_pool\n\tmin = 0\n}")
@@ -754,7 +765,7 @@ def values():
     sv.append(f"spec_flight_mult = {{\n\tvalue = {FLIGHT_BASE:g}\n" + "".join(f"{tech(t)}\t\tadd = {n:g}\n\t}}\n" for t, n in FLIGHT_TECHS.items()) + centres.FLIGHT_REF + "}")
     sv.append(f"spec_world_shelter = {{\n\tvalue = 1\n\tif = {{\n\t\tlimit = {{ has_variable = spec_exch_stand var:spec_exch_stand = 3 }}\n\t\tvalue = {centres.WORLD_SHELTER:g}\n\t}}\n}}")
     sv.append(f"spec_foreign_loss_mult = {{\n\tvalue = {UNSTANDARD[1]:g}\n{tech(UNSTANDARD[0])}\t\tvalue = 1\n\t}}\n}}")
-    sv.append(f"spec_flight_gain_max = {{\n\tvalue = spec_rate_dear\n\tmultiply = {tuning.get('RATE_FLIGHT', 0.5):g}\n\tadd = 1\n\tmultiply = {FLIGHT_GAIN:g}\n\tmultiply = spec_flight_mult\n}}")  # display only
+    sv.append(f"spec_flight_gain_max = {{\n\tvalue = spec_rate_dear_round\n\tmultiply = {tuning.get('RATE_FLIGHT', 0.5):g}\n\tadd = 1\n\tmultiply = {FLIGHT_GAIN:g}\n\tmultiply = spec_flight_mult\n}}")  # display only
     # the share scales with the panic left to cut short: x(months left / RESCUE_REF_MONTHS), within RESCUE_SCALE
     sv.append(f"spec_rescue_scale = {{\n\tvalue = 1\n\tif = {{\n\t\tlimit = {{ has_variable = spec_panic }}\n"
               f"\t\tvalue = var:spec_panic\n\t\tdivide = {RESCUE_REF_MONTHS}\n\t\tmin = {RESCUE_SCALE[0]:g}\n\t\tmax = {RESCUE_SCALE[1]:g}\n\t}}\n}}")
@@ -784,7 +795,7 @@ def values():
               "\tadd = var:spec_c_crash\n\tadd = var:spec_c_restrain\n\tadd = var:spec_c_turmoil\n\tadd = var:spec_c_debt\n\tadd = var:spec_c_foreign\n\tadd = var:spec_c_world\n"
               "\tadd = var:spec_c_mood\n\tadd = var:spec_c_growth\n\tadd = var:spec_c_business\n"
               + ("\tadd = var:spec_c_rival\n" if centres.RIVAL_ON else "") + "}")
-    sv.append(f"spec_tight_pull = {{\n\tvalue = {TIGHT_FROM}\n\tsubtract = spec_conf_pre\n\tmultiply = {TIGHT_PULL:g}\n\tmultiply = spec_rate_dear\n\tmax = 0\n}}")
+    sv.append(f"spec_tight_pull = {{\n\tvalue = {TIGHT_FROM}\n\tsubtract = spec_conf_pre\n\tmultiply = {TIGHT_PULL:g}\n\tmultiply = spec_rate_dear_late\n\tmax = 0\n}}")
     sv.append("spec_conf_next = {\n\tvalue = spec_conf_pre\n\tadd = var:spec_c_tight\n\tmin = 0\n\tmax = 100\n}")
     # deeper speculation falls harder, Manor Houses steady it (vanilla_ties.py)
     sv.append(f"spec_crash_scale = {{\n\tvalue = var:spec_conf\n\tdivide = {CONF_START}\n\tmultiply = spec_depth\n\tmultiply = spec_steady\n\tmultiply = spec_fin_risk\n\tmultiply = spec_nx_crash\n\tmultiply = spec_bc_shelter\n}}")
@@ -873,6 +884,7 @@ def values():
            "spec_stance_value = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_stance }\n\t\tvalue = var:spec_stance\n\t}\n}",
            # how far the Bank Rate stands toward Cheap Money and toward the Crisis Rate, 0 to 1 (rate_mix)
            "spec_rate_cheap = {\n\tvalue = spec_stance_value\n\tdivide = 3\n\tmin = 0\n}", "spec_rate_dear = {\n\tvalue = spec_stance_value\n\tdivide = -3\n\tmin = 0\n}",
+           *(rate_curve(s, c) for s in ("cheap", "dear") for c in RATE_CURVES),
            # the Bank Rate itself, a share: what a foreign loan this country makes charges before the borrower's premium
            "spec_bank_rate = {\n\tvalue = " + f"{RATE_PCT['normal'] / 100:g}\n"
            + "".join(f"\tif = {{\n\t\tlimit = {{ spec_stance_value = {n} }}\n\t\tvalue = {RATE_PCT[k] / 100:g}\n\t}}\n" for k, n in STANCES if n) + "}",

@@ -1387,8 +1387,16 @@ class Economies:
     def dear(self):
         return np.maximum(-self.stance, 0) / 3
 
-    def rate_mix(self, base, loose, tight):  # generate.rate_mix: each end's change by thirds
-        return base + self.cheap * (np.asarray(loose) - base) + self.dear * (np.asarray(tight) - base)
+    def curve(self, side, name):  # generate.rate_curve: spec_rate_<side>_<name>
+        steps = np.clip(np.rint(self.stance * (1 if side == "cheap" else -1)), 0, 3).astype(int)
+        return np.array((0,) + credit_ai.RATE_CURVES[name], float)[steps]
+
+    cheap_round, dear_round = property(lambda s: s.curve("cheap", "round")), property(lambda s: s.curve("dear", "round"))
+    cheap_late, dear_late = property(lambda s: s.curve("cheap", "late")), property(lambda s: s.curve("dear", "late"))
+
+    def rate_mix(self, base, loose, tight, cheap=None):  # generate.rate_mix: each end's change by thirds (or a curve's)
+        cheap = self.cheap if cheap is None else cheap
+        return base + cheap * (np.asarray(loose) - base) + self.dear * (np.asarray(tight) - base)
 
     def band_gain(self):  # generate.values: spec_band_gain
         c, bg = self.conf, g.BAND_GAIN
@@ -1903,7 +1911,7 @@ class Economies:
         growth = (self.gdp - self.gdp_avg) / self.gdp_avg
         c_growth = _clip((growth - K["GROWTH_NORMAL"]) * K["GROWTH_K"], -K["GROWTH_MAX"], K["GROWTH_MAX"])
         self.gdp_avg = self.gdp_avg * K["GROWTH_KEEP"] + self.gdp * (1 - K["GROWTH_KEEP"])
-        appr = self.appr + credit_ai.IG_APPROVAL * self.stance / 3 * self.industrialists + self.trust_ind
+        appr = self.appr + credit_ai.IG_APPROVAL * (self.cheap_late - self.dear_late) * self.industrialists + self.trust_ind
         appr += K["PANIC_APPROVAL"] * self.in_panic * np.where(self.funded_rescue, K["RESCUE_CUT"], 1)
         c_business = np.zeros(n)
         hit = np.zeros(n, bool)
@@ -1916,7 +1924,7 @@ class Economies:
         safe = (self.conf >= diplomacy.FLIGHT_FROM) & ~self.in_panic & (self.war_left <= 0) & (self.foreign <= 0)  # spec_capital_flight
         c_foreign *= np.where(self.stand == 3, centres.WORLD_SHELTER, 1)  # spec_world_shelter
         exch_flight = np.take([1.0, *(centres.FLIGHT[i] for i in (1, 2, 3))], self.stand) * np.where(self.pledge, centres.PLEDGE_FLIGHT, 1)
-        c_foreign += np.where(safe, self.flight * exch_flight * (1 + diplomacy.RATE_FLIGHT * self.dear), 0)  # spec_exch_flight  # diplomacy.MONTHLY adds spec_c_flight to spec_c_foreign
+        c_foreign += np.where(safe, self.flight * exch_flight * (1 + diplomacy.RATE_FLIGHT * self.dear_round), 0)  # spec_exch_flight  # diplomacy.MONTHLY adds spec_c_flight to spec_c_foreign
         if self.replay:  # the log's figure has the Currency Standards multiplier and the flight gate in it already
             c_foreign = self.rp_foreign
         self.caught_window(c_foreign)
@@ -1940,14 +1948,14 @@ class Economies:
         c_rough = self.rough + self.rough_skew * (down - self.rough) - np.where(self.since_end < 12, self.after_p, 0)
         pre = (self.conf + c_recover + c_boom + c_crash + c_turmoil + c_debt + c_foreign + self.c_mood + c_growth + c_business + c_world
                + self.war_end + c_restrain + c_rough)
-        c_tight = np.minimum((K["TIGHT_FROM"] - pre) * K["TIGHT_PULL"] * self.dear, 0)  # spec_tight_pull
+        c_tight = np.minimum((K["TIGHT_FROM"] - pre) * K["TIGHT_PULL"] * self.dear_late, 0)  # spec_tight_pull
         nxt = _clip(pre + c_tight, 0, 100)
         c_limit = nxt - pre - c_tight
         self.conf = nxt
 
         # credit (generate.monthly): runoff and repayment, then this month's lending
         runoff = np.maximum(self.debt * K["CREDIT_RUNOFF"], 0)
-        runoff = np.where(self.stance < 0, np.maximum(runoff, np.minimum(self.debt * K["CREDIT_RUNOFF_TIGHT"] * self.dear, self.pool)), runoff)
+        runoff = np.where(self.stance < 0, np.maximum(runoff, np.minimum(self.debt * K["CREDIT_RUNOFF_TIGHT"] * self.dear_round, self.pool)), runoff)
         repaid = _clip(runoff, 0, np.maximum(self.pool, 0))
         self.pool -= repaid
         self.debt -= runoff
@@ -2302,7 +2310,7 @@ class Economies:
             self.hist.append({k: (round(float(v), 4) if isinstance(v, (float, np.floating)) else v) for k, v in fr.items()})
         # proposals at the month's end, after its results (others/screen.py's step patch), so felt from next month
         if not (_off(K, "TRUST_LOOSE_CUT") and _off(K, "TRUST_BAD_LOOSE_CUT")):
-            loose = self.cheap
+            loose = self.cheap_late
             cut = K["TRUST_LOOSE_CUT"] * loose * ~self.in_panic + K["TRUST_BAD_LOOSE_CUT"] * loose * (self.crunch > 0)
             self.trust = _clip(self.trust - cut, 0, centres.CALM)
         if not _off(K, "CONF_BAD_CUT"):
@@ -2368,7 +2376,7 @@ class Economies:
         t_lv = _clip((self.trust // (centres.CALM / 4)).astype(int), 0, 3)  # centres.TRUST_LV
         lo, hi = np.asarray(K["RATE_TRUST_LO"], float), np.asarray(K["RATE_TRUST_HI"], float)
         tm = np.select([t_lv == 0, t_lv == 1, t_lv == 2], [1 + lo, 1 + lo / 2, 1 - hi / 2], 1 - hi)
-        price = self.rate_mix(1.0, g.RATE_PRICE["loose"], g.RATE_PRICE["tight"])  # spec_rate_price
+        price = self.rate_mix(1.0, g.RATE_PRICE["loose"], g.RATE_PRICE["tight"], self.cheap_round)  # spec_rate_price
         return np.floor(r * tm * price * 100 + 1e-9) / 100  # a script value in hundredths
 
     def pick_mania(self):
@@ -2478,8 +2486,9 @@ class Economies:
             tight = (((lev >= P["limit"]) | bad | near) & ~fever) | risky
             leave = (lev < P["limit"]) & ~bad & ((lev < K["AI_MARGIN_FROM"]) | (margin >= K["AI_MARGIN_BACK"])) & ~risky
             calm = (margin > K["AI_MARGIN_LOOSE"]) & ~self.in_panic & ~risky
-            want = np.select([tight, (self.stance < 0) & ~leave, calm & (lev < P["limit"] - K["AI_LOOSE_ROOM"]),
-                              calm & (self.stance > 0) & (lev < P["limit"])], [-1, -1 / 3, 1, 1 / 3], 0.0)
+            cool = (lev >= K["AI_MARGIN_FROM"]) & (margin < K["AI_MARGIN_BACK"]) & (self.temper < 1) & ~fever  # credit_ai._COOL
+            want = np.select([tight, (self.stance < 0) & ~leave, cool, calm & (lev < P["limit"] - K["AI_LOOSE_ROOM"]),
+                              calm & (self.stance > 0) & (lev < P["limit"])], [-1, -1 / 3, -1 / 3, (2 + self.temper) / 3, 1 / 3], 0.0)
         elif "plan" in P:
             want = self.plan(P["plan"], lev)
         elif want is None:

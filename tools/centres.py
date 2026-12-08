@@ -2958,11 +2958,11 @@ def _loose_trust(t="\t\t\t"):
     cut = ((f"{t}\t\tif = {{\n{t}\t\t\tlimit = {{ NOT = {{ has_variable = spec_panic }} }}\n{t}\t\t\tadd = {TRUST_LOOSE_CUT:g}\n{t}\t\t}}\n" if TRUST_LOOSE_CUT else "")
            + (f"{t}\t\tif = {{\n{t}\t\t\tlimit = {{ has_variable = spec_crunch }}\n{t}\t\t\tadd = {TRUST_BAD_LOOSE_CUT:g}\n{t}\t\t}}\n" if TRUST_BAD_LOOSE_CUT else ""))
     effect = (f"{t}\tset_local_variable = {{\n{t}\t\tname = spec_loose_cut\n{t}\t\tvalue = {{\n{t}\t\t\tvalue = 0\n"
-              + cut.replace(f"{t}\t\t", f"{t}\t\t\t") + f"{t}\t\t\tmultiply = spec_rate_cheap\n{t}\t\t}}\n{t}\t}}\n"  # half of it at Easy Money
+              + cut.replace(f"{t}\t\t", f"{t}\t\t\t") + f"{t}\t\t\tmultiply = spec_rate_cheap_late\n{t}\t\t}}\n{t}\t}}\n"  # none at the Low, half at the Very Low
               + _record_trust(f"{t}\tset_variable = {{ name = spec_centre_trust value = {{ value = var:spec_centre_trust subtract = local_var:spec_loose_cut min = 0 }} }}\n",
                               "lending", t + "\t"))
     return (f"{t}# a cheap Bank Rate costs the Exchange's trust (TRUST_LOOSE_CUT, TRUST_BAD_LOOSE_CUT at Cheap Money)\n"
-            f"{t}if = {{\n{t}\tlimit = {{\n{t}\t\thas_variable = spec_centre_trust\n{t}\t\tspec_stance_value > 0\n{t}\t}}\n{effect}{t}}}\n")
+            f"{t}if = {{\n{t}\tlimit = {{\n{t}\t\thas_variable = spec_centre_trust\n{t}\t\tspec_stance_value > 1\n{t}\t}}\n{effect}{t}}}\n")
 
 
 LOOSE_TRUST = _loose_trust()
@@ -4297,8 +4297,8 @@ def _exch_loc(centres):
     if CRUNCH:
         month.append(("CRUNCH", f"{P}.Var('spec_crunch').IsSet", f"Multiply_CFixedPoint({share(fx(-LINK_CRUNCH))}, {loss})",
                       "[concept_spec_bad_debts]"))
-    loose_on = f"GreaterThan_CFixedPoint({P}.ScriptValue('spec_stance_value'), {fx(0)})"
-    cheap = lambda x: f"Multiply_CFixedPoint({share(fx(x))}, {P}.ScriptValue('spec_rate_cheap'))"  # half of it at Easy Money
+    loose_on = f"GreaterThan_CFixedPoint({P}.ScriptValue('spec_stance_value'), {fx(1)})"
+    cheap = lambda x: f"Multiply_CFixedPoint({share(fx(x))}, {P}.ScriptValue('spec_rate_cheap_late'))"  # none at the Low, half at the Very Low
     loose_w = "our cheap [concept_spec_credit_policy]"
     if ON and TRUST_LOOSE_CUT:  # _loose_trust, at the month's end
         month.append(("LOOSE", f"And({loose_on}, Not({P}.Var('spec_panic').IsSet))", cheap(-TRUST_LOOSE_CUT), loose_w))

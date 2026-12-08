@@ -2423,31 +2423,33 @@ def loc(k):
         """A level's groups: each rule's figure at the Minimum (n 3) or the Maximum (n -3), by thirds between, as generate.rate_mix."""
         T = t.upper()
         cheap, dear = max(n, 0) / 3, max(-n, 0) / 3
+        curve = lambda name, side: credit_ai.RATE_CURVES[name][abs(n) - 1] if side * n > 0 else 0  # generate.rate_curve
+        cheap_r, dear_r, cheap_late, dear_late = curve("round", 1), curve("round", -1), curve("late", 1), curve("late", -1)
         mix = lambda base, loose, tight: base + cheap * (loose - base) + dear * (tight - base)
         lend, react = mix(1, k["STANCE_CREDIT"]["loose"], k["STANCE_CREDIT"]["tight"]), mix(1, k["STANCE_HYPE"]["loose"], k["STANCE_HYPE"]["tight"])
-        price = mix(1, k["RATE_PRICE"]["loose"], k["RATE_PRICE"]["tight"])
+        price = 1 + cheap_r * (k["RATE_PRICE"]["loose"] - 1) + dear * (k["RATE_PRICE"]["tight"] - 1)
         share = leverage.NORMAL_SHARE + cheap * (1 - leverage.NORMAL_SHARE)
         fade = mix(leverage.CRUNCH_FADE, leverage.CRUNCH_FADE_LOOSE if leverage.CRUNCH_FADE_LOOSE >= 0 else leverage.CRUNCH_FADE, leverage.CRUNCH_FADE_TIGHT)
         credit = ((line(f"{lend - 1:+.0%}", "New Lending", lend > 1) if lend != 1 else "")
                   + (line(f"{price - 1:+.0%}", "Price of Credit", price < 1) if leverage.CARRY_RATE and price != 1 else "")
-                  + (line(pct(dear * k["CREDIT_RUNOFF_TIGHT"]), "of [concept_spec_outstanding_credit] Repaid Each Month", True) if dear else "")
+                  + (line(pct(dear_r * k["CREDIT_RUNOFF_TIGHT"]), "of [concept_spec_outstanding_credit] Repaid Each Month", True) if dear else "")
                   + (line(f"{share:.0%}", "of our Lending Limit Open to Banks", True) if split_room and cheap else "")
                   + (when(crunch_on, f"SPEC_STANCE_{T}_BAD", line(f"+{pct(fade * leverage.CRUNCH_THROUGHPUT)}",
                                                                   "[concept_throughput] Recovered from [concept_spec_bad_debts] Each Month", True)) if leverage.ON else "")
                   + (when(IN_PANIC, f"SPEC_STANCE_{T}_RESCUE", line(f"{k['RATE_RESCUE'] - 1:+.0%}", "[concept_spec_bank_rescue] Cost", k["RATE_RESCUE"] < 1))
                      if t == "tight" and k["RATE_RESCUE"] != 1 else "")
-                  + line(f"{k['RATE_PCT'][t]}%", "Interest on Loans We Make Abroad")
+                  + line(f"{k['RATE_PCT'][t]}%", "Interest on Loans We Make Abroad", None if not n else n < 0)  # ours earn more or less
                   + (line("-100%", "Foreign Loans from our [concept_investment_pool]", False) if t == "tight" else ""))
-        trust = cheap and centres.ON and centres.TRUST_LOOSE_CUT
-        markets = ((line(f"-{pct(tight_pull * dear)}", f"of [concept_spec_market_confidence] above {tight_from} Each Month", False) if dear else "")
+        trust = cheap_late and centres.ON and centres.TRUST_LOOSE_CUT
+        markets = ((line(f"-{pct(tight_pull * dear_late)}", f"of [concept_spec_market_confidence] above {tight_from} Each Month", False) if dear_late else "")
                    + (line(f"-{pct(1 - mix(k['HEAT_COOL'], k['HEAT_COOL'], k['HEAT_COOL_TIGHT']))}", "[concept_spec_speculative_excess] Each Month", True) if dear else "")
-                   + (line(f"{react - 1:+.0%}", "[concept_spec_investor_reaction]" + (" to Rising Prices" if cheap else ""), react > 1) if react != 1 else "")
-                   + (when(trust_on, f"SPEC_STANCE_{T}_TRUST", line(f"-{trust_pts(centres.TRUST_LOOSE_CUT * cheap)}", "[concept_spec_trust] Each Month", False)) if trust else "")
+                   + (line(f"{react - 1:+.0%}", "[concept_spec_investor_reaction]" + (" to Rising Prices" if cheap else ""), react < 1) if react != 1 else "")  # the cheap side's risk
+                   + (when(trust_on, f"SPEC_STANCE_{T}_TRUST", line(f"-{trust_pts(centres.TRUST_LOOSE_CUT * cheap_late)}", "[concept_spec_trust] Each Month", False)) if trust else "")
                    + (when(f"And({trust_on}, {crunch_on})", f"SPEC_STANCE_{T}_TRUST_BAD",
-                           line(f"-{trust_pts(centres.TRUST_BAD_LOOSE_CUT * cheap)}", "[concept_spec_trust] Each Month while [concept_spec_bad_debts] Last", False))
+                           line(f"-{trust_pts(centres.TRUST_BAD_LOOSE_CUT * cheap_late)}", "[concept_spec_trust] Each Month while [concept_spec_bad_debts] Last", False))
                       if trust and centres.TRUST_BAD_LOOSE_CUT else "")
-                   + (line(f"{dear * diplomacy.RATE_FLIGHT:+.0%}", "[concept_spec_capital_flight] Received", True) if dear and diplomacy.RATE_FLIGHT else ""))
-        politics = "\\n" + credit_ai.ig_lines(t) if n else ""
+                   + (line(f"{dear_r * diplomacy.RATE_FLIGHT:+.0%}", "[concept_spec_capital_flight] Received", True) if dear and diplomacy.RATE_FLIGHT else ""))
+        politics = "\\n" + credit_ai.ig_lines(t) if n and credit_ai.ig_lines(t) else ""
         return (group("Credit", credit) + group("Market", markets) + group("Political", politics)).removeprefix("\\n")
 
     # a sharp rise's fright, on a level that would cost it now (spec_rate_fright_<level>: none in a panic)

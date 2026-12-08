@@ -200,9 +200,11 @@ def terms_loc(k):
            ' concept_spec_investor_reaction: "Investor Reaction"\n'
            " concept_spec_investor_reaction_desc: \"How strongly investors react to a change in a [concept_good]'s price. The stronger it is, the faster "
            "[concept_spec_investor_interest] follows the price up or down.\\n\\nThe economic system law sets it. "
-           f"The [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')] makes it #v x{k['STANCE_HYPE']['tight']:g}#!, and "
-           f"[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] #v x{k['STANCE_HYPE']['loose']:g}#! to rising prices. "
-           f"{tech('joint_stock_companies')} raises it, and a market with few $building_financial_district$ reacts less. "
+           + (f"The [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')] makes it #v x{k['STANCE_HYPE']['tight']:g}#!, and "
+              f"[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] #v x{k['STANCE_HYPE']['loose']:g}#! to rising prices. "
+              if k["STANCE_HYPE"]["tight"] != 1 else
+              f"The [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] makes it #v x{k['STANCE_HYPE']['loose']:g}#! to rising prices. ")
+           + f"{tech('joint_stock_companies')} raises it, and a market with few $building_financial_district$ reacts less. "
            f"A #v Buoyant#! [concept_spec_market_confidence] strengthens the reaction to rising prices and a #v Wary#! one weakens it"
            + (f", and an [concept_spec_exchange] strengthens it more at each {link('standing')}, up to #v {c.HYPE[3] - 1:+.0%}#! at #v World Centre#!" if c.ON else "")
            + '."\n')
