@@ -256,7 +256,7 @@ def drivers(ok, trust, lax, boom, lend, econ, money, techs, lures, lure_size, ra
 def lend_months(conf, panic, stance, crunch, lax, lev, climit, lent):
     """Lending per pool month in the months a lender could lend at confidence 60 to 70: not in panic, not Tight, not frozen,
     and at least a month of pool income below the credit limit."""
-    e = (conf >= LEND_CONF[0]) & (conf < LEND_CONF[1]) & ~panic & (stance != -1) & ~frozen(crunch, lax) & (lev <= climit - 1) & np.isfinite(lent)
+    e = (conf >= LEND_CONF[0]) & (conf < LEND_CONF[1]) & ~panic & (stance != -3) & ~frozen(crunch, lax) & (lev <= climit - 1) & np.isfinite(lent)
     return lent[e]
 
 

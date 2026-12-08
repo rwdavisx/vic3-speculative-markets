@@ -334,8 +334,8 @@ def lax_terms():
     from market_tab import IN_PANIC, P, STANCE, fx, v
     lax = v("spec_lax", LAX_START)
     crunch = f"{P}.Var('spec_crunch').IsSet"
-    dear = f"Max_CFixedPoint(Multiply_CFixedPoint({STANCE}, {fx(-1)}), {fx(0)})"  # spec_rate_dear: 1 at the Crisis Rate, 0.5 at Dear Money
-    quiet = f"And(Not({IN_PANIC}), And(GreaterThan_CFixedPoint({STANCE}, {fx(-1)}), Not({crunch})))"
+    dear = f"Max_CFixedPoint(Divide_CFixedPoint({STANCE}, {fx(-3)}), {fx(0)})"  # spec_rate_dear: 1 at the Maximum, a third at the High
+    quiet = f"And(Not({IN_PANIC}), And(GreaterThan_CFixedPoint({STANCE}, {fx(-3)}), Not({crunch})))"
     repair = f"And(Not({IN_PANIC}), And(LessThan_CFixedPoint({STANCE}, {fx(0)}), And(Not({crunch}), GreaterThan_CFixedPoint({lax}, {fx(SOUND_MID + 0.0005)}))))"  # past 50.05: the last sliver read "-0.0"
     drift = (f"Multiply_CFixedPoint(Multiply_CFixedPoint(Subtract_CFixedPoint({fx(1)}, {lax}), {fx(LAX_SCALE * 100 / (12 * LAX_QUIET_YEARS))}), "
              f"Subtract_CFixedPoint({fx(1)}, {dear}))")

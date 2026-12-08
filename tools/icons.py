@@ -179,15 +179,17 @@ SLOTS["blue_chip"] = (64, f"{V}/company_charter_icons/investment_charter.dds",
                       "a round deep blue enamel medal with a polished gold rim and a small gold five-pointed star in its "
                       "centre, hanging from a short deep blue silk ribbon" + _OUTLINE)
 
-# the Bank Rate's five buttons (market_tab.STANCE_ICONS), replacing vanilla's budget coins at their size: one purse,
-# open and spilling at Cheap Money, chained shut at the Crisis Rate (owner 2026-12-08 "unique icons for each level")
+# the Bank Rate's seven buttons (market_tab.STANCE_ICONS), replacing vanilla's budget coins at their size: one purse,
+# open and spilling at the Minimum, chained shut at the Maximum (owner 2026-12-08 "unique icons for each level")
 _PURSE = ("a soft brown leather drawstring coin purse", "; simple chunky shapes with little fine detail like the attached "
           "coin icons, so it reads at 24 pixels; the same purse in every icon of its family")
 SLOTS.update({f"rate_{k}": (70, f"gfx/interface/budget/budget_set_{fb}.dds", f"{_PURSE[0]} {d}{_PURSE[1]}") for k, fb, d in [
     ("loose", "very_low", "lying open on its side, a generous spill of gold coins pouring out of its mouth"),
-    ("easy", "low", "standing upright with its mouth loosely open, two gold coins resting beside it"),
+    ("cheap", "very_low", "standing upright with its mouth loosely open, two gold coins resting beside it"),
+    ("easy", "low", "standing upright with its mouth half gathered, the drawstring hanging loose and untied, no coins"),
     ("normal", "medium", "standing upright, full and closed, its drawstring tied in a neat bow"),
     ("dear", "high", "standing upright, its neck pulled tight and closed with a small dark iron padlock"),
+    ("steep", "high", "standing upright, one dark iron chain looped once around its middle and fastened by a small iron padlock"),
     ("tight", "very_high", "standing upright, bound round twice with a heavy dark iron chain fastened by a large iron padlock"),
 ]})
 
@@ -621,7 +623,8 @@ def build(mod):
             trait_card(grade(im)).save(dest)
             out.append(name)
             continue
-        im = grade(im)
+        if not name.startswith("rate_"):  # the Bank Rate purses keep their paint: graded, they read washed out beside
+            im = grade(im)                # vanilla's budget coins (saturation 0.50), the buttons they replace (owner 2026-12-08)
         if name.startswith("house_"):  # the Exchange emblems: house_, house_generic_, house_extra_, house_nation_
             canvas = fit_round(im)
         else:

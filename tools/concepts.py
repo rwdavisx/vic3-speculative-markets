@@ -39,7 +39,7 @@ LEVERAGE_LOC = "" if not leverage.ON else (
         + (f" past #v {leverage.CARRY_FROM:g}#! months (the Carrying Cost). " if leverage.CARRY else
            " past what the [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal$')] lends (the Carrying Cost). " if leverage.CARRY_ANY else
            " under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] credit past what Normal credit lends (the Carrying Cost). ")
-        + (f"At the Steady Rate or dearer banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of the Lending Limit. Easy Money lends past that and "
+        + (f"At the Medium Bank Rate or dearer banks lend only up to #v {leverage.NORMAL_SHARE:.0%}#! of the Lending Limit. A lower rate lends past that and the "
            "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_loose$')] all the way. " if leverage.NORMAL_SHARE < 1 else "")
         + "\\n\\n") if not leverage.BOOM else
        (f"The more of it, the bigger the bonus, up to {leverage.FULL_TEXT} at #v {leverage.RUIN:g}#! months. The bonus fades during a " if leverage.SMOOTH else
@@ -76,12 +76,12 @@ DEBT_SERVICE_LOC = "" if not (leverage.NETWORK and leverage.CARRY_ON) else (
     + (f"{'It costs' if leverage.CARRY_ANY else f'Under {_LOOSE} it costs'} #N -{leverage.pct(leverage.CARRY_HI, 1)}#! for "
        f"{'each month' if leverage.CARRY_HI_POW == 1 else 'the first month, and steeply more for each month after it,'} past what the [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_normal$')] lends"
        + (f", #v {leverage.NORMAL_SHARE:.0%}#! of the Lending Limit" if leverage.NORMAL_SHARE < 1 else "")
-       + (f". Only Easy Money and {_LOOSE} lend past that line." if leverage.CARRY_ANY else
+       + (f". Only the Low, Very Low and {_LOOSE} lend past that line." if leverage.CARRY_ANY else
           ". Under Normal or Tight credit there is none." if not leverage.CARRY else ".")
        if leverage.CARRY_HI and leverage.CARRY_HI_FROM < 0 else
        f"Past #v {leverage.CARRY_HI_FROM:g}#! months each month costs #N -{leverage.pct(leverage.CARRY_HI, 1)}#! more." if leverage.CARRY_HI else "")
     + ("\\n\\nAll of it is multiplied by the Price of Credit. Our [concept_spec_credit_policy] sets part of that price, from "
-       f"#P x{tuning.get('RATE_PRICE_CHEAP', 0.5):g}#! at Cheap Money to #N x{tuning.get('RATE_PRICE_CRISIS', 2.5):g}#! at the Crisis Rate. Credit is also dearer while [concept_spec_market_confidence] is low"
+       f"#P x{tuning.get('RATE_PRICE_CHEAP', 0.5):g}#! at the Minimum Bank Rate to #N x{tuning.get('RATE_PRICE_CRISIS', 2.5):g}#! at the Maximum Bank Rate. Credit is also dearer while [concept_spec_market_confidence] is low"
        + (" or [concept_spec_lending_standards] are strict" if _R["RATE_LAX"] and cycle.ON else "")
        + (f", and much dearer during a [concept_spec_financial_panic]" if _R["RATE_PANIC"] else "")
        + (f"{' and' if _R['RATE_PANIC'] else ', and much dearer'} for #v {tuning.get('AFTER_MONTHS', 0)}#! months after one" if _R["RATE_AFTER"] and tuning.get("AFTER_MONTHS", 0) else "")
@@ -91,7 +91,7 @@ DEBT_SERVICE_LOC = "" if not (leverage.NETWORK and leverage.CARRY_ON) else (
           if (_R["RATE_TRUST_LO"] or _R["RATE_TRUST_HI"]) and tuning.get("EXCHANGE_ON", 1) else "")
        if leverage.CARRY_RATE else "")
     + "\\n\\nIt falls as loans are paid off"
-    + (", and ends once $concept_spec_leverage$ is back under what the Steady Rate lends" if leverage.CARRY_HI and leverage.CARRY_HI_FROM < 0 and not leverage.CARRY else "")
+    + (", and ends once $concept_spec_leverage$ is back under what the Medium Bank Rate lends" if leverage.CARRY_HI and leverage.CARRY_HI_FROM < 0 and not leverage.CARRY else "")
     + '."\n')
 # cycle.py's spec_lax: what the banks' care does and what moves it
 LENDING_LOC = "" if not cycle.ON else (
@@ -100,7 +100,7 @@ LENDING_LOC = "" if not cycle.ON else (
     f'and #v {cycle.LAX_WORDS[-2]}#! to #v {cycle.LAX_WORDS[-1]}#!. '
     "Laxer banks lend more into the [concept_investment_pool] and put more of it into [Concept('concept_spec_boom','$concept_spec_booms|q$')], so booms end harder, a [concept_spec_financial_panic] calls back more of their loans and a [concept_spec_bank_rescue] costs more."
     f"\\n\\nBanks get a little laxer each month without a [concept_spec_financial_panic] or [concept_spec_bad_debts], going from #v {cycle.LAX_WORDS[0]}#! to #v {cycle.LAX_WORDS[-1]}#! "
-    f"in about #v {cycle.LAX_QUIET_YEARS}#! quiet years. A dear [concept_spec_credit_policy] slows this and brings lax banks back toward #v Sound#!, and the Crisis Rate stops it. While [concept_spec_bad_debts] sit on their books they grow stricter, "
+    f"in about #v {cycle.LAX_QUIET_YEARS}#! quiet years. A dear [concept_spec_credit_policy] slows this and brings lax banks back toward #v Sound#!, and the Maximum Bank Rate stops it. While [concept_spec_bad_debts] sit on their books they grow stricter, "
     "faster at a dear Bank Rate. They also get stricter when a boom ends and when a $concept_spec_financial_panic$ ends, "
     'though only half as much if the government rescued them."\n')
 
@@ -285,12 +285,14 @@ def loc(k):
  concept_spec_investor_sentiment: "Investor Sentiment"
  concept_spec_investor_sentiment_desc: "How investors judge a [concept_good] after a long run of prices. When its [concept_market_price] stays #v {sent.PREMIUM:.0%}#! or more above its [concept_base_price] for about #v {sent.QUALIFY}#! months, investors may come to #v Favor#! it. When it stays that far below, they may #v Shun#! it. Either lasts #v {sent.MONTHS}#! months.\\n\\nA #v Favored#! good gains [concept_spec_investor_interest] and a #v Shunned#! one loses it, starting from #v {sent.BONUS:.0%}#! and more the further the price is from its $concept_base_price$, and the larger the good's share of our [concept_market]. A high [{mc}] strengthens Favor and softens Shunning, and a low one does the reverse. It fades over the last #v {sent.FADE_FROM}#! months, and the good's producers get #v {sent.TP_SHARE:.0%}#! of it as [concept_throughput]."
  concept_spec_credit_policy: "Bank Rate"
- concept_spec_credit_policy_tight: "Crisis Rate"
- concept_spec_credit_policy_dear: "Dear Money"
- concept_spec_credit_policy_normal: "Steady Rate"
- concept_spec_credit_policy_easy: "Easy Money"
- concept_spec_credit_policy_loose: "Cheap Money"
- concept_spec_credit_policy_desc: "The price our central bank sets on money, once [GetTechnology('central_banking').GetName] is researched. It has five levels, from $concept_spec_credit_policy_loose$ at #v {k['RATE_PCT']['loose']}%#! through $concept_spec_credit_policy_easy$, the $concept_spec_credit_policy_normal$ at #v {k['RATE_PCT']['normal']}%#! and $concept_spec_credit_policy_dear$ to the $concept_spec_credit_policy_tight$ at #v {k['RATE_PCT']['tight']}%#!.\\n\\nA cheaper rate has banks lend more into the [concept_investment_pool] and makes debt cheaper to carry, which adds to [concept_spec_outstanding_credit]. A dearer rate slows lending, pays loans off, cools [concept_spec_speculative_excess] and pulls [{mc}] down when it runs high, but draws more [concept_spec_capital_flight] from panics abroad.\\n\\nLoans we make to foreign governments charge our Bank Rate and a premium for the borrower's credit rating, fixed when they are made. At the $concept_spec_credit_policy_tight$ only our treasury lends abroad.\\n\\nMoving one level in a month is a measured move. Each level skipped on the way up costs #N {k['RATE_FRIGHT']:g}#! [{mc}], as a sharp rise frightens the market. Cuts cost nothing, and neither does any move during a [concept_spec_financial_panic]."
+ concept_spec_credit_policy_tight: "Maximum Bank Rate"
+ concept_spec_credit_policy_steep: "Very High Bank Rate"
+ concept_spec_credit_policy_dear: "High Bank Rate"
+ concept_spec_credit_policy_normal: "Medium Bank Rate"
+ concept_spec_credit_policy_easy: "Low Bank Rate"
+ concept_spec_credit_policy_cheap: "Very Low Bank Rate"
+ concept_spec_credit_policy_loose: "Minimum Bank Rate"
+ concept_spec_credit_policy_desc: "The price our central bank sets on money, once [GetTechnology('central_banking').GetName] is researched. It has seven levels, from the $concept_spec_credit_policy_loose$ of #v {k['RATE_PCT']['loose']}%#! through the $concept_spec_credit_policy_normal$ of #v {k['RATE_PCT']['normal']}%#! to the $concept_spec_credit_policy_tight$ of #v {k['RATE_PCT']['tight']}%#!.\\n\\nA cheaper rate has banks lend more into the [concept_investment_pool] and makes debt cheaper to carry, which adds to [concept_spec_outstanding_credit]. A dearer rate slows lending, pays loans off, cools [concept_spec_speculative_excess] and pulls [{mc}] down when it runs high, but draws more [concept_spec_capital_flight] from panics abroad.\\n\\nLoans we make to foreign governments charge our Bank Rate and a premium for the borrower's credit rating, fixed when they are made. At the $concept_spec_credit_policy_tight$ only our treasury lends abroad.\\n\\nMoving one level in a month is a measured move. Each level skipped on the way up costs #N {k['RATE_FRIGHT']:g}#! [{mc}], as a sharp rise frightens the market. Cuts cost nothing, and neither does any move during a [concept_spec_financial_panic]."
 {LEVERAGE_LOC}{DEBT_SERVICE_LOC}{LENDING_LOC}{companies_loc()} concept_spec_outstanding_credit: "Outstanding Credit"
  concept_spec_outstanding_credit_desc: "Money the banks have lent into the [concept_investment_pool] and not yet got back. Banks lend while [{mc}] is above #v {k['CREDIT_FROM']}#!, up to a Lending Limit of #v {leverage.SAFE}#! months of pool income. [GetTechnology('{leverage.LADDER_TECHS[0]}').GetName] adds #v {leverage.LADDER_STEPS[0]}#! months, and [GetTechnology('{leverage.LADDER_TECHS[1]}').GetName] and [GetTechnology('{leverage.LADDER_TECHS[2]}').GetName] add #v {leverage.LADDER_STEPS[1]}#! each.\\n\\nA little is paid back from the pool each month, and much more under [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight|q$')]. When a [concept_spec_financial_panic] starts, the banks pull part of it back."
  concept_spec_credit_ceiling: "Credit Ceiling"

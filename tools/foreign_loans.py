@@ -144,7 +144,7 @@ spec_sd_pool_part = {{
 	}}
 	# at the Crisis Rate a lender's investors lend nothing abroad
 	if = {{
-		limit = {{ scope:spec_sd_lender = {{ spec_stance_value = -1 }} }}
+		limit = {{ scope:spec_sd_lender = {{ spec_stance_value = -3 }} }}
 		value = 0
 	}}
 	min = 0
@@ -1222,7 +1222,7 @@ def loc():
                 f"#v [{borrower}.MakeScope.ScriptValue('spec_sd_premium_pct')|1]%#! for {theirs} credit rating)")
 
     def crisis(who):  # the lender stands at the Crisis Rate: its investors lend nothing abroad
-        return f"EqualTo_CFixedPoint({who}.MakeScope.Var('spec_stance').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)-1')"
+        return f"EqualTo_CFixedPoint({who}.MakeScope.Var('spec_stance').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)-3')"
 
     rate = loan_rate(me, tc)
     our_size = "@money![ROOT.GetCountry.MakeScope.ScriptValue('spec_sd_loan_size')|D]"

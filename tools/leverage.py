@@ -418,8 +418,9 @@ def limit(extra=""):
     out = f"spec_credit_limit = {{\n\tvalue = {SAFE}\n{steps}{extra}\tmax = {RUIN}\n}}"
     # 1.4.0 hands-off lending (NORMAL_SHARE): Normal and Tight credit lend to spec_normal_limit, Loose to the whole limit
     return out + (f"\n\nspec_normal_limit = {{\n\tvalue = spec_credit_limit\n\tmultiply = {num(NORMAL_SHARE)}\n}}"
-                  # Easy Money lends to halfway between the two
-                  f"\n\nspec_easy_limit = {{\n\tvalue = spec_credit_limit\n\tmultiply = {num((1 + NORMAL_SHARE) / 2)}\n}}"
+                  # the Low and Very Low lend to a third and two thirds of the way between the two
+                  + "".join(f"\n\nspec_{k}_limit = {{\n\tvalue = spec_credit_limit\n\tmultiply = {num(NORMAL_SHARE + f * (1 - NORMAL_SHARE) / 3)}\n}}"
+                            for k, f in (("easy", 1), ("cheap", 2))) +
                   f"\n\nspec_lend_limit = {{\n\tvalue = spec_credit_limit\n\tmultiply = {{\n\t\tvalue = spec_rate_cheap\n\t\tmultiply = {num(1 - NORMAL_SHARE)}\n\t\tadd = {num(NORMAL_SHARE)}\n\t}}\n}}")
 
 
@@ -673,7 +674,7 @@ def carry_value():
     pre, hi = "", ""
     if CARRY_HI:
         start = "spec_normal_limit" if CARRY_HI_FROM < 0 else num(CARRY_HI_FROM)
-        when = "spec_stance_value = 1" if CARRY_HI_FROM < 0 and not CARRY_ANY else "always = yes"  # -1: the Loose premium
+        when = "spec_stance_value = 3" if CARRY_HI_FROM < 0 and not CARRY_ANY else "always = yes"  # -1: the Loose premium
         pre = f"spec_lev_carry_excess = {{\n\tvalue = spec_lev_net_sv\n\tsubtract = {start}\n\tmin = 0\n}}\n\n"
         hi = (f"\tif = {{\n\t\tlimit = {{ {when} }}\n\t\tadd = {{\n{power_lines('spec_lev_carry_excess', CARRY_HI_POW, RUIN, chr(9) * 3, abs_tol=CARRY_TOL / max(CARRY_HI, 1e-9))}"
               f"\t\t\tmultiply = {num(CARRY_HI)}\n\t\t}}\n\t}}\n")

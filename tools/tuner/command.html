@@ -876,7 +876,7 @@ function record() {
 }
 function cursor() { const c = $("cur"); if (c) { const x = 44 + fi / Math.max(frames.length - 1, 1) * 604; c.setAttribute("x1", x); c.setAttribute("x2", x); } }
 function news(F) {
-  const out = [], sv = { 8: "Crisis Rate", 9: "Dear Money", 10: "Steady Rate", 11: "Easy Money", 12: "Cheap Money" };
+  const out = [], sv = { 7: "Maximum", 8: "Very High", 9: "High", 10: "Medium", 11: "Low", 12: "Very Low", 13: "Minimum" };
   if (F.panic_start) out.push(["bad", `Financial Panic: confidence ${f1(F.conf)} under the line ${f1(F.panic_at)}; ${money(F.recall)} recalled${F.crunch > 0 ? `, Bad Debts ${f1(F.crunch)}` : ""}.`]);
   if (F.panic_end) out.push(["good", "The panic ends."]);
   if (F.new_mania) out.push(["act", `Mania: confidence reaches ${f1(F.conf)}.`]);

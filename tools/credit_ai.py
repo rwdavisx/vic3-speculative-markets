@@ -410,9 +410,9 @@ def script(k):
     skip_adds = [(trigger, -delta) for trigger, delta in rescue_adds]
     clear = lambda ig, pref: "".join(f"\t\tif = {{\n\t\t\tlimit = {{ has_modifier = spec_{s}_credit }}\n\t\t\tremove_modifier = spec_{s}_credit\n\t\t}}\n"
                                      for s in ("loose", "tight"))
-    # the approval at each level of the Bank Rate: whole at its ends (n 1 or -1), half at Easy and Dear Money
+    # the approval at each level of the Bank Rate: whole at its ends (n 3 or -3), by thirds between
     add = lambda n, s: lambda ig, pref: (f"\t\tif = {{\n\t\t\tlimit = {{ is_in_government = yes }}\n"
-                                         f"\t\t\tadd_modifier = {{ name = spec_{s}_credit multiplier = {abs(n) * (1 if pref * n > 0 else -1):g} }}\n\t\t}}\n")
+                                         f"\t\t\tadd_modifier = {{ name = spec_{s}_credit multiplier = {round(abs(n) / 3 * (1 if pref * n > 0 else -1), 3):g} }}\n\t\t}}\n")
     level = lambda word, n, s: f"\t{word} = {{\n\t\tlimit = {{ spec_stance_value = {n:g} }}\n{_ig_mods(add(n, s))}\t}}\n"
     # on side n of the Steady Rate, an interest group in government without that side's modifier, or out of it with it
     stale = lambda n, s: (f"\t\t\t\tAND = {{\n\t\t\t\t\tspec_stance_value {'>' if n > 0 else '<'} 0\n\t\t\t\t\tOR = {{\n"
@@ -459,7 +459,7 @@ spec_remove_credit_igs = {{
 # from a stance change, and from spec_refresh_credit_igs when the government changes
 spec_update_credit_igs = {{
 	spec_remove_credit_igs = yes
-{level('if', 1, 'loose')}{level('else_if', 0.5, 'loose')}{level('else_if', -0.5, 'tight')}{level('else_if', -1, 'tight')}}}
+{''.join(level('if' if i == 0 else 'else_if', n, 'loose' if n > 0 else 'tight') for i, n in enumerate((3, 2, 1, -1, -2, -3)))}}}
 
 # monthly: only when an interest group has entered or left the government since the modifiers were set
 spec_refresh_credit_igs = {{
@@ -498,8 +498,8 @@ def _choice(word, limit, to):
 
 
 # the Bank Rate (BANK_RATE.md): the level the AI wants, then one level toward it a month, as a measured move costs
-# nothing (generate's spec_set_stance); in a panic, straight there. It waits at Dear Money until it may leave the
-# Crisis Rate's side (_EXIT), and at Easy Money while its leverage leaves no room for Cheap Money
+# nothing (generate's spec_set_stance); in a panic, straight there. It waits at the High until it may leave the
+# Maximum's side (_EXIT), and at the Low while its leverage leaves no room for the Minimum
 STANCE = (
     "\t\t\t\tif = {\n\t\t\t\t\tlimit = { has_technology_researched = central_banking }\n"
     "\t\t\t\t\tset_local_variable = { name = spec_rate_to value = 0 }\n"
@@ -511,21 +511,21 @@ STANCE = (
 		spec_ai_margin < {AI_MARGIN}
 	}}
 }}
-NOT = {{ has_variable = spec_ai_fever }}""", -1)
+NOT = {{ has_variable = spec_ai_fever }}""", -3)
     + _choice("else_if", f"""spec_stance_value < 0
 NOT = {{
 	AND = {{
 {_tabs(_EXIT, 2)}
 	}}
-}}""", -0.5)
-    + _choice("else_if", _LOOSE, 1)
+}}""", -1)
+    + _choice("else_if", _LOOSE, 3)
     + _choice("else_if", f"""spec_stance_value > 0
 spec_ai_margin > {AI_MARGIN_LOOSE}
 spec_lev < spec_ai_lev_limit
-NOT = {{ has_variable = spec_panic }}""", 0.5)
+NOT = {{ has_variable = spec_panic }}""", 1)
     + "\t\t\t\t\tif = {\n\t\t\t\t\t\tlimit = { NOT = { has_variable = spec_panic } }\n"
       "\t\t\t\t\t\tset_local_variable = { name = spec_rate_to value = { value = local_var:spec_rate_to "
-      "min = { value = spec_stance_value subtract = 0.5 } max = { value = spec_stance_value add = 0.5 } } }\n\t\t\t\t\t}\n"
+      "min = { value = spec_stance_value subtract = 1 } max = { value = spec_stance_value add = 1 } } }\n\t\t\t\t\t}\n"
       "\t\t\t\t\tif = {\n\t\t\t\t\t\tlimit = { NOT = { local_var:spec_rate_to = spec_stance_value } }\n"
       "\t\t\t\t\t\tset_variable = { name = spec_stance value = local_var:spec_rate_to }\n\t\t\t\t\t\tspec_set_stance = yes\n\t\t\t\t\t}\n"
       "\t\t\t\t}\n")
@@ -534,10 +534,10 @@ NOT = {{ has_variable = spec_panic }}""", 0.5)
 def ig_lines(stance):
     """Tooltip lines for a stance's button, as vanilla's modifier lines: the icon, the value (red where it hurts), then
     whom it moves, like "-10% Attraction of Interest Groups In Government"."""
-    n = {"loose": 1, "easy": 0.5, "dear": -0.5, "tight": -1}[stance]
+    n = {"loose": 3, "cheap": 2, "easy": 1, "dear": -1, "steep": -2, "tight": -3}[stance]
     yes = [ig for ig, p in PREFS.items() if p * n > 0]
     no = [ig for ig, p in PREFS.items() if p * n < 0]
-    by = f"{IG_APPROVAL * abs(n):g}"
+    by = f"{IG_APPROVAL * abs(n) / 3:.2g}"
     row = lambda ig, v: f"@{ig}! {v}#! #yellow [concept_approval] for the {NAMES[ig]} [concept_in_government]#!"
     return "\\n".join([row(ig, f"#v +{by}") for ig in yes] + [row(ig, f"#N -{by}") for ig in no])
 
@@ -552,6 +552,6 @@ if __name__ == "__main__":
     assert STANCE.count("{") == STANCE.count("}") and "{{" not in STANCE, "unbalanced STANCE"
     assert k["WARY"] + TEMPER_SHIFT + IG_SHIFT < k["CONF_START"] - 1, "the highest loosen point must stay below the unloose cap"
     assert "ig:ig_intelligentsia ?= { is_in_government = no has_modifier = spec_tight_credit }" in fx
-    assert "spec_tight_credit multiplier = -1" in fx and "spec_loose_credit multiplier = -1" in fx
+    assert "spec_tight_credit multiplier = -1" in fx and "spec_loose_credit multiplier = -0.333" in fx
     assert ig_lines("loose").startswith("@industrialists! #v +") and "#N -" in ig_lines("loose") and "Intelligentsia" in ig_lines("loose")
     print(fx)

@@ -255,18 +255,18 @@ RESCUE_CUT = tuning.get("RESCUE_CUT", 0.5)            # a rescued panic's ongoin
 STANCE_HYPE = tuning.get("STANCE_HYPE", {"tight": 0.5, "loose": 1.3})  # credit stance's multiplier on investor reaction (loose: to rising prices only)
 # Bank Rate's multiplier on new lending (spec_stance_credit). 2026-12-07: the Crisis Rate still lends, dear (was 0)
 STANCE_CREDIT = {"tight": tuning.get("TIGHT_CREDIT", 0.25), "loose": tuning.get("LOOSE_CREDIT", 1.6)}
-# Bank Rate (BANK_RATE.md): five levels of spec_stance, from the Crisis Rate (-1, the old Tight) through the Steady Rate
-# (0, Normal) to Cheap Money (1, Loose), with Dear and Easy Money halfway (-0.5, 0.5). spec_rate_dear and spec_rate_cheap
-# are how far the rate stands to either side (0, 0.5 or 1), and every effect is rate_mix(): its Steady value, moved
-# toward its Loose or Tight value by that much. So the three old settings do what they did
+# Bank Rate (BANK_RATE.md): seven levels of spec_stance, named as vanilla's tax levels (owner 2026-12-08), from the
+# Maximum (-3, the old Tight) through the Medium (0, Normal) to the Minimum (3, Loose). spec_rate_dear and spec_rate_cheap
+# are how far the rate stands to either side (0, a third, two thirds or 1), and every effect is rate_mix(): its Medium
+# value, moved toward its Loose or Tight value by that much. So the ends do what the old Tight and Loose did
 RATE_PRICE = {"tight": tuning.get("RATE_PRICE_CRISIS", 2.5), "loose": tuning.get("RATE_PRICE_CHEAP", 0.5)}  # times Debt Service
 RATE_FRIGHT = tuning.get("RATE_FRIGHT", 8)  # Market Confidence lost for each level skipped on the way up, outside a panic
 RATE_RESCUE = tuning.get("RATE_RESCUE", 0.75)  # the bank rescue's cost at the Crisis Rate; the banks then learn as if unrescued
-RATE_PCT = {"tight": 10, "dear": 6, "normal": 4, "easy": 3, "loose": 2}  # the rate each level shows
+RATE_PCT = {"tight": 10, "steep": 8, "dear": 6, "normal": 4, "easy": 3, "cheap": 2, "loose": 1}  # the rate each level shows
 
 
 def rate_mix(base, loose, tight, t="\t"):
-    """Script value lines: base at the Steady Rate, loose at Cheap Money, tight at the Crisis Rate, halfway between."""
+    """Script value lines: base at the Medium, loose at the Minimum, tight at the Maximum, by thirds between."""
     side = lambda name, to: f"{t}add = {{\n{t}\tvalue = {name}\n{t}\tmultiply = {to - base:.6g}\n{t}}}\n" if to != base else ""
     return f"{t}value = {base:.6g}\n" + side("spec_rate_cheap", loose) + side("spec_rate_dear", tight)
 MANIA_CAUTION = tuning.get("MANIA_CAUTION", 10)          # confidence the mania event's warning takes off
@@ -309,7 +309,8 @@ LAWS = [("laissez_faire", 1.5, 1.2), ("interventionism", 0.7, 0.7), ("extraction
         ("agrarianism", 0.5, 0.6), ("traditionalism", 0.5, 0.6), ("industry_banned", 0.3, 0.6),
         ("command_economy", 0, 0), ("cooperative_ownership", 0, 0)]
 CREDIT_TECHS = ["stock_exchange", "investment_banks", "mutual_funds", "modern_financial_instruments"]  # each adds half the base credit
-STANCES = [("tight", -1), ("dear", -0.5), ("normal", 0), ("easy", 0.5), ("loose", 1)]
+# key, spec_stance: Maximum, Very High, High, Medium, Low, Very Low, Minimum (concepts.py names them)
+STANCES = [("tight", -3), ("steep", -2), ("dear", -1), ("normal", 0), ("easy", 1), ("cheap", 2), ("loose", 3)]
 
 # building -> the good its investors watch
 SELLS = {
@@ -680,7 +681,7 @@ def values():
     if leverage.ON:
         sv.append(leverage.limit(centres.LIMIT_REF + power_bloc.LIMIT_REF))
     # this stance's room, and Normal's and Loose's for the stance previews (1.4.0: Normal lends to leverage.NORMAL_SHARE of the limit)
-    for name, lim in (("spec_credit_room", "spec_lend_limit"), ("spec_credit_room_normal", "spec_normal_limit"), ("spec_credit_room_easy", "spec_easy_limit"), ("spec_credit_room_loose", "spec_credit_limit")):
+    for name, lim in (("spec_credit_room", "spec_lend_limit"), ("spec_credit_room_normal", "spec_normal_limit"), ("spec_credit_room_easy", "spec_easy_limit"), ("spec_credit_room_cheap", "spec_cheap_limit"), ("spec_credit_room_loose", "spec_credit_limit")):
         sv.append(f"{name} = {{\n\tvalue = {'spec_lev_income' if leverage.ON else 'spec_pool_month'}\n{leverage.cap(CREDIT_CAP_MONTHS, lim)}"
                   "\tif = {\n\t\tlimit = { has_variable = spec_debt }\n\t\tsubtract = var:spec_debt\n\t}\n\tmin = 0\n}")
     capped = "\tmax = spec_credit_ceiling\n\tmax = spec_credit_room\n\tmin = 0\n"
@@ -692,10 +693,10 @@ def values():
                "{loose}\tif = {\n\t\tlimit = { " + leverage.BLOCKED + " }\n\t\tvalue = 0\n\t}\n" + capped
                + "\tif = {\n\t\tlimit = { var:spec_ld ?= 2 }\n\t\tmultiply = " + f"{depression.HALF_CREDIT:g}" + "\n\t}\n")  # depression.LESS_CREDIT, as spec_monthly lends
     for k, n in STANCES:  # spec_credit_preview is the Steady Rate's, as before the five levels
-        mult = 1 + max(n, 0) * (STANCE_CREDIT["loose"] - 1) + max(-n, 0) * (STANCE_CREDIT["tight"] - 1)
-        room = {"easy": "easy", "loose": "loose"}.get(k, "normal")
+        mult = 1 + max(n, 0) / 3 * (STANCE_CREDIT["loose"] - 1) + max(-n, 0) / 3 * (STANCE_CREDIT["tight"] - 1)
+        room = {"easy": "easy", "cheap": "cheap", "loose": "loose"}.get(k, "normal")
         sv.append(f"spec_credit_preview{'' if k == 'normal' else '_' + k} = {{\n"
-                  + preview.replace("{loose}", f"\tmultiply = {mult:g}\n" if mult != 1 else "").replace("max = spec_credit_room\n", f"max = spec_credit_room_{room}\n") + "}")
+                  + preview.replace("{loose}", f"\tmultiply = {mult:.4g}\n" if mult != 1 else "").replace("max = spec_credit_room\n", f"max = spec_credit_room_{room}\n") + "}")
     sv.append("spec_reach = {\n\tvalue = " + f"{REACH_MINOR:g}\n" + "".join(
         f"\t{'if' if i == 0 else 'else_if'} = {{\n\t\tlimit = {{ country_rank = rank_value:{r} }}\n\t\tvalue = {REACH[v]:g}\n\t}}\n"
         for i, (v, r) in enumerate([(7, "great_power"), (6, "major_power"), (5, "unrecognized_major_power")])) + "}")
@@ -724,7 +725,7 @@ def values():
     sv.append(f"spec_rescue_share = {{\n\tvalue = {RESCUE_COST_PRIVATE}\n\tif = {{\n\t\tlimit = {{ has_technology_researched = central_banking }}\n"
               f"\t\tvalue = {RESCUE_COST}\n\t}}\n\tmultiply = spec_reform_rescue\n{cycle.COST}{centres.PLEDGE_COST}"
               # lending freely at a penalty rate (the Crisis Rate): the rescue costs less, and teaches the banks as if there were none (cycle.panic_over)
-              f"\tif = {{\n\t\tlimit = {{ spec_stance_value = -1 }}\n\t\tmultiply = {RATE_RESCUE:g}\n\t}}\n\tmin = {RESCUE_FLOOR}\n}}")
+              f"\tif = {{\n\t\tlimit = {{ spec_stance_value = -3 }}\n\t\tmultiply = {RATE_RESCUE:g}\n\t}}\n\tmin = {RESCUE_FLOOR}\n}}")
     sv.append(f"spec_rescue_months = {{\n\tvalue = {RESCUE_MONTHS_PRIVATE}\n\tif = {{\n\t\tlimit = {{ has_technology_researched = central_banking }}\n"
               f"\t\tvalue = {RESCUE_MONTHS}\n\t}}\n\tadd = spec_reform_rescue_months\n"
               "\tif = { limit = { has_variable = spec_panic } max = { value = var:spec_panic divide = 2 ceiling = yes min = 1 } }\n}")
@@ -871,7 +872,7 @@ def values():
            flag("spec_eased_value", "has_variable = spec_rescued NOT = { has_variable = spec_suspended }"),
            "spec_stance_value = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_stance }\n\t\tvalue = var:spec_stance\n\t}\n}",
            # how far the Bank Rate stands toward Cheap Money and toward the Crisis Rate, 0 to 1 (rate_mix)
-           "spec_rate_cheap = {\n\tvalue = spec_stance_value\n\tmin = 0\n}", "spec_rate_dear = {\n\tvalue = spec_stance_value\n\tmultiply = -1\n\tmin = 0\n}",
+           "spec_rate_cheap = {\n\tvalue = spec_stance_value\n\tdivide = 3\n\tmin = 0\n}", "spec_rate_dear = {\n\tvalue = spec_stance_value\n\tdivide = -3\n\tmin = 0\n}",
            # the Bank Rate itself, a share: what a foreign loan this country makes charges before the borrower's premium
            "spec_bank_rate = {\n\tvalue = " + f"{RATE_PCT['normal'] / 100:g}\n"
            + "".join(f"\tif = {{\n\t\tlimit = {{ spec_stance_value = {n} }}\n\t\tvalue = {RATE_PCT[k] / 100:g}\n\t}}\n" for k, n in STANCES if n) + "}",
@@ -881,7 +882,7 @@ def values():
            "spec_rate_paid_value = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_rate_paid }\n\t\tvalue = var:spec_rate_paid\n\t}\n}",
            # Market Confidence a move to each level would cost now: RATE_FRIGHT for each level skipped on the way up
            *(f"spec_rate_fright_{k} = {{\n\tvalue = 0\n\tif = {{\n\t\tlimit = {{ NOT = {{ has_variable = spec_panic }} }}\n\t\tvalue = spec_rate_start_value\n\t\tsubtract = {n}\n"
-             f"\t\tmultiply = 2\n\t\tsubtract = 1\n\t\tsubtract = spec_rate_paid_value\n\t\tmin = 0\n\t\tmultiply = {RATE_FRIGHT:g}\n\t}}\n}}" for k, n in STANCES)]
+             f"\t\tsubtract = 1\n\t\tsubtract = spec_rate_paid_value\n\t\tmin = 0\n\t\tmultiply = {RATE_FRIGHT:g}\n\t}}\n}}" for k, n in STANCES)]
     # a trusted government steadies the market: panic length x1.2 at 0 legitimacy, x1 at 50, x0.8 at 100
     sv.append("spec_trust_mult = {\n\tvalue = 1.2\n\tsubtract = {\n\t\tvalue = government_legitimacy\n\t\tdivide = 250\n\t}\n"
               "\tmin = 0.8\n\tmax = 1.2\n}")
@@ -938,7 +939,7 @@ def state_vars():
     """Every variable the mod keeps on a country, so leaving the market economy can clear them."""
     per_good = [f"spec_{k}_{g}" for g in GOODS for k in ("fast", "slow", "hype", "hprev", "peak", "start")]
     ranks = [f"spec_{k}{s}" for k in ("top1", "top2", "top3", "low1", "low2") for s in ("", "_v")]
-    return (["spec_centre_score", "spec_conf", "spec_conf_shown", "spec_conf_aim", "spec_conf_step", "spec_stance", "spec_stance_cooldown", "spec_rate_start", "spec_rate_paid", "spec_rescued_dear", "spec_panic","spec_panic_len", "spec_panic_elapsed", "spec_panic_cut", "spec_rescued", "spec_suspended",
+    return (["spec_centre_score", "spec_conf", "spec_conf_shown", "spec_conf_aim", "spec_conf_step", "spec_stance", "spec_stance_cooldown", "spec_rate_levels", "spec_rate_start", "spec_rate_paid", "spec_rescued_dear", "spec_panic","spec_panic_len", "spec_panic_elapsed", "spec_panic_cut", "spec_rescued", "spec_suspended",
              "spec_panic_cooldown", "spec_mania", "spec_debt", "spec_clawed", "spec_crashed", "spec_crash_top",
              "spec_foreign_pending", "spec_foreign_src", "spec_caught", "spec_src_gdp", "spec_je_added", "spec_temper",
              "spec_calm", "spec_inquired"]
@@ -1670,6 +1671,15 @@ spec_monthly = {{
 			spec_refresh_credit_igs = yes
 
 			# countdowns in months so the tab can show them
+			# saves from before the seven levels: the old settings ran -1 to 1, the Maximum to the Minimum now -3 to 3
+			if = {{
+				limit = {{ NOT = {{ has_variable = spec_rate_levels }} }}
+				if = {{
+					limit = {{ has_variable = spec_stance }}
+					set_variable = {{ name = spec_stance value = {{ value = var:spec_stance multiply = 3 round = yes }} }}
+				}}
+				set_variable = spec_rate_levels
+			}}
 			# the Bank Rate's month begins here: one level up from this is a measured move (spec_set_stance)
 			set_variable = {{ name = spec_rate_start value = spec_stance_value }}
 			remove_variable = spec_rate_paid
@@ -2127,7 +2137,7 @@ spec_rescue = {{
 	# the jump, after the 100 limit, shown in the tab until the next monthly update
 {journal.conf_jump("spec_c_rescue", f"add = {RESCUE_CONF} max = 100")}	set_variable = spec_rescued
 	if = {{
-		limit = {{ spec_stance_value = -1 }}
+		limit = {{ spec_stance_value = -3 }}
 		set_variable = spec_rescued_dear
 	}}
 {cycle.rescued()}	spec_pick_driver = yes
@@ -2152,12 +2162,13 @@ spec_cool_conf = {{
 spec_set_stance = {{
 	# the buttons' tooltips give the approval and the fright in words (credit_ai.ig_lines, SPEC_RATE_FRIGHT); hidden here so neither is listed twice
 	hidden_effect = {{
+		set_variable = spec_rate_levels  # a level set in sevens: no old setting left to convert (spec_monthly)
 		spec_update_credit_igs = yes
 		# a sharp rise frightens the market: RATE_FRIGHT for each level skipped above the month's first, each paid for
 		# once in the month. A panic excuses it. spec_rate_start is set by spec_stance_to_*, before the level moves
 		if = {{
 			limit = {{ NOT = {{ has_variable = spec_panic }} }}
-			set_variable = {{ name = spec_rate_up value = {{ value = spec_rate_start_value subtract = spec_stance_value multiply = 2 subtract = 1 min = 0 }} }}
+			set_variable = {{ name = spec_rate_up value = {{ value = spec_rate_start_value subtract = spec_stance_value subtract = 1 min = 0 }} }}
 			if = {{
 				limit = {{ var:spec_rate_up > spec_rate_paid_value }}
 				set_variable = {{ name = spec_rate_fright value = {{ value = var:spec_rate_up subtract = spec_rate_paid_value multiply = {RATE_FRIGHT:g} }} }}
@@ -2541,10 +2552,10 @@ def loc():
  spec_confidence_bar_desc: "[concept_spec_market_confidence] #v [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|0]#!"
  spec_stance_current_tt: "This is not the current [concept_spec_credit_policy]"
  spec_rescued_tt: "We have neither lent to the banks nor suspended the Bank Act during this [concept_spec_financial_panic]"
- spec_credit_tight: "Crisis Rate"
- spec_credit_tight_fx: "[concept_spec_credit_policy] rises to the #v Crisis Rate#!"
- spec_credit_normal_fx: "[concept_spec_credit_policy] returns to the #v Steady Rate#!"
- spec_credit_loose_fx: "[concept_spec_credit_policy] falls to #v Cheap Money#!"
+ spec_credit_tight: "Maximum Bank Rate"
+ spec_credit_tight_fx: "[concept_spec_credit_policy] rises to #v Maximum#!"
+ spec_credit_normal_fx: "[concept_spec_credit_policy] returns to #v Medium#!"
+ spec_credit_loose_fx: "[concept_spec_credit_policy] falls to #v Minimum#!"
  spec_rescue_banks: "Lend to the Banks"
  spec_rescue_banks_desc: "The [concept_treasury] lends to the banks to stop the panic. It costs about #v [{root}.ScriptValue('spec_rescue_share_now')|%1]#! of [concept_gdp], more the longer the panic has left to run.\\n\\n#P Ends#! the [concept_spec_financial_panic] within #v [{root}.ScriptValue('spec_rescue_months')|0]#! months\\nIts penalties for the months it has left are cut by #P {1 - RESCUE_CUT:.0%}#!\\n[concept_spec_market_confidence] rises by #P {RESCUE_CONF}#!\\n\\nIt does not cut $spec_panic_relief$ payments{", clear the [concept_spec_bad_debts] the panic leaves behind" if leverage.ON else ""} or win back people already radicalized. It can be used once per $concept_spec_financial_panic$, and [GetTechnology('central_banking').GetName] makes it cheaper and faster."
  spec_conf_panic: "Shaken Investors"

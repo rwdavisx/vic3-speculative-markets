@@ -1066,8 +1066,9 @@ def loc(k):
     # the status line is also shown outside the entry's panel, where only ROOT is the country (as vanilla's status texts)
     R = "ROOT.GetCountry.MakeScope"
     rsv = lambda name: f"{R}.ScriptValue('{name}')"
-    level = "'SPEC_JE_CREDIT_NORMAL'"  # the Bank Rate's five levels, by the midpoints between them
-    for key, test, cut in (("DEAR", "LessThan", 0), ("TIGHT", "LessThan", -0.75), ("EASY", "GreaterThan", 0), ("LOOSE", "GreaterThan", 0.75)):
+    level = "'SPEC_JE_CREDIT_NORMAL'"  # the Bank Rate's seven levels, by the midpoints between them
+    for key, test, cut in (("DEAR", "LessThan", 0), ("STEEP", "LessThan", -1.5), ("TIGHT", "LessThan", -2.5),
+                           ("EASY", "GreaterThan", 0), ("CHEAP", "GreaterThan", 1.5), ("LOOSE", "GreaterThan", 2.5)):
         level = f"SelectLocalization({test}_CFixedPoint({rsv('spec_stance_value')}, '(CFixedPoint){cut}'), 'SPEC_JE_CREDIT_{key}', {level})"
     stance = f"[SelectLocalization(GreaterThan_CFixedPoint({rsv('spec_has_central_banking')}, '(CFixedPoint)0'), {level}, 'SPEC_JE_NONE')]"
     # Bad Debts take the credit policy's place on the status line: no bank is lending while they last
@@ -1152,8 +1153,9 @@ def loc(k):
         **{f"SPEC_JE_STAGE_{n}": t for n, t in stage.items()},
         **{f"spec_je_status_{key}": f"{t}{stance}" for key, t in status.items()},
         "SPEC_JE_BAD_DEBTS": f", [concept_spec_bad_debts] #N -[{G}('spec_crunch_tp_pct')|1]%#! for #v [{G}('spec_crunch_months')|0]#! months",
-        **{f"SPEC_JE_CREDIT_{key}": f", [concept_spec_credit_policy] #v {pct}%#!"
-           for key, pct in (("TIGHT", 10), ("DEAR", 6), ("NORMAL", 4), ("EASY", 3), ("LOOSE", 2))},
+        # the level by name, as vanilla's tax levels: its rate is in the Bank Rate's tooltips
+        **{f"SPEC_JE_CREDIT_{key.upper()}": f", [Concept('concept_spec_credit_policy','$concept_spec_credit_policy_{key}$')]"
+           for key in ("tight", "steep", "dear", "normal", "easy", "cheap", "loose")},
         "SPEC_JE_NONE": "",
         "SPEC_JE_SUSPEND_HINT": " Suspending the Bank Act ends it quickly at no cost to the treasury, but teaches investors "
                                 "to count on the next rescue.",

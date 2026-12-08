@@ -1378,17 +1378,16 @@ class Economies:
     def stance_hype(self):  # generate.values: spec_stance_hype
         return self.rate_mix(1.0, g.STANCE_HYPE["loose"], g.STANCE_HYPE["tight"])
 
-    # the Bank Rate's two sides (generate.values: spec_rate_cheap, spec_rate_dear): stance 1 Cheap Money, 0.5 Easy Money,
-    # 0 the Steady Rate, -0.5 Dear Money, -1 the Crisis Rate
+    # the Bank Rate's two sides (generate.values: spec_rate_cheap, spec_rate_dear): stance 3 the Minimum to -3 the Maximum
     @property
     def cheap(self):
-        return np.maximum(self.stance, 0)
+        return np.maximum(self.stance, 0) / 3
 
     @property
     def dear(self):
-        return np.maximum(-self.stance, 0)
+        return np.maximum(-self.stance, 0) / 3
 
-    def rate_mix(self, base, loose, tight):  # generate.rate_mix: half of each end's change at Easy and Dear Money
+    def rate_mix(self, base, loose, tight):  # generate.rate_mix: each end's change by thirds
         return base + self.cheap * (np.asarray(loose) - base) + self.dear * (np.asarray(tight) - base)
 
     def band_gain(self):  # generate.values: spec_band_gain
@@ -1481,7 +1480,7 @@ class Economies:
         K = self.K
         share = np.where(self.has("central_banking"), K["RESCUE_COST"], K["RESCUE_COST_PRIVATE"]) * self.reform["rescue"] * self.lax_k("LAX_COST")
         share = share * np.where(self.pledge, K["EXCH_PLEDGE_COST"], 1)  # centres.PLEDGE_COST, before the floor
-        share = share * np.where(self.stance == -1, g.RATE_RESCUE, 1)  # cheaper at the Crisis Rate
+        share = share * np.where(self.stance == -3, g.RATE_RESCUE, 1)  # cheaper at the Maximum
         share = np.maximum(share, K["RESCUE_FLOOR"])
         return self.treasury_price(share * _clip(self.panic / K["RESCUE_REF_MONTHS"], *g.RESCUE_SCALE))  # spec_rescue_scale
 
@@ -1904,7 +1903,7 @@ class Economies:
         growth = (self.gdp - self.gdp_avg) / self.gdp_avg
         c_growth = _clip((growth - K["GROWTH_NORMAL"]) * K["GROWTH_K"], -K["GROWTH_MAX"], K["GROWTH_MAX"])
         self.gdp_avg = self.gdp_avg * K["GROWTH_KEEP"] + self.gdp * (1 - K["GROWTH_KEEP"])
-        appr = self.appr + credit_ai.IG_APPROVAL * self.stance * self.industrialists + self.trust_ind
+        appr = self.appr + credit_ai.IG_APPROVAL * self.stance / 3 * self.industrialists + self.trust_ind
         appr += K["PANIC_APPROVAL"] * self.in_panic * np.where(self.funded_rescue, K["RESCUE_CUT"], 1)
         c_business = np.zeros(n)
         hit = np.zeros(n, bool)
@@ -2410,7 +2409,7 @@ class Economies:
             self.net_lost = self.net_lost - back
             self.net_bonus = self.net_general() - getattr(self, "carry", 0)
         self.rescued |= rescue
-        self.rescued_dear |= rescue & (self.stance == -1)  # spec_rescued_dear: the banks learn as from no rescue
+        self.rescued_dear |= rescue & (self.stance == -3)  # spec_rescued_dear: the banks learn as from no rescue
         self.funded_rescue |= rescue
         j = np.where(rescue, np.minimum(K["LAX_RESCUE"], 1 - self.lax), 0)
         self.lax += j
@@ -2480,7 +2479,7 @@ class Economies:
             leave = (lev < P["limit"]) & ~bad & ((lev < K["AI_MARGIN_FROM"]) | (margin >= K["AI_MARGIN_BACK"])) & ~risky
             calm = (margin > K["AI_MARGIN_LOOSE"]) & ~self.in_panic & ~risky
             want = np.select([tight, (self.stance < 0) & ~leave, calm & (lev < P["limit"] - K["AI_LOOSE_ROOM"]),
-                              calm & (self.stance > 0) & (lev < P["limit"])], [-1, -0.5, 1, 0.5], 0.0)
+                              calm & (self.stance > 0) & (lev < P["limit"])], [-1, -1 / 3, 1, 1 / 3], 0.0)
         elif "plan" in P:
             want = self.plan(P["plan"], lev)
         elif want is None:
@@ -2493,14 +2492,15 @@ class Economies:
             elif not is_ai:  # a player's loosening: "loose_conf" INF means Loose whenever Normal and calm
                 to_tight &= goal == 0 if P["tight_conf"] < INF or P["tight_lev"] < INF else to_tight
             want = _first([to_tight, to_normal_t, to_loose, to_normal_l], [-1, 0, 1, 0], goal)
-        want = np.where(can, want, self.stance)
+        want = np.where(can, want, self.stance / 3)  # want runs -1 to 1, the level -3 to 3
         self.goal = np.where(can, want, goal)
         # a measured move costs nothing: one level a month, straight there in a panic (generate's spec_set_stance)
         # ponytail: no bot skips a level, so the sharp rise's fright (RATE_FRIGHT) is not modelled; add it with a bot that jumps
-        new = np.where(self.in_panic, want, self.stance + _clip(want - self.stance, -0.5, 0.5))
+        want = np.rint(np.asarray(want) * 3)
+        new = np.where(self.in_panic, want, self.stance + _clip(want - self.stance, -1, 1))
         changed = new != self.stance
         self.stance = new
-        self.did_stance = np.where(changed, new * 2 + 10, 0)  # 8 the Crisis Rate to 12 Cheap Money
+        self.did_stance = np.where(changed, new + 10, 0)  # 7 the Maximum to 13 the Minimum
         # Lend to the Banks (spec_rescue): the AI borrows what its gold lacks, as a player does, but not in default, deep in
         # debt or nearly broke, and only with more months left than a rescue takes; its chance follows its economic system
         cost = self.rescue_cost()
@@ -2994,7 +2994,7 @@ if __name__ == "__main__":
     # 3. the engine's Bad Debts curve is leverage's own model: they peak at the size set and last the months shown
     e = Economies(K, defaults(), "passive", 1, 0)
     for c, b0, tight in ((40, 3, 0), (22, 3, 0), (40, 3, 1), (13, 30, 0)):
-        e.crunch, e.bite, e.stance, steps, peak = np.array([float(c)]), np.array([float(min(b0, c))]), np.array([-1.0 * tight]), 0, min(b0, c)
+        e.crunch, e.bite, e.stance, steps, peak = np.array([float(c)]), np.array([float(min(b0, c))]), np.array([-3.0 * tight]), 0, min(b0, c)
         while e.crunch[0] > 0:
             fade = e.crunch_fade()
             had = e.crunch > 0
