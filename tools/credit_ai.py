@@ -539,7 +539,7 @@ def ig_lines(stance):
     no = [ig for ig, p in PREFS.items() if p * n < 0]
     by = f"{IG_APPROVAL * abs(n) / 3:.2g}"
     row = lambda ig, v: f"@{ig}! {v}#! #yellow [concept_approval] for the {NAMES[ig]} [concept_in_government]#!"
-    return "\\n".join([row(ig, f"#v +{by}") for ig in yes] + [row(ig, f"#N -{by}") for ig in no])
+    return "\\n".join([row(ig, f"#P +{by}") for ig in yes] + [row(ig, f"#N -{by}") for ig in no])
 
 
 if __name__ == "__main__":
@@ -553,5 +553,5 @@ if __name__ == "__main__":
     assert k["WARY"] + TEMPER_SHIFT + IG_SHIFT < k["CONF_START"] - 1, "the highest loosen point must stay below the unloose cap"
     assert "ig:ig_intelligentsia ?= { is_in_government = no has_modifier = spec_tight_credit }" in fx
     assert "spec_tight_credit multiplier = -1" in fx and "spec_loose_credit multiplier = -0.333" in fx
-    assert ig_lines("loose").startswith("@industrialists! #v +") and "#N -" in ig_lines("loose") and "Intelligentsia" in ig_lines("loose")
+    assert ig_lines("loose").startswith("@industrialists! #P +") and "#N -" in ig_lines("loose") and "Intelligentsia" in ig_lines("loose")
     print(fx)
