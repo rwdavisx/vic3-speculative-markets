@@ -2398,37 +2398,56 @@ def loc(k):
     why = lambda t, n: (f"[AddLocalizationIf(And(Not(EqualTo_CFixedPoint({STANCE}, {fx(n)})), "
                         f"Not(GetScriptedGui('spec_sgui_{t}').IsValid(GuiScope.SetRoot({P}).End))), 'SPEC_STANCE_{t.upper()}_WHY')]")
     why_loc = "".join(f' SPEC_STANCE_{t.upper()}_WHY: "\\n\\n{sg(t, "BuildTooltip")}"\n' for t, *_ in STANCE_ICONS)
-    # the levels as vanilla's tax levels (EFFECTS_FOR_*_TAX_LEVEL): the level, its rate and (Current Level), the money
-    # it brings and its change from the current level, then its effects as modifier lines in fixed colours
-    prev = {t: sv("spec_credit_preview" + ("" if t == "normal" else "_" + t)) for t, *_ in STANCE_ICONS}
+    # the levels as vanilla's tax levels: the level and (Current Level), the money it brings and its change from the
+    # current level, then what it changes from the Medium in three groups (owner 2026-12-08: too much on one lever).
+    # A rule that matters only now and then (Bad Debts, a panic, the Exchange's trust) shows only while it applies
+    import centres  # imports this module
+    prev ={t: sv("spec_credit_preview" + ("" if t == "normal" else "_" + t)) for t, *_ in STANCE_ICONS}
     shown = {t: f"[{prev[t]}|D]" for t in prev}
     pct = lambda x: f"{x * 100:.3g}%"
     # each effect as vanilla's modifier lines (High Taxes): the value first in bold white, red only where it hurts,
-    # then what it changes in the modifier-name yellow; the same lines on every level, as each tax level lists its own
+    # then what it changes in the modifier-name yellow
     line = lambda value, what, hurts=False: f"\\n{'#N' if hurts else '#v'} {value}#! #yellow {what}#!"
+    group = lambda title, body: f"\\n\\n#title {title}#!{body}" if body else ""
+    crunch_on, trust_on = f"{P}.Var('spec_crunch').IsSet", f"{P}.Var('spec_centre_trust').IsSet"
+    trust_pts = lambda x: f"{x * 100 / centres.CALM:.2g}"  # spec_centre_trust's units to the points shown (CALM is 100)
+    when_loc = []
+
+    def when(cond, key, text):
+        """A line shown only while cond holds."""
+        when_loc.append(f' {key}: "{text}"\n')
+        return f"[AddLocalizationIf({cond}, '{key}')]"
 
     def level_effects(t, n):
-        """A level's lines: each rule's figure at the Minimum (n 3) or the Maximum (n -3), by thirds between, as generate.rate_mix."""
+        """A level's groups: each rule's figure at the Minimum (n 3) or the Maximum (n -3), by thirds between, as generate.rate_mix."""
+        T = t.upper()
         cheap, dear = max(n, 0) / 3, max(-n, 0) / 3
         mix = lambda base, loose, tight: base + cheap * (loose - base) + dear * (tight - base)
         lend, react = mix(1, k["STANCE_CREDIT"]["loose"], k["STANCE_CREDIT"]["tight"]), mix(1, k["STANCE_HYPE"]["loose"], k["STANCE_HYPE"]["tight"])
         price = mix(1, k["RATE_PRICE"]["loose"], k["RATE_PRICE"]["tight"])
         share = leverage.NORMAL_SHARE + cheap * (1 - leverage.NORMAL_SHARE)
         fade = mix(leverage.CRUNCH_FADE, leverage.CRUNCH_FADE_LOOSE if leverage.CRUNCH_FADE_LOOSE >= 0 else leverage.CRUNCH_FADE, leverage.CRUNCH_FADE_TIGHT)
-        out = (line(f"{k['RATE_PCT'][t]}%", "Interest on Loans We Make Abroad")
-               + (line(f"{lend - 1:+.0%}", "Lending Rate", lend < 1) if lend != 1 else "")
-               + (line(f"{share - 1:+.0%}", "Lending Limit") if split_room and share < 1 else "")
-               + (line(f"{price - 1:+.0%}", "Price of Credit", price > 1) if leverage.CARRY_RATE and price != 1 else "")
-               + (line(f"+{pct(dear * k['CREDIT_RUNOFF_TIGHT'])}", "Monthly [concept_spec_outstanding_credit] Repayment") if dear else "")
-               + (line(f"{react - 1:+.0%}", "[concept_spec_investor_reaction]" + (" to Rising Prices" if cheap else ""), react < 1) if react != 1 else "")
-               + (line(f"+{pct(fade * leverage.CRUNCH_THROUGHPUT)}", "Monthly [concept_throughput] Recovery from [concept_spec_bad_debts]") if leverage.ON else "")
-               + (line(f"-{pct(tight_pull * dear)}", f"Monthly [concept_spec_market_confidence] above {tight_from}", True) if dear else "")
-               + (line(f"-{pct(1 - mix(k['HEAT_COOL'], k['HEAT_COOL'], k['HEAT_COOL_TIGHT']))}", "Monthly [concept_spec_speculative_excess]") if dear else "")
-               + (line(f"{dear * diplomacy.RATE_FLIGHT:+.0%}", "[concept_spec_capital_flight] Received") if dear and diplomacy.RATE_FLIGHT else "")
-               + (line(f"{k['RATE_RESCUE'] - 1:+.0%}", "[concept_spec_bank_rescue] Cost") if t == "tight" and k["RATE_RESCUE"] != 1 else "")
-               + (line("-100%", "Foreign Loans from our [concept_investment_pool]", True) if t == "tight" else "")
-               + ("\\n" + credit_ai.ig_lines(t) if n else ""))
-        return out.removeprefix("\\n")
+        credit = (line(f"{k['RATE_PCT'][t]}%", "Interest on Loans We Make Abroad")
+                  + (line(f"{lend - 1:+.0%}", "New Lending", lend < 1) if lend != 1 else "")
+                  + (line(f"{share:.0%}", "of our Lending Limit Open to Banks") if split_room and cheap else "")
+                  + (line(f"{price - 1:+.0%}", "Price of Credit", price > 1) if leverage.CARRY_RATE and price != 1 else "")
+                  + (line(pct(dear * k["CREDIT_RUNOFF_TIGHT"]), "of [concept_spec_outstanding_credit] Repaid Each Month") if dear else "")
+                  + (line("-100%", "Foreign Loans from our [concept_investment_pool]", True) if t == "tight" else "")
+                  + (when(crunch_on, f"SPEC_STANCE_{T}_BAD", line(f"+{pct(fade * leverage.CRUNCH_THROUGHPUT)}",
+                                                                  "[concept_throughput] Recovered from [concept_spec_bad_debts] Each Month")) if leverage.ON else "")
+                  + (when(IN_PANIC, f"SPEC_STANCE_{T}_RESCUE", line(f"{k['RATE_RESCUE'] - 1:+.0%}", "[concept_spec_bank_rescue] Cost"))
+                     if t == "tight" and k["RATE_RESCUE"] != 1 else ""))
+        trust = cheap and centres.ON and centres.TRUST_LOOSE_CUT
+        markets = ((line(f"-{pct(tight_pull * dear)}", f"of [concept_spec_market_confidence] above {tight_from} Each Month", True) if dear else "")
+                   + (line(f"-{pct(1 - mix(k['HEAT_COOL'], k['HEAT_COOL'], k['HEAT_COOL_TIGHT']))}", "[concept_spec_speculative_excess] Each Month") if dear else "")
+                   + (line(f"{react - 1:+.0%}", "[concept_spec_investor_reaction]" + (" to Rising Prices" if cheap else ""), react < 1) if react != 1 else "")
+                   + (line(f"{dear * diplomacy.RATE_FLIGHT:+.0%}", "[concept_spec_capital_flight] Received") if dear and diplomacy.RATE_FLIGHT else "")
+                   + (when(trust_on, f"SPEC_STANCE_{T}_TRUST", line(f"-{trust_pts(centres.TRUST_LOOSE_CUT * cheap)}", "[concept_spec_trust] Each Month", True)) if trust else "")
+                   + (when(f"And({trust_on}, {crunch_on})", f"SPEC_STANCE_{T}_TRUST_BAD",
+                           line(f"-{trust_pts(centres.TRUST_BAD_LOOSE_CUT * cheap)}", "[concept_spec_trust] Each Month while [concept_spec_bad_debts] Last", True))
+                      if trust and centres.TRUST_BAD_LOOSE_CUT else ""))
+        politics = "\\n" + credit_ai.ig_lines(t) if n else ""
+        return (group("Credit", credit) + group("Markets", markets) + group("Politics", politics)).removeprefix("\\n")
 
     # a sharp rise's fright, on a level that would cost it now (spec_rate_fright_<level>: none in a panic)
     stance_loc = (' SPEC_STANCE_CURRENT_MARK: " $TAX_OR_EXPENSE_LEVEL_CURRENT$"\n'
@@ -2440,12 +2459,11 @@ def loc(k):
             stance_loc += (f' SPEC_STANCE_{T}_VS_{c.upper()}: "Current Lending: @money!{shown[t]}"\n' if c == t else
                            f' SPEC_STANCE_{T}_VS_{c.upper()}: "Predicted Lending: @money!{shown[t]}\\nChange in lending from '
                            f'current rate: #variable @money![Subtract_CFixedPoint({prev[t]}, {prev[c]})|+=D]#!"\n')
-        effects = level_effects(t, n)
-        fx_lines = f"\\n$TOOLTIP_DELIMITER$\\n$TAX_OR_EXPENSE_LEVEL_EFFECTS_HEADER$\\n{effects}" if effects else ""
         stance_loc += (f' SPEC_STANCE_{T}_TT: "#variable $concept_spec_credit_policy_{t}$#![SelectLocalization(EqualTo_CFixedPoint('
                        f"{STANCE}, {fx(n)}), 'SPEC_STANCE_CURRENT_MARK', 'SPEC_CREDIT_CURRENT')]\\n$TOOLTIP_DELIMITER$\\n"
-                       f'{by_stance(f"SPEC_STANCE_{T}_VS")}{fx_lines}'
+                       f'{by_stance(f"SPEC_STANCE_{T}_VS")}\\n$TOOLTIP_DELIMITER${level_effects(t, n)}'
                        f"[AddLocalizationIf({gt(sv('spec_rate_fright_' + t))}, 'SPEC_RATE_FRIGHT_{T}')]{why(t, n)}\"\n")
+    stance_loc += "".join(when_loc)
     goods ="[Concept('concept_good','$concept_goods$')]"
     buildings = "[Concept('concept_building','$concept_buildings$')]"
     # each pressure chip: its group's change, a grey 0 when it is still; the tooltip lists the group's drivers
@@ -2490,7 +2508,6 @@ def loc(k):
     # the Market Confidence forecast (SPEC_CONF_FORECAST), as spec_conf_pre and spec_conf_next work it out: this
     # month's steady drivers again, mood fading by MOOD_KEEP, the pull to baseline and Tight Credit afresh. One-off
     # jumps (ended booms, foreign panics, rescues, war ends, bursts, events) and mood's random part are left out
-    import centres  # imports this module
     pre = CONF
     for part in [v(f"spec_c_{d}") for d in ("boom", "restrain", "world", "turmoil", "debt", "growth", "business", "rival")] \
             + [f"Multiply_CFixedPoint({v('spec_c_mood')}, {fx(k['MOOD_KEEP'])})", sv("spec_conf_recover")] \

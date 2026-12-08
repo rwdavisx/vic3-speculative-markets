@@ -4,6 +4,8 @@ Agreed with the user 2026-12-07: five levels, the top still lends. Built on clau
 2026-12-08: seven levels named as vanilla's tax levels, three each side of the Medium. The row always reads Bank Rate;
 each button's tooltip is headed by its level's name, and its rate is an effect line (interest on loans we make abroad,
 the only place the rate is used). Each level has its own purse icon (`icons.SLOTS` rate_*), kept ungraded.
+Tooltips list only a level's differences from Medium, under Credit, Markets and Politics. Bad Debts recovery, the
+Bank Rescue cost and the Exchange Trust costs show only while Bad Debts, a panic or an Exchange are in play.
 
 ## Levels (`spec_stance`, read through `spec_stance_value`)
 
