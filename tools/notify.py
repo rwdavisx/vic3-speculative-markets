@@ -59,9 +59,10 @@ NOTES = {
         + ("[AddLocalizationIf(GetPlayer.MakeScope.Var('spec_xs_bad').IsSet, 'SPEC_BURST_BAD')]" if leverage.ON else "")),
 } | ({"spec_lev_unsafe": (
         "spec_warning_notification_group", "rank_down", "bad",
-        "Leverage passes the safe limit",
-        f"[concept_spec_leverage] is past the safe #v {leverage.SAFE}#! months. A [concept_spec_financial_panic] now starts sooner and leaves "
-        "[concept_spec_bad_debts] behind."),
+        "Leverage turns risky" if leverage.RISK < leverage.SAFE else "Leverage passes the safe limit",
+        (f"[concept_spec_leverage] is past #v {leverage.SAFE}#! months. A [concept_spec_financial_panic] will start sooner and leave heavier [concept_spec_bad_debts]."
+         if leverage.RISK < leverage.SAFE else f"[concept_spec_leverage] is past the safe #v {leverage.SAFE}#! months. A [concept_spec_financial_panic] now starts sooner and leaves "
+        "[concept_spec_bad_debts] behind.")),
 } if leverage.ON else {}) | {f"spec_boom_end_{sev}": (
         "spec_boom_end_notification_group", "goods", color,
         f"{GOOD} boom ends in a {name}",

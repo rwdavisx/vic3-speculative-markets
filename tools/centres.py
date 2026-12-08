@@ -2553,8 +2553,8 @@ def _if_pledged(how, var="spec_pledge"):
 def _panic_cut():
     """Trust lost as a panic starts, a share: by leverage before the banks call in their loans (spec_lev_last, this
     month's), less for a panic caught from abroad or under the pledge."""
-    stress = (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_lev_last }}\n\t\tvalue = var:spec_lev_last\n\t\tsubtract = {leverage.SAFE}\n"
-              f"\t\tdivide = {leverage.RUIN - leverage.SAFE}\n\t\tmin = 0\n\t\tmax = 1\n\t\tmultiply = {PANIC_CUT[1]:g}\n\t\tadd = {PANIC_CUT[0]:g}\n\t}}\n"
+    stress = (f"\tif = {{\n\t\tlimit = {{ has_variable = spec_lev_last }}\n\t\tvalue = var:spec_lev_last\n\t\tsubtract = {leverage.num(leverage.RISK)}\n"
+              f"\t\tdivide = {leverage.num(leverage.RUIN - leverage.RISK)}\n\t\tmin = 0\n\t\tmax = 1\n\t\tmultiply = {PANIC_CUT[1]:g}\n\t\tadd = {PANIC_CUT[0]:g}\n\t}}\n"
               if leverage.ON else "")
     return (f"\nspec_exch_panic_cut = {{\n\tvalue = {PANIC_CUT[0] if leverage.ON else 0.5:g}\n{stress}"
             # only a pledge the Treasury can keep (PLEDGE_RESCUE's test, 1.4.1): an unmet pledge no longer halves the loss
@@ -2563,7 +2563,7 @@ def _panic_cut():
 
 def _panic_cut_model(lev, pledged=False, caught=False):
     """_panic_cut in Python, for the self-check."""
-    s = min(max((lev - leverage.SAFE) / (leverage.RUIN - leverage.SAFE), 0), 1)
+    s = min(max((lev - leverage.RISK) / (leverage.RUIN - leverage.RISK), 0), 1)
     return (PANIC_CUT[0] + PANIC_CUT[1] * s) * (PLEDGE_PANIC if pledged else 1) * (CAUGHT_CUT if caught else 1)
 
 

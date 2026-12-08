@@ -73,6 +73,8 @@ SPEC = [
     ("PANIC_ENDS_AT", g, "PANIC_ENDS_AT", "Panic", "Panic ends at"),
     ("MANIA", g, "MANIA", "Confidence", "Mania line"),
     ("TIGHT_PULL", g, "TIGHT_PULL", "Credit", "Tight pull a month"),
+    ("LOOSE_CREDIT", g, "LOOSE_CREDIT", "Credit", "New Lending at the Minimum, times"),
+    ("TIGHT_CREDIT", g, "TIGHT_CREDIT", "Credit", "New Lending at the Maximum, times"),
     ("HEAT_FROM", g, "HEAT_FROM", "Excess", "Excess builds from"),
     ("BURST_BELOW", g, "BURST_BELOW", "Excess", "Bursts below"),
     ("HEAT_COOL", g, "HEAT_COOL", "Excess", "Kept a month while cooling"),
@@ -82,7 +84,9 @@ SPEC = [
     ("CONTAGION", g, "CONTAGION", "Inputs", "Contagion"),
     ("LEV_SAFE", lv, "SAFE", "Leverage", "Safe line (months)"),
     ("LEV_RUIN", lv, "RUIN", "Leverage", "Ruin line (months)"),
+    ("LEV_RISK_FROM", lv, "RISK_FROM_KEY", "Leverage", "Risk counts from this many months (-1: the safe line)"),
     ("LEV_PANIC_SPAN", lv, "PANIC_SPAN", "Leverage", "Panic Threshold rise at ruin"),
+    ("BANK_FRAG", lv, "FRAG", "Leverage", "How far a country's banks may roll from the usual rise, at Turbulent"),
     ("LEV_REWARD", lv, "REWARD", "Leverage", "Throughput per month of leverage"),
     ("LEV_REWARD_MAX", lv, "REWARD_MAX", "Leverage", "Bonus months at most"),
     ("LEV_REWARD_TP_FULL", lv, "TP_FULL", "Leverage", "Smooth bonus, throughput at the ruin line (both full values 0: whole months)"),
@@ -127,6 +131,19 @@ SPEC = [
     ("AI_MARGIN_FROM", credit_ai, "AI_MARGIN_FROM", "AI", "Margin counts from this leverage"),
     ("AI_MARGIN_LEAN", credit_ai, "AI_MARGIN_LEAN", "AI", "Margin moved by this share of the lean"),
     ("AI_LOOSE_ROOM", credit_ai, "AI_LOOSE_ROOM", "AI", "AI goes Loose this far under its limit"),
+    ("AI_EXIT_FLOOR", credit_ai, "AI_EXIT_FLOOR", "AI", "A Bold AI keeps the rate up until leverage is down to this (0 off)"),
+    ("AI_OVER", credit_ai, "AI_OVER", "AI", "An AI at its limit holds; it pays down hard only this many months past it (0 off)"),
+    ("AI_BAD_RIDE", credit_ai, "AI_BAD_RIDE", "AI", "A Bold or Speculator AI rides through Bad Debts instead of paying down (0 off)"),
+    ("AI_SHARE_PRUDENT", credit_ai, "AI_SHARE_PRUDENT", "AI", "Prudent AI borrows up to this share of the banks' limit (0: table)"),
+    ("AI_SHARE_STEADY", credit_ai, "AI_SHARE_STEADY", "AI", "Steady AI borrows up to this share of the banks' limit (0: table)"),
+    ("AI_SHARE_BALANCED", credit_ai, "AI_SHARE_BALANCED", "AI", "Balanced AI borrows up to this share of the banks' limit (0: table)"),
+    ("AI_SHARE_BOLD", credit_ai, "AI_SHARE_BOLD", "AI", "Bold AI borrows up to this share of the banks' limit (0: table)"),
+    ("AI_SHARE_SPECULATOR", credit_ai, "AI_SHARE_SPECULATOR", "AI", "Speculator AI borrows up to this share of the banks' limit (0: table)"),
+    ("AI_NERVE_PRUDENT", credit_ai, "AI_NERVE_PRUDENT", "AI", "Prudent AI's nerve, points added to its margin"),
+    ("AI_NERVE_STEADY", credit_ai, "AI_NERVE_STEADY", "AI", "Steady AI's nerve, points added to its margin"),
+    ("AI_NERVE_BALANCED", credit_ai, "AI_NERVE_BALANCED", "AI", "Balanced AI's nerve, points added to its margin"),
+    ("AI_NERVE_BOLD", credit_ai, "AI_NERVE_BOLD", "AI", "Bold AI's nerve, points added to its margin"),
+    ("AI_NERVE_SPECULATOR", credit_ai, "AI_NERVE_SPECULATOR", "AI", "Speculator AI's nerve, points added to its margin"),
     ("IG_SHIFT", credit_ai, "IG_SHIFT", "AI", "Interest group shift"),
     # the AI's per-temperament tables, each moved as one (tuning.scaled), and its other levers
     ("AI_LEV_SCALE", lv, "AI_LEV_SCALE", "AI", "AI leverage limits, scale"),
@@ -217,6 +234,11 @@ SPEC = [
     ("NORMAL_SHARE", lv, "NORMAL_SHARE", "Credit", "Normal credit lends up to this share of the Lending Limit"),
     *((f"NET_{k}{m}", lv.NET, f"NET_{k}{m}", "Credit Network", f"{'Target' if k == 'U' else 'Compounding a calm month'} at {m} months")
       for k in "UR" for m in (2, 4, 6, 8, 10, 12)),
+    ("NET_U_TOP", lv, "NET_U_TOP", "Credit Network", "Smooth target: the bonus at 12 months (0: the six target nodes)"),
+    ("NET_U_POW", lv, "NET_U_POW", "Credit Network", "Smooth target: steepness, 1 a straight line"),
+    ("NET_U_FROM", lv, "NET_U_FROM", "Credit Network", "Smooth target: starts from this many months of leverage"),
+    ("NET_R_TOP", lv, "NET_R_TOP", "Credit Network", "Smooth compounding: a calm month at 12 months (0: the six compounding nodes)"),
+    ("NET_R_POW", lv, "NET_R_POW", "Credit Network", "Smooth compounding: steepness, higher keeps it to high leverage"),
     ("NET_GAIN", lv, "NET_GAIN", "Credit Network", "Share of the way to the target closed a calm month"),
     ("NET_DOWN", lv, "NET_DOWN", "Credit Network", "Toward a lower target, this share of NET_GAIN"),
     ("NET_CAP", lv, "NET_CAP", "Credit Network", "Compounding's ceiling"),
@@ -710,6 +732,11 @@ def history():
     return W.get("history") if W else None
 
 
+def risk_from(K):
+    """Where leverage risk starts: LEV_RISK_FROM, or the safe line while it is -1 (proposal, 2026-12-08)."""
+    return np.where(np.asarray(K["LEV_RISK_FROM"]) < 0, K["LEV_SAFE"], K["LEV_RISK_FROM"])
+
+
 def defaults(fitted=True):
     import json
     inputs = {k: v[0] for k, v in INPUTS.items()}
@@ -735,7 +762,7 @@ BOTS = {
                     unloose_conf=INF, rescue=0, bailout=0, bailout_from=0, mania=(1, 0, 0), afford=False),
     # tightens ahead of a Mania or once leverage leaves the safe line, rescues every panic, buys up large Bad Debts
     "careful": dict(tight_conf=72, tight_lev=lv.SAFE + 1, untight_conf=60, untight_lev=lv.SAFE, loose_conf=-INF, loose_lev=INF,
-                    unloose_conf=INF, rescue=1, bailout=1, bailout_from=10, mania=(0, 1, 0), afford=False),
+                    unloose_conf=INF, rescue=1, bailout=1, bailout_from=10, mania=(0, 1, 0), afford=False, levels=(1, 0)),  # cools at High
     # mastery: lets leverage run a few months past the safe line, tightens late ahead of a Mania, rescues, buys up large Bad Debts
     "skilled": dict(tight_conf=76, tight_lev=lv.SAFE + 3, untight_conf=60, untight_lev=lv.SAFE + 2, loose_conf=-INF, loose_lev=INF,
                     unloose_conf=INF, rescue=1, bailout=1, bailout_from=10, mania=(0, 1, 0), afford=False),
@@ -748,8 +775,11 @@ BOTS = {
     # the risk ladder: one technique (Loose while the margin over the Panic Threshold allows, Tight on danger and while Bad Debts
     # last, rescue, buy up large Bad Debts), so only the leverage they let run differs (Economies.plan)
     # 2026-11-26: Loose below 3.5 months with a margin of 13 (as hold6), so it holds 3-4 months instead of averaging 1.5
-    "cut4": dict(plan=dict(hi=4, lo=3, m_in=10, m_out=14, loose_lev=3.5, loose_m=13), rescue=1, bailout=1, bailout_from=10, mania=(1, 0, 0), afford=False),
-    "hold6": dict(plan=dict(hi=6, lo=5, m_in=10, m_out=14, loose_lev=5.5, loose_m=13), rescue=1, bailout=1, bailout_from=10, mania=(1, 0, 0), afford=False),
+    # 2026-12-08: each rung at its own Bank Rate levels, Low/High (cut4), Very Low/Very High (hold6), the run-ups at the ends
+    "cut4": dict(plan=dict(hi=4, lo=3, m_in=10, m_out=14, loose_lev=3.5, loose_m=13), rescue=1, bailout=1, bailout_from=10, mania=(1, 0, 0), afford=False,
+                 levels=(1, 1)),
+    "hold6": dict(plan=dict(hi=6, lo=5, m_in=10, m_out=14, loose_lev=5.5, loose_m=13), rescue=1, bailout=1, bailout_from=10, mania=(1, 0, 0), afford=False,
+                  levels=(2, 2)),
     # up to 10 months, then Tight all the way down to 4; out early as the Panic Threshold nears
     "run10": dict(plan=dict(hi=10, lo=4, m_in=8, m_out=12, loose_lev=9.5, loose_m=11), rescue=1, bailout=1, bailout_from=10, mania=(1, 0, 0), afford=False),
     # up to 12 months, the ruin line (11.8: lending stops at 12), as the user asked for on 2026-11-25; the limit reaches 12 only
@@ -767,6 +797,10 @@ BOTS = {
 }
 # the same run-up without Lend to the Banks: is rescuing worth it? (targets.json's check)
 BOTS["run12_norescue"] = dict(BOTS["run12"], rescue=0)
+# the Bank Rate's own yardsticks (2026-12-08): hands off but cheap whenever calm, at Low or at the Minimum; careful cooling at the Maximum
+BOTS["rate_low"] = dict(BOTS["passive"], loose_conf=INF, levels=(3, 1))
+BOTS["rate_min"] = dict(BOTS["passive"], loose_conf=INF, levels=(3, 3))
+BOTS["careful_max"] = dict(BOTS["careful"], levels=(3, 0))
 BOTS["hold6t"] = dict(BOTS["hold6"], tools=True)  # Balanced, also using the AI's tools: the fair yardstick for the AI
 for _b in ("careful", "cut4", "run10", "run12"):  # every rung with the AI's tools, each the yardstick for its AI persona
     BOTS[_b + "t"] = dict(BOTS[_b], tools=True)
@@ -1027,6 +1061,10 @@ class Economies:
         self.persona = self.draw_personas(tile(np.random.default_rng([seed, 5151])))  # proposal AI_PERSONAS, its own draws
         if self.bot_name in PERSONA_BOTS:  # an AI held to one persona (ai_prudent ... ai_speculator), for per-persona targets
             self.persona = np.full(n, PERSONA_BOTS[self.bot_name])
+        # leverage.FRAG: the country's banks, drawn once and never named (spec_bank_frag): the Panic Threshold's rise with
+        # leverage times 1 + BANK_FRAG x spec_impact x u, u in quarters from -1 to 1, never below 0
+        self.rng_frag = tile(np.random.default_rng([seed, 6161]))
+        self.frag = self.roll_banks()
         self.set_temper()
         # state
         z, f = np.zeros(n), np.zeros(n, bool)
@@ -1349,21 +1387,25 @@ class Economies:
     def stress(self, lev):  # leverage.values: spec_lev_stress
         K = self.K
         if _off(K, "LEV_STRESS_POW") and _off(K, "LEV_STRESS_FROM"):
-            return _clip((lev - K["LEV_SAFE"]) / (K["LEV_RUIN"] - K["LEV_SAFE"]), 0, 1)
-        f = np.where(np.asarray(K["LEV_STRESS_FROM"]) < 0, K["LEV_SAFE"], K["LEV_STRESS_FROM"])  # proposals: from f, to the power p
+            return _clip((lev - risk_from(K)) / (K["LEV_RUIN"] - risk_from(K)), 0, 1)
+        f = np.where(np.asarray(K["LEV_STRESS_FROM"]) < 0, risk_from(K), np.minimum(K["LEV_STRESS_FROM"], risk_from(K)))  # proposals: from f, to the power p
         return _clip((lev - f) / (K["LEV_RUIN"] - f), 0, 1) ** K["LEV_STRESS_POW"]
 
     def shallow(self):  # generate.values: spec_shallow
         return _clip((1 - self.depth) / (1 - self.K["DEPTH_MIN"]), 0, 1)
+
+    def roll_banks(self):  # leverage.FRAG_DRAW: every country's roll, kept only where it is due (the start, a panic's end)
+        u = self.rng_frag.integers(0, 9, self.n) / 4 - 1
+        return np.maximum(1 + self.K["BANK_FRAG"] * self.impact * u, 0)
 
     def panic_at(self, lev):  # leverage.values: spec_panic_at
         K = self.K
         if not (_off(K, "LEV_STRESS_POW") and _off(K, "LEV_STRESS_FROM") and _off(K, "LEV_PANIC_AT_POW") and _off(K, "LEV_PANIC_AT_TOP")):
             # the proposals: the threshold's stress is the mod's (from LEV_SAFE), to LEV_PANIC_AT_POW, whatever stress() does,
             # plus LEV_PANIC_AT_TOP stress^4
-            s = _clip((lev - K["LEV_SAFE"]) / (K["LEV_RUIN"] - K["LEV_SAFE"]), 0, 1)
-            return K["PANIC"] + s ** K["LEV_PANIC_AT_POW"] * K["LEV_PANIC_SPAN"] + K["LEV_PANIC_AT_TOP"] * s ** 4 - self.shallow() * K["PANIC_SHALLOW"]
-        return self.K["PANIC"] + self.stress(lev) * self.K["LEV_PANIC_SPAN"] - self.shallow() * self.K["PANIC_SHALLOW"]
+            s = _clip((lev - risk_from(K)) / (K["LEV_RUIN"] - risk_from(K)), 0, 1)
+            return K["PANIC"] + (s ** K["LEV_PANIC_AT_POW"] * K["LEV_PANIC_SPAN"] + K["LEV_PANIC_AT_TOP"] * s ** 4) * self.frag - self.shallow() * K["PANIC_SHALLOW"]
+        return self.K["PANIC"] + self.stress(lev) * self.K["LEV_PANIC_SPAN"] * self.frag - self.shallow() * self.K["PANIC_SHALLOW"]
 
     def after_risks(self):
         """journal.spec_after_risks: confidence if the Risks bar's risks struck now, the costliest unrestrained boom ending
@@ -1964,7 +2006,7 @@ class Economies:
         p_at = self.panic_at(lev1)
         crunch_lend = self.crunch_lend()
         tech_credit = 0.5 + 0.5 * sum(self.has(t) for t in CREDIT_TECHS)
-        stance_credit = self.rate_mix(1.0, g.STANCE_CREDIT["loose"], g.STANCE_CREDIT["tight"])
+        stance_credit = self.rate_mix(1.0, K["LOOSE_CREDIT"], K["TIGHT_CREDIT"])
         lax_credit = self.lax_k("LAX_CREDIT")
         credit_base = np.minimum((self.conf - K["CREDIT_FROM"]) / (100 - K["CREDIT_FROM"]) * K["CREDIT_SHARE"], K["CREDIT_FLOW_MAX"])
         ceiling = pm * K["CREDIT_CEILING"]
@@ -2097,6 +2139,7 @@ class Economies:
         self.lax += lax_jump
         self.stats["panic_len_sum"] += np.where(end, self.elapsed, 0)
         self.in_panic &= ~end
+        self.frag = np.where(end, self.roll_banks(), self.frag)  # spec_end_panic: the banks rebuilt, rolled again
         self.rescued &= ~end
         self.rescued_dear &= ~end
         self.funded_rescue &= ~end
@@ -2105,9 +2148,9 @@ class Economies:
         if start.any():
             months = np.maximum(np.ceil(K["PANIC_DAYS"] / 30 * self.panic_mult), 1)  # spec_panic_months (spec_nx_panic 1)
             trust = _clip(1.2 - self.legit / 250, 0.8, 1.2)  # spec_trust_mult
-            lev_len = 1 + _clip(lev3 - K["LEV_SAFE"], 0, K["LEV_RUIN"] - K["LEV_SAFE"]) * K["PANIC_LEV_LEN"]
+            lev_len = 1 + _clip(lev3 - risk_from(K), 0, K["LEV_RUIN"] - risk_from(K)) * K["PANIC_LEV_LEN"]
             months = np.maximum(np.ceil(months * trust * self.reform["panic_len"] * lev_len), 1)  # spec_panic_months_trust
-            cut = np.minimum(K["CRUNCH_FLOOR"] + np.maximum(lev3 - K["LEV_SAFE"], 0) * (1 - K["CRUNCH_FLOOR"]) / (K["DANGER"] - K["LEV_SAFE"]), 1)
+            cut = np.minimum(K["CRUNCH_FLOOR"] + np.maximum(lev3 - risk_from(K), 0) * (1 - K["CRUNCH_FLOOR"]) / (K["DANGER"] - risk_from(K)), 1)
             self.panic, self.panic_len = np.where(start, months, self.panic), np.where(start, months, self.panic_len)
             self.elapsed, self.cut = np.where(start, 0, self.elapsed), np.where(start, cut, self.cut)
             # leverage.on_panic: the fall to the line, then Bad Debts sized on the stress
@@ -2139,7 +2182,7 @@ class Economies:
             self.stats["panics"] += start
             self.stats["mania_panics"] += start & (self.mania_ago <= 24)
             self.mania_ago = np.where(start, 10 ** 6, self.mania_ago)  # one panic per Mania counts
-        if not all(_off(K, f"NET_{k}{m}") for k in "UR" for m in (2, 4, 6, 8, 10, 12)):
+        if np.any(np.asarray(K["NET_U_TOP"]) > 0) or np.any(np.asarray(K["NET_R_TOP"]) > 0) or not all(_off(K, f"NET_{k}{m}") for k in "UR" for m in (2, 4, 6, 8, 10, 12)):
             self.net_month(lev3, start, burst)
         # centres.PLEDGE_RESCUE, after the trust cut and the clawback: a pledged country is rescued as its panic starts, if it
         # has the banking tech, is not in default and can pay out of reserves; if not, the panic runs and the pledge stands
@@ -2192,7 +2235,7 @@ class Economies:
             m = ends[d] * (self.share[d] >= centres.MAIN_SHARE) * move[d]
             end_trust[took] = np.maximum(m, 0).sum(1) + np.minimum(m, 0).sum(1) * loss[took]
         tr += end_trust
-        cut_t = centres.PANIC_CUT[0] + centres.PANIC_CUT[1] * _clip((lev3 - K["LEV_SAFE"]) / (K["LEV_RUIN"] - K["LEV_SAFE"]), 0, 1)
+        cut_t = centres.PANIC_CUT[0] + centres.PANIC_CUT[1] * _clip((lev3 - risk_from(K)) / (K["LEV_RUIN"] - risk_from(K)), 0, 1)
         cut_t = cut_t * np.where(self.pledge_kept, K["EXCH_PLEDGE_PANIC"], 1)  # spec_exch_panic_cut: less under a pledge that is kept (1.4.1)
         cut_t = cut_t * np.where(self.caught, centres.CAUGHT_CUT, 1)  # and for a panic caught from abroad
         tr = np.where(start, tr * (1 - cut_t * loss), tr) * np.where(over, 1 - centres.PANIC_OVER_CUT * loss, 1)
@@ -2324,14 +2367,17 @@ class Economies:
         it closes on its target and compounds in calm months (no panic, no Bad Debts), loses NET_DECAY every month, NET_CUT at
         a panic's start and NET_BURST x stress at a Speculative Excess burst."""
         K = self.K
-        s = _clip((lev - K["LEV_SAFE"]) / (K["LEV_RUIN"] - K["LEV_SAFE"]), 0, 1)  # spec_lev_stress
+        s = _clip((lev - risk_from(K)) / (K["LEV_RUIN"] - risk_from(K)), 0, 1)  # spec_lev_stress
         xs = np.array([0, 2, 4, 6, 8, 10, 12], float)
         lv_ = _clip(lev, 0, 12)
         i = _clip(np.searchsorted(xs, lv_, side="right") - 1, 0, 5)
         col = np.arange(self.n)
 
         def nodes(k):  # spec_credit_net_<k>: straight between the nodes, never falling with leverage
-            ys = np.maximum.accumulate(np.stack([np.zeros(self.n)] + [np.broadcast_to(np.asarray(K[f"NET_{k}{m}"], float), self.n)
+            top, power = np.asarray(K[f"NET_{k}_TOP"], float), np.asarray(K[f"NET_{k}_POW"], float)
+            start = np.asarray(K["NET_U_FROM"], float) if k == "U" else 0.0  # leverage.net_curve
+            node = lambda m: np.where(top > 0, np.round(top * (np.maximum(m - start, 0) / (12 - start)) ** power, 5), np.asarray(K[f"NET_{k}{m}"], float))
+            ys = np.maximum.accumulate(np.stack([np.zeros(self.n)] + [np.broadcast_to(node(m), self.n)
                                                                      for m in (2, 4, 6, 8, 10, 12)]), 0)
             return ys[i, col] + (lv_ - xs[i]) / 2 * (ys[i + 1, col] - ys[i, col])
         calm = ~self.in_panic & ~(self.crunch > 0)
@@ -2348,7 +2394,8 @@ class Economies:
         net = net - cut
         self.net = np.where(burst, net * (1 - _clip(K["NET_BURST"] * s, 0, 1)), net)
         hi_from = np.where(np.asarray(K["CARRY_HI_FROM"]) < 0, getattr(self, "climit_now", K["LEV_RUIN"]) * K["NORMAL_SHARE"], K["CARRY_HI_FROM"])
-        hi_on = np.where(np.asarray(K["CARRY_HI_FROM"]) < 0, (self.stance > 0) | bool(lv.CARRY_ANY), True)
+        # leverage.carry: only at the Minimum (spec_stance_value = 3), as the mod; was stance > 0, every cheap level, until 2026-12-08
+        hi_on = np.where(np.asarray(K["CARRY_HI_FROM"]) < 0, (self.stance == 3) | bool(lv.CARRY_ANY), True)
         carry = K["CARRY"] * np.maximum(lev - K["CARRY_FROM"], 0) + K["CARRY_HI"] * np.maximum(lev - hi_from, 0) ** K["CARRY_HI_POW"] * hi_on
         if not all(_off(K, k) for k in RATE_KEYS):
             self.rate = self.credit_rate()
@@ -2481,10 +2528,20 @@ class Economies:
         risky = self.after_risks() < self.panic_at(lev) if P.get("timing") else np.zeros(n, bool)  # the Panic Risk alert's condition (journal.alerts)
         goal = self.goal  # the end the other bots' rules last chose (-1, 0, 1); the rate itself follows a level a month
         if "limit" in P:  # the AI's rule (credit_ai.STANCE): the level wanted, from the rate it stands at
+            if BOTS[self.bot_name] == "ai" and not _off(K, "AI_PERSONAS"):  # credit_ai.persona_limit: a share of the banks' limit
+                share = sum(np.asarray(K[f"AI_SHARE_{p.upper()}"], float) * (self.persona == i) for i, p in enumerate(PERSONAS))
+                P = dict(P, limit=np.where((share > 0) & (np.asarray(K["AI_PERSONAS"]) > 0), share * self.credit_limit(), P["limit"]))
             margin, bad = self.conf - self.panic_at(lev) + K["AI_MARGIN_LEAN"] * P["lean"], self.crunch > 0
+            # credit_ai's nerve: its persona's points on the margin (personas in PERSONAS' order)
+            margin = margin + np.where(np.asarray(K["AI_PERSONAS"]) > 0, sum(
+                np.asarray(K[f"AI_NERVE_{p.upper()}"], float) * (self.persona == i) for i, p in enumerate(PERSONAS)), 0)
             near = (lev >= K["AI_MARGIN_FROM"]) & (margin < K["AI_MARGIN"])
-            tight = (((lev >= P["limit"]) | bad | near) & ~fever) | risky
+            # credit_ai.AI_OVER: hold at the limit, pay down only past it; AI_BAD_RIDE: Bold tempers ride through Bad Debts
+            bad = bad & ~((np.asarray(K["AI_BAD_RIDE"]) > 0) & (self.temper >= 1))
+            tight = (((lev >= P["limit"] + K["AI_OVER"]) | bad | near) & ~fever) | risky
             leave = (lev < P["limit"]) & ~bad & ((lev < K["AI_MARGIN_FROM"]) | (margin >= K["AI_MARGIN_BACK"])) & ~risky
+            floor = np.asarray(K["AI_EXIT_FLOOR"], float)  # credit_ai._EXIT: a Bold AI pays down to the floor first (0 off)
+            leave = leave & ((floor <= 0) | (self.temper < 1) | (lev <= floor))
             calm = (margin > K["AI_MARGIN_LOOSE"]) & ~self.in_panic & ~risky
             cool = (lev >= K["AI_MARGIN_FROM"]) & (margin < K["AI_MARGIN_BACK"]) & (self.temper < 1) & ~fever  # credit_ai._COOL
             want = np.select([tight, (self.stance < 0) & ~leave, cool, calm & (lev < P["limit"] - K["AI_LOOSE_ROOM"]),
@@ -2501,8 +2558,11 @@ class Economies:
             elif not is_ai:  # a player's loosening: "loose_conf" INF means Loose whenever Normal and calm
                 to_tight &= goal == 0 if P["tight_conf"] < INF or P["tight_lev"] < INF else to_tight
             want = _first([to_tight, to_normal_t, to_loose, to_normal_l], [-1, 0, 1, 0], goal)
+        raw = np.asarray(want, float)
+        if "levels" in P:  # 2026-12-08: the Bank Rate level a player style uses, (dear, cheap) 1-3; default the Maximum and Minimum
+            want = raw * np.where(raw < 0, P["levels"][0], P["levels"][1]) / 3
         want = np.where(can, want, self.stance / 3)  # want runs -1 to 1, the level -3 to 3
-        self.goal = np.where(can, want, goal)
+        self.goal = np.where(can, raw, goal)
         # a measured move costs nothing: one level a month, straight there in a panic (generate's spec_set_stance)
         # ponytail: no bot skips a level, so the sharp rise's fright (RATE_FRIGHT) is not modelled; add it with a bot that jumps
         want = np.rint(np.asarray(want) * 3)
@@ -2705,6 +2765,8 @@ METRICS = {  # name: (label, unit)
     "panic_band_pct": ("Months with confidence under 20 (Panic band)", "%"), "wary_band_pct": ("Months with confidence 20-40 (Wary)", "%"),
     "steady_band_pct": ("Months with confidence 40-60 (Steady)", "%"), "buoyant_band_pct": ("Months with confidence 60-80 (Buoyant)", "%"),
     "mania_band_pct": ("Months with confidence 80 or more (Mania band)", "%"),
+    "growth_p10": ("GDP growth a year against no market, in the worst 10% of worlds", "points"),
+    "growth_p90": ("GDP growth a year against no market, in the best 10% of worlds", "points"),
     "gap_p10": ("Growth gap in the worst 10% of worlds (first less second)", "points"),
     "gap_p90": ("Growth gap in the best 10% of worlds (first less second)", "points"),
 }
@@ -2840,6 +2902,8 @@ def score(results, targets):
         part = {"metric": metric, "who": who, "target": aim, "lo": lo, "hi": hi, "weight": w}
         if metric == "loses_pct":
             v = results.get(bots[0], {}).get("loses_pct", {}).get(bots[-1]) if len(bots) == 2 else None
+        elif metric in ("growth_p10", "growth_p90"):  # one style's worst and best tenth of worlds (the fan of outcomes by risk)
+            v = (results.get(bots[0], {}).get("growth_core") or {}).get(metric[7:]) if len(bots) == 1 else None
         elif metric in ("gap_p10", "gap_p90"):  # 'a-b': the 10th / 90th percentile of a's growth less b's, world by world
             v = results.get(bots[0], {}).get("gap", {}).get(bots[-1], {}).get(metric[4:]) if len(bots) == 2 else None
         elif not all(metric in results.get(b, {}) for b in bots):  # a run from before the metric or the player existed
@@ -2957,7 +3021,7 @@ if __name__ == "__main__":
         "spec_tight_pull": [f"value = {K['TIGHT_FROM']}", f"multiply = {K['TIGHT_PULL']:g}", "max = 0"],
         "spec_panic_at": [f"value = {K['PANIC']}"],
         "spec_pl_lev": [f"multiply = {K['LEV_PANIC_SPAN']}"] if K["LEV_PANIC_AT_POW"] == 1 and not K["LEV_PANIC_AT_TOP"] else ["value = spec_lev_stress"],
-        "spec_lev_stress": [f"subtract = {K['LEV_SAFE']}", f"divide = {K['LEV_RUIN'] - K['LEV_SAFE']}"],
+        "spec_lev_stress": [f"subtract = {lv.num(float(risk_from(K)))}", f"divide = {lv.num(float(K['LEV_RUIN'] - risk_from(K)))}"],
         "spec_crunch_if": [f"multiply = {K['LEV_CRUNCH_MAX']}", "add = spec_xs_bad_sv", "min = spec_crunch_sv"],
         "spec_crunch_fade": [f"value = {K['LEV_CRUNCH_FADE']}", f"multiply = {K['LEV_CRUNCH_FADE_TIGHT'] - K['LEV_CRUNCH_FADE']:.6g}"],
         "spec_crunch_stop": [f"value = {K['LEV_BAD_STOP']}", "multiply = spec_lax_badstop"],
@@ -3014,7 +3078,7 @@ if __name__ == "__main__":
         f = K["LEV_CRUNCH_FADE_TIGHT"] if tight else K["LEV_CRUNCH_FADE"]
         assert peak == c and steps == math.ceil(max(c - b0, 0) / K["LEV_CRUNCH_RAMP"]) + math.ceil(c / f), (c, b0, steps)
     # 4. the Panic Threshold at the ruin line, and a run of each bot stays in bounds
-    e.depth = np.array([1.0])
+    e.depth, e.frag = np.array([1.0]), np.array([1.0])  # the usual banks (spec_bank_frag 1)
     assert abs(e.panic_at(np.array([K["LEV_RUIN"]]))[0] - (K["PANIC"] + K["LEV_PANIC_SPAN"] + K["LEV_PANIC_AT_TOP"])) < 1e-9
     # the mod's Panic Threshold (leverage.panic_rise; its script a straight-line stand-in within leverage.PL_TOL) and its
     # Bad Debts' stress (leverage.crunch_stress) are the engine's

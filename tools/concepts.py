@@ -46,11 +46,11 @@ LEVERAGE_LOC = "" if not leverage.ON else (
         f"{leverage.TAPER_TEXT.replace('[concept_spec_leverage]', 'it')} The bonus fades during a " if leverage.TAPERED else
         f"Each whole month of it gives #P {leverage.REWARD * 100:+g}%#! [concept_throughput], up to #P {leverage.REWARD * leverage.REWARD_MAX * 100:+g}%#!. The bonus fades during a ")
        + "[concept_spec_financial_panic] and while [concept_spec_bad_debts] remain.\\n\\n")
-    + f"Past #v {leverage.SAFE}#! months it gets risky. "
+    + (f"Any amount of it carries some risk, and past #v {leverage.SAFE}#! months it gets risky. " if leverage.RISK < leverage.SAFE else f"Past #v {leverage.SAFE}#! months it gets risky. ") +
     f'A {"$concept_spec_financial_panic$" if leverage.BOOM else "[concept_spec_financial_panic]"} then starts sooner, at a higher [concept_spec_market_confidence], and leaves {"$concept_spec_bad_debts$" if leverage.BOOM else "[concept_spec_bad_debts]"} behind."\n'
     ' concept_spec_bad_debts: "Bad Debts"\n concept_spec_bad_debts_desc: "The losses left on the books of a [concept_country]\'s banks. A [concept_spec_financial_panic] leaves more of them '
     + (f"the further [concept_spec_leverage] is past #v {leverage.SAFE}#! months" if leverage.STRESS_FROM == leverage.SAFE and leverage.STRESS_POW == 1 else
-       f"the more [concept_spec_leverage] it catches past #v {leverage.STRESS_FROM:g}#! months{', steeply' if leverage.STRESS_POW > 1 else ''} #v {leverage.CRUNCH_MAX * leverage.crunch_stress(4):.1f}#! points at #v 4#! months, "
+       f"the more [concept_spec_leverage] it catches{'' if leverage.STRESS_FROM == 0 else f' past #v {leverage.STRESS_FROM:g}#! months'}{', steeply' if leverage.STRESS_POW > 1 else ''} #v {leverage.CRUNCH_MAX * leverage.crunch_stress(4):.1f}#! points at #v 4#! months, "
        f"#v {leverage.CRUNCH_MAX * leverage.crunch_stress(8):.1f}#! at #v 8#! and #v {leverage.CRUNCH_MAX * leverage.crunch_stress(leverage.RUIN):.0f}#! at #v {leverage.RUIN:g}#!")
     + ", and a burst of [concept_spec_speculative_excess] leaves whatever "
     "[concept_spec_market_confidence] cannot cover.\\n\\n"

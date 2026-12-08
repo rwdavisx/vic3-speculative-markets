@@ -256,7 +256,8 @@ RESCUE_CUT = tuning.get("RESCUE_CUT", 0.5)            # a rescued panic's ongoin
 # (tight was 0.5), the dear side cools the market through confidence and Speculative Excess instead
 STANCE_HYPE = tuning.get("STANCE_HYPE", {"tight": 1, "loose": 1.3})
 # Bank Rate's multiplier on new lending (spec_stance_credit). 2026-12-07: the Crisis Rate still lends, dear (was 0)
-STANCE_CREDIT = {"tight": tuning.get("TIGHT_CREDIT", 0.25), "loose": tuning.get("LOOSE_CREDIT", 1.6)}
+TIGHT_CREDIT, LOOSE_CREDIT = tuning.get("TIGHT_CREDIT", 0.25), tuning.get("LOOSE_CREDIT", 1.6)  # New Lending at the Maximum and the Minimum
+STANCE_CREDIT = {"tight": TIGHT_CREDIT, "loose": LOOSE_CREDIT}
 # Bank Rate (BANK_RATE.md): seven levels of spec_stance, named as vanilla's tax levels (owner 2026-12-08), from the
 # Maximum (-3, the old Tight) through the Medium (0, Normal) to the Minimum (3, Loose). spec_rate_dear and spec_rate_cheap
 # are how far the rate stands to either side (0, a third, two thirds or 1), and every effect is rate_mix(): its Medium
@@ -639,15 +640,15 @@ def values():
           law_value("spec_alloc_base", law_alloc())]
     # the share of the law's private construction a panic would take now (CRUNCH_FLOOR), the one this panic takes
     # (spec_panic_cut, set as it starts), and the crunch modifier's multipliers, the rescued one half
-    lev_cut = (f"\tadd = {{\n\t\tvalue = spec_lev\n\t\tsubtract = {leverage.SAFE}\n\t\tmin = 0\n"
-               f"\t\tmultiply = {(1 - CRUNCH_FLOOR) / (leverage.DANGER - leverage.SAFE):g}\n\t}}\n\tmax = 1\n") if leverage.ON else ""
+    lev_cut = (f"\tadd = {{\n\t\tvalue = spec_lev\n\t\tsubtract = {leverage.num(leverage.RISK)}\n\t\tmin = 0\n"
+               f"\t\tmultiply = {(1 - CRUNCH_FLOOR) / (leverage.DANGER - leverage.RISK):g}\n\t}}\n\tmax = 1\n") if leverage.ON else ""
     sv.append(f"spec_panic_cut_if = {{\n\tvalue = {CRUNCH_FLOOR:g}\n{lev_cut}}}")
     sv.append("spec_panic_cut_now = {\n\tvalue = spec_panic_cut_if\n\tif = {\n\t\tlimit = { has_variable = spec_panic_cut }\n"
               "\t\tvalue = var:spec_panic_cut\n\t}\n}")
     sv.append("spec_panic_crunch_full = {\n\tvalue = spec_alloc_base\n\tmultiply = spec_panic_cut_now\n}")
     sv.append(f"spec_panic_crunch_rescued = {{\n\tvalue = spec_panic_crunch_full\n\tmultiply = {RESCUE_CUT:g}\n}}")
     sv.append(f"spec_panic_cut_shown = {{\n\tvalue = spec_panic_cut_now\n\tif = {{\n\t\tlimit = {{ has_variable = spec_rescued NOT = {{ has_variable = spec_suspended }} }}\n\t\tmultiply = {RESCUE_CUT:g}\n\t}}\n}}")
-    lev_len = (f"\tadd = {{\n\t\tvalue = spec_lev\n\t\tsubtract = {leverage.SAFE}\n\t\tmin = 0\n\t\tmax = {leverage.RUIN - leverage.SAFE}\n"
+    lev_len = (f"\tadd = {{\n\t\tvalue = spec_lev\n\t\tsubtract = {leverage.num(leverage.RISK)}\n\t\tmin = 0\n\t\tmax = {leverage.num(leverage.RUIN - leverage.RISK)}\n"
                f"\t\tmultiply = {PANIC_LEV_LEN:g}\n\t}}\n") if leverage.ON else ""
     sv.append(f"spec_panic_lev_len = {{\n\tvalue = 1\n{lev_len}}}")
     # hype scaling: tight credit halves it, loose credit adds 30% (to rising prices only, spec_hype_mult_down)
@@ -1473,7 +1474,7 @@ spec_monthly = {{
 				limit = {{ NOT = {{ has_variable = spec_debt }} }}
 				set_variable = {{ name = spec_debt value = 0 }}
 			}}
-{LIGHT_SET}{counters}{vanilla_ties.MONTHLY}{light_wrap(market_locals + chr(9) * 3 + 'spec_sentiment_monthly = yes' + chr(10) + ''.join(goods) + baskets, light=LIGHT_ZEROS + LIGHT_STANDIN)}			if = {{
+{leverage.FRAG_DRAW}{LIGHT_SET}{counters}{vanilla_ties.MONTHLY}{light_wrap(market_locals + chr(9) * 3 + 'spec_sentiment_monthly = yes' + chr(10) + ''.join(goods) + baskets, light=LIGHT_ZEROS + LIGHT_STANDIN)}			if = {{
 				limit = {{ var:spec_c_boom > {CONF_BOOM_MAX} }}
 				set_variable = {{ name = spec_c_boom value = {CONF_BOOM_MAX} }}
 			}}
@@ -2124,7 +2125,7 @@ spec_end_panic = {{
 	remove_modifier = spec_panic_crunch
 	remove_modifier = spec_panic_relief
 	set_variable = {{ name = spec_panic_cooldown value = {PANIC_COOLDOWN} }}
-{AFTER_SET}	spec_update_band = yes
+{leverage.FRAG_REROLL}{AFTER_SET}	spec_update_band = yes
 }}
 
 # the bank rescue, once per panic, from the tab, the journal entry or the panic event
@@ -3058,12 +3059,12 @@ def main(log=False):
           " setting_spec_volatility_heightened_desc: \"Speculative booms will overheat sooner and end more abruptly, and "
           f"{panics} will occur more often than they did in the 19th century\"\n"
           + " rule_spec_market_impact: \"Market Impact\"\n"
-          f" setting_spec_impact_flavor: \"{itip('flavor', 'Flavor')}\"\n"
-          f" setting_spec_impact_flavor_desc: \"{ind} and {panics} will affect your economy less, about two fifths as much\"\n"
-          f" setting_spec_impact_standard: \"{itip('standard', 'Standard')}\"\n"
-          f" setting_spec_impact_standard_desc: \"{ind} and {panics} will affect your economy as the mod intends\"\n"
-          f" setting_spec_impact_strong: \"{itip('strong', '#high Strong#!')}\"\n"
-          f" setting_spec_impact_strong_desc: \"{ind} and {panics} will affect your economy more, about three fifths more\"\n")
+          f" setting_spec_impact_flavor: \"{itip('flavor', 'Gentle')}\"\n"
+          f" setting_spec_impact_flavor_desc: \"{ind} and {panics} will affect your economy less, about two fifths as much, and heavy borrowing will be a small gamble\"\n"
+          f" setting_spec_impact_standard: \"{itip('standard', 'Turbulent')}\"\n"
+          f" setting_spec_impact_standard_desc: \"{ind} and {panics} will affect your economy as the mod intends, and heavy borrowing can make or break a country\"\n"
+          f" setting_spec_impact_strong: \"{itip('strong', '#high Ruinous#!')}\"\n"
+          f" setting_spec_impact_strong_desc: \"{ind} and {panics} will affect your economy more, about three fifths more, and heavy borrowing will be a wild gamble\"\n")
     write("common/game_concepts/spec_concepts.txt", concepts.definitions())
     write("gui/spec_market_tab.gui", market_tab.tab_type(k))
     sidebar, finance_host = information_panel_bar(k)

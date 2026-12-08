@@ -42,7 +42,7 @@ R = j.REFORMS
 # (what it is, value in words, what it does, the code name) by system
 GROUPS = [
     ("Leverage", "New in 0.8. Debt counted in months of pool income, and what it earns or risks.", [
-        ("Safe line", f"{l.SAFE} months", "Past this, panics start sooner and crashes leave Bad Debts. Also the credit limit before Central Banking.", "l.SAFE"),
+        ("Safe line", f"{l.SAFE} months", "The credit limit before Central Banking, and where the Leverage bar turns Risky.", "l.SAFE"),
         ("Full danger", f"{l.RUIN} months", "Danger reaches its worst here and stops rising.", "l.RUIN"),
         ("Boom bonus per month", signed(l.REWARD), "Throughput for each whole month of leverage.", "l.REWARD"),
         ("Boom bonus stops at", f"{l.REWARD_MAX} months", "Largest bonus is this many months' worth.", "l.REWARD_MAX"),
@@ -127,9 +127,9 @@ GROUPS = [
         ("Ends early at", f"{g.PANIC_ENDS_AT}", "Confidence at which a panic ends before its months run out.", "g.PANIC_ENDS_AT"),
         ("Cooldown", f"{g.PANIC_COOLDOWN} months", "Before another can start.", "g.PANIC_COOLDOWN"),
         ("Length by legitimacy", "x0.8 to x1.2", "Low legitimacy lengthens it. Written straight into the formula.", "g.PANIC_DAYS"),
-        ("Length by leverage", f"+{pct(g.PANIC_LEV_LEN)} a month past {g.leverage.SAFE}, to x{1 + g.PANIC_LEV_LEN * (g.leverage.RUIN - g.leverage.SAFE):g}",
+        ("Length by leverage", f"+{pct(g.PANIC_LEV_LEN)} a month past {g.leverage.RISK}, to x{1 + g.PANIC_LEV_LEN * (g.leverage.RUIN - g.leverage.RISK):g}",
          "Set as it starts. No cap on the length.", "g.PANIC_LEV_LEN"),
-        ("Private construction cut", f"{pct(g.CRUNCH_FLOOR)} to all, by leverage {g.leverage.SAFE} to {g.leverage.DANGER} months",
+        ("Private construction cut", f"{pct(g.CRUNCH_FLOOR)} to all, by leverage {g.leverage.RISK} to {g.leverage.DANGER} months",
          "Of the economic law's private share. A rescue halves it.", "g.CRUNCH_FLOOR"),
         ("Financial District pay", ", ".join(f"{v:+g} {t}" for t, v in c.FD_BANDS.items()) + f", {c.FD_PANIC:+g} more in a panic", "Standard of Living of its workers by confidence band. A rescue halves the panic's.", "c.FD_PANIC"),
         ("Company bonus in a panic", f"{c.PANIC_COMPANY:+g}", "Company throughput bonus while it lasts.", "c.PANIC_COMPANY"),

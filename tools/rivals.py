@@ -3304,8 +3304,8 @@ def loc():
     lev_now = f"{US}.ScriptValue('spec_lev')"
     lev_after = lambda them: (f"Add_CFixedPoint({lev_now}, Divide_CFixedPoint(Multiply_CFixedPoint({US}.ScriptValue('spec_rv_lure_debt_base'), {vs(them)}), "
                               f"Max_CFixedPoint({US}.ScriptValue('spec_lev_income'), {fx(1)})))")
-    stress_after = lambda them: (f"Min_CFixedPoint({fx(1)}, Max_CFixedPoint({fx(0)}, Divide_CFixedPoint(Subtract_CFixedPoint({lev_after(them)}, {fx(LEV.SAFE)}), "
-                                 f"{fx(LEV.RUIN - LEV.SAFE)})))")
+    stress_after = lambda them: (f"Min_CFixedPoint({fx(1)}, Max_CFixedPoint({fx(0)}, Divide_CFixedPoint(Subtract_CFixedPoint({lev_after(them)}, {fx(LEV.RISK)}), "
+                                 f"{fx(LEV.RUIN - LEV.RISK)})))")
     line_after = lambda them: (f"Add_CFixedPoint({US}.ScriptValue('spec_panic_at'), Multiply_CFixedPoint({fx(LEV.PANIC_SPAN)}, "
                                f"Subtract_CFixedPoint({stress_after(them)}, {US}.ScriptValue('spec_lev_stress'))))")
     lure_warn = lambda them: f"GreaterThan_CFixedPoint({line_after(them)}, {var(US, 'spec_conf')}.GetValueWithDefault({fx(100)}))"

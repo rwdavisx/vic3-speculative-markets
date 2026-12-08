@@ -117,11 +117,35 @@ CREDIT = "\tmultiply = spec_crunch_lend\n" if ON else ""
 # ---------- 1.4.0, the leverage redesign (build_scratch/redesign/DESIGN.md; tools/tuner/engine.py simulates each) ----------
 # Bad Debts at a panic are sized on stress counted from STRESS_FROM months (-1: SAFE) to RUIN, to the power STRESS_POW
 # (spec_crunch_stress): 18 x (L / 12)^2 at the tuned values, 2 points at 4 months, 10 at 9, 18 at 12
+# 2026-12-08, the user: risk starts with the first month borrowed. Leverage risk (the Panic Threshold's rise, a panic's
+# length and call-back, the Trust it costs, the network's stress) counts from RISK months; -1: the safe line, as before.
+# SAFE stays the first Lending Limit
+RISK_FROM_KEY = tuning.get("LEV_RISK_FROM", -1)
+RISK = SAFE if RISK_FROM_KEY < 0 else RISK_FROM_KEY
+ZONE0 = "Modest" if RISK < SAFE else "Safe"  # the first Lending Limit's zone: risk-free only while risk starts at it
 STRESS_FROM_KEY, STRESS_POW = tuning.get("LEV_STRESS_FROM", -1), tuning.get("LEV_STRESS_POW", 1)
-STRESS_FROM = SAFE if STRESS_FROM_KEY < 0 else STRESS_FROM_KEY
+STRESS_FROM = RISK if STRESS_FROM_KEY < 0 else min(STRESS_FROM_KEY, RISK)  # Bad Debts never start later than the rest
 # the Panic Threshold rises SPAN x stress^PANIC_AT_POW, plus PANIC_AT_TOP x stress^4 (felt near the ruin line), stress from SAFE
 PANIC_AT_POW, PANIC_AT_TOP = tuning.get("LEV_PANIC_AT_POW", 1), tuning.get("LEV_PANIC_AT_TOP", 0)
-# a Speculative Excess burst leaves Bad Debts of at most BURST_MAX (0: CRUNCH_MAX), and lifts the total to no more than that
+# a country's banks, never named: the Panic Threshold's rise with leverage times 1 + FRAG x spec_impact x u, u in
+# quarters from -1 to 1 (spec_bank_frag, never below 0), rolled at the start and again as each panic ends; 0 all the same
+FRAG = tuning.get("BANK_FRAG", 0.0)
+FRAG_MULT = "\tmultiply = spec_bank_frag_sv\n" if FRAG else ""
+FRAG_SV = "spec_bank_frag_sv = {\n\tvalue = 1\n\tif = {\n\t\tlimit = { has_variable = spec_bank_frag }\n\t\tvalue = var:spec_bank_frag\n\t}\n}"
+
+
+def frag_roll(t):
+    """The roll, at t tabs: nine equally likely outcomes."""
+    return "" if not FRAG else (f"{t}random_list = {{\n" + "".join(
+        f"{t}\t1 = {{ set_variable = {{ name = spec_bank_frag value = {{ value = spec_impact multiply = {FRAG * (q / 4 - 1):g} add = 1 min = 0 }} }} }}\n"
+        for q in range(9)) + f"{t}}}\n")
+
+
+# generate.monthly, for a market country without one (a new game or an older save); kept when it leaves the market economy
+FRAG_DRAW = "" if not FRAG else ("\t\t\t# its banks, never named: how fast the Panic Threshold rises with leverage (leverage.FRAG)\n"
+                                 "\t\t\tif = {\n\t\t\t\tlimit = { NOT = { has_variable = spec_bank_frag } }\n" + frag_roll("\t\t\t\t") + "\t\t\t}\n")
+# generate's spec_end_panic: the banks rebuilt, rolled again
+FRAG_REROLL = "" if not FRAG else "\t# the banks rebuilt after the panic, for better or worse (leverage.FRAG)\n" + frag_roll("\t")# a Speculative Excess burst leaves Bad Debts of at most BURST_MAX (0: CRUNCH_MAX), and lifts the total to no more than that
 BURST_MAX_KEY = tuning.get("LEV_BURST_MAX", 0)
 BURST_MAX = BURST_MAX_KEY if BURST_MAX_KEY > 0 else CRUNCH_MAX
 DEBT_MAX = max(CRUNCH_MAX, BURST_MAX)  # the most Bad Debts can be (spec_crunch_sv's cap)
@@ -142,8 +166,24 @@ NET = __import__("types").SimpleNamespace(
     NET_U2=tuning.get("NET_U2", 0), NET_U4=tuning.get("NET_U4", 0), NET_U6=tuning.get("NET_U6", 0), NET_U8=tuning.get("NET_U8", 0), NET_U10=tuning.get("NET_U10", 0), NET_U12=tuning.get("NET_U12", 0),
     NET_R2=tuning.get("NET_R2", 0), NET_R4=tuning.get("NET_R4", 0), NET_R6=tuning.get("NET_R6", 0), NET_R8=tuning.get("NET_R8", 0), NET_R10=tuning.get("NET_R10", 0), NET_R12=tuning.get("NET_R12", 0),
 )
-NET_U = [getattr(NET, f"NET_U{m}") for m in NET_NODES]
-NET_R = [getattr(NET, f"NET_R{m}") for m in NET_NODES]
+# 2026-12-08: the two curves as a top value and a steepness each, top x (months / 12)^power at every node; a top above 0
+# replaces that curve's six node settings (the user asked for well-crafted smooth curves the tuner can shape)
+NET_U_TOP, NET_U_POW = tuning.get("NET_U_TOP", 0.0), tuning.get("NET_U_POW", 1.0)
+NET_R_TOP, NET_R_POW = tuning.get("NET_R_TOP", 0.0), tuning.get("NET_R_POW", 1.0)
+
+
+# 2026-12-08: the target starts from this many months of leverage, nothing at or below it. Every country carries two or
+# three months whatever its Bank Rate, so a target from 0 paid all styles alike; from here, the months a style adds earn
+NET_U_FROM = tuning.get("NET_U_FROM", 0)
+
+
+def net_curve(top, power, start=0):
+    """A smooth curve's value at each node: top x ((m - start) / (12 - start))^power, in steps of 0.01%."""
+    return [round(top * (max(x - start, 0) / (NET_NODES[-1] - start)) ** power, 5) for x in NET_NODES]
+
+
+NET_U = net_curve(NET_U_TOP, NET_U_POW, NET_U_FROM) if NET_U_TOP else [getattr(NET, f"NET_U{m}") for m in NET_NODES]
+NET_R = net_curve(NET_R_TOP, NET_R_POW) if NET_R_TOP else [getattr(NET, f"NET_R{m}") for m in NET_NODES]
 NET_GAIN, NET_DOWN = tuning.get("NET_GAIN", 0.02), tuning.get("NET_DOWN", 0.1)
 NET_CAP, NET_DECAY = tuning.get("NET_CAP", 0.3), tuning.get("NET_DECAY", 0)
 NET_CUT, NET_CUT_STRESS, NET_CUT_POW = tuning.get("NET_CUT", 1), tuning.get("NET_CUT_STRESS", 0), tuning.get("NET_CUT_POW", 1)
@@ -189,7 +229,7 @@ def crunch_stress(m):
 
 def panic_rise(m):
     """The Panic Threshold's rise at m months of leverage (spec_pl_lev, before the specialities and shallow markets)."""
-    s = min(max((m - SAFE) / (RUIN - SAFE), 0), 1)
+    s = min(max((m - RISK) / (RUIN - RISK), 0), 1)
     return PANIC_SPAN * s ** PANIC_AT_POW + PANIC_AT_TOP * s ** 4
 
 
@@ -325,14 +365,15 @@ def values(panic, near):
                     for t, v in AI_LIMIT.items() if t != "0")
     def panic_value(name, m):
         """The Panic Threshold at m months, for the tab: worked out here (panic_rise), as script has no power."""
-        return f"{name} = {{\n\tvalue = {num(panic + panic_rise(m))}\n\tsubtract = spec_shallow_panic\n}}"
+        rise = f"\tvalue = {num(panic_rise(m))}\n{FRAG_MULT}\tadd = {num(panic)}\n" if FRAG else f"\tvalue = {num(panic + panic_rise(m))}\n"
+        return f"{name} = {{\n{rise}\tsubtract = spec_shallow_panic\n}}"
     if PANIC_AT_POW == 1 and not PANIC_AT_TOP:
-        pl_lev = f"spec_pl_lev = {{\n\tvalue = spec_lev_stress\n\tmultiply = {PANIC_SPAN}\n}}"
+        pl_lev = f"spec_pl_lev = {{\n\tvalue = spec_lev_stress\n\tmultiply = {PANIC_SPAN}\n{FRAG_MULT}}}"
     else:  # SPAN x stress^POW + TOP x stress^4, straight between nodes within PL_TOL of a confidence point
         xs = curve_nodes(lambda s: PANIC_SPAN * s ** PANIC_AT_POW + PANIC_AT_TOP * s ** 4, 0, 1, PL_TOL)
-        pl_lev = f"spec_pl_lev = {{\n{piecewise('spec_lev_stress', xs, [PANIC_SPAN * x ** PANIC_AT_POW + PANIC_AT_TOP * x ** 4 for x in xs])}}}"
-    if STRESS_FROM == SAFE and STRESS_POW == 1:
-        crunch_stress_v = f"spec_crunch_stress = {{\n\tvalue = spec_lev_bad\n\tadd = spec_sd_lev\n\tsubtract = {SAFE}\n\tdivide = {RUIN - SAFE}\n\tmin = 0\n\tmax = 1\n}}"
+        pl_lev = f"spec_pl_lev = {{\n{piecewise('spec_lev_stress', xs, [PANIC_SPAN * x ** PANIC_AT_POW + PANIC_AT_TOP * x ** 4 for x in xs])}{FRAG_MULT}}}"
+    if STRESS_FROM == RISK and STRESS_POW == 1:
+        crunch_stress_v = f"spec_crunch_stress = {{\n\tvalue = spec_lev_bad\n\tadd = spec_sd_lev\n\tsubtract = {num(RISK)}\n\tdivide = {num(RUIN - RISK)}\n\tmin = 0\n\tmax = 1\n}}"
     else:  # stress from STRESS_FROM, to the power STRESS_POW
         crunch_stress_v = (f"spec_crunch_stress_lin = {{\n\tvalue = spec_lev_bad\n\tadd = spec_sd_lev\n\tsubtract = {num(STRESS_FROM)}\n\tdivide = {num(RUIN - STRESS_FROM)}\n\tmin = 0\n\tmax = 1\n}}\n\n"
                            f"spec_crunch_stress = {{\n{power_lines('spec_crunch_stress_lin', STRESS_POW)}}}")
@@ -358,12 +399,13 @@ def values(panic, near):
         # what a crunch is sized from: that figure at first, real leverage by the end of the relief
         "spec_lev_bad = {\n\tvalue = spec_lev\n\tif = {\n\t\tlimit = { has_variable = spec_lev_fade }\n\t\tvalue = spec_lev_adj\n\t\tsubtract = spec_lev\n"
         f"\t\tmultiply = var:spec_lev_fade\n\t\tdivide = {RELIEF_MONTHS}\n\t\tadd = spec_lev\n\t}}\n}}",
-        f"spec_lev_stress = {{\n\tvalue = spec_lev_risk\n\tsubtract = {SAFE}\n\tdivide = {RUIN - SAFE}\n\tmin = 0\n\tmax = 1\n}}",
+        f"spec_lev_stress = {{\n\tvalue = spec_lev_risk\n\tsubtract = {num(RISK)}\n\tdivide = {num(RUIN - RISK)}\n\tmin = 0\n\tmax = 1\n}}",
+        *([FRAG_SV] if FRAG else []),
         # the Panic Threshold a part a line, for its tooltip's breakdown (market_tab SPEC_PANIC_LINE_TT): panic_value's sum
         pl_lev,
         "spec_pl_shallow = {\n\tvalue = spec_shallow_panic\n\tmultiply = -1\n}",
         f"spec_panic_at = {{\n\tvalue = {panic}\n\tadd = spec_pl_lev\n\tadd = spec_pl_shallow\n}}",
-        *(panic_value(f"spec_panic_at_{m}", m) for m in sorted(set((*LADDER, SAFE, DANGER, RUIN)))),
+        *(panic_value(f"spec_panic_at_{m}", m) for m in sorted(set((*LADDER, RISK, SAFE, DANGER, RUIN)))),
         f"spec_near_at = {{\n\tvalue = spec_panic_at\n\tadd = {near - panic}\n}}",
         # whole months, so the modifier changes rarely; nothing during a panic or a crunch
         # (smooth: tenths of a month up to RUIN, so it changes about monthly while leverage moves)
@@ -726,7 +768,7 @@ def net_values():
                 # the network's target at this leverage, in tenths of a percent, and its compounding a calm month
                 f"spec_credit_net_to = {{\n{piecewise('spec_lev_net_clip', xs, acc(NET_U, 1 / NET_STEP))}}}",
                 f"spec_credit_net_rate = {{\n{piecewise('spec_lev_net_clip', xs, acc(NET_R, 1))}}}",
-                f"spec_lev_net_stress = {{\n\tvalue = spec_lev_net_sv\n\tsubtract = {SAFE}\n\tdivide = {RUIN - SAFE}\n\tmin = 0\n\tmax = 1\n}}",
+                f"spec_lev_net_stress = {{\n\tvalue = spec_lev_net_sv\n\tsubtract = {num(RISK)}\n\tdivide = {num(RUIN - RISK)}\n\tmin = 0\n\tmax = 1\n}}",
                 # the share a panic's start takes, at the leverage it starts at
                 f"spec_net_cut_share = {{\n\tvalue = {num(NET_CUT)}\n"
                 + (f"\tadd = {{\n{power_lines('spec_lev_stress', NET_CUT_POW, 1, chr(9) * 2)}\t\tmultiply = {num(NET_CUT_STRESS)}\n\t}}\n" if NET_CUT_STRESS else "")
@@ -1124,7 +1166,7 @@ if __name__ == "__main__":
         # the Credit Network: decay, then growth in calm months, then a burst's cut; a panic's cut in on_panic, before the recall
         assert not NETWORK or (NET_MONTHLY.index("multiply = " + num(1 - NET_DECAY)) < NET_MONTHLY.index("spec_net_gap") < NET_MONTHLY.index("spec_burst_now")
                                and "spec_net_cut_share" in on_panic(30) and NET_MARK and BURST_MARK in ON_BURST)
-        assert abs(panic_rise(RUIN) - PANIC_SPAN - PANIC_AT_TOP) < 1e-9 and panic_rise(SAFE) == 0
+        assert abs(panic_rise(RUIN) - PANIC_SPAN - PANIC_AT_TOP) < 1e-9 and panic_rise(RISK) == 0
         assert all(s in "\n".join(values(30, 40)) for s in ("spec_crunch_months = {\n\tvalue = spec_crunch_sv\n\tsubtract = spec_crunch_bite_sv", "divide = spec_crunch_fade"))
     # credit: confidence's share capped at CREDIT_FLOW_MAX, then the rate, then the ceiling and the room against leverage's income
     credit = sv[sv.index("spec_credit = {"):]

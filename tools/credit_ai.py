@@ -1,4 +1,4 @@
-﻿"""Credit Policy politics: the AI's lasting credit temperament, and the interest groups that care about the stance.
+"""Credit Policy politics: the AI's lasting credit temperament, and the interest groups that care about the stance.
 
 Temperament (var:spec_temper): -1 Cautious, 0 Balanced, 1 Bold, rolled once per AI country from its ruler, heir
 and economic system, and rolled again when the ruler or the economic system changes. It shifts every confidence
@@ -47,11 +47,30 @@ TEMPERS = {
 # leverage (times AI_PERSONA_SCALE, the AI's overall appetite for leverage) and the temperament the rest of the AI reads
 # (var:spec_temper). They replace the temperament roll above (TEMPERS, by ruler, heir and economic system) and the
 # temperament's leverage limits (leverage.AI_LIMIT). name: (weight, Tight limit, temperament -1/0/1)
+# 2026-12-08: a Bold AI (temperament 1) that has raised the rate keeps it up until its leverage is down to this many
+# months, as a player running up and getting out does (the tuner's run10 and run12 pay down to 4); 0: off
+AI_EXIT_FLOOR = tuning.get("AI_EXIT_FLOOR", 0)
+# 2026-12-08: an AI at its limit holds (the Medium rate lends no further) and pays down hard only once AI_OVER months
+# past it; with AI_BAD_RIDE a Bold-tempered AI rides through Bad Debts instead of paying down. 0: as before
+AI_OVER, AI_BAD_RIDE = tuning.get("AI_OVER", 0.0), tuning.get("AI_BAD_RIDE", 0)
+_OVER_AT = "spec_ai_lev_over" if AI_OVER else "spec_ai_lev_limit"
+_CRUNCH = "AND = {\n\thas_variable = spec_crunch\n\tNOT = { var:spec_temper ?= 1 }\n}" if AI_BAD_RIDE else "has_variable = spec_crunch"
+_NO_CRUNCH = "OR = {\n\tNOT = { has_variable = spec_crunch }\n\tvar:spec_temper ?= 1\n}" if AI_BAD_RIDE else "NOT = { has_variable = spec_crunch }"
 AI_PERSONAS = tuning.get("AI_PERSONAS", 0)
 AI_PERSONA_SCALE = tuning.get("AI_PERSONA_SCALE", 1)
 PERSONAS = tuning.get("AI_PERSONA_TABLE", {"Prudent": [15, 2, -1], "Steady": [25, 4, -1], "Balanced": [30, 6, 0],
                                            "Bold": [20, 10, 1], "Speculator": [10, 12, 1]})
 PERSONAS = {k: tuple(v) for k, v in PERSONAS.items()}
+# 2026-12-08: each persona's nerve, confidence points added to the margin its rule watches (spec_ai_margin), so a bolder
+# one rides closer to the Panic Threshold before it tightens and goes cheap sooner. All 0: off, and nothing is written
+AI_NERVE_PRUDENT, AI_NERVE_STEADY, AI_NERVE_BALANCED = tuning.get("AI_NERVE_PRUDENT", 0), tuning.get("AI_NERVE_STEADY", 0), tuning.get("AI_NERVE_BALANCED", 0)
+AI_NERVE_BOLD, AI_NERVE_SPECULATOR = tuning.get("AI_NERVE_BOLD", 0), tuning.get("AI_NERVE_SPECULATOR", 0)
+NERVE = [AI_NERVE_PRUDENT, AI_NERVE_STEADY, AI_NERVE_BALANCED, AI_NERVE_BOLD, AI_NERVE_SPECULATOR]  # PERSONAS' order
+# 2026-12-08: each persona's Tight limit as a share of what its banks will lend (spec_credit_limit), so a Speculator
+# borrows up to all of it and a Balanced AI most of it, as technology unlocks more (the user). 0: the table's months
+AI_SHARE_PRUDENT, AI_SHARE_STEADY, AI_SHARE_BALANCED = tuning.get("AI_SHARE_PRUDENT", 0.0), tuning.get("AI_SHARE_STEADY", 0.0), tuning.get("AI_SHARE_BALANCED", 0.0)
+AI_SHARE_BOLD, AI_SHARE_SPECULATOR = tuning.get("AI_SHARE_BOLD", 0.0), tuning.get("AI_SHARE_SPECULATOR", 0.0)
+SHARE = [AI_SHARE_PRUDENT, AI_SHARE_STEADY, AI_SHARE_BALANCED, AI_SHARE_BOLD, AI_SHARE_SPECULATOR]
 
 # The persona belongs to the head of state (2026-11-28). Rulers, heirs and interest group leaders carry a financial temperament for life, a
 # character trait (TRAIT + the persona's number, 1 to len(PERSONAS)): rolled when the character is created, in a single
@@ -377,9 +396,11 @@ def persona_limit():
     """spec_ai_lev_limit: the persona's Tight limit (var:spec_ai_persona, 1 to len(PERSONAS) in PERSONAS' order)."""
     lims = [round(lim * AI_PERSONA_SCALE, 4) for _, lim, _ in PERSONAS.values()]
     default = lims[[t for *_, t in PERSONAS.values()].index(0)] if 0 in [t for *_, t in PERSONAS.values()] else lims[0]
+    # with a share: that share of spec_credit_limit, else the table's months
+    one = lambda v, s: f"value = spec_credit_limit\n\t\t\tmultiply = {s:g}" if s else f"value = {v:g}"
     return (f"spec_ai_lev_limit = {{\n\tvalue = {default:g}\n\tif = {{\n\t\tlimit = {{ has_variable = spec_ai_persona }}\n"
-            + "".join(f"\t\tif = {{\n\t\t\tlimit = {{ var:spec_ai_persona = {i} }}\n\t\t\tvalue = {v:g}\n\t\t}}\n" for i, v in enumerate(lims, 1))
-            + "\t}\n}")
+            + "".join(f"\t\tif = {{\n\t\t\tlimit = {{ var:spec_ai_persona = {i} }}\n\t\t\t{one(v, s)}\n\t\t}}\n" for i, (v, s) in enumerate(zip(lims, SHARE), 1))
+            + "\t}\n}" + (f"\nspec_ai_lev_over = {{\n\tvalue = spec_ai_lev_limit\n\tadd = {AI_OVER:g}\n}}" if AI_OVER else ""))
 
 
 def _weight(base, adds):
@@ -404,7 +425,9 @@ def script(k):
     econ = "spec_temper_econ_now = {\n\tvalue = 0\n" + "".join(
         f"\tif = {{\n\t\tlimit = {{ has_law_or_variant = law_type:law_{law} }}\n\t\tvalue = {i + 1}\n\t}}\n" for i, law in enumerate(ECON)) + "}"
     values = [lean, econ] + [f"spec_ai_{n}_at = {{\n\tvalue = {v}\n\tadd = spec_ai_lean\n{clamp.get(n, '')}}}" for n, v in at.items()]
-    values += [f"spec_ai_margin = {{\n\tvalue = spec_ai_lean\n\tmultiply = {AI_MARGIN_LEAN}\n\tadd = var:spec_conf\n\tsubtract = spec_panic_at\n}}",
+    nerve = "".join(f"\tif = {{\n\t\tlimit = {{ var:spec_ai_persona ?= {i} }}\n\t\tadd = {v:g}\n\t}}\n"
+                    for i, v in enumerate(NERVE, 1) if v) if AI_PERSONAS else ""  # personas 1 to 5, PERSONAS' order
+    values += [f"spec_ai_margin = {{\n\tvalue = spec_ai_lean\n\tmultiply = {AI_MARGIN_LEAN}\n\tadd = var:spec_conf\n\tsubtract = spec_panic_at\n{nerve}}}",
                f"spec_ai_loose_lev = {{\n\tvalue = spec_ai_lev_limit\n\tsubtract = {AI_LOOSE_ROOM}\n}}"]
 
     picks = "".join(_weight(base, adds) + f"\t\t\tset_variable = {{ name = spec_temper value = {t} }}\n\t\t}}\n"
@@ -485,11 +508,15 @@ spec_refresh_credit_igs = {{
 
 # the AI's monthly choice of Credit Policy, for generate.monthly. A Mania fever (leverage.FEVER) keeps it from tightening
 _EXIT = f"""spec_lev < spec_ai_lev_limit
-NOT = {{ has_variable = spec_crunch }}
+{_NO_CRUNCH}
 OR = {{
 	spec_lev < {AI_MARGIN_FROM}
 	spec_ai_margin >= {AI_MARGIN_BACK}
-}}"""
+}}""" + (f"""
+OR = {{
+	NOT = {{ var:spec_temper ?= 1 }}
+	spec_lev <= {AI_EXIT_FLOOR}
+}}""" if AI_EXIT_FLOOR else "")
 _LOOSE = f"""spec_ai_margin > {AI_MARGIN_LOOSE}
 spec_lev < spec_ai_loose_lev
 NOT = {{ has_variable = spec_panic }}"""
@@ -518,8 +545,8 @@ STANCE = (
     "\t\t\t\tif = {\n\t\t\t\t\tlimit = { has_technology_researched = central_banking }\n"
     "\t\t\t\t\tset_local_variable = { name = spec_rate_to value = 0 }\n"
     + _choice("if", f"""OR = {{
-	spec_lev >= spec_ai_lev_limit
-	has_variable = spec_crunch
+	spec_lev >= {_OVER_AT}
+{_tabs(_CRUNCH, 1)}
 	AND = {{
 		spec_lev >= {AI_MARGIN_FROM}
 		spec_ai_margin < {AI_MARGIN}

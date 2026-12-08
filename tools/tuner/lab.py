@@ -2,6 +2,8 @@
 
 py -3 -B tools/tuner/lab.py check [KEY=value ...] [--note text] [--n 1000] [--seed 1] [--checks]
 py -3 -B tools/tuner/lab.py sweep KEY=lo:hi [KEY=lo:hi ...] [KEY=value ...] [--cands 48] [--n 1000] [--note text] [--halving [--rung 111]]
+py -3 -B tools/tuner/lab.py sweep KEY=lo:hi ... --fast --note "name | goal | metric:who, ..."   24 candidates by halving
+    125 -> 375 -> 500 economies, only the note's styles until the last rung, where the finalists meet every target (under 5 min)
 py -3 -B tools/tuner/lab.py map [KEY ...] [--n 125] [--seed 1]   each key one grid step down and up -> tools/tuner/keymap.json
 
 Each run is kept in build_scratch/tuner/runs/<id>.json, and latest.json is the newest. While it runs, its events go to
@@ -136,7 +138,7 @@ def sweep(spec, pool, cur=None, emit=lambda e: None, stop=None):
     if fixed:  # a check of new numbers also runs the current ones, for the ghost marks
         cands.insert(0, dict(cur))
     # a target of weight 0 is a check: its styles run only when asked (--checks), on the finalists
-    bots = sorted({spec.get("bot", "passive"), *(b for t in tr for b in engine.who_bots(t[1]) if t[5] > 0 or spec.get("checks"))})
+    bots = sorted({spec.get("bot", "passive"), *(spec.get("only") or (b for t in tr for b in engine.who_bots(t[1]) if t[5] > 0 or spec.get("checks")))})
     B = max(1, min(8, BATCH_ECON // n, -(-len(cands) * len(bots) // (2 * CORES))))  # two jobs a core at least
     jobs = [(list(range(i, min(i + B, len(cands)))), b, cands[i:i + B], cfg, n, seed) for i in range(0, len(cands), B) for b in bots]
     total = len(cands) * len(bots)
@@ -208,6 +210,8 @@ def halving(spec, pool, cur=None, emit=lambda e: None, stop=None):
     vals, ids, dropped, rungs, scores, label = None, None, [], [], {}, None
     for r, size in enumerate(sizes):
         step = dict(spec, economies=size, save=False, label=f"{label} (rung {r + 1} of {len(sizes)}, {size} economies)" if label else None)
+        if size == n:  # --fast: only the note's styles until the finalists, who meet every target
+            step.pop("only", None)
         if vals is not None:
             step |= {"list": vals, "fixed": {}, "vary": {}}
         res = sweep(step, pool, cur, emit, stop)
@@ -394,12 +398,19 @@ def report(result):
     return "\n".join(lines)
 
 
+def focus_bots(note):
+    """The styles a note's targets name ("name | goal | metric:who, metric:who"), for --fast."""
+    parts = note.split("|")
+    assert len(parts) >= 3, '--fast needs the note\'s targets: "name | goal | metric:who, ..."'
+    return sorted({b for item in parts[2].split(",") if ":" in item for b in engine.who_bots(item.split(":", 1)[1].strip())})
+
+
 def _args(argv):
     spec, opts, i = {"fixed": {}, "vary": {}, "keys": []}, {"--n": "economies", "--seed": "seed", "--cands": "candidates", "--note": "note",
                                                           "--bot": "bot", "--rung": "rung"}, 0
     while i < len(argv):
         a = argv[i]
-        if a in ("--halving", "--checks"):
+        if a in ("--halving", "--checks", "--fast"):
             spec[a[2:]], i = True, i + 1
             continue
         if a in KEYS:  # a bare key: the map's
@@ -417,6 +428,10 @@ def _args(argv):
         else:
             spec["fixed"][k] = float(v) if "." in v else int(v)
         i += 1
+    if spec.get("fast"):  # under 5 minutes: halving 125 -> 375 -> 500 economies, the note's styles only until the finalists
+        # (2026-12-08: the finalists at 500 ranked as at 1000, in 152 s against 279 s; confirm an adoption with a check at 1000)
+        spec |= {"halving": True, "rung": spec.get("rung", 125), "candidates": spec.get("candidates", 24), "economies": spec.get("economies", 500),
+                 "only": focus_bots(spec.get("note", ""))}
     return spec
 
 
