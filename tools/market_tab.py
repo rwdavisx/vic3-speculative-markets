@@ -2405,18 +2405,23 @@ def loc(k):
             "loose": leverage.CRUNCH_FADE_LOOSE if leverage.CRUNCH_FADE_LOOSE >= 0 else leverage.CRUNCH_FADE}
     shown = {t: "0" if t == "tight" else f"[{prev[t]}|D]" for t in prev}  # Tight lends nothing
     pct = lambda x: f"{x * 100:.3g}%"
-    bad = lambda t: (f"\\n[concept_spec_bad_debts] cleared #P {pct(fade[t] * leverage.CRUNCH_THROUGHPUT)}#! [concept_throughput] a month"
-                     if leverage.ON and fade[t] != fade["normal"] else "")
-    limit = lambda share: f"\\nLending Limit #v {share:.0%}#!" if split_room else ""
+    # each effect as vanilla's modifier lines (High Taxes): the value first in bold white, red only where it hurts,
+    # then what it changes in the modifier-name yellow; the same lines on every option, as each tax level lists its own
+    line = lambda value, what, hurts=False: f"\\n{'#N' if hurts else '#v'} {value}#! #yellow {what}#!"
+    bad = lambda t: (line(f"+{pct(fade[t] * leverage.CRUNCH_THROUGHPUT)}", "Monthly [concept_throughput] Recovery from [concept_spec_bad_debts]")
+                     if leverage.ON else "")
+    limit = lambda share: line(f"{share - 1:+.0%}", "Lending Limit") if split_room and share < 1 else ""
     effects = {
-        "tight": f"Lending Rate #N -100%#!\\n[concept_spec_outstanding_credit] repaid #P {pct(k['CREDIT_RUNOFF_TIGHT'])}#! a month"
-                 f"\\n[concept_spec_investor_reaction] #N -{1 - k['STANCE_HYPE']['tight']:.0%}#!{bad('tight')}"
-                 f"\\n[concept_spec_market_confidence] above #v {tight_from}#! #N -{tight_pull:.0%}#! a month"
-                 f"\\n[concept_spec_speculative_excess] shrinks #P {1 - k['HEAT_COOL_TIGHT']:.0%}#! a month\\n{credit_ai.ig_lines('tight')}",
-        "normal": limit(leverage.NORMAL_SHARE).removeprefix("\\n"),
-        "loose": f"Lending Rate #P +{k['STANCE_CREDIT']['loose'] - 1:.0%}#!{limit(1)}"
-                 f"\\n[concept_spec_investor_reaction] to rising prices #P +{k['STANCE_HYPE']['loose'] - 1:.0%}#!{bad('loose')}"
-                 f"\\n{credit_ai.ig_lines('loose')}"}
+        "tight": line("-100%", "Lending Rate", True)
+                 + line(f"+{pct(k['CREDIT_RUNOFF_TIGHT'])}", "Monthly [concept_spec_outstanding_credit] Repayment")
+                 + line(f"-{1 - k['STANCE_HYPE']['tight']:.0%}", "[concept_spec_investor_reaction]", True) + bad("tight")
+                 + line(f"-{tight_pull:.0%}", f"Monthly [concept_spec_market_confidence] above {tight_from}", True)
+                 + line(f"-{1 - k['HEAT_COOL_TIGHT']:.0%}", "Monthly [concept_spec_speculative_excess]") + "\\n" + credit_ai.ig_lines("tight"),
+        "normal": limit(leverage.NORMAL_SHARE) + bad("normal"),
+        "loose": line(f"+{k['STANCE_CREDIT']['loose'] - 1:.0%}", "Lending Rate")
+                 + line(f"+{k['STANCE_HYPE']['loose'] - 1:.0%}", "[concept_spec_investor_reaction] to Rising Prices") + bad("loose")
+                 + "\\n" + credit_ai.ig_lines("loose")}
+    effects = {t: e.removeprefix("\\n") for t, e in effects.items()}
     stance_loc = ' SPEC_STANCE_CURRENT_MARK: " $TAX_OR_EXPENSE_LEVEL_CURRENT$"\n'
     for t, n, *_ in STANCE_ICONS:
         T = t.upper()

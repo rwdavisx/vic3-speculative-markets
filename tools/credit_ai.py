@@ -530,12 +530,13 @@ NOT = {{
 
 
 def ig_lines(stance):
-    """Tooltip lines for a stance's button: who approves, who disapproves, like a law's supporters."""
+    """Tooltip lines for a stance's button, as vanilla's modifier lines: the icon, the value (red where it hurts), then
+    whom it moves, like "-10% Attraction of Interest Groups In Government"."""
     n = {"loose": 1, "tight": -1}[stance]
     yes = [ig for ig, p in PREFS.items() if p == n]
     no = [ig for ig, p in PREFS.items() if p == -n]
-    return "\\n".join([f"@{ig}! {NAMES[ig]} [concept_in_government] #P +{IG_APPROVAL}#! [concept_approval]" for ig in yes]
-                      + [f"@{ig}! {NAMES[ig]} [concept_in_government] #N -{IG_APPROVAL}#! [concept_approval]" for ig in no])
+    row = lambda ig, v: f"@{ig}! {v}#! #yellow [concept_approval] for the {NAMES[ig]} [concept_in_government]#!"
+    return "\\n".join([row(ig, f"#v +{IG_APPROVAL}") for ig in yes] + [row(ig, f"#N -{IG_APPROVAL}") for ig in no])
 
 
 if __name__ == "__main__":
@@ -549,5 +550,5 @@ if __name__ == "__main__":
     assert k["WARY"] + TEMPER_SHIFT + IG_SHIFT < k["CONF_START"] - 1, "the highest loosen point must stay below the unloose cap"
     assert "ig:ig_intelligentsia ?= { is_in_government = no has_modifier = spec_tight_credit }" in fx
     assert "spec_tight_credit multiplier = -1" in fx and "spec_loose_credit multiplier = -1" in fx
-    assert ig_lines("loose").startswith("@industrialists! Industrialists") and "Intelligentsia" in ig_lines("loose")
+    assert ig_lines("loose").startswith("@industrialists! #v +") and "#N -" in ig_lines("loose") and "Intelligentsia" in ig_lines("loose")
     print(fx)
