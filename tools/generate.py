@@ -872,6 +872,10 @@ def values():
            "spec_stance_value = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_stance }\n\t\tvalue = var:spec_stance\n\t}\n}",
            # how far the Bank Rate stands toward Cheap Money and toward the Crisis Rate, 0 to 1 (rate_mix)
            "spec_rate_cheap = {\n\tvalue = spec_stance_value\n\tmin = 0\n}", "spec_rate_dear = {\n\tvalue = spec_stance_value\n\tmultiply = -1\n\tmin = 0\n}",
+           # the Bank Rate itself, a share: what a foreign loan this country makes charges before the borrower's premium
+           "spec_bank_rate = {\n\tvalue = " + f"{RATE_PCT['normal'] / 100:g}\n"
+           + "".join(f"\tif = {{\n\t\tlimit = {{ spec_stance_value = {n} }}\n\t\tvalue = {RATE_PCT[k] / 100:g}\n\t}}\n" for k, n in STANCES if n) + "}",
+           "spec_bank_rate_pct = {\n\tvalue = spec_bank_rate\n\tmultiply = 100\n}",
            # the month's first level, which a sharp rise is counted from (spec_set_stance), and the levels of it already paid for
            "spec_rate_start_value = {\n\tvalue = spec_stance_value\n\tif = {\n\t\tlimit = { has_variable = spec_rate_start }\n\t\tvalue = var:spec_rate_start\n\t}\n}",
            "spec_rate_paid_value = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_rate_paid }\n\t\tvalue = var:spec_rate_paid\n\t}\n}",

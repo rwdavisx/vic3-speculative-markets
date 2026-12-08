@@ -3,7 +3,8 @@
 A weak country asks a stronger one for a loan (events spec_loans.1 and .2, half-yearly for the AI), or a player uses the
 vanilla diplomacy panel: Offer a Loan (we lend) and Seek a Loan (we borrow). The loan is a year of the borrower's income:
 the lender's treasury fronts up to STAKE of its reserves and its investment pool lends the rest, repaid by a weekly
-money_transfer in a treaty for TERM years at RATE_BASE plus RATE_STEP per point of credit rating below 100. The pool's
+money_transfer in a treaty for TERM years at the lender's Bank Rate (generate's spec_bank_rate) plus RATE_STEP per point
+of credit rating below 100, fixed when it is made. At the Crisis Rate the pool lends nothing. The pool's
 share of each payment goes back into the pool. One loan per borrower (spec_sd_lender, spec_sd_owed, spec_sd_payment...).
 
 Speculative Markets ties: a loan is a market tie (generate.LINKS["loan"]), so panics pass both ways along it; a
@@ -21,7 +22,7 @@ WEEKS = tuning.get("LOAN_WEEKS", 52)            # a loan is this many weeks of t
 TERM = tuning.get("LOAN_TERM", 5)               # years to repay
 STAKE = tuning.get("LOAN_STAKE", 0.4)           # most of its reserves the lender's treasury fronts
 NEED = tuning.get("LOAN_NEED", 0.5)             # reserves a lender needs, as a share of the loan
-RATE_BASE, RATE_STEP = tuning.get("LOAN_RATE_BASE", 0.04), tuning.get("LOAN_RATE_STEP", 0.001)  # 4% at 100, 9% at 50, 14% at 0
+RATE_STEP = tuning.get("LOAN_RATE_STEP", 0.001)  # the premium: 0 at a rating of 100, 5% at 50, 10% at 0
 MIN_RESERVES, MAX_OUT = 100000, 5               # a lender's least reserves; loans out at once
 MIN_INCOME, RATING_MIN = 3000, 40               # a borrower's least weekly income and credit rating
 REPAID_TRUST = tuning.get("LOAN_REPAID_TRUST", 3)   # the lender's trust when a loan is repaid (out of centres.CALM)
@@ -74,16 +75,24 @@ spec_sd_rating_next = {{
 	max = 100
 }}
 
-spec_sd_interest_rate = {{
+# the borrower's risk premium, by its credit rating
+spec_sd_premium = {{
 	value = 100
 	subtract = spec_sd_rating_now
 	multiply = {RATE_STEP:g}
-	add = {RATE_BASE:g}
 }}
 
-spec_sd_rate_pct = {{
-	value = spec_sd_interest_rate
+spec_sd_premium_pct = {{
+	value = spec_sd_premium
 	multiply = 100
+}}
+
+# on the borrower, scope:spec_sd_lender saved: the lender's Bank Rate and the premium, fixed when the loan is made
+# ponytail: an offer's weekly payment is worked out when it is made; a lender that moves its rate while the offer is
+# open lends at the new one, as a lender whose reserves change already does
+spec_sd_interest_rate = {{
+	value = scope:spec_sd_lender.spec_bank_rate
+	add = spec_sd_premium
 }}
 
 # owner 2026-12-05 ("big random numbers like $287554"): a loan and both its parts are rounded down to two figures,
@@ -132,6 +141,11 @@ spec_sd_pool_part = {{
 	max = {{
 		value = scope:spec_sd_lender.investment_pool
 		min = 0
+	}}
+	# at the Crisis Rate a lender's investors lend nothing abroad
+	if = {{
+		limit = {{ scope:spec_sd_lender = {{ spec_stance_value = -1 }} }}
+		value = 0
 	}}
 	min = 0
 	divide = spec_sd_step
@@ -1196,10 +1210,25 @@ textbox = {{
 def loc():
     tc = "SCOPE.sCountry('target_country')"
     size = f"@money![{tc}.MakeScope.ScriptValue('spec_sd_loan_size')|D]"  # vanilla's money format (owner 2026-12-05)
-    rate = f"[{tc}.MakeScope.ScriptValue('spec_sd_rate_pct')|1]%"
+    me = "ROOT.GetCountry"
+
+    def loan_rate(lender, borrower):
+        """A loan's rate as it will be fixed: the lender's Bank Rate and the borrower's premium (spec_sd_interest_rate)."""
+        return (f"[Add_CFixedPoint({lender}.MakeScope.ScriptValue('spec_bank_rate_pct'), "
+                f"{borrower}.MakeScope.ScriptValue('spec_sd_premium_pct'))|1]%")
+
+    def parts(lender, borrower, whose, theirs):
+        return (f" ({whose} [concept_spec_credit_policy] of #v [{lender}.MakeScope.ScriptValue('spec_bank_rate_pct')|0]%#! and "
+                f"#v [{borrower}.MakeScope.ScriptValue('spec_sd_premium_pct')|1]%#! for {theirs} credit rating)")
+
+    def crisis(who):  # the lender stands at the Crisis Rate: its investors lend nothing abroad
+        return f"EqualTo_CFixedPoint({who}.MakeScope.Var('spec_stance').GetValueWithDefault('(CFixedPoint)0'), '(CFixedPoint)-1')"
+
+    rate = loan_rate(me, tc)
     our_size = "@money![ROOT.GetCountry.MakeScope.ScriptValue('spec_sd_loan_size')|D]"
-    our_rate = "[ROOT.GetCountry.MakeScope.ScriptValue('spec_sd_rate_pct')|1]%"
+    our_rate = loan_rate(tc, me)
     pool = "[concept_investment_pool]"
+    crisis_rate = "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')]"
     trust = "[concept_spec_exchange] [concept_spec_trust]" if centres.ON else "standing"
     own = "[AddLocalizationIf(ROOT.GetCountry.MakeScope.Var('spec_centre_trust').IsSet, 'SPEC_SD_REPUDIATE_TRUST')]" if centres.ON else ""
 
@@ -1208,16 +1237,16 @@ def loc():
 
     actions = {
         "spec_offer_loan": ("Offer a Loan", "Offer a Loan", "Lends money to another government, repaid weekly with interest.",
-                            f"[{tc}.GetName] borrows up to #v {size}#!, a year of its income, and repays it with #v {rate}#! interest a year over #v {TERM}#! years. "
-                            f"Our treasury lends up to #v {STAKE:.0%}#! of our reserves and our {pool} the rest. "
+                            f"[{tc}.GetName] borrows up to #v {size}#!, a year of its income, and repays it with #v {rate}#! interest a year over #v {TERM}#! years{parts(me, tc, 'our', 'their')}. "
+                            f"[SelectLocalization({crisis(me)}, 'SPEC_SD_POOL_CRISIS', 'SPEC_SD_POOL')] "
                             f"Until it is repaid, what our {pool} lent counts toward our [concept_spec_leverage]. If they repudiate the debt, we write that sum off as [concept_spec_bad_debts] and lose {trust}.",
                             "accepts our loan", "refuses our loan", "A loan offered",
                             "[INITIATOR_COUNTRY.GetName] offers to lend us money, repaid weekly with interest.",
                             "[TARGET_COUNTRY.GetName] accepts a loan from [INITIATOR_COUNTRY.GetName]",
                             "[TARGET_COUNTRY.GetName] refuses a loan from [INITIATOR_COUNTRY.GetName]"),
         "spec_seek_loan": ("Seek a Loan", "Seek a Loan", "Asks another government to lend us money, repaid weekly with interest.",
-                           f"We borrow up to #v {our_size}#!, a year of our income, and repay it with #v {our_rate}#! interest a year over #v {TERM}#! years."
-                           f"{rights('SPEC_SD_RIGHTS_SEEK')}",
+                           f"We borrow up to #v {our_size}#!, a year of our income, and repay it with #v {our_rate}#! interest a year over #v {TERM}#! years{parts(tc, me, 'their', 'our')}."
+                           f"[AddLocalizationIf({crisis(tc)}, 'SPEC_SD_SEEK_CRISIS')]{rights('SPEC_SD_RIGHTS_SEEK')}",
                            "agrees to lend to us", "refuses to lend to us", "A loan requested",
                            "[INITIATOR_COUNTRY.GetName] asks us to lend them money, repaid weekly with interest.",
                            "[TARGET_COUNTRY.GetName] lends to [INITIATOR_COUNTRY.GetName]",
@@ -1253,12 +1282,18 @@ def loc():
     out += (' SPEC_LOAN_KIND_OUT: "Borrows from us"\n SPEC_LOAN_KIND_IN: "Lends to us"\n'
             ' SPEC_H_LOANS: "Foreign Loans"\n'
             f' SPEC_H_LOANS_TT: "#header Foreign Loans#!\\n$TOOLTIP_DELIMITER$\\nLoans between our government and foreign powers, each repaid weekly over #v {TERM}#! years. '
+            'Each charges the lender\'s [concept_spec_credit_policy] and a premium for the borrower\'s credit rating, fixed when it is made. '
             'A country\'s diplomacy panel can offer or seek one."\n'
             ' SPEC_LOAN_NONE: "#weak We have no loans with foreign powers. A country\'s diplomacy panel can offer or seek one.#!"\n')
     borrower, lender = "SCOPE.sCountry('spec_sd_borrower')", "SCOPE.sCountry('spec_sd_lender')"
     b_size = f"@money![{borrower}.MakeScope.ScriptValue('spec_sd_loan_size')|D]"
-    b_rate = f"[{borrower}.MakeScope.ScriptValue('spec_sd_rate_pct')|1]%"
-    return out + f""" SPEC_SD_ACCEPT_NEED: "from #b needing the money#!"
+    b_rate = loan_rate(lender, borrower)
+    return out + f""" SPEC_SD_POOL: "Our treasury lends up to #v {STAKE:.0%}#! of our reserves and our {pool} the rest."
+ SPEC_SD_POOL_CRISIS: "Our treasury lends up to #v {STAKE:.0%}#! of our reserves. At the {crisis_rate} our {pool} lends nothing abroad."
+ SPEC_SD_SEEK_CRISIS: " At the {crisis_rate} only their treasury lends, so the loan may be smaller."
+ SPEC_SD_ASK_POOL: "Our treasury would lend what it can spare and our investors would put up the rest from the {pool}."
+ SPEC_SD_ASK_POOL_CRISIS: "At the {crisis_rate} our investors lend nothing abroad, so our treasury would lend what it can spare."
+ SPEC_SD_ACCEPT_NEED: "from #b needing the money#!"
  SPEC_SD_ACCEPT_SAFE: "from #b sound finances#!"
  SPEC_SD_ACCEPT_RISK: "from #b too much risk on their books#!"
  spec_sd_no_loan_tt: "Has no foreign loan to repay or collect"
@@ -1273,7 +1308,7 @@ def loc():
  je_spec_sd_foreign_loan: "Foreign Loan"
  je_spec_sd_foreign_loan_reason: "We owe a foreign government #bold @money![GetPlayer.MakeScope.ScriptValue('spec_sd_owed_now')|D]#!, paid at #bold @money![GetPlayer.MakeScope.ScriptValue('spec_sd_payment_now')|D]#! a week. Our credit rating is #bold [GetPlayer.MakeScope.ScriptValue('spec_sd_rating_now')|0]#! out of 100."
  spec_loans.1.t: "[{borrower}.GetName] Seeks a Loan"
- spec_loans.1.d: "The government of [{borrower}.GetName] needs money and would borrow up to #bold {b_size}#!, repaying it with #bold {b_rate}#! interest a year over {TERM} years. Our treasury would lend what it can spare and our investors would put up the rest from the {pool}. A loan would bring steady payments{rights('SPEC_SD_RIGHTS_LEND')}, but until it is repaid what our investors lent counts toward our [concept_spec_leverage], and a default there would be felt here."
+ spec_loans.1.d: "The government of [{borrower}.GetName] needs money and would borrow up to #bold {b_size}#!, repaying it with #bold {b_rate}#! interest a year over {TERM} years{parts(lender, borrower, 'our', 'their')}. [SelectLocalization({crisis(lender)}, 'SPEC_SD_ASK_POOL_CRISIS', 'SPEC_SD_ASK_POOL')] A loan would bring steady payments{rights('SPEC_SD_RIGHTS_LEND')}, but until it is repaid what our investors lent counts toward our [concept_spec_leverage], and a default there would be felt here."
  spec_loans.1.f: "Money buys more friends than cannon."
  spec_loans.1.a: "Make them an offer."
  spec_loans.1.b: "We will not lend."

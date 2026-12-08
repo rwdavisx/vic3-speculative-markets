@@ -2423,6 +2423,7 @@ def loc(k):
                + (line(f"-{pct(1 - mix(k['HEAT_COOL'], k['HEAT_COOL'], k['HEAT_COOL_TIGHT']))}", "Monthly [concept_spec_speculative_excess]") if dear else "")
                + (line(f"{dear * diplomacy.RATE_FLIGHT:+.0%}", "[concept_spec_capital_flight] Received") if dear and diplomacy.RATE_FLIGHT else "")
                + (line(f"{k['RATE_RESCUE'] - 1:+.0%}", "[concept_spec_bank_rescue] Cost") if t == "tight" and k["RATE_RESCUE"] != 1 else "")
+               + (line("-100%", "Foreign Loans from our [concept_investment_pool]", True) if t == "tight" else "")
                + ("\\n" + credit_ai.ig_lines(t) if n else ""))
         return out.removeprefix("\\n")
 

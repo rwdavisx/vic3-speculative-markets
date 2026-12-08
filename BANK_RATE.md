@@ -28,10 +28,13 @@ Tight (-1), Normal (0) and Loose (1) keep their values.
 - Cheap side: Exchange Trust cost x `spec_rate_cheap`. IG approval +-2 at the ends, +-1 at Easy and Dear.
 - AI: picks a level, then steps one level a month (straight there in a panic).
 
-## Not built
+- Foreign loans (2026-12-08): the lender's Bank Rate (`spec_bank_rate`) plus 0.1% per point of the borrower's credit
+  rating below 100 (`spec_sd_premium`), fixed when the loan is made. At the Crisis Rate the lender's Investment Pool lends
+  nothing abroad (`spec_sd_pool_part` 0), only its treasury. The offer, seek and request texts show the rate's two parts.
 
-- Foreign loans at the lender's Bank Rate (still 4% + 0.1% per rating point).
-- Tuner: no bot skips a level, so the sharp rise's fright is not modelled.
+## Not modelled
+
+- Tuner: no bot skips a level, so the sharp rise's fright is not modelled. The tuner has no foreign loans.
 
 ## Tuner (2026-12-07, lab.py check, n 1000, seed 1)
 
