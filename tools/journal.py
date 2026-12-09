@@ -528,7 +528,7 @@ def entry(stances):
 	# Britain in a 2026-10-31 test (add_journal_entry then reports it already there), comes back by itself, and not
 	# before the first monthly update, which ranks the goods the text names
 	is_shown_when_inactive = {{
-		is_player = yes
+		spec_tab_shown = yes  # an observer game: every market owner, as the Finance tab
 		spec_law_mult > 0
 		has_variable = spec_top1
 	}}

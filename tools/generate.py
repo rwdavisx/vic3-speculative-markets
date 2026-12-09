@@ -1736,7 +1736,7 @@ spec_monthly = {{
 {leverage.net_monthly()}{journal.MONTHLY}
 			if = {{
 				limit = {{
-					is_player = yes
+					spec_tab_shown = yes  # an observer game: every market owner, as the Finance tab
 					NOT = {{ has_variable = spec_je_added }}
 				}}
 				# has_journal_entry misses an entry that is shown but not active, so remember adding it

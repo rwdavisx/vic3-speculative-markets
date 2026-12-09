@@ -5883,3 +5883,4 @@ l_english:
  SPEC_STANCE_STEEP_BAD: "\n#P +2.3%#! #yellow [concept_throughput] Recovered from [concept_spec_bad_debts] Each Month#!"
  SPEC_STANCE_TIGHT_BAD: "\n#P +3%#! #yellow [concept_throughput] Recovered from [concept_spec_bad_debts] Each Month#!"
  SPEC_STANCE_TIGHT_RESCUE: "\n#P -25%#! #yellow [concept_spec_bank_rescue] Cost#!"
+ SPEC_EXCH_FULL_GENERIC_CAP: "[ROOT.GetCountry.GetCustom('spec_exch_lpre')][ROOT.GetCountry.GetCapital.GetCityHubName][ROOT.GetCountry.GetCustom('spec_exch_lpost')]"

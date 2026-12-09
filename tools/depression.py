@@ -384,7 +384,7 @@ spec_ld_join = {{
 		spec_ld_apply = yes
 		if = {{
 			limit = {{
-				is_player = yes
+				spec_tab_shown = yes  # an observer game: every market owner, as the Finance tab
 				# a Great Power that started it can be reached twice in one tick: as the one in a panic and as a tie
 				NOT = {{ has_journal_entry = je_spec_depression }}
 			}}
@@ -573,7 +573,7 @@ def journal():
 	# added to affected players by spec_ld_join; AI countries decide through the events. Shown (and so activated)
 	# for an affected player, so an entry left inactive comes back by itself (generate.py's je_spec_markets)
 	is_shown_when_inactive = {{
-		is_player = yes
+		spec_tab_shown = yes
 		has_variable = spec_ld
 	}}
 	activation_description = {{

@@ -521,7 +521,8 @@ def custom_loc():
             + "".join(f"\ttext = {{\n\t\ttrigger = {{ {t} }}\n\t\tlocalization_key = SPEC_EXCH_FULL_{k}\n\t}}\n"
                       for t, k in (("var:spec_exch_style ?= 1", "LAND"), ("has_variable = spec_exch_style", "STYLED"),
                                    ("has_variable = spec_exch_house", "HOUSE")))
-            + "\ttext = {\n\t\tlocalization_key = SPEC_EXCH_FULL_GENERIC\n\t}\n}\n")
+            + "\ttext = {\n\t\ttrigger = { exists = var:spec_exch_seat }\n\t\tlocalization_key = SPEC_EXCH_FULL_GENERIC\n\t}\n"
+            + "\ttext = {\n\t\tlocalization_key = SPEC_EXCH_FULL_GENERIC_CAP\n\t}\n}\n")
     return (one("name", lambda k: f"SPEC_HOUSE_{k}") + one("lore", lambda k: f"SPEC_HOUSE_LORE_{k}", "SPEC_HOUSE_LORE_G")
             + one("instr", lambda k: f"SPEC_HOUSE_INSTR_{k}") + one("instr_tt", lambda k: f"SPEC_HOUSE_INSTR_TT_{k}")
             + style("pre") + style("post") + place() + lang("pre") + lang("post") + land + full + hall)
@@ -661,7 +662,9 @@ def name_keys():
     out += (f" SPEC_EXCH_FULL_LAND: \"[{c}.GetCustom('spec_exch_landmark')]\"\n"
             f" SPEC_EXCH_FULL_STYLED: \"[{c}.GetCustom('spec_exch_pre')][{c}.GetCustom('spec_exch_place')][{c}.GetCustom('spec_exch_post')]\"\n"
             f" SPEC_EXCH_FULL_HOUSE: \"[{c}.GetCustom('spec_exch_name')]\"\n"
-            f" SPEC_EXCH_FULL_GENERIC: \"[{c}.GetCustom('spec_exch_lpre')]{city}[{c}.GetCustom('spec_exch_lpost')]\"\n")
+            f" SPEC_EXCH_FULL_GENERIC: \"[{c}.GetCustom('spec_exch_lpre')]{city}[{c}.GetCustom('spec_exch_lpost')]\"\n"
+            # the seat is set at the first monthly update after the opening: the opening toast names the capital
+            f" SPEC_EXCH_FULL_GENERIC_CAP: \"[{c}.GetCustom('spec_exch_lpre')][{c}.GetCapital.GetCityHubName][{c}.GetCustom('spec_exch_lpost')]\"\n")
     # spec_exch_place's keys (custom_loc), so ROOT is the country whose name it is
     seat = "ROOT.GetCountry.MakeScope.Var('spec_exch_seat').GetState"
     out += "".join(f' SPEC_EXCH_PL_{k.upper()}: "[{seat}.{f}]"\n SPEC_EXCH_PL_{k.upper()}_CAP: "[ROOT.GetCountry.GetCapital.{f}]"\n'
