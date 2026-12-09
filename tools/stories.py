@@ -184,8 +184,9 @@ def events(k):
                          + ig("industrialists", "spec_story_relief_welcomed") + ig("trade_unions", "spec_story_public_money"), 25),
                   option(1, "b", conf(-4) + pops("radicals", "small", "pop_type = capitalists")
                          + ig("intelligentsia", "spec_story_sound_finance"), 50, default=True),
-                  option(1, "c", conf(-2) + ig("industrialists", "spec_story_promoters_hounded")
-                         + pops("loyalists", "small", "strata = lower"), 25),
+                  # 2026-12-09: was conf -2 and small loyalists, which beat letting them fail outright
+                  option(1, "c", conf(-6) + ig("industrialists", "spec_story_promoters_hounded")
+                         + pops("loyalists", "very_small", "strata = lower"), 25),
               ], immediate="\t\tremove_variable = spec_story_crash\n", cooldown="short_modifier_time"),
         # 2: a promoter's swindle comes to light while greed runs high
         event(2, PICS[2], "event_scales",
