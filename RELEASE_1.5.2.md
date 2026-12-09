@@ -1,6 +1,9 @@
 # 1.5.2 release state
 
-BUILT 2026-12-09, NOT UPLOADED. Beta first; stable follows at the weekly promotion.
+Beta UPLOADED 2026-12-09 13:38-13:39 UTC on the user's instruction, public. Steam result 1 (OK); the post-upload query
+shows the new update time and the staged description hash. Receipts `workshop/upload_receipts/20261209T1338*_beta_update_*`
+(intent 2d5fdc9a, result b59f183f, verified 93ebc7b9). Stable and the patches are unchanged; stable follows at the
+weekly promotion.
 
 | Item | Version | Archive SHA256 |
 |---|---|---|
