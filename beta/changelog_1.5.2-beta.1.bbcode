@@ -1,0 +1,50 @@
+[b]Speculative Markets 1.5.2-beta.1[/b]
+
+The Bank Rate replaces Credit Policy, leverage now carries a real chance of ruin, and much of the text is rewritten to read like the base game. All new text is translated.
+
+[b]Bank Rate[/b]
+[list]
+[*]Seven levels named like vanilla's tax levels, from the Minimum at 1% to the Maximum at 10%. Each has its own purse icon.
+[*]Lending runs from x2.5 at the Minimum to x0.25 at the Maximum, and the Price of Credit from x0.5 to x2.5. The levels between take thirds of each end.
+[*]No six month lock. One level up a month is free, each level skipped upward costs 8 Market Confidence, and cuts or any move during a panic cost nothing.
+[*]At the Maximum a Bank Rescue costs 25% less and Capital Flight received is +50%.
+[*]Tooltips show only a level's differences from the Medium, under Credit Effects, Market Effects and Political Effects.
+[*]AI countries choose their cheap level by temperament, and cautious ones raise the rate earlier.
+[/list]
+
+[b]Foreign loans[/b]
+[list]
+[*]A loan's rate is the lender's Bank Rate plus 0.1% for each point of credit rating below 100, fixed when the loan is made. It was a flat 4% plus the same premium.
+[*]At the Maximum the lender's Investment Pool lends nothing abroad, only its treasury.
+[/list]
+
+[b]Leverage and panics (balance, old to new)[/b]
+[list]
+[*]Each country's banks have a hidden margin on the panic line, rolled again after every panic. High leverage can now end far better or far worse than careful play.
+[*]The Market Impact rule sets how wide that roll is, and its settings are now Gentle, Turbulent and Ruinous.
+[*]The panic line at 12 months of leverage 61 to 75.
+[*]Bad Debts left by a panic at full stress 15 to 20.
+[*]Share of the banks' limit each AI temperament borrows up to, Prudent 30% to 25%, Steady 55% to 50%, Balanced 75% to 65%, Bold 80% to 75%, Speculator 100% to 85%.
+[/list]
+
+[b]Events[/b]
+[list]
+[*]The Market Collapses. Investigating the company founders now costs 6 Market Confidence, was 2, and wins loyalists among 1% of the lower strata, was 2%. It no longer beats letting the weakest houses fail.
+[/list]
+
+[b]Fixes[/b]
+[list]
+[*]The Exchange opening message named "HUB_NAME__city" in place of the city. It now names the capital until the Exchange's seat is set.
+[*]Observer games show the Finance journal entry and the Market Confidence map mode for the observed country.
+[/list]
+
+[b]Text[/b]
+[list]
+[*]About 800 lines of text rewritten to read like the base game, shorter and plainer.
+[/list]
+
+[b]Saves[/b]
+Saves from 1.5.0 and 1.5.1 should continue. The old Credit Policy setting turns into the matching Bank Rate at the first month. This comes from reading the code, not from a long test campaign, so keep a copy of your save.
+
+[b]Compatibility[/b]
+The CMF patch 1.1.1 works with this beta unchanged. The Morgenroete, Tech & Res and Better Politics Mod patches follow the stable mod, so do not use them with this beta.
