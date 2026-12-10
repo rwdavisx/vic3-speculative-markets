@@ -275,6 +275,9 @@ def events():
             "\t\t\t\tremove_variable = spec_bc_low\n\t\t\t}\n\t\t}\n")
     ride = "\t\tcustom_tooltip = spec_bluechip.2.b.tt\n"
     proud = "\t\tcustom_tooltip = spec_bluechip.3.a.tt\n"
+    # 2026-12-09 revamp: or its chairman enters politics, an ambitious man in the Industrialists
+    chair = ("\t\tcreate_character = {\n\t\t\trole = politician\n\t\t\tinterest_group = ig_industrialists\n\t\t\tig_leader = no\n"
+             "\t\t\ttraits = { ambitious }\n\t\t}\n")
     return ("namespace = spec_bluechip\n"
             # 1: one of our companies has become a blue chip
             + _event(1, {"west": "unspecific_signed_contract", "asia": "asia_westerners_arriving"}, "spec_bc_new", [
@@ -290,7 +293,7 @@ def events():
             ], icon="event_scales")
             # 3: ours is Company of the Year (players only; the award itself is in pass_)
             + _event(3, {"west": "unspecific_world_fair", "mideast": "middleeast_middleclass_cafe", "africa": "africa_city_center",
-                         "asia": "asia_farmers_market"}, "spec_coty", [_option(3, "a", proud, 1, default=True)]))
+                         "asia": "asia_farmers_market"}, "spec_coty", [_option(3, "a", proud, 1, default=True), _option(3, "b", chair, 1)]))
 
 
 MODIFIERS = f"""spec_coty = {{
@@ -345,6 +348,7 @@ def loc():
         'world this year. Our Exchange basks in its glory."\n'
         ' spec_bluechip.3.f: "Every clerk in the City wants a share of it."\n'
         ' spec_bluechip.3.a: "A proud day"\n'
+    ' spec_bluechip.3.b: "Its chairman should serve the nation"\n'
         f' spec_bluechip.3.a.tt: "We gain #P +{COTY_TRUST / 1.2:.1f}#! {trust}, and $spec_coty$ gives #P +{pc(COTY_PRESTIGE)}#! [concept_prestige] for a year"\n'
     )
 

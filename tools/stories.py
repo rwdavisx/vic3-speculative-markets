@@ -279,8 +279,9 @@ def events(k):
               f"\t\tNOT = {{ has_variable = spec_rescued }}\n{at_least('spec_panic', 3)}", [
                   option(3, "a", country("spec_story_deposit_guarantee", "very_short_modifier_time", "medium") + conf(5)
                          + pops("loyalists", "small", "strata = middle") + ig("petty_bourgeoisie", "spec_story_depositors_saved"), 30),
-                  option(3, "b", conf(-5) + pops("radicals", "small", "strata = middle")
-                         + ig("petty_bourgeoisie", "spec_story_depositors_abandoned"), 50, default=True),
+                  # 2026-12-09 revamp: was a flat conf -5; now the run stops (conf -2) or spreads (conf -8), the same on average
+                  option(3, "b", ig("petty_bourgeoisie", "spec_story_depositors_abandoned")
+                         + gamble((50, conf(-2)), (50, conf(-8) + pops("radicals", "small", "strata = middle"))), 50, default=True),
                   option(3, "c", RESCUE_OPTION, 20, trigger="spec_can_rescue = yes", grey=True),
               ]),
         # 4: a panic abroad has reached our markets
@@ -288,7 +289,8 @@ def events(k):
               "\t\thas_variable = spec_story_foreign\n\t\texists = var:spec_story_src\n" + no_panic, [
                   option(4, "a", country("spec_story_merchant_loans", "very_short_modifier_time", "small") + conf(6)
                          + ig("industrialists", "spec_story_merchants_backed"), 30),
-                  option(4, "b", conf(-3), 50, default=True),
+                  # 2026-12-09 revamp: was a flat conf -3; now it passes us by (conf -1) or reaches us (conf -6)
+                  option(4, "b", gamble((60, conf(-1)), (40, conf(-6))), 50, default=True),
                   option(4, "c", "\t\tspec_story_blame_foreign = yes\n", 20,
                          trigger="exists = var:spec_story_src"),
               ], immediate="\t\tremove_variable = spec_story_foreign\n"),
@@ -327,6 +329,10 @@ def events(k):
                   option(8, "a", conf(-6) + ig("intelligentsia", "spec_prudent_counsel") + ig("industrialists", "spec_boom_warning"), 30),
                   option(8, "b", conf(2) + ig("industrialists", "spec_boom_riding")
                          + ig("intelligentsia", "spec_story_warning_dismissed"), 50, default=True),
+                  # 2026-12-09 revamp: act on it with the Bank Rate
+                  option(8, "c", "\t\tcustom_tooltip = {\n\t\t\ttext = spec_story.8.c.tt\n\t\t\tspec_stance_to_dear = yes\n\t\t}\n"
+                         + ig("industrialists", "spec_boom_warning"), 20,
+                         trigger="spec_can_stance_dear = yes spec_stance_value > -1", grey=True),
               ], immediate=top + copy("spec_story_good2", "spec_top2")),
         # ---- 2026-12-09 revamp: follow-ups (FOLLOW_UPS, sent by an option above) ----
         event(9, NEW_PICS, "event_scales", "", [
@@ -751,7 +757,7 @@ TEXT = {
          "the day cannot last, and that the banks have lent against prices no sober man would pay. The brokers call it the "
          "croaking of an old woman. Yet the letter is being read aloud in every club and counting house in the city."),
         '"A price is only what the last buyer was willing to pay. I ask my readers to consider how many buyers remain."',
-        ["The warning is timely.", "Alarmist nonsense."]),
+        ["The warning is timely.", "Alarmist nonsense.", "Raise the Bank Rate."]),
     # ---- 2026-12-09 revamp ----
     9: ("The Promoters' Inquiry Reports",
         f"Six months after the crash the commission has finished its work. Its report names the men who floated companies "
@@ -872,7 +878,8 @@ def loc(k):
             text = (text,) if isinstance(text, str) else text
             out += [f' spec_story.{eid}.{field}{suffix}: "{t.replace("[GC]", GC)}"' for suffix, t in zip(("", "_generic"), text)]
         out += [f' spec_story.{eid}.{chr(97 + i)}: "{o}"' for i, o in enumerate(opts)]
-    out.append(' spec_story.6.a.tt: "[concept_spec_credit_policy] goes back to #v Medium#!"')
+    out.append(' spec_story.6.a.tt: "[concept_spec_credit_policy] goes back to #v $concept_spec_credit_policy_normal$#!"')
+    out.append(' spec_story.8.c.tt: "[concept_spec_credit_policy] goes up to #v $concept_spec_credit_policy_dear$#!"')
     out += [f' {conf_key(n)}: "[concept_spec_market_confidence] {"#P +" if n > 0 else "#N -"}{abs(n)}#!"'
             for n in sorted(CONF_STEPS)]
     out += [f' {key}: "{name}"' for key, *_, name in IG_MODS + COUNTRY_MODS]
