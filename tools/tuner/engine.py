@@ -797,9 +797,11 @@ BOTS = {
 }
 # the same run-up without Lend to the Banks: is rescuing worth it? (targets.json's check)
 BOTS["run12_norescue"] = dict(BOTS["run12"], rescue=0)
-# the Bank Rate's own yardsticks (2026-12-08): hands off but cheap whenever calm, at Low or at the Minimum; careful cooling at the Maximum
-BOTS["rate_low"] = dict(BOTS["passive"], loose_conf=INF, levels=(3, 1))
-BOTS["rate_min"] = dict(BOTS["passive"], loose_conf=INF, levels=(3, 3))
+# the Bank Rate's own yardsticks: cut4 (cheap at Low) against itself held at Medium; run10 (cheap at the Minimum) against
+# itself at Low; careful cooling at the Maximum. 2026-12-10 (owner): judged on play that watches its debt; a country that
+# cuts the rate and looks away (the old rate_low / rate_min, passive at Low or the Minimum) loses, by design
+BOTS["cut4_mid"] = dict(BOTS["cut4"], levels=(1, 0))
+BOTS["run10_low"] = dict(BOTS["run10"], levels=(3, 1))
 BOTS["careful_max"] = dict(BOTS["careful"], levels=(3, 0))
 BOTS["hold6t"] = dict(BOTS["hold6"], tools=True)  # Balanced, also using the AI's tools: the fair yardstick for the AI
 for _b in ("careful", "cut4", "run10", "run12"):  # every rung with the AI's tools, each the yardstick for its AI persona
