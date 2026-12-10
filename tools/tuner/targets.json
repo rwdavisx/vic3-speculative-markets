@@ -28,7 +28,7 @@
  {"metric": "runs10_out_pct", "who": "run12", "aim": 50.0, "lo": 35.0, "hi": 70.0, "weight": 1.0, "group": "Risk", "why": "Run-ups to 10 months get out about half the time."},
  {"metric": "mania_band_pct", "who": "careful", "aim": 1.0, "lo": 0.0, "hi": 2.0, "weight": 1.0, "group": "Risk", "why": "Prudent play rarely sees its own market reach Mania."},
  {"metric": "mania_band_pct", "who": "run12", "aim": 6.0, "lo": 4.0, "hi": 10.0, "weight": 1.0, "group": "Risk", "why": "The Speculator rides Manias."},
- {"metric": "wary_band_pct", "who": "run12/hold6", "aim": 1.6, "lo": 1.2, "hi": 2.5, "weight": 0.0, "group": "Checks", "why": "Busts leave the Speculator's market Wary longer than Balanced play's."},
+ {"metric": "wary_band_pct", "who": "run12/hold6", "aim": 1.6, "lo": 1.2, "hi": 2.5, "weight": 1.0, "group": "Checks", "why": "Busts leave the Speculator's market Wary longer than Balanced play's."},
  {"metric": "loses_pct", "who": "reckless-careful", "aim": 75.0, "lo": 65.0, "hi": 90.0, "weight": 2.0, "group": "Reckless", "why": "Reckless play loses to careful play in most worlds."},
  {"metric": "growth_core", "who": "reckless-passive", "aim": -0.12, "lo": -0.3, "hi": -0.03, "weight": 1.0, "group": "Reckless", "why": "Reckless play does worse than doing nothing."},
  {"metric": "trust_top_pct", "who": "reckless", "aim": 65.0, "lo": 40.0, "hi": 75.0, "weight": 1.0, "group": "Reckless", "why": "Recklessness costs the Exchange its name."},
@@ -78,10 +78,10 @@
  {"metric": "growth_core", "who": "run10-run10_low", "aim": 0.03, "lo": 0.01, "hi": 0.08, "weight": 1.0, "group": "Bank Rate", "why": "For a run-up, the Minimum earns more than Low on average."},
  {"metric": "panics_per_century", "who": "run10/run10_low", "aim": 1.3, "lo": 1.15, "hi": 1.6, "weight": 1.0, "group": "Bank Rate", "why": "The Minimum panics more often than Low."},
  {"metric": "trust_top_pct", "who": "run10-run10_low", "aim": -15.0, "lo": -30.0, "hi": -5.0, "weight": 1.0, "group": "Bank Rate", "why": "The Minimum costs the Exchange its standing."},
- {"metric": "growth_core", "who": "run12-run12_norescue", "aim": 0.05, "lo": 0.02, "hi": 0.1, "weight": 0.0, "group": "Checks", "why": "Lend to the Banks is worth paying for."},
- {"metric": "growth_core", "who": "reckless-nobuy", "aim": 0.08, "lo": 0.03, "hi": 0.15, "weight": 0.0, "group": "Checks", "why": "Buy Up Bad Loans helps without being a button that is always right."},
- {"metric": "rescue_share", "who": "ai", "aim": 35.0, "lo": 20.0, "hi": 60.0, "weight": 0.0, "group": "Checks", "why": "Some AI governments rescue their banks and some let the panic run. Since 2026-11-26 the AI borrows for a rescue as a player does; its will follows its economic system."},
- {"metric": "growth_core", "who": "hold6@strong-careful@strong", "aim": 0.12, "lo": 0.05, "hi": 0.3, "weight": 0.0, "group": "Checks", "why": "Market Impact Strong keeps moderate leverage paying."},
- {"metric": "growth_core", "who": "hold6@flavor-careful@flavor", "aim": 0.04, "lo": 0.01, "hi": 0.1, "weight": 0.0, "group": "Checks", "why": "Market Impact Flavor keeps moderate leverage paying, a little."},
- {"metric": "reckless_pct", "who": "passive", "aim": 20.0, "lo": 12.0, "hi": 30.0, "weight": 0.0, "group": "Checks", "why": "Lending Standards swing around Sound; the real game shows about 19-21% Reckless months in 1836-65."}
+ {"metric": "growth_core", "who": "run12-run12_norescue", "aim": 0.05, "lo": 0.02, "hi": 0.1, "weight": 1.0, "group": "Checks", "why": "Lend to the Banks is worth paying for."},
+ {"metric": "growth_core", "who": "reckless-nobuy", "aim": 0.08, "lo": 0.03, "hi": 0.15, "weight": 1.0, "group": "Checks", "why": "Buy Up Bad Loans helps without being a button that is always right."},
+ {"metric": "rescue_share", "who": "ai", "aim": 35.0, "lo": 20.0, "hi": 60.0, "weight": 1.0, "group": "Checks", "why": "Some AI governments rescue their banks and some let the panic run. Since 2026-11-26 the AI borrows for a rescue as a player does; its will follows its economic system."},
+ {"metric": "growth_core", "who": "hold6@strong-careful@strong", "aim": 0.12, "lo": 0.05, "hi": 0.3, "weight": 1.0, "group": "Checks", "why": "Market Impact Strong keeps moderate leverage paying."},
+ {"metric": "growth_core", "who": "hold6@flavor-careful@flavor", "aim": 0.04, "lo": 0.01, "hi": 0.1, "weight": 1.0, "group": "Checks", "why": "Market Impact Flavor keeps moderate leverage paying, a little."},
+ {"metric": "reckless_pct", "who": "passive", "aim": 20.0, "lo": 12.0, "hi": 30.0, "weight": 1.0, "group": "Checks", "why": "Lending Standards swing around Sound; the real game shows about 19-21% Reckless months in 1836-65."}
 ]
