@@ -242,8 +242,93 @@ SLOTS.update({f"so_{k}": (96, f"{V}/{fb}.dds", d + _OUTLINE) for k, fb, d in [
 ]})
 # event pictures (stories): the event window stretches its picture over the whole window, 1120 wide and about 650 to 750
 # high (it grows with the text), so 1.65 to 1; made 2.1 to 1 the painting came out tall and thin (2026-11-16)
-PICTURES = {"picture_rival": "two rival stockbrokers in top hats and frock coats glaring at each other across a crowded "
+NEUTRAL = ", plain dark civilian clothes, no flags, banners, uniforms, signs or national emblems anywhere"
+PICTURES = {"picture_rival":"two rival stockbrokers in top hats and frock coats glaring at each other across a crowded "
                              "19th century trading floor, torn share certificates and ticker tape in the air between them",
+            # story events (stories.py), samples for the event revamp (2026-12-09)
+            "picture_bank_run": "a crowd of anxious depositors in shawls, bowler hats and cloth caps pressing against the "
+                                "iron-barred doors of a 19th century stone bank on a grey morning, a pale clerk peering "
+                                "out through the bars, a policeman holding the crowd back, papers blowing on wet cobbles",
+            "picture_swindle": "a crowded 19th century courtroom: a sleek company promoter in a fine frock coat standing in "
+                               "the dock and looking away, angry small investors in the gallery waving worthless share "
+                               "certificates, a judge in a wig high on the bench, lawyers with ledgers, tall windows of grey light",
+            "picture_share_craze": "a 19th century coffee house turned share market: shopkeepers, clerks, a widow in black "
+                                   "and a young dandy crowding round a broker's table waving banknotes, share prospectuses "
+                                   "pinned to the panelled walls, warm gaslight and pipe smoke, eager faces",
+            # the events revamp (EVENTS_REVAMP.md), one painting an event; NEUTRAL keeps them fit for any country
+            **{k: v + NEUTRAL for k, v in {
+                "picture_mania": "a 19th century share market at the height of a mania: brokers standing on chairs and tables "
+                                 "waving fistfuls of papers, a crush of eager buyers at the rail, hats in the air, golden light "
+                                 "through a glass roof, a few sober old clerks watching uneasily",
+                "picture_panic": "a 19th century trading floor in panic: brokers pushing for the doors, papers trampled on the "
+                                 "floor, a broker slumped on a bench with his head in his hands, an overturned chair, cold grey light",
+                "picture_inquiry": "a 19th century commission of inquiry: a grave row of commissioners behind a long table of "
+                                   "green baize piled with ledgers, a nervous banker giving evidence, a clerk taking notes",
+                "picture_sound_finance": "a sober 19th century finance minister signing a new law at a heavy desk, neat stacks "
+                                         "of gold coins and closed ledgers, senior bankers standing by in approval, morning light",
+                "picture_market_breaks": "a merchant sitting on unsold sacks and bales piled to the rafters of a dim 19th century "
+                                         "warehouse, a trader beside him tearing up a bill of sale, dust in the light",
+                "picture_foreign_news": "merchants on a busy 19th century quay snatching newspapers from a boy as a mail steamer "
+                                        "comes in, alarmed faces, a clerk running toward the city with a message",
+                "picture_confidence_returns": "a bright 19th century city street on a spring morning: shutters coming up, "
+                                              "merchants shaking hands at a shop door, carts loaded with goods, a busy hopeful crowd",
+                "picture_deputation": "a deputation of 19th century manufacturers in top hats presenting a rolled petition to a "
+                                      "minister in a grand gilded office, the minister weighing it with folded hands",
+                "picture_bubble_warning": "a stern 19th century newspaper editor writing by lamplight at a cluttered desk, "
+                                          "proofs pinned to the wall, a printing press running in the room behind",
+                "picture_bluechip_new": "the directors of a great 19th century company toasting with champagne in a panelled "
+                                        "boardroom, a model locomotive and a steamship model on the long table",
+                "picture_bluechip_slips": "an anxious 19th century shareholders' meeting: the chairman on a platform facing "
+                                          "angry shareholders on their feet, directors whispering behind him",
+                "picture_company_year": "a 19th century banquet hall in honour of an industrialist: long tables with candles, "
+                                        "guests raising glasses, the guest of honour standing to speak",
+                "picture_depression": "an idle 19th century factory in winter: cold chimneys, a chained iron gate, workers "
+                                      "waiting outside in thin coats in the snow, a grey heavy sky",
+                "picture_tariffs": "a 19th century customs house on a crowded quay: officials in plain dark coats opening crates "
+                                   "and weighing sacks, merchants arguing, ships waiting at anchor behind",
+                "picture_relief_works": "gangs of 19th century labourers digging a road cutting with picks, shovels and "
+                                        "wheelbarrows, a foreman with a ledger, a cold overcast sky",
+                "picture_banks_siege": "worried 19th century bankers by candlelight in a back room after hours, counting a few "
+                                       "remaining bags of gold, shutters closed, an open strongbox nearly empty",
+                "picture_currency": "a heated 19th century meeting of bankers and farmers' leaders round a table with a brass "
+                                    "balance scale weighing gold coins against a heap of silver coins",
+                "picture_unemployed": "a long column of unemployed 19th century workers marching through city streets in the "
+                                      "rain carrying their tools, women and children watching from doorways",
+                "picture_reform_calls": "a packed 19th century public meeting hall: a speaker at a lectern with raised fist, "
+                                        "workers, clerks and shopkeepers on the benches, some cheering, some arguing",
+                "picture_depression_lifts": "19th century factory chimneys smoking again at dawn, workers streaming in through "
+                                            "open gates, carts of coal and raw goods arriving",
+                "picture_loan_request": "a foreign envoy presenting a sealed letter to bankers in a panelled 19th century "
+                                        "office, a globe and maps spread on the table, the bankers weighing him up",
+                "picture_loan_offer": "a confident foreign banker sliding a contract across a polished table toward a hesitant "
+                                      "minister, small bags of gold coins beside the inkwell",
+                "picture_foreign_debt": "a 19th century treasury official at a desk buried in foreign bonds and bills, a "
+                                        "creditor's agent waiting by the door with his hat in hand",
+                "picture_railway_mania": "a 19th century railway share craze: crowds jostling at a broker's counter for railway "
+                                         "scrip, a model locomotive in the window, surveyors' maps of lines across the walls",
+                "picture_corner": "a 19th century warehouse full to the roof with one goods, sacks stacked high, a smug "
+                                  "syndicate of rich men inspecting it while angry buyers are kept outside",
+                "picture_forgery": "a trusted 19th century bank cashier caught at night by lamplight at his high desk, forged "
+                                   "transfer papers spread out, two directors and a policeman in the doorway",
+                "picture_financier_death": "the funeral of a great 19th century financier: a black-plumed hearse, mourners in "
+                                           "top hats, bankers whispering anxiously among themselves",
+                "picture_telegraph": "a 19th century telegraph office beside a share market: operators at clicking instruments, "
+                                     "messenger boys racing out with slips, brokers crowding the counter",
+                "picture_gold_strike": "a 19th century gold rush camp: prospectors panning a river, tents and sluices, a "
+                                       "nugget held up to the light, a steamer loading gold in the distance",
+                "picture_bucket_shop": "a shabby 19th century back-street gambling den posing as a broker's office, clerks "
+                                       "and labourers betting their wages at a counter, a sly proprietor",
+                "picture_great_fire": "a great fire in a 19th century city at night, warehouses and offices burning, "
+                                      "insurance agents and owners watching in horror from the street",
+                "picture_bear_ring": "a ring of 19th century bear speculators whispering in a dark corner of an exchange, one "
+                                     "passing a note, other brokers glancing at them with suspicion",
+                "picture_mining_craze": "a 19th century share craze for distant mines: a promoter showing glittering ore "
+                                        "samples and a painted map of far mountains to an eager crowd",
+                "picture_savings_bank": "working families queueing at a modest new 19th century savings bank, a clerk writing "
+                                        "small deposits into passbooks, coins on the counter, a hopeful mood",
+                "picture_great_merger": "two great 19th century financiers shaking hands over a signed agreement in a grand "
+                                        "boardroom, their directors on either side, rivals watching through a glass door",
+            }.items()},
             # the Exchange tab's banner, one building a charter (centres.CARDS order), seen from its square
             "picture_charter_1": "the exterior of a great 19th century commodity exchange seen from its busy square in warm "
                                  "afternoon light: a broad neoclassical stone hall under a tall arched iron and glass roof, "

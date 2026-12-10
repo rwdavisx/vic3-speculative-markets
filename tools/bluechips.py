@@ -227,7 +227,8 @@ def pass_(t="\t"):
 
 
 def _event(n, pic, flag, options, icon="event_industry"):
-    pics = __import__("stories").pictures(pic)
+    st = __import__("stories")
+    pics = st.pictures(pic, st.PAINT.get(f"spec_bluechip.{n}"))
     company_scope = "spec_coty_co" if n == 3 else "spec_bc_co"
     consume = "" if n == 3 else f" remove_variable = {flag}"
     return f"""

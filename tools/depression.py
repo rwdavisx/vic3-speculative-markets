@@ -701,7 +701,7 @@ spec_depression.{n} = {{
 	desc = spec_depression.{n}.d
 	flavor = spec_depression.{n}.f
 	duration = 3
-{stories.pictures(pics)}	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+{stories.pictures(pics, stories.PAINT.get(f"spec_depression.{n}"))}	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	icon = "{icon}"
 {head}	trigger = {{
 {trigger}	}}

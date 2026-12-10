@@ -2437,7 +2437,7 @@ spec_markets.1 = {{
 	title = spec_markets.1.t
 	desc = {stories.field('spec_markets.1.d', 'has_variable = spec_top1 has_variable = spec_top2 has_variable = spec_top3')}	flavor = spec_markets.1.f
 	duration = 3
-{stories.pictures(MANIA_PICS)}	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+{stories.pictures(MANIA_PICS, "picture_mania")}	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	icon = "{icons.path('event_mania')}"
 
 	option = {{
@@ -2476,7 +2476,7 @@ spec_markets.2 = {{
 	}}
 	flavor = spec_markets.2.f
 	duration = 3
-{stories.pictures(PANIC_PICS)}	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+{stories.pictures(PANIC_PICS, "picture_panic")}	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	icon = "{icons.path('event_panic')}"
 
 	option = {{

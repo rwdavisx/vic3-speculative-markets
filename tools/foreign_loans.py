@@ -982,10 +982,7 @@ spec_loans.{n} = {{
 	desc = spec_loans.{n}.d
 	flavor = spec_loans.{n}.f
 
-	event_image = {{
-		video = "southamerica_aristocrats"
-	}}
-
+{__import__('stories').pictures({'west': 'southamerica_aristocrats'}, __import__('stories').PAINT.get(f'spec_loans.{n}'))}
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"

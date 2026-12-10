@@ -928,7 +928,7 @@ spec_reform.1 = {{
 	}}
 	flavor = spec_reform.1.f
 	duration = 3
-{stories.pictures(INQUIRY_PICS)}	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+{stories.pictures(INQUIRY_PICS, "picture_inquiry")}	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	icon = "gfx/interface/icons/event_icons/event_scales.dds"
 
 {option('a', note, tt('spec_reform_currency_tt', 'set_variable = { name = spec_note value = 1 }') + ig2('industrialists', 'spec_dear_money'), R['currency'], temper(-1, REFORM_AI_TEMPER))}
@@ -952,7 +952,7 @@ spec_reform.2 = {{
 	desc = spec_reform.2.d
 	flavor = spec_reform.2.f
 	duration = 3
-{stories.pictures(SOUND_PICS)}	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+{stories.pictures(SOUND_PICS, "picture_sound_finance")}	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	icon = "gfx/interface/icons/event_icons/event_scales.dds"
 
 	option = {{
