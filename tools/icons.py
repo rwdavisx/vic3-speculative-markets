@@ -459,7 +459,7 @@ BACKDROPS.update({f"hall_{k}": d for k, d in {
     "sydney": "a sandstone colonial exchange with a clock tower near a harbour of tall ships, great fig trees, men in straw "
               "boaters",
 }.items()})
-PICTURE_SIZE = (1650, 1000)
+PICTURE_SIZE = (1648, 1000)  # a multiple of 4 for DXT1 (was 1650); the event window stretches it anyway
 GAME_GFX = GAME.as_posix() + "/"
 RIVALRY = f"{DIR}/rival_out.dds"  # the painted "we rival" icon (SLOTS rival_out)
 RIVALRY_OFF = f"{DIR}/rival_out_off.dds"
@@ -763,15 +763,17 @@ def build(mod):
         back.paste(front, (0, 0), mask)
         dest = mod / DIR / f"{name}.dds"
         dest.parent.mkdir(parents=True, exist_ok=True)
-        back.save(dest)
+        back.save(dest, pixel_format="DXT1")  # DXT1 as the backdrops: about 0.8 MB each instead of 4.7
         out.append(name)
+        if not name.startswith(("picture_charter", "picture_rival")):
+            continue  # only the Exchange tab and founding show a painting's banner crop
         # the Exchange tab's banner (exchanges.hero): the raw painting cropped to the banner's shape, at twice its
         # 556x350 (was 274 high; owner 2026-12-03: "I cant really see the buildings as well ... id like to see more of them")
         bw, bh = BANNER
         k = max(bw / im.width, bh / im.height)
         ban = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
         top = round((ban.height - bh) * 0.35)  # a little above centre: keeps the hats
-        ban.crop(((ban.width - bw) // 2, top, (ban.width - bw) // 2 + bw, top + bh)).save(mod / DIR / f"{name}_banner.dds")
+        ban.crop(((ban.width - bw) // 2, top, (ban.width - bw) // 2 + bw, top + bh)).save(mod / DIR / f"{name}_banner.dds", pixel_format="DXT1")
         out.append(f"{name}_banner")
     for name in BACKDROPS:  # the banner crop only (exchanges.hero, the popup's preview)
         if not has(name):
