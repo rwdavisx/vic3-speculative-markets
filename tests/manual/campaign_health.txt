@@ -1,0 +1,112 @@
+# Disposable observation fixture. Install alongside its global on_action.
+namespace = spec_mechanics_campaign_health
+spec_mechanics_campaign_health.1 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        if = {
+            limit = { NOT = { has_global_variable = spec_health_samples } }
+            set_global_variable = { name = spec_health_samples value = 0 }
+            set_global_variable = { name = spec_health_nonmedium_visits value = 0 }
+            set_global_variable = { name = spec_health_market_visits value = 0 }
+            set_global_variable = { name = spec_health_credit_visits value = 0 }
+            set_global_variable = { name = spec_health_exchange_visits value = 0 }
+        }
+        change_global_variable = { name = spec_health_samples add = 1 }
+        set_global_variable = { name = spec_health_markets value = 0 }
+        set_global_variable = { name = spec_health_nonmedium value = 0 }
+        set_global_variable = { name = spec_health_rated value = 0 }
+        set_global_variable = { name = spec_health_credit value = 0 }
+        set_global_variable = { name = spec_health_exchanges value = 0 }
+        set_global_variable = { name = spec_health_panics value = 0 }
+        set_global_variable = { name = spec_health_bad_debts value = 0 }
+        set_global_variable = { name = spec_health_invalid value = 0 }
+        every_country = {
+            # Opening an Exchange may seed confidence before its first monthly credit update.
+            limit = { is_country_alive = yes spec_law_mult > 0 has_variable = spec_c_boom }
+            change_global_variable = { name = spec_health_markets add = 1 }
+            if = {
+                limit = { NOT = { AND = { has_variable = spec_conf var:spec_conf >= 0 var:spec_conf <= 100 } } }
+                change_global_variable = { name = spec_health_invalid add = 1 }
+                debug_log = "HOTFIX INFO health_invalid_confidence country=[THIS.GetCountry.GetTagName]"
+            }
+            if = {
+                limit = { NOT = { AND = { has_variable = spec_debt var:spec_debt >= 0 has_variable = spec_lax var:spec_lax >= 0 var:spec_lax <= 1 } } }
+                change_global_variable = { name = spec_health_invalid add = 1 }
+                debug_log = "HOTFIX INFO health_invalid_credit country=[THIS.GetCountry.GetTagName]"
+            }
+            if = {
+                limit = { has_variable = spec_debt var:spec_debt > 0 }
+                change_global_variable = { name = spec_health_credit add = 1 }
+            }
+            if = {
+                limit = { has_variable = spec_crunch NOT = { AND = { var:spec_crunch >= 0 var:spec_crunch <= 20 } } }
+                change_global_variable = { name = spec_health_invalid add = 1 }
+                debug_log = "HOTFIX INFO health_invalid_bad_debts country=[THIS.GetCountry.GetTagName]"
+            }
+            if = {
+                limit = { has_variable = spec_crunch_bite has_variable = spec_crunch NOT = { AND = { var:spec_crunch_bite >= 0 var:spec_crunch_bite <= var:spec_crunch } } }
+                change_global_variable = { name = spec_health_invalid add = 1 }
+                debug_log = "HOTFIX INFO health_invalid_bad_debt_bite country=[THIS.GetCountry.GetTagName]"
+            }
+            if = {
+                limit = { has_variable = spec_crunch var:spec_crunch > 0 }
+                change_global_variable = { name = spec_health_bad_debts add = 1 }
+            }
+            if = {
+                limit = { has_variable = spec_panic }
+                change_global_variable = { name = spec_health_panics add = 1 }
+            }
+            if = {
+                limit = { has_variable = spec_centre_trust }
+                change_global_variable = { name = spec_health_exchanges add = 1 }
+            }
+            if = {
+                limit = { has_variable = spec_centre_trust NOT = { AND = { var:spec_centre_trust >= 0 var:spec_centre_trust <= 120 } } }
+                change_global_variable = { name = spec_health_invalid add = 1 }
+                debug_log = "HOTFIX INFO health_invalid_trust country=[THIS.GetCountry.GetTagName]"
+            }
+            # A fresh campaign uses seven levels. Compare each stored choice with the live
+            # rate used for loans, including non-Medium rates without rounding.
+            if = {
+                limit = {
+                    has_variable = spec_stance
+                    OR = {
+                        AND = { var:spec_stance = 3 spec_bank_rate_pct = 1 }
+                        AND = { var:spec_stance = 2 spec_bank_rate_pct = 2 }
+                        AND = { var:spec_stance = 1 spec_bank_rate_pct = 3 }
+                        AND = { var:spec_stance = 0 spec_bank_rate_pct = 4 }
+                        AND = { var:spec_stance = -1 spec_bank_rate_pct = 6 }
+                        AND = { var:spec_stance = -2 spec_bank_rate_pct = 8 }
+                        AND = { var:spec_stance = -3 spec_bank_rate_pct = 10 }
+                    }
+                }
+                change_global_variable = { name = spec_health_rated add = 1 }
+                if = {
+                    limit = { NOT = { var:spec_stance = 0 } }
+                    change_global_variable = { name = spec_health_nonmedium add = 1 }
+                }
+            }
+            else = {
+                change_global_variable = { name = spec_health_invalid add = 1 }
+                debug_log = "HOTFIX INFO health_invalid_rate country=[THIS.GetCountry.GetTagName]"
+            }
+        }
+        change_global_variable = { name = spec_health_nonmedium_visits add = global_var:spec_health_nonmedium }
+        change_global_variable = { name = spec_health_market_visits add = global_var:spec_health_markets }
+        change_global_variable = { name = spec_health_credit_visits add = global_var:spec_health_credit }
+        change_global_variable = { name = spec_health_exchange_visits add = global_var:spec_health_exchanges }
+        debug_log = "HOTFIX INFO health_sample=[GetGlobalVariable('spec_health_samples').GetValue] markets=[GetGlobalVariable('spec_health_markets').GetValue] mapped_rates=[GetGlobalVariable('spec_health_rated').GetValue] nonmedium=[GetGlobalVariable('spec_health_nonmedium').GetValue] outstanding_credit=[GetGlobalVariable('spec_health_credit').GetValue] trust_records=[GetGlobalVariable('spec_health_exchanges').GetValue] panics=[GetGlobalVariable('spec_health_panics').GetValue] bad_debts=[GetGlobalVariable('spec_health_bad_debts').GetValue] invalid=[GetGlobalVariable('spec_health_invalid').GetValue] date=[TimeKeeper.GetCurrentDate.GetString]"
+        if = { limit = { global_var:spec_health_markets > 0 } debug_log = "HOTFIX PASS health_observed_live_markets" }
+        else = { debug_log = "HOTFIX FAIL health_observed_live_markets" }
+        if = { limit = { global_var:spec_health_invalid = 0 } debug_log = "HOTFIX PASS health_country_values_valid" }
+        else = { debug_log = "HOTFIX FAIL health_country_values_valid" }
+        if = {
+            limit = { game_date >= 1935.12.1 }
+            if = { limit = { global_var:spec_health_samples = 400 global_var:spec_health_nonmedium_visits > 0 global_var:spec_health_market_visits >= 400 global_var:spec_health_credit_visits > 0 global_var:spec_health_exchange_visits > 0 } debug_log = "HOTFIX PASS health_full_campaign_coverage" }
+            else = { debug_log = "HOTFIX FAIL health_full_campaign_coverage" }
+            set_global_variable = spec_health_done
+            debug_log = "HOTFIX SUITE COMPLETE"
+        }
+    }
+}

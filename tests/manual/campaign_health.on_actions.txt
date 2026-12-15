@@ -1,0 +1,23 @@
+# Global monthly pulse, independent of the existence of any particular country.
+on_monthly_pulse = {
+    on_actions = { spec_health_calendar }
+}
+spec_health_calendar = {
+    trigger = {
+        game_date >= 1836.3.1
+        game_date < 1936.1.1
+        NOT = { has_global_variable = spec_health_done }
+        NOT = { has_global_variable = spec_health_wait }
+    }
+    effect = {
+        # Two calendar months total at most 62 days; three total at least 89.
+        set_global_variable = { name = spec_health_wait days = 70 }
+        ordered_country = {
+            limit = { is_country_alive = yes }
+            order_by = gdp
+            max = 1
+            check_range_bounds = no
+            trigger_event = { id = spec_mechanics_campaign_health.1 }
+        }
+    }
+}
