@@ -385,8 +385,9 @@ spec_ld_join = {{
 		if = {{
 			limit = {{
 				spec_tab_shown = yes  # an observer game: every market owner, as the Finance tab
-				# a Great Power that started it can be reached twice in one tick: as the one in a panic and as a tie
-				NOT = {{ has_journal_entry = je_spec_depression }}
+				# The engine can already hold an inactive entry. As with je_spec_markets,
+				# the journal reference finds it before the next activation update.
+				NOT = {{ exists = je:je_spec_depression }}
 			}}
 			add_journal_entry = {{ type = je_spec_depression }}
 		}}
