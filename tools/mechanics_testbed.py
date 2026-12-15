@@ -203,7 +203,8 @@ def assess_run(out, segments, checkpoint=None):
         result["checkpoint_sha256"] = digest(checkpoint) if present else None
         result["reload_verified"] = bool(present and len(records) == 2
                                          and records[0]["run"] != records[1]["run"]
-                                         and records[1].get("save") == checkpoint.stem)
+                                         and records[1].get("save") == checkpoint.stem
+                                         and records[1].get("loaded_save_sha256") == result["checkpoint_sha256"])
     done = bool(records) and all(r.get("status") == "done" and r["date_reached"] for r in records)
     result.update(game_status="done" if done else "incomplete", segments=records,
                   cumulative=all(r.get("error_log_cumulative") is True for r in records),

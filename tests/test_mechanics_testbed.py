@@ -103,7 +103,14 @@ class MechanicsHarnessTests(unittest.TestCase):
         checkpoint = self.root / "checkpoint.v3"
         self.assertFalse(testbed.assess_run(self.out, segments, checkpoint)["ok"])
         checkpoint.write_bytes(b"preserved save")
+        meta = later / "meta.json"
+        info = json.loads(meta.read_text())
+        self.assertFalse(testbed.assess_run(self.out, segments, checkpoint)["ok"])
+        meta.write_text(json.dumps({**info, "loaded_save_sha256": testbed.digest(checkpoint)}))
         self.assertTrue(testbed.assess_run(self.out, segments, checkpoint)["ok"])
+        checkpoint.write_bytes(b"bad replacement")
+        self.assertFalse(testbed.assess_run(self.out, segments, checkpoint)["ok"])
+        checkpoint.write_bytes(b"preserved save")
         self.assertFalse(testbed.assess_run(self.out, segments[:1], checkpoint)["ok"])
         self.assertFalse(testbed.assess_run(self.out, [*segments[:1], (later, "1837.4.3")], checkpoint)["ok"])
         wrong = self.root / "other.v3"

@@ -12,6 +12,7 @@ Usage: py -3 tools/sweep.py --name noise --games 6 --jobs 6 --until 1837.1.1 [--
 With no --arm it runs vanilla (the probe mod) alone."""
 import argparse
 import ctypes
+import hashlib
 import json
 import math
 import os
@@ -50,9 +51,13 @@ def start(mod, until, slot, save=None, autosave="yearly"):
     user = WORK / f"g{time.time_ns()}"   # a fresh folder each game; only its big files are removed afterwards
     user.mkdir(parents=True)
     extra = []
+    save_hash = None
     if save:
         (user / "save games").mkdir()
-        shutil.copy(save, user / "save games" / Path(save).name)
+        installed = user / "save games" / Path(save).name
+        shutil.copy(save, installed)
+        with installed.open("rb") as stream:
+            save_hash = hashlib.file_digest(stream, "sha256").hexdigest()
         extra = [f"-loadsave={Path(save).stem}"]
     (user / "content_load.json").write_text(json.dumps(
         {"enabledMods": [{"path": str(mod).replace("/", "\\")}], "disabledDLC": [], "enabledUGC": []}))
@@ -72,6 +77,7 @@ def start(mod, until, slot, save=None, autosave="yearly"):
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     ctypes.windll.kernel32.SetProcessAffinityMask(int(proc._handle), FAST_CORES)
     return {"proc": proc, "user": user, "wall": wall, "slot": slot, "seen": [], "last": time.time(), "date": None, "keep": set(), "name": "",
+            "loaded_save_sha256": save_hash,
             "mirror": observe.Mirror(user / "logs" / "debug.log", user / "mirror.log", wall - 5),
             "error_mirror": observe.Mirror(user / "logs" / "error.log", user / "error_mirror.log", wall - 5)}
 
@@ -145,14 +151,20 @@ def finish(job, status, folder):
         ours = sum(1 for l in err.read_text(encoding="utf-8", errors="replace").splitlines() if "spec_" in l.lower())
     game = {"status": status, "date": job["date"], "minutes": round((time.time() - job["wall"]) / 60, 2), "our_errors": ours,
             "build": job.get("build"), "save": job.get("save"), "tags": tags(job["seen"]), "spec": spec,
-            "error_log_cumulative": cumulative.exists()}
-    (folder / "meta.json").write_text(json.dumps({k: game[k] for k in ("status", "date", "minutes", "our_errors", "build", "save", "error_log_cumulative")}), encoding="utf-8")
+            "error_log_cumulative": cumulative.exists(), "loaded_save_sha256": job.get("loaded_save_sha256")}
+    if job.get("capture_save") and status == "done":
+        # Only copy files after the game exits. A save may still be in progress during a poll.
+        newest = max((job["user"] / "save games").glob("*.v3"), key=lambda p: p.stat().st_mtime_ns, default=None)
+        if newest and newest.stat().st_size:
+            shutil.copy2(newest, folder / "checkpoint.v3")
+    (folder / "meta.json").write_text(json.dumps({k: game[k] for k in ("status", "date", "minutes", "our_errors", "build",
+                                            "save", "loaded_save_sha256", "error_log_cumulative")}), encoding="utf-8")
     for f in [job["user"] / "mirror.log", *(job["user"] / "save games").glob("*.v3")]:
         f.unlink(missing_ok=True)
     return game
 
 
-def run(name, arms, games, until, jobs, timeout=60, log=print, keep=(), save=None):
+def run(name, arms, games, until, jobs, timeout=60, log=print, keep=(), save=None, *, capture_save=False):
     """Each arm's games interleaved, so a slow computer treats the arms alike. status.json tells the tuner what this
     run is doing; a file named stop in the session folder ends the run, one in a game's user folder ends that game."""
     todo = [(arm, n) for n in range(games) for arm in arms]
@@ -173,8 +185,10 @@ def run(name, arms, games, until, jobs, timeout=60, log=print, keep=(), save=Non
             arm, n = todo.pop(0)
             slot = free.pop()
             mod, from_save = start_of(arm)
-            live[slot] = (arm, n, start(mod, until_of(until, from_save), slot, from_save))
+            live[slot] = (arm, n, start(mod, until_of(until, from_save), slot, from_save,
+                                        autosave="monthly" if capture_save else "yearly"))
             live[slot][2].update(keep=set(keep) if arm != "vanilla" else set(), name=f"{name}_{arm}_{n + 1}",
+                                 capture_save=capture_save,
                                  build=Path(mod).name, save=Path(from_save).stem if from_save else None)
             status_file["games"][f"{arm}_{n + 1:02}"].update(state="running", user=str(live[slot][2]["user"]))
             write_status(session, status_file)
