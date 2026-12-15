@@ -1,0 +1,61 @@
+# Allow 115 days after the first initialized British monthly pulse.
+# Britain stays open so that changing economic law cannot invalidate the entry.
+# The full error log is part of the contract: a missing value can be coerced to zero.
+namespace = spec_mechanics_journal_gap
+spec_mechanics_journal_gap.1 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        activate_law = law_type:law_interventionism
+        set_variable = { name = spec_exch_stand value = 1 }
+        set_variable = { name = spec_top1 value = g:steel }
+        trigger_event = { id = spec_mechanics_journal_gap.2 days = 38 }
+    }
+}
+spec_mechanics_journal_gap.2 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        if = { limit = { spec_tab_shown = yes has_variable = spec_conf has_journal_entry = je_spec_markets }
+            debug_log = "HOTFIX PASS active_finance_journal_before_confidence_gap" }
+        else = { debug_log = "HOTFIX FAIL active_finance_journal_before_confidence_gap" }
+        remove_variable = spec_conf
+        if = { limit = { has_journal_entry = je_spec_markets NOT = { has_variable = spec_conf } }
+            debug_log = "HOTFIX PASS active_finance_journal_spans_missing_confidence" }
+        else = { debug_log = "HOTFIX FAIL active_finance_journal_spans_missing_confidence" }
+        trigger_event = { id = spec_mechanics_journal_gap.3 days = 35 }
+    }
+}
+spec_mechanics_journal_gap.3 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        # The country's own monthly pulse should have restored the missing sample.
+        if = { limit = { has_journal_entry = je_spec_markets has_variable = spec_conf var:spec_conf >= 0 var:spec_conf <= 100 }
+            debug_log = "HOTFIX PASS open_market_rebuilds_confidence_with_journal_active" }
+        else = { debug_log = "HOTFIX FAIL open_market_rebuilds_confidence_with_journal_active" }
+        set_variable = { name = spec_conf value = 73 }
+        je:je_spec_markets ?= { set_bar_progress = { name = spec_confidence_bar value = 0 } }
+        trigger_event = { id = spec_mechanics_journal_gap.4 days = 35 }
+    }
+}
+spec_mechanics_journal_gap.4 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        # Depending on pulse order, the last monthly journal update saw either
+        # the supplied confidence or the country's subsequent monthly sample.
+        if = { limit = {
+            has_journal_entry = je_spec_markets
+            var:spec_conf > 0
+            je:je_spec_markets ?= {
+                OR = {
+                    scripted_bar_progress = { name = spec_confidence_bar value = 73 }
+                    scripted_bar_progress = { name = spec_confidence_bar value = root.var:spec_conf }
+                }
+            }
+        } debug_log = "HOTFIX PASS monthly_journal_bar_resumes_reporting_measured_confidence" }
+        else = { debug_log = "HOTFIX FAIL monthly_journal_bar_resumes_reporting_measured_confidence" }
+        debug_log = "HOTFIX SUITE COMPLETE"
+    }
+}
