@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 
+import contract_guard
 import hotfix_testbed
 import mechanics_testbed as mechanics
 import probe
@@ -216,7 +217,7 @@ def assess_evidence(evidence, cases, expected):
             "evidence_sha256": {p.name: mechanics.digest(p) for p in (assertions, error_log, info) if p.is_file()}}
 
 
-def engine_batch(source, cases, *, identity=None):
+def engine_batch(source, cases, *, identity=None, contracts=None):
     import sweep
     stamp = "quick_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     dest = ROOT / "runs" / stamp / "mod"
@@ -228,6 +229,12 @@ def engine_batch(source, cases, *, identity=None):
     evidence = ROOT / "runs" / f"sweep_{stamp}" / "test_01"
     report = {**assess_evidence(evidence, cases, expected), "source": str(source),
               **identity, "injected_scripts_sha256": test_files}
+    if contracts:
+        report.update(contracts)
+        try:
+            contract_guard.recheck(contracts)
+        except (ValueError, OSError) as exc:
+            report.update(passed=False, contract_error=str(exc))
     path = dest.parent / "report.json"
     path.write_text(json.dumps(report, indent=2) + "\n")
     print(f"One game: {report['assertions_passed']}/{len(expected)} assertions, "
@@ -240,6 +247,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, help="Generated stable layout for static checks or byte comparison with --engine")
     parser.add_argument("--engine", type=Path, metavar="BETA_MOD", help="Also check immediate mechanics in one game")
+    parser.add_argument("--contracts-ref", help="Require the tests to match the independently reviewed Git commit")
     parser.add_argument("--cases", nargs="+", choices=immediate_cases(), help="Run selected immediate cases in one disposable world; the default group is tested together")
     args = parser.parse_args()
     if args.cases and (not args.engine or len(args.cases) != len(set(args.cases))):
@@ -248,11 +256,18 @@ def main():
     source = args.source.resolve() if args.source else None
     engine = args.engine.resolve() if args.engine else None
     try:
+        contracts = contract_guard.pin(args.contracts_ref) if args.contracts_ref else None
+        if contracts:
+            print(f"Contracts: {contracts['contracts_count']} inputs at {contracts['contracts_commit']}", flush=True)
         identity = beta_identity(engine, source) if engine else None
         check_fixtures(engine or source)
         ok = local_checks(engine or source, beta=bool(engine))
+        if contracts:
+            contract_guard.recheck(contracts)
         if ok and engine:
-            ok = engine_batch(engine, args.cases or IMMEDIATE, identity=identity)
+            ok = engine_batch(engine, args.cases or IMMEDIATE, identity=identity, contracts=contracts)
+            if contracts:
+                contract_guard.recheck(contracts)
     except (ValueError, KeyError, OSError) as error:
         parser.exit(1, f"Checks failed: {error}\n")
     print(f"Elapsed {time.monotonic() - started:.1f}s", flush=True)
