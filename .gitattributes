@@ -4,6 +4,7 @@
 # Preserve generated release bytes, including UTF-8 BOMs and line endings.
 mod/** -text
 beta/mod/** -text
+beta/release_*/tuning.json text eol=lf
 compatibility/cmf/mod/** -text
 compatibility/morgenroete/mod/** -text
 *.png binary

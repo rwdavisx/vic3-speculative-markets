@@ -51,6 +51,10 @@ def local_checks(source=None, *, beta=False):
         started = time.monotonic()
         env = os.environ.copy()
         env.pop("SPEC_MOD_OUT", None)
+        if beta and (target.parent / "tuning.json").is_file():
+            env["SPEC_TUNING"] = str(target.parent / "tuning.json")
+            for option in ("SPEC_CONFIG", "SPEC_MORGENROETE", "SPEC_TECHRES", "SPEC_BPM"):
+                env.pop(option, None)
         if name == "Generated mod" or (name == "Python" and source is not None):
             env["SPEC_MOD_OUT"] = str(target)
         if name == "CMF":
@@ -103,12 +107,17 @@ def beta_identity(folder, original=None):
     release = folder.parent / "releases" / f"{tag}.manifest.json"
     verified = []
     archive_sha = None
+    tuning_sha = None
     if folder.name == "mod":
         for path in (folder.parent / "build_manifest.json", release):
             if path.is_file():
                 record = release_guard.verify_manifest(path, metadata, files, beta=True)
                 if archive_sha and record["archive_sha256"] != archive_sha:
                     raise ValueError("Conflicting archive hashes in beta manifests")
+                if "tuning_sha256" in record:
+                    tuning_sha = record["tuning_sha256"]
+                    if mechanics.digest(folder.parent / "tuning.json") != tuning_sha:
+                        raise ValueError(f"The release tuning.json differs from {path.name}")
                 archive_sha = record["archive_sha256"]
                 verified.append(path.name)
         archive = release.with_name(tag + ".zip")
@@ -127,7 +136,8 @@ def beta_identity(folder, original=None):
         verified.append("source")
     tree = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
     return {"source_version": version, "source_tree_sha256": tree, "source_file_count": len(files),
-            "recorded_archive_sha256": archive_sha, "verified_against": verified}
+            "recorded_archive_sha256": archive_sha, "verified_against": verified,
+            **({"tuning_sha256": tuning_sha} if tuning_sha else {})}
 
 
 def immediate_cases():

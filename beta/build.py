@@ -1,8 +1,7 @@
 """Package a separate beta from a generated Speculative Markets build.
 
-No gameplay source is forked here. Default input is the checked main mod; a
-separately generated non-debug build can be selected with --source. Nothing is
-installed, enabled, uploaded, or written back to the source directory.
+Use --generate for a clean standalone build in build_scratch, or --source to
+package an existing non-debug source. Nothing is installed, enabled or uploaded.
 """
 import argparse
 from datetime import datetime, timezone
@@ -11,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -116,7 +116,7 @@ def _previous_output(out):
         raise ValueError(f"Existing beta output was modified; preserve it before rebuilding: {target}")
 
 
-def build(source=ROOT / "mod", out=BETA_ROOT, revision=1):
+def build(source=ROOT / "mod", out=BETA_ROOT, revision=1, *, preset_sha256=None):
     source, out = destination(source, out)
     original = snapshot(source)
     files, metadata, source_version = beta_files(original, revision)
@@ -159,13 +159,17 @@ def build(source=ROOT / "mod", out=BETA_ROOT, revision=1):
             "files_sha256": {rel: digest(data) for rel, data in files.items()},
             "changed_source_files": [METADATA], "guidance": GUIDANCE,
         }
+        if preset_sha256 is not None:
+            if digest((out / "tuning.json").read_bytes()) != preset_sha256:
+                raise ValueError("Release tuning changed after generation")
+            manifest["tuning_sha256"] = preset_sha256
         # ZIPs are normally ignored by Git. A checkout with only the versioned
         # manifest must still reject replacement bytes, including source changes.
         if manifest_path.exists():
             previous_record = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
             pinned = ("beta_id", "beta_version", "source_version", "archive_sha256",
-                      "files_sha256", "source_files_sha256", "changed_source_files")
-            if any(previous_record.get(k) != manifest[k] for k in pinned):
+                      "files_sha256", "source_files_sha256", "changed_source_files", "tuning_sha256")
+            if any(previous_record.get(k) != manifest.get(k) for k in pinned):
                 raise ValueError("This version already has a different recorded build; increase --revision")
             manifest["built_at_utc"] = previous_record["built_at_utc"]
         rendered = json.dumps(manifest, indent=2) + "\n"
@@ -196,20 +200,57 @@ def build(source=ROOT / "mod", out=BETA_ROOT, revision=1):
     return manifest
 
 
+def generate_source(out):
+    """Use a release's pinned settings in preference to a developer's working copy."""
+    scratch = ROOT / "build_scratch/beta"
+    _, out = destination(scratch, out)
+    _previous_output(out)
+    settings = out / "tuning.json"
+    pinned = settings.is_file()
+    if not pinned:
+        settings = Path(os.environ.get("SPEC_TUNING") or ROOT / "tools/tuning.json").resolve()
+    original = settings.read_bytes()
+    scratch.mkdir(parents=True, exist_ok=True)
+    source = Path(tempfile.mkdtemp(dir=scratch, prefix=f"{out.name}_"))
+    # Hand the same private copy to generation and checking. Keep the input
+    # beside the source, outside the directory that becomes game content.
+    frozen = source / "tuning.json"
+    frozen.write_bytes(original)
+    source = source / "mod"
+    environment = dict(os.environ, SPEC_MOD_OUT=str(source), SPEC_TUNING=str(frozen))
+    for feature in ("SPEC_MORGENROETE", "SPEC_BPM", "SPEC_TECHRES", "SPEC_CONFIG"):
+        environment.pop(feature, None)
+    print(f"Standalone source: {source}\nTuning: {settings} ({digest(original)})", flush=True)
+    subprocess.run([sys.executable, "-B", str(ROOT / "tools/generate.py")],
+                   cwd=ROOT, env=environment, check=True)
+    shutil.copyfile(ROOT / "mod/thumbnail.png", source / "thumbnail.png")
+    subprocess.run([sys.executable, "-B", str(ROOT / "tools/i18n.py"), "check"],
+                   cwd=ROOT, env=environment, check=True)
+    if settings.read_bytes() != original or frozen.read_bytes() != original:
+        raise ValueError("Tuning settings changed during generation")
+    return source, out, environment, digest(original) if pinned else None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ROOT / "mod", help="Generated non-debug source mod")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--source", type=Path, default=ROOT / "mod", help="Generated non-debug source mod")
+    mode.add_argument("--generate", action="store_true", help="Generate a clean base mod, using OUT/tuning.json if present")
     parser.add_argument("--out", type=Path, default=BETA_ROOT, help="Output container inside beta/ (holds mod/ and releases/)")
     parser.add_argument("--revision", type=int, default=1, help="Positive beta iteration appended to the source version")
     args = parser.parse_args(argv)
     try:
-        source, out = destination(args.source, args.out)
+        if args.generate:
+            source, out, environment, preset = generate_source(args.out)
+        else:
+            preset = None
+            source, out = destination(args.source, args.out)
+            environment = dict(os.environ, SPEC_MOD_OUT=str(source))
         # Check the unmodified generated source, whose metadata still has the
         # generator's stable version. Beta metadata is checked separately above.
-        environment = dict(os.environ, SPEC_MOD_OUT=str(source))
         subprocess.run([sys.executable, "-B", str(ROOT / "tools/check.py")],
                        cwd=ROOT, env=environment, check=True)
-        manifest = build(source, out, args.revision)
+        manifest = build(source, out, args.revision, preset_sha256=preset)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Beta build failed: {error}\n")
     print(f"Built {manifest['beta_version']}: {manifest['archive']}")

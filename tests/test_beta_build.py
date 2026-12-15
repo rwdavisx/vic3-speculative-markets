@@ -1,6 +1,7 @@
 """Packaging regressions: isolation, identity, stale files and reproducibility."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -56,6 +57,62 @@ class BetaBuildTests(unittest.TestCase):
         self.assertIn("never both", metadata["short_description"])
         with zipfile.ZipFile(first["archive"]) as packed:
             self.assertEqual(result, {name: packed.read(name) for name in packed.namelist()})
+
+    def test_generation_is_private_and_uses_the_release_preset(self):
+        stable = self.root / "mod"
+        stable.mkdir()
+        (stable / "thumbnail.png").write_bytes(b"original cover")
+        before = builder.snapshot(stable)
+        self.out.mkdir()
+        preset = self.out / "tuning.json"
+        preset.write_bytes(b'{"HV_RISK": 1}')
+        inherited = {"SPEC_MOD_OUT": str(stable), "SPEC_TUNING": "not-the-release",
+                     "SPEC_MORGENROETE": "1", "SPEC_BPM": "1", "SPEC_TECHRES": "1",
+                     "SPEC_CONFIG": "1"}
+
+        def run(args, *, cwd, env, check):
+            generated = Path(env["SPEC_MOD_OUT"])
+            self.assertTrue(check)
+            self.assertEqual(cwd, self.root)
+            self.assertTrue(generated.is_relative_to(self.root / "build_scratch/beta"))
+            self.assertFalse(set(inherited).difference({"SPEC_MOD_OUT", "SPEC_TUNING"}) & set(env))
+            frozen = Path(env["SPEC_TUNING"])
+            self.assertEqual(frozen, generated.parent / "tuning.json")
+            self.assertEqual(frozen.read_bytes(), preset.read_bytes())
+            if Path(args[2]).name == "generate.py":
+                generated.mkdir()
+            else:
+                self.assertEqual(args[-1], "check")
+                self.assertEqual(builder.snapshot(generated), before)
+
+        with patch.object(builder, "ROOT", self.root), patch.object(os, "environ", {**os.environ, **inherited}), \
+             patch.object(builder.subprocess, "run", side_effect=run) as runner:
+            source, out, env, preset_digest = builder.generate_source(self.out)
+            self.assertEqual(runner.call_count, 2)
+            self.assertEqual(os.environ["SPEC_MOD_OUT"], str(stable))
+        self.assertEqual(source, Path(env["SPEC_MOD_OUT"]))
+        self.assertEqual(out, self.out)
+        self.assertEqual(preset_digest, builder.digest(preset.read_bytes()))
+        self.assertEqual(builder.snapshot(stable), before)
+        self.assertEqual(builder.snapshot(self.out), {"tuning.json": preset.read_bytes()})
+
+    def test_changed_preset_aborts_generation_before_packaging(self):
+        (self.root / "mod").mkdir()
+        (self.root / "mod/thumbnail.png").write_bytes(b"thumbnail")
+        self.out.mkdir()
+        preset = self.out / "tuning.json"
+        preset.write_bytes(b"original")
+
+        def mutate(args, *, cwd, env, check):
+            Path(env["SPEC_MOD_OUT"]).mkdir(exist_ok=True)
+            preset.write_bytes(b"changed")
+
+        with patch.object(builder, "ROOT", self.root), \
+             patch.object(builder.subprocess, "run", side_effect=mutate):
+            with self.assertRaisesRegex(ValueError, "changed during generation"):
+                builder.generate_source(self.out)
+        self.assertFalse((self.out / "mod").exists())
+        self.assertFalse((self.out / "releases").exists())
 
     def test_committed_manifest_pins_the_version_without_a_local_zip(self):
         first = builder.build(self.source, self.out)

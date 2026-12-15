@@ -99,6 +99,21 @@ class SelectionTests(unittest.TestCase):
             self.manifest = build.build(self.source, self.out, 3)
         self.beta = self.out / "mod"
 
+    def test_packaged_settings_pin_the_exact_release_preset(self):
+        preset = self.out / "tuning.json"
+        preset.write_bytes(b'{"setting": 42}')
+        digest = build.digest(preset.read_bytes())
+        with patch.object(build, "BETA_ROOT", self.out):
+            build.build(self.source, self.out, 4, preset_sha256=digest)
+            self.assertEqual(quick.beta_identity(self.beta)["tuning_sha256"], digest)
+            preset.write_bytes(b'{"setting": 99}')
+            with self.assertRaisesRegex(ValueError, "tuning.json"):
+                quick.beta_identity(self.beta)
+            with self.assertRaisesRegex(ValueError, "tuning changed"):
+                build.build(self.source, self.out, 5, preset_sha256=digest)
+            with self.assertRaisesRegex(ValueError, "increase --revision"):
+                build.build(self.source, self.out, 4, preset_sha256=build.digest(preset.read_bytes()))
+
     def test_engine_refuses_the_wrong_source_and_wrong_channel(self):
         identity = quick.beta_identity(self.beta, self.source)
         self.assertEqual(identity["recorded_archive_sha256"], self.manifest["archive_sha256"])
