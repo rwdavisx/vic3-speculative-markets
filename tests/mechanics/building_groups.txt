@@ -54,27 +54,28 @@ set_variable = { name = spec_word_wood value = 3 }
 spec_update_companies = yes
 trigger_event = { id = spec_mechanics_building_groups.2 days = 10 }
 } }
+# Workshop 1.2.0: Eager producers gain four percentage points over the neutral baseline.
 spec_mechanics_building_groups.2 = { type = country_event hidden = yes immediate = {
 if = { limit = { capital = { b:building_wheat_farm = { level >= 3 } } } debug_log = "HOTFIX PASS wheat_farm_exists" } else = { debug_log = "HOTFIX FAIL wheat_farm_exists" }
-capital = { b:building_wheat_farm = { owner = { set_variable = { name = spec_test_expected_wheat_farm value = { value = prev.modifier:building_throughput_add add = 0.05 } } } } }
+capital = { b:building_wheat_farm = { owner = { set_variable = { name = spec_test_expected_wheat_farm value = { value = prev.modifier:building_throughput_add add = 0.04 } } } } }
 set_variable = { name = spec_word_grain value = 5 }
 if = { limit = { capital = { b:building_coffee_plantation = { level >= 3 } } } debug_log = "HOTFIX PASS coffee_plantation_exists" } else = { debug_log = "HOTFIX FAIL coffee_plantation_exists" }
-capital = { b:building_coffee_plantation = { owner = { set_variable = { name = spec_test_expected_coffee_plantation value = { value = prev.modifier:building_throughput_add add = 0.05 } } } } }
+capital = { b:building_coffee_plantation = { owner = { set_variable = { name = spec_test_expected_coffee_plantation value = { value = prev.modifier:building_throughput_add add = 0.04 } } } } }
 set_variable = { name = spec_word_coffee value = 5 }
 if = { limit = { capital = { b:building_coal_mine = { level >= 3 } } } debug_log = "HOTFIX PASS coal_mine_exists" } else = { debug_log = "HOTFIX FAIL coal_mine_exists" }
-capital = { b:building_coal_mine = { owner = { set_variable = { name = spec_test_expected_coal_mine value = { value = prev.modifier:building_throughput_add add = 0.05 } } } } }
+capital = { b:building_coal_mine = { owner = { set_variable = { name = spec_test_expected_coal_mine value = { value = prev.modifier:building_throughput_add add = 0.04 } } } } }
 set_variable = { name = spec_word_coal value = 5 }
 if = { limit = { capital = { b:building_port = { level >= 3 } } } debug_log = "HOTFIX PASS port_exists" } else = { debug_log = "HOTFIX FAIL port_exists" }
-capital = { b:building_port = { owner = { set_variable = { name = spec_test_expected_port value = { value = prev.modifier:building_throughput_add add = 0.05 } } } } }
+capital = { b:building_port = { owner = { set_variable = { name = spec_test_expected_port value = { value = prev.modifier:building_throughput_add add = 0.04 } } } } }
 set_variable = { name = spec_word_merchant_marine value = 5 }
 if = { limit = { capital = { b:building_whaling_station = { level >= 3 } } } debug_log = "HOTFIX PASS whaling_station_exists" } else = { debug_log = "HOTFIX FAIL whaling_station_exists" }
-capital = { b:building_whaling_station = { owner = { set_variable = { name = spec_test_expected_whaling_station value = { value = prev.modifier:building_throughput_add add = 0.05 } } } } }
+capital = { b:building_whaling_station = { owner = { set_variable = { name = spec_test_expected_whaling_station value = { value = prev.modifier:building_throughput_add add = 0.04 } } } } }
 set_variable = { name = spec_word_oil value = 5 }
 if = { limit = { capital = { b:building_art_academy = { level >= 3 } } } debug_log = "HOTFIX PASS art_academy_exists" } else = { debug_log = "HOTFIX FAIL art_academy_exists" }
-capital = { b:building_art_academy = { owner = { set_variable = { name = spec_test_expected_art_academy value = { value = prev.modifier:building_throughput_add add = 0.05 } } } } }
+capital = { b:building_art_academy = { owner = { set_variable = { name = spec_test_expected_art_academy value = { value = prev.modifier:building_throughput_add add = 0.04 } } } } }
 set_variable = { name = spec_word_fine_art value = 5 }
 if = { limit = { capital = { b:building_textile_mill = { level >= 3 } } } debug_log = "HOTFIX PASS textile_mill_exists" } else = { debug_log = "HOTFIX FAIL textile_mill_exists" }
-capital = { b:building_textile_mill = { owner = { set_variable = { name = spec_test_expected_textile_mill value = { value = prev.modifier:building_throughput_add add = 0.05 } } } } }
+capital = { b:building_textile_mill = { owner = { set_variable = { name = spec_test_expected_textile_mill value = { value = prev.modifier:building_throughput_add add = 0.04 } } } } }
 set_variable = { name = spec_word_clothes value = 5 }
 spec_update_companies = yes
 trigger_event = { id = spec_mechanics_building_groups.3 days = 1 }
