@@ -28,7 +28,11 @@ LINE = re.compile(r"\b(SPEC|PROBE) tag=(\S+) date=([A-Za-z]+ \d{1,2}, \d{4}) (.*
 STAMP = re.compile(r"^\[\d\d:\d\d:\d\d\]")
 MOD_PATH = re.compile(r"(?:common|events|gui|localization)[/\\][^\n]*?[/\\][^/\\\s:]*spec_[^/\\\s:]*", re.I)
 MOD_NAME = re.compile(r"\b(?:je_|notification_|concept_)?spec_[A-Za-z0-9_.]+")
-TEST_PATH = re.compile(r"(?:events|common)/[^\n]*zz_(?:spec_)?(?:hotfix|mechanics)_[^\s:]*\.txt", re.I)
+TEST_PATH = re.compile(r"(?:events|common)/[^\n]*zz_(?:spec_)?(?:hotfix|mechanics|fast)_[^\s:]*\.txt", re.I)
+BLOCKING_CATEGORIES = (
+    "mod_script_errors", "mod_runtime_list_warnings", "test_harness_script_errors",
+    "mod_other_diagnostics", "invalid_journal_panel", "build_metadata_issues",
+)
 METHOD = [
     "Descriptive observations from these saved worlds, not independent randomized replicates or statistical confidence intervals.",
     "Country identity uses observe.streams: a tag plus its monthly reporting cadence. Detected shared/colliding tags are excluded from paired cohorts in both arms; undetected tag reuse cannot be ruled out.",
@@ -163,7 +167,7 @@ def classify(record):
     if own and "[jomini_scriptlists.cpp:" in record:
         return "mod_runtime_list_warnings"
     if "Script system error!" in record or "Script location:" in record:
-        if "spec_hotfix_" in record or TEST_PATH.search(record.replace("\\", "/")):
+        if "spec_hotfix_" in record:
             return "test_harness_script_errors"
         return "mod_script_errors" if own else "basegame_script_errors"
     return "mod_other_diagnostics" if own else "engine_or_basegame_other"
@@ -361,7 +365,7 @@ def render(report):
                   "  Error records: " + (", ".join(f"{key}={value}" for key, value in counts.items()) if run["error_log_present"] else "UNAVAILABLE (not zero)"),
                   f"  Capture: {run['error_capture_note']}",
                   f"  Shared/ambiguous SPEC tags: {', '.join(run['identity']['ambiguous_spec_tags']) or 'none detected'}."]
-        for category in ("mod_script_errors", "mod_runtime_list_warnings", "test_harness_script_errors", "mod_other_diagnostics", "invalid_journal_panel"):
+        for category in BLOCKING_CATEGORIES:
             for item in run["errors"]["groups"].get(category, [])[:6]:
                 example = " | ".join(line.strip() for line in item["example"].splitlines() if line.strip())
                 lines.append(f"    {category} x{item['count']}: {example}")

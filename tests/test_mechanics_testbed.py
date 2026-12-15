@@ -120,6 +120,26 @@ class MechanicsHarnessTests(unittest.TestCase):
         gate = testbed.hotfix_testbed.check_error_logs([error])
         self.assertEqual(gate["blocking_error_count"], 1)
 
+    def test_fast_events_helpers_and_dispatcher_errors_are_never_vanilla(self):
+        log = self.root / "error.log"
+        log.write_text(
+            "[09:22:18][jomini_script_system.cpp:247]: Script system error!\n"
+            "  Error: Invalid left side during comparison 'var'\n"
+            "  Script location: events/zz_fast_all_goods_endings.txt:506\n"
+            "[09:22:19][jomini_effect.cpp:142]: PostValidate failed at "
+            "common\\scripted_effects\\zz_fast_helpers.txt:220\n"
+            "[09:22:20][lexer.cpp:285]: File 'common/on_actions/zz_fast_start.txt' should be in utf8-bom encoding\n"
+            "[09:22:21][jomini_script_system.cpp:247]: Script system error!\n"
+            "  Script location: common/scripted_effects/00_scripted_effects.txt:17\nevents/royal_wedding.txt:178\n")
+        gate = testbed.hotfix_testbed.check_error_logs([log])
+        self.assertEqual(gate["blocking_error_count"], 3)
+        self.assertEqual(gate["error_categories"], {"test_harness_script_errors": 3, "basegame_script_errors": 1})
+
+    def test_rejected_game_metadata_is_a_blocking_error(self):
+        error = self.root / "metadata.log"
+        error.write_text("[09:22:20][lexer.cpp:285]: Unknown key at .metadata/metadata.json:4")
+        self.assertEqual(testbed.hotfix_testbed.check_error_logs([error])["blocking_error_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

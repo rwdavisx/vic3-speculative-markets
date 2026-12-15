@@ -264,23 +264,14 @@ def prepare(path, source=None):
 
 def check_error_logs(logs):
     """Inspect complete error records, including their stacks, without loading telemetry."""
-    from hotfix_report import classify, error_records
+    from hotfix_report import BLOCKING_CATEGORIES, classify, error_records
 
-    blocking_categories = {
-        "mod_script_errors", "mod_runtime_list_warnings",
-        "test_harness_script_errors", "mod_other_diagnostics", "invalid_journal_panel",
-    }
     text = "\n".join(Path(log).read_text(encoding="utf-8-sig", errors="replace") for log in logs)
     counts, blocking = Counter(), []
     for record in error_records(text):
         category = classify(record)
-        # Direct fixture failures may name only zz_hotfix_*.txt, whereas ordinary
-        # mod effects and the generated core harness use the spec_ prefix.
-        fixture = re.search(r"(?:events|common)/[^\n]*zz_(?:spec_)?hotfix_[^\s:]*\.txt", record.replace("\\", "/"))
-        if fixture and ("Script system error!" in record or "Script location:" in record or "[jomini_scriptlists.cpp:" in record):
-            category = "test_harness_script_errors"
         counts[category] += 1
-        if category in blocking_categories:
+        if category in BLOCKING_CATEGORIES:
             blocking.append({"category": category, "record": record})
     return {
         "error_logs_checked": [str(log) for log in logs],
