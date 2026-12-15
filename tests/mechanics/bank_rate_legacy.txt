@@ -1,0 +1,37 @@
+namespace = spec_mechanics_bank_rate_legacy
+spec_mechanics_bank_rate_legacy.1 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        activate_law = law_type:law_interventionism
+        remove_variable = spec_panic
+        remove_variable = spec_rate_levels
+        remove_variable = spec_rate_start
+        remove_variable = spec_rate_paid
+        set_variable = { name = spec_conf value = 80 }
+        set_variable = { name = spec_stance value = 0 }
+        set_variable = { name = spec_test_discount value = { value = spec_rescue_share multiply = 0.75 } }
+        set_variable = { name = spec_stance value = -1 }
+        if = { limit = { spec_bank_rate_pct = 10 } debug_log = "HOTFIX PASS old_tight_displays_maximum_before_pulse" }
+        else = { debug_log = "HOTFIX FAIL old_tight_displays_maximum_before_pulse" }
+        if = { limit = { spec_rescue_share = var:spec_test_discount } debug_log = "HOTFIX PASS old_tight_rescue_discount_before_pulse" }
+        else = { debug_log = "HOTFIX FAIL old_tight_rescue_discount_before_pulse" }
+        set_variable = { name = spec_test_recovery value = spec_crunch_fade }
+        set_variable = { name = spec_stance value = 1 }
+        if = { limit = { spec_bank_rate_pct = 1 } debug_log = "HOTFIX PASS old_loose_displays_minimum_before_pulse" }
+        else = { debug_log = "HOTFIX FAIL old_loose_displays_minimum_before_pulse" }
+        spec_stance_to_dear = yes
+        if = { limit = { has_variable = spec_rate_levels spec_bank_rate_pct = 6 } debug_log = "HOTFIX PASS manual_high_converted_immediately" }
+        else = { debug_log = "HOTFIX FAIL manual_high_converted_immediately" }
+        if = { limit = { var:spec_conf = 56 } debug_log = "HOTFIX PASS legacy_loose_to_high_pays_three_skips" }
+        else = { debug_log = "HOTFIX FAIL legacy_loose_to_high_pays_three_skips" }
+        spec_stance_to_normal = yes
+        spec_stance_to_dear = yes
+        if = { limit = { spec_bank_rate_pct = 6 var:spec_conf = 56 } debug_log = "HOTFIX PASS converted_high_retrace_free" }
+        else = { debug_log = "HOTFIX FAIL converted_high_retrace_free" }
+        spec_stance_to_tight = yes
+        if = { limit = { spec_crunch_fade = var:spec_test_recovery } debug_log = "HOTFIX PASS old_tight_recovery_matches_new_maximum" }
+        else = { debug_log = "HOTFIX FAIL old_tight_recovery_matches_new_maximum" }
+        debug_log = "HOTFIX SUITE COMPLETE"
+    }
+}
