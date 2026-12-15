@@ -62,8 +62,8 @@ if = { limit = { has_variable = spec_exp_tools } change_local_variable = { name 
 if = { limit = { has_variable = spec_exp_wine } change_local_variable = { name = spec_test_exp_sum add = var:spec_exp_wine } }
 if = { limit = { has_variable = spec_exp_wood } change_local_variable = { name = spec_test_exp_sum add = var:spec_exp_wood } }
 if = { limit = { OR = { var:spec_conf < 0 var:spec_conf > 100 } } change_global_variable = { name = spec_test_bad_confidence add = 1 } debug_log = "HOTFIX INFO invalid_confidence country=[THIS.GetCountry.GetTagName]" }
-if = { limit = { AND = { has_variable = spec_debt var:spec_debt < 0 } } change_global_variable = { name = spec_test_bad_debt add = 1 } debug_log = "HOTFIX INFO invalid_debt country=[THIS.GetCountry.GetTagName]" }
-if = { limit = { AND = { has_variable = spec_lax OR = { var:spec_lax < 0 var:spec_lax > 1 } } } change_global_variable = { name = spec_test_bad_standards add = 1 } debug_log = "HOTFIX INFO invalid_standards country=[THIS.GetCountry.GetTagName]" }
+if = { limit = { OR = { AND = { has_variable = spec_c_boom NOT = { has_variable = spec_debt } } AND = { has_variable = spec_debt var:spec_debt < 0 } } } change_global_variable = { name = spec_test_bad_debt add = 1 } debug_log = "HOTFIX INFO invalid_debt country=[THIS.GetCountry.GetTagName]" }
+if = { limit = { OR = { AND = { has_variable = spec_c_boom NOT = { has_variable = spec_lax } } AND = { has_variable = spec_lax OR = { var:spec_lax < 0 var:spec_lax > 1 } } } } change_global_variable = { name = spec_test_bad_standards add = 1 } debug_log = "HOTFIX INFO invalid_standards country=[THIS.GetCountry.GetTagName]" }
 if = { limit = { OR = { AND = { has_variable = spec_exp_aeroplanes OR = { var:spec_exp_aeroplanes < 0 var:spec_exp_aeroplanes > 1 } } AND = { has_variable = spec_exp_ammunition OR = { var:spec_exp_ammunition < 0 var:spec_exp_ammunition > 1 } } AND = { has_variable = spec_exp_artillery OR = { var:spec_exp_artillery < 0 var:spec_exp_artillery > 1 } } AND = { has_variable = spec_exp_automobiles OR = { var:spec_exp_automobiles < 0 var:spec_exp_automobiles > 1 } } AND = { has_variable = spec_exp_clippers OR = { var:spec_exp_clippers < 0 var:spec_exp_clippers > 1 } } AND = { has_variable = spec_exp_clothes OR = { var:spec_exp_clothes < 0 var:spec_exp_clothes > 1 } } AND = { has_variable = spec_exp_coal OR = { var:spec_exp_coal < 0 var:spec_exp_coal > 1 } } AND = { has_variable = spec_exp_coffee OR = { var:spec_exp_coffee < 0 var:spec_exp_coffee > 1 } } AND = { has_variable = spec_exp_copper OR = { var:spec_exp_copper < 0 var:spec_exp_copper > 1 } } AND = { has_variable = spec_exp_dye OR = { var:spec_exp_dye < 0 var:spec_exp_dye > 1 } } AND = { has_variable = spec_exp_electricity OR = { var:spec_exp_electricity < 0 var:spec_exp_electricity > 1 } } AND = { has_variable = spec_exp_engines OR = { var:spec_exp_engines < 0 var:spec_exp_engines > 1 } } AND = { has_variable = spec_exp_explosives OR = { var:spec_exp_explosives < 0 var:spec_exp_explosives > 1 } } AND = { has_variable = spec_exp_fabric OR = { var:spec_exp_fabric < 0 var:spec_exp_fabric > 1 } } AND = { has_variable = spec_exp_fertilizer OR = { var:spec_exp_fertilizer < 0 var:spec_exp_fertilizer > 1 } } AND = { has_variable = spec_exp_fine_art OR = { var:spec_exp_fine_art < 0 var:spec_exp_fine_art > 1 } } AND = { has_variable = spec_exp_fish OR = { var:spec_exp_fish < 0 var:spec_exp_fish > 1 } } AND = { has_variable = spec_exp_fruit OR = { var:spec_exp_fruit < 0 var:spec_exp_fruit > 1 } } AND = { has_variable = spec_exp_furniture OR = { var:spec_exp_furniture < 0 var:spec_exp_furniture > 1 } } AND = { has_variable = spec_exp_glass OR = { var:spec_exp_glass < 0 var:spec_exp_glass > 1 } } AND = { has_variable = spec_exp_grain OR = { var:spec_exp_grain < 0 var:spec_exp_grain > 1 } } AND = { has_variable = spec_exp_groceries OR = { var:spec_exp_groceries < 0 var:spec_exp_groceries > 1 } } AND = { has_variable = spec_exp_hardwood OR = { var:spec_exp_hardwood < 0 var:spec_exp_hardwood > 1 } } AND = { has_variable = spec_exp_iron OR = { var:spec_exp_iron < 0 var:spec_exp_iron > 1 } } AND = { has_variable = spec_exp_lead OR = { var:spec_exp_lead < 0 var:spec_exp_lead > 1 } } AND = { has_variable = spec_exp_liquor OR = { var:spec_exp_liquor < 0 var:spec_exp_liquor > 1 } } AND = { has_variable = spec_exp_luxury_clothes OR = { var:spec_exp_luxury_clothes < 0 var:spec_exp_luxury_clothes > 1 } } AND = { has_variable = spec_exp_luxury_furniture OR = { var:spec_exp_luxury_furniture < 0 var:spec_exp_luxury_furniture > 1 } } AND = { has_variable = spec_exp_meat OR = { var:spec_exp_meat < 0 var:spec_exp_meat > 1 } } AND = { has_variable = spec_exp_merchant_marine OR = { var:spec_exp_merchant_marine < 0 var:spec_exp_merchant_marine > 1 } } AND = { has_variable = spec_exp_oil OR = { var:spec_exp_oil < 0 var:spec_exp_oil > 1 } } AND = { has_variable = spec_exp_opium OR = { var:spec_exp_opium < 0 var:spec_exp_opium > 1 } } AND = { has_variable = spec_exp_paper OR = { var:spec_exp_paper < 0 var:spec_exp_paper > 1 } } AND = { has_variable = spec_exp_porcelain OR = { var:spec_exp_porcelain < 0 var:spec_exp_porcelain > 1 } } AND = { has_variable = spec_exp_radios OR = { var:spec_exp_radios < 0 var:spec_exp_radios > 1 } } AND = { has_variable = spec_exp_rubber OR = { var:spec_exp_rubber < 0 var:spec_exp_rubber > 1 } } AND = { has_variable = spec_exp_silk OR = { var:spec_exp_silk < 0 var:spec_exp_silk > 1 } } AND = { has_variable = spec_exp_small_arms OR = { var:spec_exp_small_arms < 0 var:spec_exp_small_arms > 1 } } AND = { has_variable = spec_exp_steamers OR = { var:spec_exp_steamers < 0 var:spec_exp_steamers > 1 } } AND = { has_variable = spec_exp_steel OR = { var:spec_exp_steel < 0 var:spec_exp_steel > 1 } } AND = { has_variable = spec_exp_sugar OR = { var:spec_exp_sugar < 0 var:spec_exp_sugar > 1 } } AND = { has_variable = spec_exp_sulfur OR = { var:spec_exp_sulfur < 0 var:spec_exp_sulfur > 1 } } AND = { has_variable = spec_exp_tanks OR = { var:spec_exp_tanks < 0 var:spec_exp_tanks > 1 } } AND = { has_variable = spec_exp_tea OR = { var:spec_exp_tea < 0 var:spec_exp_tea > 1 } } AND = { has_variable = spec_exp_telephones OR = { var:spec_exp_telephones < 0 var:spec_exp_telephones > 1 } } AND = { has_variable = spec_exp_tobacco OR = { var:spec_exp_tobacco < 0 var:spec_exp_tobacco > 1 } } AND = { has_variable = spec_exp_tools OR = { var:spec_exp_tools < 0 var:spec_exp_tools > 1 } } AND = { has_variable = spec_exp_wine OR = { var:spec_exp_wine < 0 var:spec_exp_wine > 1 } } AND = { has_variable = spec_exp_wood OR = { var:spec_exp_wood < 0 var:spec_exp_wood > 1 } } } } change_global_variable = { name = spec_test_bad_exposure_each add = 1 } debug_log = "HOTFIX INFO invalid_exposure_each country=[THIS.GetCountry.GetTagName]" }
 if = { limit = { local_var:spec_test_exp_sum > 1.01 } change_global_variable = { name = spec_test_bad_exposure_total add = 1 } debug_log = "HOTFIX INFO invalid_exposure_total country=[THIS.GetCountry.GetTagName]" }
 if = { limit = { OR = { AND = { has_variable = spec_sev_aeroplanes OR = { var:spec_sev_aeroplanes < 0 var:spec_sev_aeroplanes > 3 } } AND = { has_variable = spec_sev_ammunition OR = { var:spec_sev_ammunition < 0 var:spec_sev_ammunition > 3 } } AND = { has_variable = spec_sev_artillery OR = { var:spec_sev_artillery < 0 var:spec_sev_artillery > 3 } } AND = { has_variable = spec_sev_automobiles OR = { var:spec_sev_automobiles < 0 var:spec_sev_automobiles > 3 } } AND = { has_variable = spec_sev_clippers OR = { var:spec_sev_clippers < 0 var:spec_sev_clippers > 3 } } AND = { has_variable = spec_sev_clothes OR = { var:spec_sev_clothes < 0 var:spec_sev_clothes > 3 } } AND = { has_variable = spec_sev_coal OR = { var:spec_sev_coal < 0 var:spec_sev_coal > 3 } } AND = { has_variable = spec_sev_coffee OR = { var:spec_sev_coffee < 0 var:spec_sev_coffee > 3 } } AND = { has_variable = spec_sev_copper OR = { var:spec_sev_copper < 0 var:spec_sev_copper > 3 } } AND = { has_variable = spec_sev_dye OR = { var:spec_sev_dye < 0 var:spec_sev_dye > 3 } } AND = { has_variable = spec_sev_electricity OR = { var:spec_sev_electricity < 0 var:spec_sev_electricity > 3 } } AND = { has_variable = spec_sev_engines OR = { var:spec_sev_engines < 0 var:spec_sev_engines > 3 } } AND = { has_variable = spec_sev_explosives OR = { var:spec_sev_explosives < 0 var:spec_sev_explosives > 3 } } AND = { has_variable = spec_sev_fabric OR = { var:spec_sev_fabric < 0 var:spec_sev_fabric > 3 } } AND = { has_variable = spec_sev_fertilizer OR = { var:spec_sev_fertilizer < 0 var:spec_sev_fertilizer > 3 } } AND = { has_variable = spec_sev_fine_art OR = { var:spec_sev_fine_art < 0 var:spec_sev_fine_art > 3 } } AND = { has_variable = spec_sev_fish OR = { var:spec_sev_fish < 0 var:spec_sev_fish > 3 } } AND = { has_variable = spec_sev_fruit OR = { var:spec_sev_fruit < 0 var:spec_sev_fruit > 3 } } AND = { has_variable = spec_sev_furniture OR = { var:spec_sev_furniture < 0 var:spec_sev_furniture > 3 } } AND = { has_variable = spec_sev_glass OR = { var:spec_sev_glass < 0 var:spec_sev_glass > 3 } } AND = { has_variable = spec_sev_grain OR = { var:spec_sev_grain < 0 var:spec_sev_grain > 3 } } AND = { has_variable = spec_sev_groceries OR = { var:spec_sev_groceries < 0 var:spec_sev_groceries > 3 } } AND = { has_variable = spec_sev_hardwood OR = { var:spec_sev_hardwood < 0 var:spec_sev_hardwood > 3 } } AND = { has_variable = spec_sev_iron OR = { var:spec_sev_iron < 0 var:spec_sev_iron > 3 } } AND = { has_variable = spec_sev_lead OR = { var:spec_sev_lead < 0 var:spec_sev_lead > 3 } } AND = { has_variable = spec_sev_liquor OR = { var:spec_sev_liquor < 0 var:spec_sev_liquor > 3 } } AND = { has_variable = spec_sev_luxury_clothes OR = { var:spec_sev_luxury_clothes < 0 var:spec_sev_luxury_clothes > 3 } } AND = { has_variable = spec_sev_luxury_furniture OR = { var:spec_sev_luxury_furniture < 0 var:spec_sev_luxury_furniture > 3 } } AND = { has_variable = spec_sev_meat OR = { var:spec_sev_meat < 0 var:spec_sev_meat > 3 } } AND = { has_variable = spec_sev_merchant_marine OR = { var:spec_sev_merchant_marine < 0 var:spec_sev_merchant_marine > 3 } } AND = { has_variable = spec_sev_oil OR = { var:spec_sev_oil < 0 var:spec_sev_oil > 3 } } AND = { has_variable = spec_sev_opium OR = { var:spec_sev_opium < 0 var:spec_sev_opium > 3 } } AND = { has_variable = spec_sev_paper OR = { var:spec_sev_paper < 0 var:spec_sev_paper > 3 } } AND = { has_variable = spec_sev_porcelain OR = { var:spec_sev_porcelain < 0 var:spec_sev_porcelain > 3 } } AND = { has_variable = spec_sev_radios OR = { var:spec_sev_radios < 0 var:spec_sev_radios > 3 } } AND = { has_variable = spec_sev_rubber OR = { var:spec_sev_rubber < 0 var:spec_sev_rubber > 3 } } AND = { has_variable = spec_sev_silk OR = { var:spec_sev_silk < 0 var:spec_sev_silk > 3 } } AND = { has_variable = spec_sev_small_arms OR = { var:spec_sev_small_arms < 0 var:spec_sev_small_arms > 3 } } AND = { has_variable = spec_sev_steamers OR = { var:spec_sev_steamers < 0 var:spec_sev_steamers > 3 } } AND = { has_variable = spec_sev_steel OR = { var:spec_sev_steel < 0 var:spec_sev_steel > 3 } } AND = { has_variable = spec_sev_sugar OR = { var:spec_sev_sugar < 0 var:spec_sev_sugar > 3 } } AND = { has_variable = spec_sev_sulfur OR = { var:spec_sev_sulfur < 0 var:spec_sev_sulfur > 3 } } AND = { has_variable = spec_sev_tanks OR = { var:spec_sev_tanks < 0 var:spec_sev_tanks > 3 } } AND = { has_variable = spec_sev_tea OR = { var:spec_sev_tea < 0 var:spec_sev_tea > 3 } } AND = { has_variable = spec_sev_telephones OR = { var:spec_sev_telephones < 0 var:spec_sev_telephones > 3 } } AND = { has_variable = spec_sev_tobacco OR = { var:spec_sev_tobacco < 0 var:spec_sev_tobacco > 3 } } AND = { has_variable = spec_sev_tools OR = { var:spec_sev_tools < 0 var:spec_sev_tools > 3 } } AND = { has_variable = spec_sev_wine OR = { var:spec_sev_wine < 0 var:spec_sev_wine > 3 } } AND = { has_variable = spec_sev_wood OR = { var:spec_sev_wood < 0 var:spec_sev_wood > 3 } } } } change_global_variable = { name = spec_test_bad_severity add = 1 } debug_log = "HOTFIX INFO invalid_severity country=[THIS.GetCountry.GetTagName]" }
@@ -82,14 +82,14 @@ if = { limit = { global_var:spec_test_bad_exposure_total = 0 } debug_log = "HOTF
 else = { debug_log = "HOTFIX FAIL exposure_total_valid_in_live_countries" }
 if = { limit = { global_var:spec_test_bad_severity = 0 } debug_log = "HOTFIX PASS severity_valid_in_live_countries" }
 else = { debug_log = "HOTFIX FAIL severity_valid_in_live_countries" }
-if = { limit = { NOT = { any_country = { is_country_alive = yes OR = { has_variable = spec_rival_note_won has_variable = spec_rival_note_lost } } } }
+if = { limit = { NOT = { any_country = { is_country_alive = yes OR = { has_variable_list = spec_rival_vs_won has_variable_list = spec_rival_vs_lost } } } }
  debug_log = "HOTFIX PASS rivalry_notification_flags_cleared"
 } else = { debug_log = "HOTFIX FAIL rivalry_notification_flags_cleared" }
 set_global_variable = { name = spec_test_bad_rival value = 0 }
 set_global_variable = { name = spec_test_rival_hits value = 0 }
 set_global_variable = { name = spec_test_exchanges value = 0 }
 every_country = { limit = { is_country_alive = yes }
-if = { limit = { has_variable = spec_exch_stand } change_global_variable = { name = spec_test_exchanges add = 1 } }
+if = { limit = { has_variable = spec_exch_on } change_global_variable = { name = spec_test_exchanges add = 1 } }
 if = { limit = { has_variable = spec_rv_raid OR = { var:spec_rv_raid > 6 var:spec_rv_raid < 0 NOT = { has_variable = spec_rv_raid_pm } } } change_global_variable = { name = spec_test_bad_rival add = 1 } debug_log = "HOTFIX INFO invalid raid duration or missing monthly amount country=[THIS.GetCountry.GetTagName]" }
 if = { limit = { has_variable = spec_rv_lure OR = { var:spec_rv_lure <= 0 var:spec_rv_lure > 12 NOT = { has_variable = spec_rv_lure_share } } } change_global_variable = { name = spec_test_bad_rival add = 1 } debug_log = "HOTFIX INFO invalid lure data country=[THIS.GetCountry.GetTagName]" }
 # An annexation can invalidate the country scope between two monthly transfers.
@@ -97,27 +97,69 @@ if = { limit = { has_variable = spec_rv_lure OR = { var:spec_rv_lure <= 0 var:sp
 if = {
     limit = { has_variable = spec_rv_lure OR = { NOT = { exists = var:spec_rv_lurer } var:spec_rv_lurer ?= { is_country_alive = no } } }
     if = { limit = { spec_rv_active_lure = yes } change_global_variable = { name = spec_test_bad_rival add = 1 } }
-    trigger_event = { id = spec_mechanics_campaign_repeated.3 days = 35 }
+    set_variable = spec_test_observed_orphan
 }
-if = { limit = { has_variable = spec_rv_shored var:spec_rv_shored > 12 } change_global_variable = { name = spec_test_bad_rival add = 1 } debug_log = "HOTFIX INFO invalid legacy shield duration country=[THIS.GetCountry.GetTagName]" }
+# Protection is per competitor. A missed payment can end it before the cooldown.
+if = {
+    limit = { has_variable_list = spec_rv_shield }
+    save_temporary_scope_as = spec_test_actor
+    every_in_list = {
+        variable = spec_rv_shield
+        save_temporary_scope_as = spec_test_competitor
+        if = {
+            limit = {
+                OR = {
+                    this = scope:spec_test_actor
+                    scope:spec_test_actor = {
+                        NOT = { is_target_in_variable_list = { name = spec_rv_cd_shore target = scope:spec_test_competitor } }
+                    }
+                }
+            }
+            change_global_variable = { name = spec_test_bad_rival add = 1 }
+            debug_log = "HOTFIX INFO invalid_shield actor=[SCOPE.sCountry('spec_test_actor').GetTagName] competitor=[THIS.GetCountry.GetTagName]"
+        }
+    }
+}
 if = { limit = { has_variable = spec_c_rival var:spec_c_rival > 0 } change_global_variable = { name = spec_test_bad_rival add = 1 } debug_log = "HOTFIX INFO invalid positive raid pressure country=[THIS.GetCountry.GetTagName]" }
-if = { limit = { OR = { has_variable = spec_rival has_variable = spec_rival_lock has_variable = spec_rival_last } } change_global_variable = { name = spec_test_bad_rival add = 1 } debug_log = "HOTFIX INFO invalid legacy rivalry state country=[THIS.GetCountry.GetTagName]" }
-if = { limit = { has_variable = spec_rv_hit_recent } change_global_variable = { name = spec_test_rival_hits add = 1 } }
+if = { limit = { OR = { has_variable = spec_rival has_variable = spec_rival_lock has_variable = spec_rival_last has_variable = spec_rv_shored has_variable = spec_rv_shore_cd } } change_global_variable = { name = spec_test_bad_rival add = 1 } debug_log = "HOTFIX INFO invalid legacy rivalry state country=[THIS.GetCountry.GetTagName]" }
+# Last Move distinguishes landed, backfired and exposed moves in the target's row.
+if = {
+    limit = {
+        has_variable = spec_rv_hit_recent
+        NOT = {
+            OR = {
+                AND = { var:spec_rv_hit ?= 1 OR = { var:spec_rv_hit_ok ?= 0 var:spec_rv_hit_ok ?= 1 } }
+                AND = { var:spec_rv_hit ?= 2 var:spec_rv_hit_ok ?= 1 }
+                AND = { var:spec_rv_hit ?= 3 OR = { var:spec_rv_hit_ok ?= -1 var:spec_rv_hit_ok ?= 1 } }
+            }
+        }
+    }
+    change_global_variable = { name = spec_test_bad_rival add = 1 }
+    debug_log = "HOTFIX INFO invalid_recent_rival_move country=[THIS.GetCountry.GetTagName]"
 }
-if = { limit = { global_var:spec_test_bad_rival = 0 NOT = { has_global_variable = spec_test_stale_lure } } debug_log = "HOTFIX PASS rival_state_valid" }
-else = { debug_log = "HOTFIX FAIL rival_state_valid" }
-if = { limit = { global_var:spec_test_rival_hits <= global_var:spec_test_exchanges } debug_log = "HOTFIX PASS rival_hits_bounded" }
+if = { limit = { has_variable = spec_exch_on has_variable = spec_rv_hit_recent } change_global_variable = { name = spec_test_rival_hits add = 1 } }
+}
+if = { limit = { global_var:spec_test_exchanges > 0 global_var:spec_test_rival_hits <= global_var:spec_test_exchanges } debug_log = "HOTFIX PASS rival_hits_bounded" }
 else = { debug_log = "HOTFIX FAIL rival_hits_bounded" }
 debug_log = "HOTFIX INFO rival_hits_last_year=[GetGlobalVariable('spec_test_rival_hits').GetValue] exchanges=[GetGlobalVariable('spec_test_exchanges').GetValue]"
-if = { limit = { global_var:spec_test_campaign_samples >= 21 }
- debug_log = "HOTFIX SUITE COMPLETE"
-} else = { trigger_event = { id = spec_mechanics_campaign_repeated.2 days = 90 } }
+# Finish every sample after an intervening monthly pulse, including the final one.
+trigger_event = { id = spec_mechanics_campaign_repeated.3 days = 35 }
+if = {
+    limit = { global_var:spec_test_campaign_samples < 21 }
+    trigger_event = { id = spec_mechanics_campaign_repeated.2 days = 90 }
+}
 } }
-# A replacement lure may already have a different, live source.
 spec_mechanics_campaign_repeated.3 = { type = country_event hidden = yes immediate = {
-    if = {
-        limit = { has_variable = spec_rv_lure OR = { NOT = { exists = var:spec_rv_lurer } var:spec_rv_lurer ?= { is_country_alive = no } } }
-        set_global_variable = spec_test_stale_lure
-        debug_log = "HOTFIX INFO orphaned lure survived next monthly update country=[THIS.GetCountry.GetTagName]"
+    every_country = {
+        limit = { is_country_alive = yes has_variable = spec_test_observed_orphan }
+        remove_variable = spec_test_observed_orphan
+        if = {
+            limit = { has_variable = spec_rv_lure OR = { NOT = { exists = var:spec_rv_lurer } var:spec_rv_lurer ?= { is_country_alive = no } } }
+            change_global_variable = { name = spec_test_bad_rival add = 1 }
+            debug_log = "HOTFIX INFO orphaned lure after monthly update country=[THIS.GetCountry.GetTagName]"
+        }
     }
+    if = { limit = { global_var:spec_test_bad_rival = 0 } debug_log = "HOTFIX PASS rival_state_valid" }
+    else = { debug_log = "HOTFIX FAIL rival_state_valid" }
+    if = { limit = { global_var:spec_test_campaign_samples = 21 } debug_log = "HOTFIX SUITE COMPLETE" }
 } }
