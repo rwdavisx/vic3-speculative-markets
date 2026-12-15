@@ -1,6 +1,6 @@
 # Speculative Markets — CMF Compatibility
 
-The [last verified Workshop patch](../../RELEASE_1.5.1.md) is **1.1.1** for Speculative Markets **1.5.1**. The [local beta notes](../../RELEASE_1.5.2.md) record current compatibility checks. Players without CMF can skip this patch.
+The [last verified Workshop patch](../../RELEASE_1.5.1.md) is **1.1.1** for Speculative Markets **1.5.1**. Rebuilding for [1.5.2-beta.5](../../RELEASE_1.5.2.md) with CMF 1.68.2 produced six identical files. Players without CMF can skip this patch.
 
 When using CMF alone, Speculative Markets registers a Finance button in the framework. This optional patch integrates the full sidebar, suppresses the duplicate button and coordinates the panels.
 
@@ -25,8 +25,8 @@ Choose stable (`speculative_markets`) or beta (`speculative_markets_beta`) in st
 To verify a candidate without writing into the released patch, run the following from the repository root.
 
 ```powershell
-py -3 -B compatibility/cmf/build.py --spec beta/release_152b3/mod --out build_scratch/next_update/cmf_152b3/mod
-py -3 -B tools/quick_test.py --engine beta/release_152b3/mod --contracts-ref HEAD
+py -3 -B compatibility/cmf/build.py --spec beta/release_152b5/mod --out build_scratch/next_update/cmf_152b5/mod
+py -3 -B tools/quick_test.py --engine beta/release_152b5/mod --contracts-ref b95ea93d3d43ba5be48c8a78acccc0c0aa6bc26b
 ```
 
 The builder reads the selected Speculative Markets sidebar and the installed CMF sidebar. Without `--spec` and `--out`, it uses the stable snapshot and the release patch directory. It writes only the separate patch directory. Parent versions and source hashes are recorded outside the installable mod. A changed upstream layout must be reviewed before rebuilding. A newer beta with different GUI files needs a new compatibility check.

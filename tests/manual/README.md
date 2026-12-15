@@ -5,13 +5,14 @@
 Run from the repository root. Omitting `--launch` prepares a new private profile without opening Victoria 3.
 
 ```powershell
-py -3 -B tests/manual/finance_session.py --engine beta/release_152b3/mod --case credit --launch
-py -3 -B tests/manual/finance_session.py --engine beta/release_152b3/mod --case clean --patch build_scratch/next_update/cmf_152b3/mod --launch
+py -3 -B tests/manual/finance_session.py --engine beta/release_152b5/mod --case credit --launch
+py -3 -B compatibility/cmf/build.py --spec beta/release_152b5/mod --out runs/patches_152b5/cmf/mod
+py -3 -B tests/manual/finance_session.py --engine beta/release_152b5/mod --case clean --patch runs/patches_152b5/cmf/mod --launch
 ```
 
 Start a sandbox as Great Britain. The credit fixture sets five months of leverage and Very Low after the first market update. Pause and open Finance. Inspect the cheap credit advice, the Banking tab, the selected rate and its tooltip. Take one free upward step, then check that Medium clears the advice and that retracing a paid step in the same month incurs no new charge. Use **Inspect cheap credit** under Journal → Decisions to reset while paused. The clean session adds no scripts.
 
-Check Open Finance in the Financial Markets journal entry and in a goods panel. Record where each lands, then open a native panel and, with the patch enabled, a CMF window. Check that switching back closes the previous window. A log report does not establish what the interface displayed.
+Check that **Open Finance** in the Financial Markets journal selects Speculation. Open Market, choose Grain and check the Investor Interest row. [Version 1.0.5](../../HOTFIX_1.0.5.md) removed the direct goods shortcut. From Grain, open Finance in the sidebar and confirm Overview replaces the goods panel. If the build includes a separate goods shortcut, exercise it and record its destination too. Switch to a native panel and, with the patch enabled, a CMF window. Check that switching back closes the previous window. On the Financial Markets map, hover over a home and foreign Exchange at country and city zoom. Check each name and seat, then examine the log for missing state contexts and localization errors. A log report does not establish what the interface displayed.
 
 The two native war fixtures can also be launched with `--case war_campaign` or `--case late_peace`. Use the timing in each fixture. Close the game normally to finish the process and log report. The session records its beta hash, loaded mods, added scripts and cumulative logs under `runs/live_*`. Never package that copy.
 

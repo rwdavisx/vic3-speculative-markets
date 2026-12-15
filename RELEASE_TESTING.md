@@ -15,12 +15,12 @@ Use `--contracts-ref` with the original review commit, even if production has mo
 ## One game for quick feedback
 
 ```powershell
-$beta = 'beta/release_152b3/mod'
-$review = git rev-parse HEAD
+$beta = 'beta/release_152b5/mod'
+$review = 'b95ea93d3d43ba5be48c8a78acccc0c0aa6bc26b'
 py -3 -B tools/quick_test.py --engine $beta --contracts-ref $review
 ```
 
-Capture `$review` immediately after the test commit for new development. For an existing release, use its recorded test commit. The beta ID, manifest, archive if present, pinned settings and fixture boundaries are checked. To compare against a base build, also pass `--source PATH` using the standalone source printed by the beta builder. Only launcher metadata may differ.
+The example pins the tests for 1.5.2-beta.5. For new development, capture `$review = git rev-parse HEAD` immediately after the test commit. The runner checks the beta ID, manifest, archive if present, pinned settings and fixture boundaries. To compare against a base build, also pass `--source PATH` using the standalone source printed by the beta builder. Only launcher metadata may differ.
 
 The default batch runs 29 suites in a single disposable world. Use `--cases bank_display renown_reach` to narrow it. Cases can change another case's balances, laws or rivals. Exercise new groupings in both orders before adding them. A missing, duplicate, failed or unexpected assertion, an incomplete suite, a crash, an early end date or a blocking log entry fails the batch.
 
@@ -28,6 +28,7 @@ The default batch runs 29 suites in a single disposable world. Use `--cases bank
 
 ```powershell
 py -3 -B tools/mechanics_audit.py --engine $beta --cases bank_rate_legacy ai_quotes --contracts-ref $review
+py -3 -B tools/mechanics_audit.py --engine $beta --cases blue_chips blue_expiry --contracts-ref $review
 py -3 -B tools/mechanics_audit.py --engine $beta --group all --contracts-ref $review
 ```
 
@@ -69,8 +70,8 @@ The prior build must match the release manifest for stable 1.5.1 or the first or
 Each goods or politics patch replaces generated files. Rebuild it for the exact selected channel, even if an older patch appears to load. Use fresh output directories for every build. A pinned `tuning.json` beside the parent mod takes precedence. For an unpinned development build, pass the same `--tuning PATH` to each builder. Without either, the builders use `tools/tuning.json`. They ignore unrelated feature settings, run the base and extended checks and record the chosen tuning hash.
 
 ```powershell
-$beta = 'beta/release_152b3/mod'
-$overlay = 'runs/patches_152b3'
+$beta = 'beta/release_152b5/mod'
+$overlay = 'runs/patches_152b5'
 py -3 -B compatibility/cmf/build.py --spec $beta --out "$overlay/cmf/mod"
 py -3 -B tools/morgenroete_build.py --parent $beta --out "$overlay/mr" --version 1.5.2-test
 py -3 -B tools/techres_build.py --parent $beta --out "$overlay/tr" --version 1.4.2-test
@@ -93,7 +94,7 @@ Use `--save PATH --until YYYY.M.D` with `morgenroete_migration` or `old_bridge_m
 ## Live and release evidence
 
 - Record the game version, package version, archive hash, tested commit, reports, assertion results and blocking errors. Distinguish nonblocking engine warnings from an empty log. Keep failed runs and retries.
-- Verify visible text, disabled and selected states, affordable actions and resulting values in the running game. After navigation changes use both journal and goods-panel shortcuts and confirm their selected tabs. Check native and CMF panel transitions where applicable.
+- Verify visible text, disabled and selected states, affordable actions and resulting values in the running game. Check the journal shortcut and the goods route in-game, including the selected tabs, native panels and CMF transitions. [Version 1.0.5](HOTFIX_1.0.5.md) removed the individual goods shortcut. On current builds confirm that the journal opens Speculation and the Finance sidebar replaces the goods panel with Overview. Test a direct goods shortcut too if the selected build provides one.
 - Rebuild [CMF compatibility](compatibility/cmf/README.md) after either parent's GUI changes. Record the parent versions and any changed patch bytes.
 - Keep separate evidence for real peace or capitulation actions. Headless fixtures cannot establish live UI or war outcomes.
 - Keep disposable copies, saves, logs and fixtures outside the package. Run `py -3 -B tools/stage_workshop.py beta PATH_TO_ZIP --check` for a temporary preview of the channel, manifest, content and thumbnail. This leaves the registered staging area untouched. Only a successful Workshop upload and verification establish publication.

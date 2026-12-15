@@ -45,7 +45,7 @@ Tech & Res requires the Community Mod Framework, so CMF and our CMF patch are al
 ## Build
 
 ```powershell
-py -3 -B tools/techres_build.py --parent beta/release_152b3/mod --out runs/techres/next_candidate --version 1.4.2-test
+py -3 -B tools/techres_build.py --parent beta/release_152b5/mod --out runs/techres/next_candidate --version 1.4.2-test
 ```
 
 The builder generates a normal build and a Tech & Res-aware build from the same generators, fails unless the normal build

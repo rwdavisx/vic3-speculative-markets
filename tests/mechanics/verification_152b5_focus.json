@@ -1,0 +1,696 @@
+{
+  "date_utc": "2026-12-15",
+  "game": "1.15.3",
+  "version": "1.5.2-beta.5",
+  "archive_sha256": "908bf3d549e24ea293e60ffce6cfbe296d50de154585cb45ebc5c8cf5dc9edd7",
+  "source_tree_sha256": "f790f8c3a11a82311aca506be9c5fe75a1c5f1bbdb4002d433a37b73a3fafdcc",
+  "tuning_sha256": "a07b27df1b23194a82be7c7e669e4375a4eab79a7ab869710e3aa31c50a26447",
+  "scope": "Selected release checks. Report names identify local runs. See RELEASE_1.5.2.md for visible UI results, fixture changes and omissions.",
+  "test_revisions": {
+    "5facf64": {
+      "commit": "5facf640bfde6a86273c2d685f23cdf0855580dd",
+      "inputs": 199,
+      "sha256": "b70c1fe3039c3ea9af51c9920c502d760bbbd8771d6d930ebb132672800c6c16"
+    },
+    "dbda03d": {
+      "commit": "dbda03d729d5a9bfbc73fac8dddacde450c7fd74",
+      "inputs": 199,
+      "sha256": "3120ec276aa3b3e747f534be13d2aa037977ab98d2386f2bcbeb10c62824d114"
+    },
+    "af4f8b3": {
+      "commit": "af4f8b33686d40d59bae0a18374e936e2b090ea6",
+      "inputs": 202,
+      "sha256": "1dc5b930a9c8528cc995b9bf8d620a6f04c34928a79a95cd068884a7d5f20371"
+    },
+    "886e0fc": {
+      "commit": "886e0fc110c03aea5361da434a6848a3b09c60e4",
+      "inputs": 202,
+      "sha256": "7057085ecc5a214fefaa2cbc939bedf1b811c10233f36938918155abf2d7c450"
+    },
+    "b95ea93": {
+      "commit": "b95ea93d3d43ba5be48c8a78acccc0c0aa6bc26b",
+      "inputs": 203,
+      "sha256": "f894e6ddf45279b25d0161e4801b696a07c0610a25c70d4e25bf572b1feff559"
+    }
+  },
+  "baseline_and_unpublished_beta3": [
+    {
+      "run": "case_blue_chips_20261215_183959_854761",
+      "report_sha256": "0aa90de1b15ef8f766ff971c541ae68ae7e8d0b5a77b72283642146146b50f96",
+      "source": "1.5.2-beta.2",
+      "tests": "5facf64",
+      "cases": [
+        "blue_chips"
+      ],
+      "passed": 8,
+      "expected": 18,
+      "failed": [
+        "closed_market_clears_blue_chips",
+        "observed_low_prosperity_without_intervening_protection",
+        "ordinary_live_month_1",
+        "ordinary_live_month_2",
+        "ordinary_live_month_3",
+        "ordinary_live_month_4",
+        "protected_control_live_month_1",
+        "protected_control_live_month_2",
+        "protected_control_live_month_3",
+        "protected_control_live_month_4"
+      ],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 170
+      }
+    },
+    {
+      "run": "case_blue_chips_20261215_184340_629663",
+      "report_sha256": "303e222e37f2ce52f71d9342d99a25ae1648c76435b4a7a4723635e1b9eb9d78",
+      "source": "1.5.2-beta.3",
+      "tests": "5facf64",
+      "cases": [
+        "blue_chips"
+      ],
+      "passed": 8,
+      "expected": 18,
+      "failed": [
+        "closed_market_clears_blue_chips",
+        "observed_low_prosperity_without_intervening_protection",
+        "ordinary_live_month_1",
+        "ordinary_live_month_2",
+        "ordinary_live_month_3",
+        "ordinary_live_month_4",
+        "protected_control_live_month_1",
+        "protected_control_live_month_2",
+        "protected_control_live_month_3",
+        "protected_control_live_month_4"
+      ],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "basegame_script_errors": 2,
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 170
+      }
+    },
+    {
+      "run": "case_blue_chips_20261215_184958_858549",
+      "report_sha256": "395efb69d1d8f2d62f161785fdb2a4569acc016d6f4645d958a16c9ef4cb4208",
+      "source": "1.5.2-beta.2",
+      "tests": "dbda03d",
+      "cases": [
+        "blue_chips"
+      ],
+      "passed": 16,
+      "expected": 19,
+      "failed": [
+        "protected_control_live_month_2",
+        "protected_control_live_month_3",
+        "protected_control_live_month_4"
+      ],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 174
+      }
+    },
+    {
+      "run": "case_blue_chips_20261215_185202_974207",
+      "report_sha256": "ea102ad2d0de46ef4f6f4033047c60b892588bd34ac195f117e65fdb5f9c4a3e",
+      "source": "1.5.2-beta.3",
+      "tests": "dbda03d",
+      "cases": [
+        "blue_chips"
+      ],
+      "passed": 16,
+      "expected": 19,
+      "failed": [
+        "protected_control_live_month_2",
+        "protected_control_live_month_3",
+        "protected_control_live_month_4"
+      ],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 174
+      }
+    },
+    {
+      "run": "case_blue_expiry_20261215_185459_985273",
+      "report_sha256": "e5ac38dd80dbc30a1a43c26683bb0db8aaf6684818bff6bb25e0864dbebedc9d",
+      "source": "1.5.2-beta.2",
+      "tests": "af4f8b3",
+      "cases": [
+        "blue_expiry"
+      ],
+      "passed": 4,
+      "expected": 5,
+      "failed": [
+        "first_low_pulse_after_paid_deadline_counts"
+      ],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1366,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "case_blue_chips_20261215_185834_257765",
+      "report_sha256": "6028d71238718bf4c50f6ca57077f5c2a7b3a1763cc6dc212a58871a71159038",
+      "source": "1.5.2-beta.2",
+      "tests": "886e0fc",
+      "cases": [
+        "blue_chips"
+      ],
+      "passed": 20,
+      "expected": 27,
+      "failed": [
+        "fragile_today_deadline_on_first_low",
+        "fragile_yesterday_deadline_on_first_low",
+        "protected_control_live_month_2",
+        "protected_control_live_month_3",
+        "protected_control_live_month_4",
+        "protected_today_deadline_on_first_low",
+        "protected_yesterday_deadline_on_first_low"
+      ],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 174
+      }
+    },
+    {
+      "run": "quick_20261215_184340_611353",
+      "report_sha256": "5d4f741a336c403ea9447e26945724534c47baef4995cf3c4723436091ee5aac",
+      "source": "1.5.2-beta.2",
+      "tests": "5facf64",
+      "cases": [
+        "story_risks"
+      ],
+      "passed": 10,
+      "expected": 10,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "quick_20261215_184616_668065",
+      "report_sha256": "fd180d993013e84b4ab023c6eb2f769793aa8a3a787c4949570d75f22e6401ac",
+      "source": "1.5.2-beta.3",
+      "tests": "5facf64",
+      "cases": [
+        "story_risks"
+      ],
+      "passed": 10,
+      "expected": 10,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "upgrade_stable_20261215_154018_402827",
+      "report_sha256": "ee9d6ea77d9e3cf6d458a154563467c5ad4d199c2b2e1b9c693848df5b3c3dbe",
+      "source": "1.5.2-beta.2",
+      "prior": "1.5.1",
+      "checkpoint_sha256": "cf02e91d9d371f2fb25c7c3bb40f8e3b183d860087723c279af68b1dcd016af9",
+      "verified": true,
+      "before_passed": 1,
+      "before_blockers": 0,
+      "before_failed": [],
+      "before_missing": [],
+      "passed": 6,
+      "expected": 9,
+      "failed": [
+        "stable_effective_rates_before_conversion",
+        "stable_manual_change_marks_conversion_and_charges_24",
+        "retracing_paid_levels_is_free"
+      ],
+      "missing": [
+        "stable_effective_rates_before_conversion",
+        "stable_manual_change_marks_conversion_and_charges_24",
+        "retracing_paid_levels_is_free"
+      ],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1357,
+        "mod_orphaned_event_load_warnings": 2,
+        "mod_variable_load_warnings": 168
+      }
+    },
+    {
+      "run": "live_credit_20261215_184555_156817",
+      "report_sha256": "0b6290b3f2eaaccb68d48122debc023dec36ca022213b93345beb47a72a1e53e",
+      "source": "1.5.2-beta.3",
+      "game_exit": 0,
+      "copy_unchanged": true,
+      "original_blockers": 0,
+      "rechecked_blockers": 0,
+      "rechecked_categories": {
+        "engine_or_basegame_other": 65,
+        "mod_variable_load_warnings": 166
+      },
+      "exchange_tooltip_errors": 0
+    }
+  ],
+  "unpublished_beta4": [
+    {
+      "run": "case_blue_chips_20261215_190640_561914",
+      "report_sha256": "13d0c97f6470bba83c3ef52171485cae0b38b285e4a387b93a08ef536ebc7000",
+      "source": "1.5.2-beta.4",
+      "tests": "886e0fc",
+      "cases": [
+        "blue_chips"
+      ],
+      "passed": 27,
+      "expected": 27,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1354,
+        "mod_variable_load_warnings": 174
+      }
+    },
+    {
+      "run": "case_blue_expiry_20261215_190803_406566",
+      "report_sha256": "49c4b3f6ad1e85ba3d5aa6c311d7bdf95fa07bf2cb2b3b4a450bb60ed0c0e004",
+      "source": "1.5.2-beta.4",
+      "tests": "886e0fc",
+      "cases": [
+        "blue_expiry"
+      ],
+      "passed": 5,
+      "expected": 5,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "quick_20261215_191108_767323",
+      "report_sha256": "8b1fd1cae5e64755c486dccfa1155ad7a6381ab3121b5db8b4a0299f04c162dd",
+      "source": "1.5.2-beta.4",
+      "tests": "886e0fc",
+      "cases": [
+        "story_risks"
+      ],
+      "passed": 10,
+      "expected": 10,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1352,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "quick_20261215_191428_819278",
+      "report_sha256": "a273849a23c10878f38b68842b1470957a179ca90054054304565092a905dd89",
+      "source": "1.5.2-beta.4",
+      "tests": "886e0fc",
+      "cases": [
+        "ai_policy",
+        "all_goods_endings",
+        "bank_display",
+        "banking",
+        "burst_accounting",
+        "capital_flight",
+        "confidence",
+        "confidence_accounting",
+        "construction",
+        "credit_cycle",
+        "economy",
+        "exchange",
+        "exchange_monthly",
+        "goods",
+        "interventions",
+        "journal",
+        "output_baskets",
+        "politics",
+        "pursuit_weights",
+        "renown_reach",
+        "rival_notifications",
+        "technology",
+        "finance_priority",
+        "player_feedback",
+        "bank_rate",
+        "bank_rate_warning",
+        "loan_rate_fixed",
+        "bank_rate_legacy",
+        "ai_quotes"
+      ],
+      "passed": 454,
+      "expected": 454,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1352,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "case_rival_raid_20261215_192140_222562",
+      "report_sha256": "220b5591bd0046a6350025f1f2a565b4c8742b8d5e933b62b33807ea071f0473",
+      "source": "1.5.2-beta.4",
+      "tests": "886e0fc",
+      "cases": [
+        "rival_raid"
+      ],
+      "passed": 17,
+      "expected": 17,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1354,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "case_company_strength_20261215_192307_022490",
+      "report_sha256": "cf1bff383861e3e5701d9f83fd865fbf36afc8c72d5fa6fcd658d100474b149e",
+      "source": "1.5.2-beta.4",
+      "tests": "886e0fc",
+      "cases": [
+        "company_strength"
+      ],
+      "passed": 5,
+      "expected": 5,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "quick_20261215_192413_050171",
+      "report_sha256": "7fd7d6a600625ea668e37bb5e55560400106023f68c4faf172e4a81d11837300",
+      "source": "1.5.2-beta.4",
+      "tests": "886e0fc",
+      "cases": [
+        "supply_preview"
+      ],
+      "passed": 5,
+      "expected": 5,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "upgrade_stable_20261215_191556_286977",
+      "report_sha256": "89ecf8b6f5043fa5aaa58966f2516c6acb303aefb360942194de70dcd5a6331d",
+      "source": "1.5.2-beta.4",
+      "tests": "886e0fc",
+      "prior": "1.5.1",
+      "checkpoint_sha256": "cf02e91d9d371f2fb25c7c3bb40f8e3b183d860087723c279af68b1dcd016af9",
+      "verified": true,
+      "before_passed": 1,
+      "before_blockers": 0,
+      "before_failed": [],
+      "before_missing": [],
+      "passed": 9,
+      "expected": 9,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1356,
+        "mod_orphaned_event_load_warnings": 2,
+        "mod_variable_load_warnings": 168
+      }
+    },
+    {
+      "run": "upgrade_beta_20261215_191724_432223",
+      "report_sha256": "99afc9552883a3ff0d97223401cd3c8b25116f9a6ef75a27475ca8b5b1a94015",
+      "source": "1.5.2-beta.4",
+      "tests": "886e0fc",
+      "prior": "1.5.2-beta.2",
+      "checkpoint_sha256": "11a6197a0e1427f9c43c587c16a7ed26ea5c5cd6689552c9d989e98431cefb16",
+      "verified": true,
+      "before_passed": 2,
+      "before_blockers": 0,
+      "before_failed": [],
+      "before_missing": [],
+      "passed": 9,
+      "expected": 9,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1354,
+        "mod_orphaned_event_load_warnings": 2,
+        "mod_variable_load_warnings": 168
+      }
+    },
+    {
+      "run": "upgrade_beta_20261215_191918_433681",
+      "report_sha256": "6f433ff88515458e5e093df921ffd2b0a07e9938521cd2c03c90cc7c15d609c1",
+      "source": "1.5.2-beta.4",
+      "tests": "886e0fc",
+      "prior": "1.5.2-beta.1",
+      "checkpoint_sha256": "0b595674cb79fe03bcafd2e1ae1d22afc8dfb55d3beaa2b08ec3842de05bf209",
+      "verified": true,
+      "before_passed": 2,
+      "before_blockers": 0,
+      "before_failed": [],
+      "before_missing": [],
+      "passed": 9,
+      "expected": 9,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1355,
+        "mod_orphaned_event_load_warnings": 2,
+        "mod_variable_load_warnings": 168
+      }
+    },
+    {
+      "run": "live_credit_20261215_190908_866280",
+      "report_sha256": "8f7401749473df927137c3393fe6b134cee7598ac2ecab4d00235c1fa5c4cdda",
+      "source": "1.5.2-beta.4",
+      "game_exit": 0,
+      "copy_unchanged": true,
+      "original_blockers": 0,
+      "rechecked_blockers": 1029,
+      "rechecked_categories": {
+        "engine_or_basegame_other": 2124,
+        "mod_other_diagnostics": 1029,
+        "mod_variable_load_warnings": 166
+      },
+      "exchange_tooltip_errors": 1029
+    }
+  ],
+  "beta5": [
+    {
+      "run": "quick_20261215_192654_581823",
+      "report_sha256": "92aca2a1f4c463c1fd8105f9b0653388775cf705c2e73c375779bb6b85d4a17e",
+      "source": "1.5.2-beta.5",
+      "tests": "b95ea93",
+      "cases": [
+        "ai_policy",
+        "all_goods_endings",
+        "bank_display",
+        "banking",
+        "burst_accounting",
+        "capital_flight",
+        "confidence",
+        "confidence_accounting",
+        "construction",
+        "credit_cycle",
+        "economy",
+        "exchange",
+        "exchange_monthly",
+        "goods",
+        "interventions",
+        "journal",
+        "output_baskets",
+        "politics",
+        "pursuit_weights",
+        "renown_reach",
+        "rival_notifications",
+        "technology",
+        "finance_priority",
+        "player_feedback",
+        "bank_rate",
+        "bank_rate_warning",
+        "loan_rate_fixed",
+        "bank_rate_legacy",
+        "ai_quotes"
+      ],
+      "passed": 454,
+      "expected": 454,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1352,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "upgrade_stable_20261215_192803_964163",
+      "report_sha256": "0d6c6a01fae9e539b1d043b019279a05cec04d2c4f19135b90dc79a37f590291",
+      "source": "1.5.2-beta.5",
+      "tests": "b95ea93",
+      "prior": "1.5.1",
+      "checkpoint_sha256": "cf02e91d9d371f2fb25c7c3bb40f8e3b183d860087723c279af68b1dcd016af9",
+      "verified": true,
+      "before_passed": 1,
+      "before_blockers": 0,
+      "before_failed": [],
+      "before_missing": [],
+      "passed": 9,
+      "expected": 9,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1356,
+        "mod_orphaned_event_load_warnings": 2,
+        "mod_variable_load_warnings": 168
+      }
+    },
+    {
+      "run": "upgrade_beta_20261215_192956_531550",
+      "report_sha256": "e4c364ad54edddd352fc9a9160fe1af186b5ee056bcd3702e3f04b4ff0e61971",
+      "source": "1.5.2-beta.5",
+      "tests": "b95ea93",
+      "prior": "1.5.2-beta.2",
+      "checkpoint_sha256": "11a6197a0e1427f9c43c587c16a7ed26ea5c5cd6689552c9d989e98431cefb16",
+      "verified": true,
+      "before_passed": 2,
+      "before_blockers": 0,
+      "before_failed": [],
+      "before_missing": [],
+      "passed": 9,
+      "expected": 9,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1354,
+        "mod_orphaned_event_load_warnings": 2,
+        "mod_variable_load_warnings": 168
+      }
+    },
+    {
+      "run": "upgrade_beta_20261215_193050_823564",
+      "report_sha256": "7ab427d8120ce8c5a7ad20375e7974dc2a432a781d5a2de0f4f0fc2e34b4007a",
+      "source": "1.5.2-beta.5",
+      "tests": "b95ea93",
+      "prior": "1.5.2-beta.1",
+      "checkpoint_sha256": "0b595674cb79fe03bcafd2e1ae1d22afc8dfb55d3beaa2b08ec3842de05bf209",
+      "verified": true,
+      "before_passed": 2,
+      "before_blockers": 0,
+      "before_failed": [],
+      "before_missing": [],
+      "passed": 9,
+      "expected": 9,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1355,
+        "mod_orphaned_event_load_warnings": 2,
+        "mod_variable_load_warnings": 168
+      }
+    },
+    {
+      "run": "case_blue_chips_20261215_193146_487463",
+      "report_sha256": "5f48b97b54333c54a466e34ebe355cc5f79433352aa9dd1bb155eef6ba71a943",
+      "source": "1.5.2-beta.5",
+      "tests": "b95ea93",
+      "cases": [
+        "blue_chips"
+      ],
+      "passed": 27,
+      "expected": 27,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1353,
+        "mod_variable_load_warnings": 174
+      }
+    },
+    {
+      "run": "case_blue_expiry_20261215_193307_437081",
+      "report_sha256": "e10589ff2e04f3fa19440acad81171fac49f0f9e92eb15974863176d5506ae13",
+      "source": "1.5.2-beta.5",
+      "tests": "b95ea93",
+      "cases": [
+        "blue_expiry"
+      ],
+      "passed": 5,
+      "expected": 5,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1356,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "quick_20261215_193526_326102",
+      "report_sha256": "e285ad5362396adf86f151dc0f8b76781f51c2512c04cb0cb9ce83ce33312c21",
+      "source": "1.5.2-beta.5",
+      "tests": "b95ea93",
+      "cases": [
+        "story_risks"
+      ],
+      "passed": 10,
+      "expected": 10,
+      "failed": [],
+      "missing": [],
+      "blocking_errors": 0,
+      "error_categories": {
+        "engine_or_basegame_other": 1352,
+        "mod_variable_load_warnings": 166
+      }
+    },
+    {
+      "run": "live_credit_20261215_192618_422252",
+      "report_sha256": "6dd27308d7a8a7371f9836be92de70e48977b0e6f0c44782ab2fdae821522f71",
+      "source": "1.5.2-beta.5",
+      "game_exit": 0,
+      "copy_unchanged": true,
+      "original_blockers": 0,
+      "rechecked_blockers": 0,
+      "rechecked_categories": {
+        "engine_or_basegame_other": 99,
+        "mod_variable_load_warnings": 166
+      },
+      "exchange_tooltip_errors": 0
+    }
+  ],
+  "beta5_audit": {
+    "run": "audit_20261215_193146_320585",
+    "index_sha256": "b80cf055955718142aee377db9e6e2a99f3272cb7046ec43aff5174540f6d6f7"
+  }
+}

@@ -1,6 +1,6 @@
 # Speculative Markets - Beta
 
-The [last confirmed public beta](../RELEASE_1.5.2.md) is **1.5.2-beta.2** from December 10, 2026. **1.5.2-beta.3** is a local candidate. The [stable release](../RELEASE_1.5.1.md) is **1.5.1**.
+The [last confirmed public beta](../RELEASE_1.5.2.md) is **1.5.2-beta.5** from December 15, 2026. The [stable release](../RELEASE_1.5.1.md) is **1.5.1**.
 
 Enable **one channel only**. Beta is a complete mod with its own launcher name and ID `speculative_markets_beta`. Stable uses `speculative_markets`. Both define the same game objects. Set the load order manually since the game rejects the launcher's conflict relationships. With [CMF](../compatibility/cmf/README.md), load CMF first, one channel second and the optional patch last.
 
@@ -11,13 +11,13 @@ Keep a separate playset and a copy of the original save. A beta save may depend 
 Run these commands from the repository root.
 
 ```powershell
-py -3 -B beta/build.py --generate --out beta/release_152b3 --revision 3
-py -3 -B tools/quick_test.py --engine beta/release_152b3/mod --contracts-ref HEAD
+py -3 -B beta/build.py --generate --out beta/release_152b5 --revision 5
+py -3 -B tools/quick_test.py --engine beta/release_152b5/mod --contracts-ref b95ea93d3d43ba5be48c8a78acccc0c0aa6bc26b
 ```
 
 The generator creates a new `SPEC_MOD_OUT` under `build_scratch/beta/`, copies the stable thumbnail, checks localization and validates the generated source. Packaging changes only launcher metadata. The builder does not install, enable or upload a mod.
 
-The release folder's `tuning.json` takes precedence over `SPEC_TUNING` and `tools/tuning.json`. This candidate uses the public beta.2 settings from `d8e6e02`. For a subsequent revision, select a new folder under `beta/`, put the agreed settings in its `tuning.json` and commit those settings. Increment the revision whenever the packaged content changes. The builder refuses to overwrite an existing archive, a conflicting versioned manifest or modified generated content.
+The release folder's `tuning.json` takes precedence over `SPEC_TUNING` and `tools/tuning.json`. Beta.5 uses the public beta.2 settings from `d8e6e02`. For a subsequent revision, select a new folder under `beta/`, put the agreed settings in its `tuning.json` and commit those settings. Increment the revision whenever the packaged content changes. The builder refuses to overwrite an existing archive, a conflicting versioned manifest or modified generated content.
 
 | Output under the selected directory | Purpose |
 | --- | --- |

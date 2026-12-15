@@ -1,8 +1,41 @@
 # 1.5.2 release state
 
-## December 15 development checkpoint
+## 1.5.2-beta.5
 
-The last verified public versions are stable 1.5.1 and 1.5.2-beta.2. Work on `codex/next-update` is local. The next beta revision is reserved for a fully checked build. The stable output matches its December 8 manifest. The public beta preset in `beta/release_152b3/tuning.json` excludes two later tuning experiments.
+[Steam Workshop beta](https://steamcommunity.com/sharedfiles/filedetails/?id=3839275304) was updated publicly on December 15, 2026 at 19:43:12 UTC. Steam returned result 1 with no legal step required. A second query verified item `3839275304`, its public visibility, title and description SHA-256 `21c5a7fd5a78dcc6603b5b24c83bcd2db196e4ff737bebb79d53ac9eddc2013a`. Stable 1.5.1 retained its prior timestamp. No compatibility patch was uploaded.
+
+This update adds earlier debt advice, fixes Bank Rate migration and protects the first loan offer after loading. It also fixes first-time quotations and supply previews, blue-chip expiry, confidence during journal gaps and repeated Long Depression entries. Exchange map tooltips now use the seat of the displayed Exchange. See the [player changelog](beta/changelog_1.5.2-beta.5.bbcode).
+
+### Package
+
+- The [manifest](beta/release_152b5/releases/Speculative_Markets_Beta_1.5.2-beta.5.manifest.json) covers 492 files in `Speculative_Markets_Beta_1.5.2-beta.5.zip` (56,773,170 bytes). SHA-256 `908bf3d549e24ea293e60ffce6cfbe296d50de154585cb45ebc5c8cf5dc9edd7`.
+- Generated at `6b3becb` for Victoria 3 1.15.3. The release uses the public beta.2 [settings](beta/release_152b5/tuning.json) with SHA-256 `a07b27df1b23194a82be7c7e669e4375a4eab79a7ab869710e3aa31c50a26447`. Balance remains frozen.
+- Beta.3 and beta.4 were private candidates. Their original archives and manifests remain intact. Only the version metadata and one line of `gui/map_markers.gui` differ between beta.4 and beta.5. The archived files match the tested beta directory. The credit and automated test fixtures were excluded from the archive.
+
+### Checks on the packaged builds
+
+The independent `regression_tests` session wrote the company deadline tests and map regressions. The implementation session changed the production generators and diagnostic classifier in separate commits. [Focused evidence](tests/mechanics/verification_152b5_focus.json) includes the test revisions, report digests, failed assertions, save hashes and diagnostic counts. Original reports and private saves stay under `runs/`.
+
+| Check | Earlier observation | Result |
+| --- | --- | --- |
+| Company controls | The first fixture lost track of newly created companies on beta.2 and beta.3. Both passed 8/18. The author switched to two persistent British companies in `dbda03d`. Both then passed 16/19. | Ordinary companies lost status after three low months. Dated support still survived its deadline. |
+| Propped Up and Fragile | Beta.2 passed 20/27 with `886e0fc`. Deadlines of today and yesterday still blocked the first low month. | `183416f` makes monthly checks, raid targeting and badges agree. Beta.4 passed 27/27, including unexpired and legacy markers. Beta.5 passed 27/27. |
+| Paid support event | The original beta.2 event passed 4/5 with `af4f8b3`. The company remained protected after the country timer ended. | The same scenario passed 5/5 on beta.4. Protection held through day 359 and the first low month after the 360-day term counted. Beta.5 passed 5/5. |
+| Exchange map | A beta.4 CMF session showed the right Speculation tab and warning but failed on hover. The old log checker missed 1,029 `SPEC_MAP_EXCH_TT` errors. The stricter checker detects them in the original log. | `b95ea93` reproduced the missing state for the two buttons and the label, plus misclassification of the uppercase key. City and unrelated controls passed. `3dffe06` fixed the context and diagnostic matching. The beta.5 live check produced zero repeats. |
+| Save upgrades | The same stable 1.5.1 checkpoint had passed 6/9 on beta.2. | Beta.4 passed 9/9 after loading each of 1.5.1, beta.1 and beta.2. Beta.5 passed 9/9 on each identical checkpoint. |
+| Further regressions | Beta.4 passed 17/17 raid, 5/5 company strength, 5/5 supply preview and 10/10 story risk assertions. | Beta.5 passed 10/10 story risk assertions. Raid, strength and supply counts are from beta.4. |
+
+Beta.5 passed 179 Python and 11 CMF checks. All 53 packaged story checks passed, and the six deliberately broken variants were detected. The single-process engine run passed 454/454 assertions across 29 cases using the 203 inputs pinned to `b95ea93d3d43ba5be48c8a78acccc0c0aa6bc26b`. The 42 focused assertions and the three save replays passed separately. All these beta.5 runs had zero blocking errors. The logs still contain variable-load warnings and other engine diagnostics.
+
+### Live checks and remaining scope
+
+- In Britain on beta.3 without CMF, the journal opened Speculation. At five months of leverage, Very Low (2%) and Low (3%) warned about debt. The first step was free. Medium (4%) cleared the advice. The tooltip showed actual confidence of 67 and a government charge of 8, unchanged after retracing and repeating the rise that month. The smoothed headline still showed 75 while paused. Market replaced Finance. Grain showed Investor Interest and no direct shortcut, consistent with [1.0.5](HOTFIX_1.0.5.md). The Finance sidebar replaced Grain with Overview.
+- The rebuilt patch for CMF 1.68.2 matches all six files of 1.1.1. With that patch and the credit and Organizations fixtures on beta.5, the journal opened Speculation and displayed the warning. London, Amsterdam and Vienna showed the expected seats. London and Paris opened their Exchange details. Finance and CMF Organizations replaced each other, then Market closed Finance. The live run exited normally with no blocking errors. Terrain appeared black after restoring the test window, including in the country selector. Resizing did not clear it. The cause is unresolved. A separate clean launch was stopped during initialization and does not count as a terrain check.
+- These are focused beta checks. The full 102-suite audit, century run, separate live peace checks and optional goods and politics combinations remain open. The expiry checks measure game state. They do not capture a badge changing on screen. Stable promotion needs a separate decision.
+
+## Earlier December 15 development checkpoint
+
+At this checkpoint the public versions were stable 1.5.1 and 1.5.2-beta.2. The following notes describe the work before the beta.5 release. The stable output matches its December 8 manifest. The public beta preset in `beta/release_152b3/tuning.json` excludes two later tuning experiments.
 
 ### Evidence from this review
 
@@ -44,7 +77,7 @@ The raw records remain in `runs/`. The development audit used test revision `31e
 | Development calendar checks | `audit_20261215_165349_631991` |
 | One-year census | `health_20261215_165149_056941` |
 
-### Next release gate
+### Audit plan at that checkpoint
 
 Run the revised company and story scenarios on the frozen beta and candidate, including the independent odds and negative controls. Review the retired rivalry override separately. Finish the full isolated audit, the century run, all three upgrade paths, the live Finance and peace checks and the optional compatibility worlds. Keep the original failed reports. The [audit](MECHANICS_AUDIT.md) and [draft changelog](beta/changelog_1.5.2-beta.3.bbcode) separate development work from the published history below.
 

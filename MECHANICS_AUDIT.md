@@ -2,7 +2,7 @@
 
 ## December 15, 2026 — standalone review
 
-The last verified Workshop versions are [stable 1.5.1](RELEASE_1.5.1.md) and [1.5.2-beta.2](RELEASE_1.5.2.md). The next update is a local beta candidate. The figures and release statements below the November heading describe their original checkpoints. See [release testing](RELEASE_TESTING.md) for current commands and evidence requirements.
+The last verified Workshop versions are [stable 1.5.1](RELEASE_1.5.1.md) and [1.5.2-beta.5](RELEASE_1.5.2.md). The [focused beta checks](tests/mechanics/verification_152b5_focus.json) cover the release fixes. The full audit remains open. The figures and release statements below the November heading describe their original checkpoints. See [release testing](RELEASE_TESTING.md) for current commands and evidence requirements.
 
 ### What changed in the review
 
@@ -21,7 +21,7 @@ The workflow now distinguishes a wrong rule, a stale setup and a failure to obse
 
 ### Remaining scope
 
-Keep balance frozen. The public beta settings live in `beta/release_152b3/tuning.json`. The later volatility and lending-standards experiments remain separate. Standalone tests do not cover every mod combination, language, production method or random history. The optional compatibility and live-action suites require their own evidence. The older unexplained campaign failure remains in its original record.
+Keep balance frozen. The public beta settings live in `beta/release_152b5/tuning.json`. The later volatility and lending-standards experiments remain separate. Standalone tests do not cover every mod combination, language, production method or random history. The optional compatibility and live-action suites require their own evidence. The older unexplained campaign failure remains in its original record.
 
 ## November 2026 checkpoints
 

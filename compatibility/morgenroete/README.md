@@ -36,7 +36,7 @@ goods to Speculative Markets. Test existing saves on copies.
 From the repository root:
 
 ```powershell
-py -3 -B tools/morgenroete_build.py --parent beta/release_152b3/mod --out runs/morgenroete/next_candidate --version 1.5.2-test
+py -3 -B tools/morgenroete_build.py --parent beta/release_152b5/mod --out runs/morgenroete/next_candidate --version 1.5.2-test
 py -3 -B -m unittest discover -s tests -p "test_*.py"
 ```
 

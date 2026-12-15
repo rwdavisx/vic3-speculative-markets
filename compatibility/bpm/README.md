@@ -12,7 +12,7 @@ The Monetary Standard stances need no patch. The main mod's `TRY_INJECT` lines i
 ## Build
 
 ```
-py -3 -B compatibility/bpm/build.py --parent beta/release_152b3/mod --out runs/bpm/next_candidate --version 1.3.2-test
+py -3 -B compatibility/bpm/build.py --parent beta/release_152b5/mod --out runs/bpm/next_candidate --version 1.3.2-test
 ```
 
 The builder generates the parent twice: once as usual, and once with `SPEC_BPM` set to BPM's folder. It stops if the plain build doesn't match `--parent` byte for byte. The patch (`<out>/mod`) holds only the files that differ: the interest group scripts, the Finance tab, BPM's panel and the localization. The manifest records the parent, BPM's version and all hashes.
