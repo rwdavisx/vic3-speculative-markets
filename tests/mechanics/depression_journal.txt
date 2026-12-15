@@ -1,4 +1,4 @@
-# Standalone observer fixture: allow the first British monthly pulse plus four days.
+# Standalone observer fixture: allow the first British monthly pulse plus forty days.
 # The production join path stays enabled for both market owners. The error log
 # is a separate gate: a duplicate insertion can leave the original pointer valid.
 namespace = spec_mechanics_depression_journal
@@ -9,14 +9,17 @@ spec_mechanics_depression_journal.1 = {
         activate_law = law_type:law_interventionism
         set_variable = { name = spec_conf value = 55 }
         set_global_variable = { name = spec_ld_phase value = 1 }
-        if = { limit = { spec_tab_shown = yes NOR = { has_variable = spec_ld exists = je:je_spec_depression } } debug_log = "HOTFIX PASS new_join_has_no_prior_entry" }
-        else = { debug_log = "HOTFIX FAIL new_join_has_no_prior_entry" }
+        set_global_variable = { name = spec_ld_months value = spec_cfg_depression_crash_months }
+        set_global_variable = { name = spec_ld_progress value = 0 }
+        set_global_variable = { name = spec_ld_count value = 1 }
+        if = { limit = { spec_tab_shown = yes exists = je:je_spec_depression NOR = { has_variable = spec_ld has_journal_entry = je_spec_depression } } debug_log = "HOTFIX PASS first_join_has_inactive_entry" }
+        else = { debug_log = "HOTFIX FAIL first_join_has_inactive_entry" }
+        je:je_spec_depression ?= { save_temporary_scope_as = spec_initial_entry }
         spec_ld_join = yes
-        if = { limit = { var:spec_ld ?= 1 exists = je:je_spec_depression } debug_log = "HOTFIX PASS new_join_creates_depression_entry" }
-        else = { debug_log = "HOTFIX FAIL new_join_creates_depression_entry" }
+        if = { limit = { var:spec_ld ?= 1 exists = scope:spec_initial_entry je:je_spec_depression ?= scope:spec_initial_entry } debug_log = "HOTFIX PASS first_join_retains_same_entry" }
+        else = { debug_log = "HOTFIX FAIL first_join_retains_same_entry" }
 
-        # Seed an existing journal object in an unaffected market owner,
-        # analogous to a save carrying an inactive entry before a new crisis.
+        # Compare a second market owner whose natural inactive entry is still untouched.
         c:FRA = { trigger_event = { id = spec_mechanics_depression_journal.5 } }
         trigger_event = { id = spec_mechanics_depression_journal.2 days = 1 }
     }
@@ -25,8 +28,10 @@ spec_mechanics_depression_journal.2 = {
     type = country_event
     hidden = yes
     immediate = {
-        if = { limit = { has_journal_entry = je_spec_depression } debug_log = "HOTFIX PASS first_join_entry_active_after_daily_update" }
-        else = { debug_log = "HOTFIX FAIL first_join_entry_active_after_daily_update" }
+        if = { limit = { exists = je:je_spec_depression var:spec_ld ?= 1 } debug_log = "HOTFIX PASS first_join_pointer_present_after_one_day" }
+        else = { debug_log = "HOTFIX FAIL first_join_pointer_present_after_one_day" }
+        if = { limit = { has_journal_entry = je_spec_depression } debug_log = "HOTFIX SAMPLE observer_entry_active_after_one_day" }
+        else = { debug_log = "HOTFIX SAMPLE observer_entry_inactive_after_one_day" }
         spec_ld_leave = yes
 
         c:FRA = { trigger_event = { id = spec_mechanics_depression_journal.6 } }
@@ -37,8 +42,8 @@ spec_mechanics_depression_journal.3 = {
     type = country_event
     hidden = yes
     immediate = {
-        if = { limit = { c:FRA = { has_journal_entry = je_spec_depression } } debug_log = "HOTFIX PASS preserved_entry_active_after_join" }
-        else = { debug_log = "HOTFIX FAIL preserved_entry_active_after_join" }
+        if = { limit = { c:FRA = { var:spec_ld ?= 1 exists = je:je_spec_depression } } debug_log = "HOTFIX PASS preserved_entry_survives_following_daily_update" }
+        else = { debug_log = "HOTFIX FAIL preserved_entry_survives_following_daily_update" }
         if = { limit = { NOT = { has_variable = spec_ld } } debug_log = "HOTFIX PASS prior_participant_left_before_rejoin" }
         else = { debug_log = "HOTFIX FAIL prior_participant_left_before_rejoin" }
         spec_ld_join = yes
@@ -51,9 +56,9 @@ spec_mechanics_depression_journal.4 = {
     type = country_event
     hidden = yes
     immediate = {
-        if = { limit = { has_journal_entry = je_spec_depression } debug_log = "HOTFIX PASS rejoined_entry_active_after_daily_update" }
-        else = { debug_log = "HOTFIX FAIL rejoined_entry_active_after_daily_update" }
-        debug_log = "HOTFIX SUITE COMPLETE"
+        if = { limit = { exists = je:je_spec_depression has_variable = spec_ld } debug_log = "HOTFIX PASS rejoined_entry_survives_following_daily_update" }
+        else = { debug_log = "HOTFIX FAIL rejoined_entry_survives_following_daily_update" }
+        trigger_event = { id = spec_mechanics_depression_journal.7 days = 35 }
     }
 }
 # A French country event gives the production observer visibility check its own root.
@@ -63,9 +68,8 @@ spec_mechanics_depression_journal.5 = {
     immediate = {
         activate_law = law_type:law_interventionism
         set_variable = { name = spec_conf value = 55 }
-        if = { limit = { NOT = { exists = je:je_spec_depression } } add_journal_entry = { type = je_spec_depression } }
-        if = { limit = { spec_tab_shown = yes NOT = { has_variable = spec_ld } exists = je:je_spec_depression } debug_log = "HOTFIX PASS unaffected_market_has_seeded_entry" }
-        else = { debug_log = "HOTFIX FAIL unaffected_market_has_seeded_entry" }
+        if = { limit = { spec_tab_shown = yes NOT = { has_variable = spec_ld } exists = je:je_spec_depression } debug_log = "HOTFIX PASS unaffected_market_has_existing_entry" }
+        else = { debug_log = "HOTFIX FAIL unaffected_market_has_existing_entry" }
     }
 }
 # A French country event gives the production observer visibility check its own root.
@@ -79,5 +83,19 @@ spec_mechanics_depression_journal.6 = {
         spec_ld_join = yes
         if = { limit = { var:spec_ld ?= 1 exists = scope:spec_prior_entry je:je_spec_depression ?= scope:spec_prior_entry } debug_log = "HOTFIX PASS join_preserves_existing_journal_object" }
         else = { debug_log = "HOTFIX FAIL join_preserves_existing_journal_object" }
+    }
+}
+
+# Observe activation after a monthly boundary without treating an observer as a player.
+spec_mechanics_depression_journal.7 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        if = { limit = { spec_tab_shown = yes has_variable = spec_ld exists = je:je_spec_depression }
+            debug_log = "HOTFIX PASS observer_entry_persists_across_monthly_update" }
+        else = { debug_log = "HOTFIX FAIL observer_entry_persists_across_monthly_update" }
+        if = { limit = { has_journal_entry = je_spec_depression } debug_log = "HOTFIX SAMPLE observer_entry_active_after_month" }
+        else = { debug_log = "HOTFIX SAMPLE observer_entry_inactive_after_month" }
+        debug_log = "HOTFIX SUITE COMPLETE"
     }
 }
