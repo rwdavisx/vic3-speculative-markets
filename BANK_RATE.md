@@ -1,4 +1,16 @@
-# Bank Rate (replaces Credit Policy)
+# Bank Rate
+
+## When to raise the rate
+
+Below Medium, cheaper credit increases lending. If leverage reaches four months of Investment Pool income and you have Central Banking, Finance advises you to consider a rate rise. The Banking tooltip explains how much debt you carry and what raising the rate does. The advice clears at Medium. A panic, an available rescue or bailout, an imminent panic, a bubble or dangerous leverage takes priority.
+
+The four-month cue is advice only. The danger warning still requires more than eight months of leverage. Moving up one step per month avoids the confidence charge. Jumping from Minimum to High in one month skips three extra steps and costs 24 confidence outside a panic. Returning to Minimum and repeating that same rise in the same month incurs no second charge.
+
+## Save upgrades in 1.5.2-beta.3
+
+When opening a 1.5.1 save, Loose maps to Minimum (1%), Normal to Medium (4%) and Tight to Maximum (10%). The displayed rate, loan terms and first button press use the converted value as soon as the save loads. The first monthly update or new selection stores the conversion once. A save already using seven levels keeps its exact selection and any confidence charge already paid that month.
+
+## Design history
 
 Agreed with the user 2026-12-07: five levels, the top still lends. Built on claude/consolidated the same day.
 2026-12-08: seven levels named as vanilla's tax levels, three each side of the Medium. The row always reads Bank Rate;
@@ -45,9 +57,9 @@ months from the Medium to either end (was two).
   rating below 100 (`spec_sd_premium`), fixed when the loan is made. At the Maximum the lender's Investment Pool lends
   nothing abroad (`spec_sd_pool_part` 0), only its treasury. The offer, seek and request texts show the rate's two parts.
 
-## Not modelled
+## Tuning Room
 
-- Tuner: no bot skips a level, so the sharp rise's fright is not modelled. The tuner has no foreign loans.
+The seven player choices are target levels. The simulation moves one level per month, or directly to the target in a panic. It does not model a manual multi-level confidence charge or foreign loan contracts. Use the real game fixtures for those rules. See [simulator coverage](tools/tuner/PARITY.md).
 
 ## Tuner (2026-12-07, lab.py check, n 1000, seed 1, five levels; not rerun for seven)
 

@@ -19,3 +19,10 @@ See `beta/README.md`, `compatibility/cmf/README.md`, and `HOTFIX_1.0.2.md` for b
 - Reproduce a reported failure against a frozen beta, fix the generator, and rerun the case plus relevant regressions. A clean launch or static check is not proof that a mechanic works.
 - Record assertion results and full error-log gates separately from live UI checks. Test fixtures must never enter a release package.
 - CMF is now a periodic compatibility maintenance task, not the focus of the mechanics audit. Rebuild when its parent GUI changes and record whether the resulting patch bytes differ.
+
+## Independent game rules
+
+- Use separate models for the game rules and their implementation when available. Give a test author the intended player behavior, release evidence, fixture conventions and a frozen build. Keep proposed production changes out of that brief. If only one model is available, record the limitation and separate the review from the implementation.
+- Have the test author write the expected outcomes first, including boundary values, unaffected controls and assertions on real game state. Commit those tests separately. Reproduce failures on the unchanged build before editing the generator.
+- Pass the reviewed test commit to `--contracts-ref` on `quick_test.py`, `mechanics_audit.py` and `rate_upgrade_test.py`. Keep fixes to production and fixtures in separate commits. Return a disputed expectation to the test author with observed behavior and the rule behind it. Rerun both builds after correcting a fixture.
+- Record who wrote the expectations, what failed before the fix and what passed afterward. A matching test hash proves the inputs were unchanged. It cannot prove independence or correctness on its own.

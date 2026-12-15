@@ -2,7 +2,17 @@
 
 The tuner steps a synthetic country through the monthly financial scripts. A candidate and the baseline receive the same seeded input draws. Changing the seed samples different economies and different Great Power histories. A passing score measures agreement with the design targets. Forecast accuracy also needs a comparison with a campaign on the same build.
 
-## Player feedback candidate
+## Current player orders
+
+Run `py -3 -B tools/tuner/server.py` from the repository root and open the local address it prints. For the published beta.2 settings, point `SPEC_TUNING` at a working copy of `beta/release_152b3/tuning.json` outside the release directories. Apply writes to the working copy. The unmodified development settings contain two later experiments.
+
+- **Bank Rate** accepts all seven target levels. Central Banking unlocks the choice. An explicit order overrides a preset's goal. Outside a panic it moves one step per month. In a panic it moves straight to the target. A bot never makes a paid jump. The native game covers sharp-rise costs and fixed-rate foreign loans.
+- **Charters** include Merchants' Bourse, Bankers' Exchange, Share Market, Curb Market and Free Port Exchange. A market needs Banking and an open economic system. Share Market also requires Stock Exchange. The first grant is free. Under the candidate settings a replacement must wait ten years, costs two Renown and reduces existing Trust by 25%. Watch shows the selected charter, Renown and Trust.
+- **Comparisons** apply player rate, charter and dated goods orders only to the player side. The AI keeps its own rate policy and receives no player charter. The simulation includes the five charter effects on credit limits, crash risk, panic duration, capital flight and confidence. AI charter choice, speciality contests, individual companies, investment quotations and rival actions still require game tests.
+
+Apply generates and validates a staged build before updating settings and development files. A failed check leaves the settings and live copy intact. When the game is running, the UI can refresh while gameplay changes wait. Use the command printed by Apply after exiting the game. `SPEC_TUNER_STAGE` and `SPEC_TUNER_LIVE` select separate development directories. Neither may overlap the stable snapshot.
+
+## Historical player feedback candidate
 
 The rolling Favoured and Shunned prototype in beta.32 uses the same six-month price condition, weighted draw, slot limits, twelve monthly effects and fresh qualification after expiry in the tuner and the game. The game reads native sell orders and the premium over base price. The tuner supplies a bounded synthetic premium for each good. It retains 93% of the previous premium, adds price momentum from its existing boom model and a five-percentage-point standard deviation monthly shock, and clamps prices to 25–175% of base. Basket shares approximate the base-price value of sell orders. These inputs are assumptions. The earlier beta.16 and nine-sector scores do not validate beta.32's balance.
 
@@ -33,7 +43,7 @@ The five player presets benchmark choices a human can make. The sixth preset, **
 
 | System | What the offline model enforces | What is estimated |
 | --- | --- | --- |
-| Credit policy | Central Banking, six monthly pulses between switches, threshold order, leverage, speculative fever, government preferences and credit-stance approval | Ruler and heir traits, changes of government between observations, and the player bots' strategies |
+| Bank Rate | Central Banking, one step per month outside a panic, all seven player targets, leverage, speculative fever, government preferences and credit-stance approval | Ruler and heir traits, changes of government between observations, and the player bots' strategies |
 | Research | The installed vanilla prerequisite tree, including dependencies through technologies outside the simulation. By default observed research also bounds the eleven modeled unlocks for each sampled country. Fiat law changes require Central Banking. | The month of research between observations, future law changes and each country's economic and monetary law mix |
 | Goods interventions | Per-good Authority cost at the generated rounding step, the AI's double-cost test, one encouraged good, the strict surplus test, lifting in deficit or default, word hysteresis, and automatic lifting when a boom can bust | Each good's domestic output, prices and market share. Each simulated basket uses distinct real goods and its shares sum to at most 100%. Political reactions to individual goods and Great Issue conflicts are outside these scenarios. |
 | Player goods buttons | Optional dated orders use the selected good, available Authority, market and boom eligibility, and the three-pulse wait after either toggle. An active lever can be undone during its seven-day grace period. An undo restarts the wait. | The player presets leave these buttons alone until a scenario supplies orders. Their economic feedback uses the monthly state. |

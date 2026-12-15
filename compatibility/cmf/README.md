@@ -1,14 +1,10 @@
 # Speculative Markets — CMF Compatibility
 
-The local 1.2.0-beta.16 candidate was rebuilt against CMF 1.68.0 and passed a joint engine smoke test with Tech & Res. Its six payload files match the beta.10 patch. The [candidate manifest](../../beta/feedback_120/releases/compatibility.manifest.json) identifies the tested archive.
+The [last verified Workshop patch](../../RELEASE_1.5.1.md) is **1.1.1** for Speculative Markets **1.5.1**. The [local beta notes](../../RELEASE_1.5.2.md) record current compatibility checks. Players without CMF can skip this patch.
 
-Version **1.0.1** is an optional, separate compatibility mod for **Speculative Markets 1.0.2** and **Community Mod Framework 1.67.6**, built against Victoria 3 **1.15.1**. Players who do not use CMF do not need this patch.
+When using CMF alone, Speculative Markets registers a Finance button in the framework. This optional patch integrates the full sidebar, suppresses the duplicate button and coordinates the panels.
 
-Also verified with **Speculative Markets 1.0.3 / Beta 1.0.3-beta.2**: the notification hotfix changes no GUI files, both parent GUI hashes still match this build, and the beta with CMF and this patch completed the notification regression run. Patch 1.0.1 remains the current release; no rebuild is required for this hotfix.
-
-Both parent mods define the `information_panel_bar` GUI type. Without a patch, CMF's definition can replace the sidebar that hosts Finance, removing both its button and window. This patch combines the two sidebars, preserves CMF's custom buttons, and coordinates opening and closing their windows.
-
-Enable all three mods in this order, with the patch **below both parents**:
+Enable all three mods with the patch **below both parents**. Both parent orders are supported.
 
 1. [Community Mod Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3385002128)
 2. [Speculative Markets](https://steamcommunity.com/sharedfiles/filedetails/?id=3831434383)
@@ -20,22 +16,22 @@ Finance remains the large button below Power Bloc. CMF's registered buttons rema
 
 ## Stable or beta
 
-Enable **exactly one** Speculative Markets channel: stable (`speculative_markets`) or **Speculative Markets - Beta** (`speculative_markets_beta`). For the matching **1.0.2-beta.2** build, substitute Beta for the stable mod in step 2; keep CMF first and this patch last. The beta is a complete mod, not an add-on to stable. The corrected beta and patch metadata passed fresh engine validation.
+Choose stable (`speculative_markets`) or beta (`speculative_markets_beta`) in step 2. Enable only one. The compatibility patch must follow both parents.
 
 **Set the load order manually.** Victoria 3 1.15.1 accepts dependency relationships only, although the launcher recognizes additional types. This patch therefore declares only CMF as required in metadata. It does not require both Speculative Markets channels. Players must enable exactly one channel and put this patch below it and CMF. On Workshop, only CMF should be a required item; the stable/beta choice belongs in the description.
 
 ## Build
 
-From the repository root:
+To verify a candidate without writing into the released patch, run the following from the repository root.
 
 ```powershell
-py -3 -B compatibility/cmf/build.py
-py -3 -B -m unittest discover -s compatibility/cmf -p "test_*.py"
+py -3 -B compatibility/cmf/build.py --spec beta/release_152b3/mod --out build_scratch/next_update/cmf_152b3/mod
+py -3 -B tools/quick_test.py --engine beta/release_152b3/mod --contracts-ref HEAD
 ```
 
-The builder reads the generated stable Speculative Markets sidebar and the installed CMF sidebar. It writes only the separate patch directory. Parent versions and source hashes are recorded outside the installable mod. A changed upstream layout must be reviewed before rebuilding. A newer beta with different GUI files needs a new compatibility check.
+The builder reads the selected Speculative Markets sidebar and the installed CMF sidebar. Without `--spec` and `--out`, it uses the stable snapshot and the release patch directory. It writes only the separate patch directory. Parent versions and source hashes are recorded outside the installable mod. A changed upstream layout must be reviewed before rebuilding. A newer beta with different GUI files needs a new compatibility check.
 
-## Validation
+## Earlier validation
 
 Source regression checks cover both parent load orders with the patch last, one effective sidebar definition, parent-file preservation, click transitions, navigation guards, and failure on missing source anchors.
 
