@@ -1,4 +1,4 @@
-# In observer Britain the full market's actual monthly pulse must process two
+﻿# In observer Britain the full market's actual monthly pulse must process two
 # known companies. The control represents a save with 45 of its 360 protected
 # days left. Two days after a pulse, that covers the next pulse only.
 namespace = spec_mechanics_blue_chips
@@ -12,54 +12,47 @@ trigger_event = { id = spec_mechanics_blue_chips.6 days = 200 }
 } }
 spec_mechanics_blue_chips.2 = { type = country_event hidden = yes immediate = {
 remove_variable = spec_test_blue_prepare
-if = { limit = { NOT = { any_company = { is_company_type = company_type:company_gwr } } } add_company = company_type:company_gwr }
-if = { limit = { NOT = { any_company = { is_company_type = company_type:company_j_p_coats } } } add_company = company_type:company_j_p_coats }
+# Both companies are founded and headquartered in native GBR start history.
+# A unique flag on each object detects deletion followed by recreation.
+company:company_hbc ?= { set_variable = spec_test_blue_original_hbc }
+company:company_east_india_company ?= { set_variable = spec_test_blue_original_eic }
 every_company = {
-    limit = { is_company_type = company_type:company_gwr }
-    save_scope_as = spec_test_co
-    set_global_variable = { name = spec_test_co value = this }
-}
-every_company = {
-    limit = { is_company_type = company_type:company_j_p_coats }
-    set_global_variable = { name = spec_test_control value = this }
-}
-every_company = {
-    limit = { OR = { is_company_type = company_type:company_gwr is_company_type = company_type:company_j_p_coats } }
+    limit = { OR = { is_company_type = company_type:company_hbc is_company_type = company_type:company_east_india_company } }
     remove_variable = spec_blue_chip
     remove_variable = spec_bc_low
     remove_variable = spec_bc_months
     remove_variable = spec_bc_propped
     remove_variable = spec_bc_fragile
 }
-if = { limit = { spec_market_light = no NOT = { has_variable = spec_light } scope:spec_test_co ?= { prosperity < 50 } global_var:spec_test_control ?= { prosperity < 50 } } debug_log = "HOTFIX PASS fixture_has_low_company" }
+if = { limit = { has_variable = spec_conf spec_market_light = no NOT = { has_variable = spec_light } any_company = { has_variable = spec_test_blue_original_hbc prosperity < 50 } any_company = { has_variable = spec_test_blue_original_eic prosperity < 50 } } debug_log = "HOTFIX PASS fixture_has_low_company" }
 else = { debug_log = "HOTFIX FAIL fixture_has_low_company" }
 set_variable = { name = spec_test_str0 value = spec_log_kstr }
 set_variable = { name = spec_test_kbc0 value = spec_log_kbc }
 set_variable = { name = spec_test_kbc1 value = { value = var:spec_test_kbc0 add = 1 } }
 set_variable = { name = spec_test_lo value = { value = var:spec_test_str0 add = 1.999 } }
 set_variable = { name = spec_test_hi value = { value = var:spec_test_str0 add = 2.001 } }
-scope:spec_test_co = { set_variable = spec_blue_chip }
+company:company_hbc = { set_variable = spec_blue_chip }
 set_variable = { name = spec_test_str1 value = spec_log_kstr }
 debug_log = "HOTFIX INFO country=[THIS.GetCountry.GetTagName] str0=[THIS.Var('spec_test_str0').GetValue] str1=[THIS.Var('spec_test_str1').GetValue]"
 if = { limit = { spec_log_kbc = var:spec_test_kbc1 var:spec_test_str1 >= var:spec_test_lo var:spec_test_str1 <= var:spec_test_hi } debug_log = "HOTFIX PASS blue_chip_adds_two_strength" }
 else = { debug_log = "HOTFIX FAIL blue_chip_adds_two_strength" }
-scope:spec_test_co = { spec_mechanics_blue = yes }
-if = { limit = { scope:spec_test_co = { has_variable = spec_blue_chip var:spec_bc_low = 1 } } debug_log = "HOTFIX PASS one_low_month_keeps_status" }
+company:company_hbc = { spec_mechanics_blue = yes }
+if = { limit = { company:company_hbc = { has_variable = spec_blue_chip var:spec_bc_low = 1 } } debug_log = "HOTFIX PASS one_low_month_keeps_status" }
 else = { debug_log = "HOTFIX FAIL one_low_month_keeps_status" }
-scope:spec_test_co = { spec_mechanics_blue = yes }
-if = { limit = { scope:spec_test_co = { has_variable = spec_blue_chip var:spec_bc_low = 2 } } debug_log = "HOTFIX PASS two_low_months_keep_status" }
+company:company_hbc = { spec_mechanics_blue = yes }
+if = { limit = { company:company_hbc = { has_variable = spec_blue_chip var:spec_bc_low = 2 } } debug_log = "HOTFIX PASS two_low_months_keep_status" }
 else = { debug_log = "HOTFIX FAIL two_low_months_keep_status" }
-scope:spec_test_co = { spec_mechanics_blue = yes }
-if = { limit = { scope:spec_test_co = { NOT = { has_variable = spec_blue_chip } NOT = { has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS third_low_month_removes_status" }
+company:company_hbc = { spec_mechanics_blue = yes }
+if = { limit = { company:company_hbc = { NOT = { has_variable = spec_blue_chip } NOT = { has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS third_low_month_removes_status" }
 else = { debug_log = "HOTFIX FAIL third_low_month_removes_status" }
 if = { limit = { spec_log_kbc = var:spec_test_kbc0 } debug_log = "HOTFIX PASS lost_status_stops_counting" }
 else = { debug_log = "HOTFIX FAIL lost_status_stops_counting" }
-scope:spec_test_co = { set_variable = { name = spec_bc_months value = 11 } spec_mechanics_blue = yes }
-if = { limit = { scope:spec_test_co = { NOT = { has_variable = spec_bc_months } NOT = { has_variable = spec_blue_chip } } } debug_log = "HOTFIX PASS low_month_resets_the_climb" }
+company:company_hbc = { set_variable = { name = spec_bc_months value = 11 } spec_mechanics_blue = yes }
+if = { limit = { company:company_hbc = { NOT = { has_variable = spec_bc_months } NOT = { has_variable = spec_blue_chip } } } debug_log = "HOTFIX PASS low_month_resets_the_climb" }
 else = { debug_log = "HOTFIX FAIL low_month_resets_the_climb" }
 # Start all calendar counters at zero. Do not run the company helper again.
-scope:spec_test_co = { set_variable = spec_blue_chip }
-global_var:spec_test_control = {
+company:company_hbc = { set_variable = spec_blue_chip }
+company:company_east_india_company = {
     set_variable = spec_blue_chip
     set_variable = { name = spec_bc_propped value = { value = game_date add = 45 } days = 45 }
 }
@@ -76,48 +69,73 @@ if = {
     limit = { has_variable = spec_test_blue_month var:spec_test_blue_month < 4 }
     if = { limit = { gold_reserves > 0 } add_treasury = { value = gold_reserves multiply = -1 } }
     if = { limit = { NOT = { AND = {
-        spec_market_light = no NOT = { has_variable = spec_light }
-        global_var:spec_test_co ?= { owner = root prosperity < 70 NOR = { has_variable = spec_bc_fragile has_variable = spec_bc_propped } }
-        global_var:spec_test_control ?= { owner = root prosperity < 70 NOT = { has_variable = spec_bc_fragile } }
+        has_variable = spec_conf spec_market_light = no NOT = { has_variable = spec_light }
+        any_company = { has_variable = spec_test_blue_original_hbc prosperity < 70 NOR = { has_variable = spec_bc_fragile has_variable = spec_bc_propped } }
+        any_company = { has_variable = spec_test_blue_original_eic prosperity < 70 NOT = { has_variable = spec_bc_fragile } }
     } } } remove_variable = spec_test_blue_conditions }
     trigger_event = { id = spec_mechanics_blue_chips.5 days = 1 }
 }
 } }
 spec_mechanics_blue_chips.4 = { type = country_event hidden = yes immediate = {
 change_variable = { name = spec_test_blue_month add = 1 }
-set_variable = { name = spec_test_blue_ordinary_low value = 0 }
-set_variable = { name = spec_test_blue_control_low value = 0 }
-global_var:spec_test_co ?= { owner = {
-    set_variable = { name = spec_test_blue_ordinary_p value = prev.prosperity }
-    if = { limit = { prev = { has_variable = spec_bc_low } } set_variable = { name = spec_test_blue_ordinary_low value = prev.var:spec_bc_low } }
-} }
-global_var:spec_test_control ?= { owner = {
-    set_variable = { name = spec_test_blue_control_p value = prev.prosperity }
-    if = { limit = { prev = { has_variable = spec_bc_low } } set_variable = { name = spec_test_blue_control_low value = prev.var:spec_bc_low } }
-} }
-debug_log = "HOTFIX SAMPLE month=[THIS.Var('spec_test_blue_month').GetValue] ordinary_prosperity=[THIS.Var('spec_test_blue_ordinary_p').GetValue] ordinary_low=[THIS.Var('spec_test_blue_ordinary_low').GetValue] control_prosperity=[THIS.Var('spec_test_blue_control_p').GetValue] control_low=[THIS.Var('spec_test_blue_control_low').GetValue]"
+set_variable = { name = spec_test_blue_ordinary_p value = -1 }
+set_variable = { name = spec_test_blue_ordinary_low value = -1 }
+set_variable = { name = spec_test_blue_ordinary_chip value = -1 }
+set_variable = { name = spec_test_blue_ordinary_protected value = -1 }
+every_company = {
+    limit = { has_variable = spec_test_blue_original_hbc }
+    save_scope_as = spec_test_blue_sample
+    root = {
+        set_variable = { name = spec_test_blue_ordinary_p value = scope:spec_test_blue_sample.prosperity }
+        set_variable = { name = spec_test_blue_ordinary_low value = 0 }
+        if = { limit = { scope:spec_test_blue_sample = { has_variable = spec_bc_low } } set_variable = { name = spec_test_blue_ordinary_low value = scope:spec_test_blue_sample.var:spec_bc_low } }
+        set_variable = { name = spec_test_blue_ordinary_chip value = 0 }
+        if = { limit = { scope:spec_test_blue_sample = { has_variable = spec_blue_chip } } set_variable = { name = spec_test_blue_ordinary_chip value = 1 } }
+        set_variable = { name = spec_test_blue_ordinary_protected value = 0 }
+        if = { limit = { scope:spec_test_blue_sample = { has_variable = spec_bc_propped } } set_variable = { name = spec_test_blue_ordinary_protected value = 1 } }
+    }
+}
+debug_log = "HOTFIX SAMPLE month=[THIS.Var('spec_test_blue_month').GetValue] ordinary p=[THIS.Var('spec_test_blue_ordinary_p').GetValue] low=[THIS.Var('spec_test_blue_ordinary_low').GetValue] chip=[THIS.Var('spec_test_blue_ordinary_chip').GetValue] protected=[THIS.Var('spec_test_blue_ordinary_protected').GetValue]"
+set_variable = { name = spec_test_blue_control_p value = -1 }
+set_variable = { name = spec_test_blue_control_low value = -1 }
+set_variable = { name = spec_test_blue_control_chip value = -1 }
+set_variable = { name = spec_test_blue_control_protected value = -1 }
+every_company = {
+    limit = { has_variable = spec_test_blue_original_eic }
+    save_scope_as = spec_test_blue_sample
+    root = {
+        set_variable = { name = spec_test_blue_control_p value = scope:spec_test_blue_sample.prosperity }
+        set_variable = { name = spec_test_blue_control_low value = 0 }
+        if = { limit = { scope:spec_test_blue_sample = { has_variable = spec_bc_low } } set_variable = { name = spec_test_blue_control_low value = scope:spec_test_blue_sample.var:spec_bc_low } }
+        set_variable = { name = spec_test_blue_control_chip value = 0 }
+        if = { limit = { scope:spec_test_blue_sample = { has_variable = spec_blue_chip } } set_variable = { name = spec_test_blue_control_chip value = 1 } }
+        set_variable = { name = spec_test_blue_control_protected value = 0 }
+        if = { limit = { scope:spec_test_blue_sample = { has_variable = spec_bc_propped } } set_variable = { name = spec_test_blue_control_protected value = 1 } }
+    }
+}
+debug_log = "HOTFIX SAMPLE month=[THIS.Var('spec_test_blue_month').GetValue] control p=[THIS.Var('spec_test_blue_control_p').GetValue] low=[THIS.Var('spec_test_blue_control_low').GetValue] chip=[THIS.Var('spec_test_blue_control_chip').GetValue] protected=[THIS.Var('spec_test_blue_control_protected').GetValue]"
 if = { limit = { var:spec_test_blue_month = 1 }
-if = { limit = { global_var:spec_test_co ?= { has_variable = spec_blue_chip var:spec_bc_low ?= 1 } } debug_log = "HOTFIX PASS ordinary_live_month_1" }
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc has_variable = spec_blue_chip var:spec_bc_low ?= 1 } } debug_log = "HOTFIX PASS ordinary_live_month_1" }
 else = { debug_log = "HOTFIX FAIL ordinary_live_month_1" }
-if = { limit = { global_var:spec_test_control ?= { has_variable = spec_bc_propped has_variable = spec_blue_chip NOT = { has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS protected_control_live_month_1" }
+if = { limit = { any_company = { has_variable = spec_test_blue_original_eic has_variable = spec_bc_propped has_variable = spec_blue_chip NOT = { has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS protected_control_live_month_1" }
 else = { debug_log = "HOTFIX FAIL protected_control_live_month_1" }
 }
 if = { limit = { var:spec_test_blue_month = 2 }
-if = { limit = { global_var:spec_test_co ?= { has_variable = spec_blue_chip var:spec_bc_low ?= 2 } } debug_log = "HOTFIX PASS ordinary_live_month_2" }
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc has_variable = spec_blue_chip var:spec_bc_low ?= 2 } } debug_log = "HOTFIX PASS ordinary_live_month_2" }
 else = { debug_log = "HOTFIX FAIL ordinary_live_month_2" }
-if = { limit = { global_var:spec_test_control ?= { NOT = { has_variable = spec_bc_propped } has_variable = spec_blue_chip var:spec_bc_low ?= 1 } } debug_log = "HOTFIX PASS protected_control_live_month_2" }
+if = { limit = { any_company = { has_variable = spec_test_blue_original_eic NOT = { has_variable = spec_bc_propped } has_variable = spec_blue_chip var:spec_bc_low ?= 1 } } debug_log = "HOTFIX PASS protected_control_live_month_2" }
 else = { debug_log = "HOTFIX FAIL protected_control_live_month_2" }
 }
 if = { limit = { var:spec_test_blue_month = 3 }
-if = { limit = { global_var:spec_test_co ?= { NOR = { has_variable = spec_blue_chip has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS ordinary_live_month_3" }
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc NOR = { has_variable = spec_blue_chip has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS ordinary_live_month_3" }
 else = { debug_log = "HOTFIX FAIL ordinary_live_month_3" }
-if = { limit = { global_var:spec_test_control ?= { NOT = { has_variable = spec_bc_propped } has_variable = spec_blue_chip var:spec_bc_low ?= 2 } } debug_log = "HOTFIX PASS protected_control_live_month_3" }
+if = { limit = { any_company = { has_variable = spec_test_blue_original_eic NOT = { has_variable = spec_bc_propped } has_variable = spec_blue_chip var:spec_bc_low ?= 2 } } debug_log = "HOTFIX PASS protected_control_live_month_3" }
 else = { debug_log = "HOTFIX FAIL protected_control_live_month_3" }
 }
 if = { limit = { var:spec_test_blue_month = 4 }
-if = { limit = { global_var:spec_test_co ?= { NOR = { has_variable = spec_blue_chip has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS ordinary_live_month_4" }
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc NOR = { has_variable = spec_blue_chip has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS ordinary_live_month_4" }
 else = { debug_log = "HOTFIX FAIL ordinary_live_month_4" }
-if = { limit = { global_var:spec_test_control ?= { NOR = { has_variable = spec_bc_propped has_variable = spec_blue_chip has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS protected_control_live_month_4" }
+if = { limit = { any_company = { has_variable = spec_test_blue_original_eic NOR = { has_variable = spec_bc_propped has_variable = spec_blue_chip has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS protected_control_live_month_4" }
 else = { debug_log = "HOTFIX FAIL protected_control_live_month_4" }
 }
 
@@ -128,10 +146,12 @@ else = { debug_log = "HOTFIX FAIL four_live_months_received" }
 if = { limit = { has_variable = spec_test_blue_conditions } debug_log = "HOTFIX PASS observed_low_prosperity_without_intervening_protection" }
 else = { debug_log = "HOTFIX FAIL observed_low_prosperity_without_intervening_protection" }
 # Closed-market cleanup remains a separate assertion and full error-log gate.
-global_var:spec_test_co ?= { set_variable = spec_blue_chip set_variable = { name = spec_bc_low value = 1 } }
+company:company_hbc ?= { set_variable = spec_blue_chip set_variable = { name = spec_bc_low value = 1 } }
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc has_variable = spec_blue_chip var:spec_bc_low ?= 1 } } debug_log = "HOTFIX PASS marked_company_present_before_close" }
+else = { debug_log = "HOTFIX FAIL marked_company_present_before_close" }
 remove_variable = spec_conf
 spec_update_companies = yes
-if = { limit = { global_var:spec_test_co ?= { NOR = { has_variable = spec_blue_chip has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS closed_market_clears_blue_chips" }
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc NOR = { has_variable = spec_blue_chip has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS closed_market_clears_blue_chips" }
 else = { debug_log = "HOTFIX FAIL closed_market_clears_blue_chips" }
 debug_log = "HOTFIX SUITE COMPLETE"
 } }
