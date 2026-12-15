@@ -575,7 +575,6 @@ def entry(stances):
 	# mode is the only way to show this one's
 	immediate = {{
 		je:je_spec_markets ?= {{
-			set_bar_progress = {{ name = spec_confidence_bar value = root.var:spec_conf }}
 {BARS}			root = {{ set_variable = {{ name = spec_je value = prev }} }}
 		}}
 	}}
@@ -598,7 +597,6 @@ def entry(stances):
 	on_monthly_pulse = {{
 		effect = {{
 			je:je_spec_markets ?= {{
-				set_bar_progress = {{ name = spec_confidence_bar value = root.var:spec_conf }}
 {BARS}				root = {{ set_variable = {{ name = spec_je value = prev }} }}
 			}}
 		}}
@@ -876,8 +874,14 @@ MONTHLY_AI = f"""				# the journal entry's choices by rule (journal.py): an inqu
 {_log("suspend", chr(9) * 5)}				}}
 """
 
-# the bar updates, inside generate.py's je:je_spec_markets ?= block
+# The entry can remain active across a market shutdown or reinitialization.
+# Keep the last reading until a real sample arrives. The journal and country
+# pulses can run in either order, so all three call sites use the same guard.
 BARS = """				if = {
+					limit = { root = { has_variable = spec_conf } }
+					set_bar_progress = { name = spec_confidence_bar value = root.var:spec_conf }
+				}
+				if = {
 					limit = { root = { has_variable = spec_heat } }
 					set_bar_progress = { name = spec_excess_bar value = { value = root.var:spec_heat max = """ + str(EXCESS_MAX) + """ } }
 				}

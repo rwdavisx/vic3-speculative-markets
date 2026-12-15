@@ -1791,7 +1791,6 @@ spec_monthly = {{
 			}}
 
 {END_MONTH}			je:je_spec_markets ?= {{
-				set_bar_progress = {{ name = spec_confidence_bar value = root.var:spec_conf }}
 {journal.BARS}			}}
 
 			if = {{
