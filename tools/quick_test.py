@@ -118,7 +118,8 @@ def beta_identity(folder, original=None):
             verified.append(archive.name)
     if original is not None:
         # Recreate the one permitted launcher change as well as every gameplay byte.
-        sys.path.insert(0, str(ROOT))
+        if str(ROOT) not in sys.path:
+            sys.path.append(str(ROOT))
         from beta import build
         expected, _, _ = build.beta_files(build.snapshot(original), int(match[2]))
         if files != {k: build.digest(data) for k, data in expected.items()}:
