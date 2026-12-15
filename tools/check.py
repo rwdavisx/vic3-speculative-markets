@@ -7,6 +7,7 @@ import re
 import sys
 
 from game_path import GAME
+import i18n
 import release_guard
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,6 +81,7 @@ problems = {"unbalanced braces": bad, "malformed loc lines": badlines, "duplicat
             "$keys$ without loc": sorted(k for k in dollar if k not in mod and k not in van),
             "concepts missing name/desc": [c for c in mdefs if c not in mod or c + "_desc" not in mod],
             "SPEC_ keys missing": sorted(k for k in spec_upper if k not in mod)}
+problems["localization output"] = i18n.output_problems(MOD)
 # Verify the actual channel, including side builds with their own game provenance.
 metadata = json.loads((MOD / ".metadata/metadata.json").read_text(encoding="utf-8-sig"))
 channel = "speculative_markets_beta" if args.beta else "speculative_markets"

@@ -186,12 +186,58 @@ def check(languages):
         broken = {i: b for i, b in broken.items() if b}
         missing = [i for i in ids if i not in table]
         same = [i for i, t in table.items() if i in ids and t == ids[i] and len(ids[i].split()) > 2]
-        print(f"{language}: {len(table)} stored, {len(missing)} missing, {len(broken)} broken, {len(same)} left in English, "
-              f"{sum(i not in ids for i in table)} stale")
+        print(f"{language}: {len(table)} stored, {len(missing)} missing, {len(broken)} broken, "
+              f"{len(same)} identical phrases including proper names, {sum(i not in ids for i in table)} historical IDs")
         for i, b in list(broken.items())[:40]:
             print(f"  {i} {found[ids[i]][0]}: {'; '.join(b)}")
         failed += len(broken)
     return failed
+
+
+# A translator can move expressions and links. Concept icons can differ because they
+# are inserted only at the beginning of a line, which depends on local word order.
+REFERENCE = re.compile(r"\[[^\[\]]*\]|\$[.\w]+(?:\|q)?\$|@(?!spec_)\w+!")
+
+
+def output_problems(folder, languages=LANGUAGES):
+    """Check the files the game will actually read, including /replace and game rules."""
+    issues = []
+
+    def read(path, language):
+        if not path.is_file():
+            issues.append(f"{path.name} is missing")
+            return {}
+        data = path.read_bytes()
+        lines = data.decode("utf-8-sig").splitlines()
+        if not data.startswith(b"\xef\xbb\xbf") or not lines or lines[0].strip() != f"l_{language}:":
+            issues.append(f"{path.name} has an incorrect language header or encoding")
+        rows = {}
+        for n, line in enumerate(lines[1:], start=2):
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            entry = ENTRY.match(line)
+            if not entry:
+                issues.append(f"{path.name} line {n} is malformed")
+                continue
+            key, value = entry.groups()
+            if key in rows or value.count("[") != value.count("]"):
+                issues.append(f"{path.name} has a duplicate key or unbalanced expression in {key}")
+            rows[key] = sorted(REFERENCE.findall(value))
+        return rows
+
+    english = folder / "localization/english"
+    paths = sorted(english.rglob("*.yml"))
+    if not paths:
+        issues.append("No English localization files")
+    for path in paths:
+        base = read(path, "english")
+        for language in languages:
+            rel = path.relative_to(english).as_posix().replace("l_english", f"l_{language}")
+            actual = read(english.parent / language / rel, language)
+            diff = sorted(k for k in base.keys() | actual.keys() if actual.get(k) != base.get(k))
+            if diff:
+                issues.append(f"{language} {rel} differs on {len(diff)} keys or references: {diff[:5]}")
+    return issues
 
 
 HISTORY = STORE / "keys.json"  # key -> the ids its English has had, oldest first, so an edit keeps the old translation
