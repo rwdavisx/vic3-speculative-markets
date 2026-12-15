@@ -5,6 +5,19 @@ type = country_event
 hidden = yes
 immediate = {
 c:GBR = {
+ # The extracted goods block runs after the market total and trend multipliers are cached.
+ set_variable = { name = spec_mv_total value = { value = spec_mv_steel multiply = 2 min = 1 } }
+ set_variable = { name = spec_hm value = 1 }
+ set_variable = { name = spec_hmd value = 1 }
+ remove_variable = spec_cat_trend_materials
+ set_variable = { name = spec_exch_stand value = 1 }
+ remove_variable = spec_light
+ set_variable = { name = spec_n_end_1 value = 0 }
+ set_variable = { name = spec_n_end_2 value = 0 }
+ set_variable = { name = spec_n_end_3 value = 0 }
+ # Keep these observer AI exchanges in full-market mode for the timed check.
+ if = { limit = { NOT = { has_technology_researched = stock_exchange } } add_technology_researched = stock_exchange }
+ set_variable = { name = spec_exch_hold days = 365 }
  remove_variable = spec_glut_steel
  remove_variable = spec_encourage_steel
  remove_variable = spec_restrain_steel
@@ -23,6 +36,19 @@ else = { debug_log = "HOTFIX FAIL recovery_started_gbr" }
 
 }
 c:FRA = {
+ # The extracted goods block runs after the market total and trend multipliers are cached.
+ set_variable = { name = spec_mv_total value = { value = spec_mv_steel multiply = 2 min = 1 } }
+ set_variable = { name = spec_hm value = 1 }
+ set_variable = { name = spec_hmd value = 1 }
+ remove_variable = spec_cat_trend_materials
+ set_variable = { name = spec_exch_stand value = 1 }
+ remove_variable = spec_light
+ set_variable = { name = spec_n_end_1 value = 0 }
+ set_variable = { name = spec_n_end_2 value = 0 }
+ set_variable = { name = spec_n_end_3 value = 0 }
+ # Keep these observer AI exchanges in full-market mode for the timed check.
+ if = { limit = { NOT = { has_technology_researched = stock_exchange } } add_technology_researched = stock_exchange }
+ set_variable = { name = spec_exch_hold days = 365 }
  remove_variable = spec_glut_steel
  remove_variable = spec_encourage_steel
  remove_variable = spec_restrain_steel
@@ -41,6 +67,19 @@ else = { debug_log = "HOTFIX FAIL recovery_started_fra" }
 
 }
 c:PRU = {
+ # The extracted goods block runs after the market total and trend multipliers are cached.
+ set_variable = { name = spec_mv_total value = { value = spec_mv_steel multiply = 2 min = 1 } }
+ set_variable = { name = spec_hm value = 1 }
+ set_variable = { name = spec_hmd value = 1 }
+ remove_variable = spec_cat_trend_materials
+ set_variable = { name = spec_exch_stand value = 1 }
+ remove_variable = spec_light
+ set_variable = { name = spec_n_end_1 value = 0 }
+ set_variable = { name = spec_n_end_2 value = 0 }
+ set_variable = { name = spec_n_end_3 value = 0 }
+ # Keep these observer AI exchanges in full-market mode for the timed check.
+ if = { limit = { NOT = { has_technology_researched = stock_exchange } } add_technology_researched = stock_exchange }
+ set_variable = { name = spec_exch_hold days = 365 }
  remove_variable = spec_glut_steel
  remove_variable = spec_encourage_steel
  remove_variable = spec_restrain_steel
