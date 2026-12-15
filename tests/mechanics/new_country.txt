@@ -33,13 +33,43 @@ if = { limit = { spec_market_light = yes has_variable = spec_light has_variable 
 else = { debug_log = "HOTFIX FAIL provincial_release_omits_local_goods_histories" }
 if = { limit = { exists = je:je_spec_markets } debug_log = "HOTFIX PASS new_country_journal_object_exists" }
 else = { debug_log = "HOTFIX FAIL new_country_journal_object_exists" }
-# Give this same country National Standing before the next real monthly pulse.
-set_variable = { name = spec_exch_stand value = 1 }
+# Put the released country on the actual Exchange register. The world ranking
+# removes Standing from any country without a scored Exchange. A controlled
+# ranking-grace period and Stock Exchange technology qualify it for a full
+# market even if larger economies outrank it. Let the real monthly pass rank it.
+if = { limit = { NOT = { has_variable = spec_exch_on } } spec_exch_found = yes }
+if = { limit = { NOT = { has_technology_researched = stock_exchange } } add_technology_researched = stock_exchange }
+set_variable = { name = spec_exch_hold days = 365 }
+if = { limit = { has_variable = spec_exch_on has_technology_researched = stock_exchange has_variable = spec_exch_hold }
+    debug_log = "HOTFIX PASS released_country_has_founded_exchange_and_grace" }
+else = { debug_log = "HOTFIX FAIL released_country_has_founded_exchange_and_grace" }
 }
 trigger_event = { id = spec_mechanics_new_country.3 days = 32 }
 } }
 spec_mechanics_new_country.3 = { type = country_event hidden = yes immediate = {
-if = { limit = { c:IRE = { NOT = { has_variable = spec_light } has_variable = spec_fast_steel has_variable = spec_fast_grain has_variable = spec_mv_total has_variable = spec_stance } } debug_log = "HOTFIX PASS national_release_monthly_initializes_own_goods_histories" }
-else = { debug_log = "HOTFIX FAIL national_release_monthly_initializes_own_goods_histories" }
+c:IRE = {
+    if = { limit = { has_variable = spec_centre_score var:spec_exch_stand >= 1 spec_market_light = no }
+        debug_log = "HOTFIX PASS world_ranking_promotes_released_exchange_to_full_market" }
+    else = { debug_log = "HOTFIX FAIL world_ranking_promotes_released_exchange_to_full_market" }
+}
+# If the country's pulse preceded the world ranking this month, its first
+# full sample is due on the next country pulse.
+trigger_event = { id = spec_mechanics_new_country.4 days = 32 }
+} }
+spec_mechanics_new_country.4 = { type = country_event hidden = yes immediate = {
+c:IRE = {
+    if = { limit = { var:spec_exch_stand >= 1 spec_market_light = no NOT = { has_variable = spec_light } }
+        debug_log = "HOTFIX PASS promoted_country_runs_full_monthly_market" }
+    else = { debug_log = "HOTFIX FAIL promoted_country_runs_full_monthly_market" }
+    if = { limit = { has_variable = spec_fast_steel has_variable = spec_slow_steel }
+        debug_log = "HOTFIX PASS promoted_country_samples_steel_history" }
+    else = { debug_log = "HOTFIX FAIL promoted_country_samples_steel_history" }
+    if = { limit = { has_variable = spec_fast_grain has_variable = spec_slow_grain }
+        debug_log = "HOTFIX PASS promoted_country_samples_grain_history" }
+    else = { debug_log = "HOTFIX FAIL promoted_country_samples_grain_history" }
+    if = { limit = { has_variable = spec_mv_total has_variable = spec_stance }
+        debug_log = "HOTFIX PASS promoted_country_records_market_total_and_bank_stance" }
+    else = { debug_log = "HOTFIX FAIL promoted_country_records_market_total_and_bank_stance" }
+}
 debug_log = "HOTFIX SUITE COMPLETE"
 } }
