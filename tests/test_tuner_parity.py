@@ -30,19 +30,20 @@ class TunerParityTests(unittest.TestCase):
             self.assertEqual(e.sentiment_term[0, 2], 0)
         self.assertEqual(e.sentiment_case[0, 0], -1)
 
-    def test_sentiment_quiet_roll_caps_and_law_exit(self):
+    def test_sentiment_quiet_roll_uncapped_awards_and_law_exit(self):
         e = self.economy("passive")
         e.law_mult[:] = 1
         e.share[:] = 0.02
         prices = np.full_like(e.share, 0.20)
         prices[:, 4:] *= -1
+        e.sentiment_case[:] = e.sentiment_term[:] = 0
         for _ in range(10):
             e.advance_sentiment(prices, np.zeros((1, 2)))
         self.assertFalse(e.sentiment_term.any())
         for _ in range(6):
             e.advance_sentiment(prices, np.full((1, 2), 0.999))
-        self.assertEqual((e.sentiment_term > 0).sum(), 3)
-        self.assertEqual((e.sentiment_term < 0).sum(), 2)
+        self.assertEqual((e.sentiment_term > 0).sum(), 4)
+        self.assertEqual((e.sentiment_term < 0).sum(), 6)
         e.law_mult[:] = 0
         e.advance_sentiment(prices, np.full((1, 2), 0.999))
         self.assertFalse(e.sentiment_term.any())
@@ -62,26 +63,30 @@ class TunerParityTests(unittest.TestCase):
         self.assertEqual((e.sentiment_term[:, 1] > 0).sum(), 2)
         self.assertEqual((e.sentiment_term.sum(1) == 0).sum(), 4)
 
-    def test_requested_credit_policy_waits_for_research_and_cooldown(self):
-        e = self.economy("passive", configure=lambda cfg: cfg.update(player_credit="tight"))
-        e.stance[:] = 0
-        e.tech_at["central_banking"][:] = 1000
-        e.decide()
-        self.assertEqual(e.stance[0], 0)
-        e.tech_at["central_banking"][:] = 0
-        e.stance_cd[:] = 1
-        e.decide()
-        self.assertEqual(e.stance[0], 0)
-        e.stance_cd[:] = 0
-        e.decide()
-        self.assertEqual(e.stance[0], -1)
-        self.assertEqual(e.stance_cd[0], e.K["STANCE_COOLDOWN"])
+    def test_requested_bank_rates_wait_for_research_and_move_monthly(self):
+        for name, target in (("loose", 3), ("cheap", 2), ("easy", 1), ("normal", 0),
+                             ("dear", -1), ("steep", -2), ("tight", -3)):
+            with self.subTest(rate=name):
+                e = self.economy("passive", configure=lambda cfg: cfg.update(player_credit=name))
+                e.stance[:] = 0
+                e.tech_at["central_banking"][:] = 1000
+                e.decide()
+                self.assertEqual(e.stance[0], 0)
+                e.tech_at["central_banking"][:] = 0
+                for month in (1, 2, 3, 4):
+                    e.step()
+                    self.assertEqual(e.stance[0], np.sign(target) * min(month, abs(target)))
 
     def test_charter_prerequisites_first_grant_lock_and_trust_cost(self):
         e = self.economy("passive")
+        e.law_mult[:] = 1
+        e.charter[:] = e.charter_until[:] = 0
         e.tech_at["banking"][:] = e.tech_at["stock_exchange"][:] = 1000
         self.assertFalse(e.grant_charter("money")[0])
         e.tech_at["banking"][:] = 0
+        e.law_mult[:] = 0
+        self.assertFalse(e.grant_charter("money")[0])
+        e.law_mult[:] = 1
         before = e.trust[0]
         self.assertTrue(e.grant_charter("money")[0])
         self.assertEqual(e.trust[0], before)
@@ -92,49 +97,52 @@ class TunerParityTests(unittest.TestCase):
         self.assertTrue(e.grant_charter("share")[0])
         self.assertEqual(e.trust[0], before * (1 - engine.centres.CHARTER_COST))
 
-    def test_money_market_cushions_same_reckless_month(self):
+    def test_reckless_trust_converges_without_overshooting(self):
+        for start in (0.0, engine.centres.CALM):
+            e = self.economy("passive")
+            e.lax[:], e.trust[:] = 0.99, start
+            e.rival_trust[:] = 0
+            e.step()
+            step = e.K["TRUST_REST_STEP"] * engine.centres.TRUST_MONTH
+            self.assertAlmostEqual(e.trust[0], start + np.clip(e.trust_rest[0] - start, -step, step))
+
+    def price_fixture(self, gap):
         e = self.economy("passive")
-        e.econ[:] = "interventionism"
-        e.money_base[:] = "gold_standard"
-        e.set_laws(range(e.n))
-        e.tech_at["banking"][:] = 0
-        e.grant_charter("money")
-        e.lax[:], e.trust[:] = 0.95, 60
-        e.step()
-        self.assertAlmostEqual(e.trust[0], 60 - 0.8 * engine.centres.KNOWN_LOSS)
+        e.price_sd = lambda: np.zeros_like(e.share)
+        e.law_mult[:] = 1
+        e.fast[:] = e.slow[:] = e.price_level[:] = e.price_recent[:] = e.ob[:] = e.glut[:] = 0
+        e.peak[:] = 1
+        e.fast[0, 0] = gap
+        return e
 
     def test_price_response_preserves_direction_and_confirmation(self):
         def rising(peer):
-            e = self.economy("passive")
-            e.boom_p[:] = 0
-            e.ep_t[:] = -1
-            e.ep_t[0, 0], e.ep_d[0, 0], e.ep_x[0, 0] = 2, 12, 1
-            e.glut[:] = 0
+            e = self.price_fixture(0.02)
             e.category_trend[:] = peer
             e.step()
             return e.h_raw[0, :2]
-        neutral, isolated, broad = rising(np.nan), rising(-1), rising(1)
+        neutral, isolated, broad = rising(np.nan), rising(-1000), rising(1000)
         self.assertAlmostEqual((isolated[0] - 1) * 2, broad[0] - 1)
         self.assertGreater(isolated[0], 1)
         self.assertAlmostEqual(broad[0], neutral[0])
         self.assertEqual(broad[1], 1)
 
-    def test_identical_falling_price_input_responds_to_tight_credit(self):
-        def close_episode(stance):
-            e = self.economy("passive")
-            e.boom_p[:] = 0
-            e.ep_t[:] = -1
-            e.ep_d[0, 0], e.ep_t[0, 0], e.ep_end[0, 0] = 12, 11, 0.35
-            e.glut[:] = 0
+    def test_cheap_rate_only_amplifies_rising_prices(self):
+        def market_response(stance, gap):
+            e = self.price_fixture(gap)
             e.category_trend[:] = 0
             e.stance[:] = stance
             e.step()
             return e.h_raw[0, 0], e.category_trend.copy()
-        normal, before = close_episode(0)
-        tight, after = close_episode(-1)
+        normal, before = market_response(0, -0.02)
+        cheap, after = market_response(3, -0.02)
         np.testing.assert_allclose(after, before, equal_nan=True)
-        self.assertLess(normal, tight)
-        self.assertLess(tight, 1)
+        self.assertAlmostEqual(normal, cheap)
+        self.assertLess(cheap, 1)
+        normal, before = market_response(0, 0.02)
+        cheap, after = market_response(3, 0.02)
+        np.testing.assert_allclose(after, before, equal_nan=True)
+        self.assertGreater(cheap, normal)
 
     def test_result_flags_a_ceiling_that_clips_the_final_technology_tier(self):
         e = self.economy()
@@ -147,11 +155,9 @@ class TunerParityTests(unittest.TestCase):
             self.assertEqual(bool(lab.credit_tier_note(e.K)), ceiling < top)
 
     def test_restrained_good_gets_half_the_normal_lending_pull(self):
-        e = self.economy("passive")
+        e = self.price_fixture(0.5)
         e.trace, e.hist = True, []
-        e.boom_p[:] = 0
-        e.ep_t[:] = -1
-        e.ep_t[0, 0], e.ep_d[0, 0], e.ep_x[0, 0] = 4, 12, 6
+        e.category_trend[:] = np.nan
         e.lever[0, 0], e.share[0, 0] = -1, 0.05
         e.lax[:] = 0.5
         e.step()
@@ -160,17 +166,9 @@ class TunerParityTests(unittest.TestCase):
         self.assertGreater(expected, 0)
         self.assertAlmostEqual(e.hist[-1]["boom_share"], expected, places=4)
 
-    def test_reckless_month_under_gold_scales_trust_loss(self):
-        e = self.economy("passive")
-        e.econ[:] = "interventionism"
-        e.money_base[:] = "gold_standard"
-        e.set_laws(range(e.n))
-        e.lax[:], e.trust[:] = 0.95, 60
-        e.step()
-        self.assertAlmostEqual(e.trust[0], 59.2)
-
-    def economy(self, bot="ai", n=1, configure=None):
+    def economy(self, bot="ai", n=1, configure=None, replay=False):
         cfg = engine.defaults()
+        cfg["inputs"]["observed_research"] = int(replay)
         if configure:
             configure(cfg)
         e = engine.Economies(engine.current(), cfg, bot, n, 7)
@@ -191,51 +189,49 @@ class TunerParityTests(unittest.TestCase):
         e = self.economy(configure=scenario)
         self.assertLessEqual(e.share.sum(), 1 + 1e-12)
 
-    def test_central_banking_and_six_month_lock(self):
-        e = self.economy("reckless")
-        e.tech_at["central_banking"][:] = 100
-        for _ in range(2):
-            e.step()
-            self.assertEqual(e.stance[0], 0)
+    def test_explicit_rate_overrides_the_player_style(self):
+        e = self.economy("hold6", configure=lambda cfg: cfg.update(player_credit="tight"))
         e.tech_at["central_banking"][:] = 0
-        e.step()
-        self.assertEqual(e.stance[0], 1)
-        # Force the bot to want Normal on every subsequent pulse.
-        e.pol = dict(e.pol, unloose_conf=-1)
-        for left in range(engine.g.STANCE_COOLDOWN - 1, 0, -1):
+        e.stance[:] = 0
+        e.in_panic[:] = False
+        for target in (-1, -2, -3):
             e.step()
-            self.assertEqual((e.stance[0], e.stance_cd[0]), (1, left))
-        e.step()
-        self.assertEqual((e.stance[0], e.stance_cd[0]), (0, engine.g.STANCE_COOLDOWN))
+            self.assertEqual(e.stance[0], target)
 
-    def test_ai_tight_credit_waits_six_pulses_before_return_to_normal(self):
-        e = self.economy(configure=lambda cfg: cfg["inputs"].update(fiscal_profiles=0))
-        e.tech_at["central_banking"][:] = 99
-        e.pol = dict(e.pol, tight_conf=-1, loose_conf=-1)
-        e.step()
-        self.assertEqual(e.stance[0], 0)
+    def test_panic_allows_immediate_bank_rate_change(self):
+        e = self.economy("passive", configure=lambda cfg: cfg.update(player_credit="tight"))
         e.tech_at["central_banking"][:] = 0
-        e.step()
-        self.assertEqual((e.stance[0], e.stance_cd[0]), (-1, 6))
-        e.pol = dict(e.pol, tight_conf=101, tight_lev=100, untight_conf=101, untight_lev=100)
-        for left in range(5, 0, -1):
-            e.step()
-            self.assertEqual((e.stance[0], e.stance_cd[0]), (-1, left))
-        e.step()
-        self.assertEqual((e.stance[0], e.stance_cd[0]), (0, 6))
+        e.stance[:] = 3
+        e.in_panic[:] = True
+        e.decide()
+        self.assertEqual(e.stance[0], -3)
 
-    def test_ai_cannot_spend_same_gold_on_rescue_and_buyup(self):
+    def test_ai_raises_rate_one_level_per_pulse_with_bad_debts(self):
+        e = self.economy(configure=lambda cfg: cfg.update(player_credit="loose"))
+        e.tech_at["central_banking"][:] = 0
+        e.stance[:] = 0
+        for expected in (-1, -2, -3):
+            e.crunch[:] = 8
+            e.temper[:] = 0
+            e.in_panic[:] = e.fever[:] = False
+            e.step()
+            self.assertEqual(e.stance[0], expected)
+
+    def test_ai_borrows_shortfall_after_spending_gold_on_rescue(self):
         e = self.economy()
         e.tech_at["banking"][:] = 0
         e.in_panic[:] = True
-        e.panic[:] = 4
+        e.panic[:] = 24
+        e.econ[:] = "interventionism"
+        e.in_default[:] = e.nearly_broke[:] = e.rescued[:] = e.bailed[:] = False
         e.crunch[:] = 10
         e.sdebt[:] = 0
         e.reserves[:] = e.rescue_cost()
         e.ai_u[:] = 0
         e.decide()
         self.assertTrue(e.did_rescue[0])
-        self.assertFalse(e.did_bailout[0])
+        self.assertTrue(e.did_bailout[0])
+        self.assertGreater(e.sdebt[0], 0)
         self.assertAlmostEqual(e.reserves[0], 0)
 
     def test_buyup_cannot_be_used_in_default_by_player(self):
@@ -345,18 +341,16 @@ class TunerParityTests(unittest.TestCase):
             self.assertTrue(p["gp"][era, selected].all())
             self.assertEqual(len(np.unique(selected)), int(p["gp"][era].sum()))
 
-    def test_observed_country_research_dates_bound_unlocks(self):
-        e = self.economy(n=16)
-        _, p = engine.fiscal.profiles()
-        peers = e.worlds.peers
-        tags = np.tile(engine.fiscal.power_tags(), peers.n // e.worlds.powers)
-        self.assertTrue((peers.tech_at["central_banking"][tags == "GBR"] <= 2).all())
-        for simulated, countries in [(e, p["tag"][0, e.fiscal_ranks[0]]), (peers, tags)]:
-            for i, tag in enumerate(countries):
-                for tech, (earliest, latest) in engine.fiscal.research_bounds()[tag].items():
-                    at = simulated.tech_at[tech][i]
-                    self.assertLessEqual(earliest, at, (tag, tech))
-                    self.assertLessEqual(at, latest, (tag, tech))
+    def test_observed_country_research_follows_monthly_country_record(self):
+        peers = self.economy(n=4, replay=True).worlds.peers
+        history = engine.history()
+        tags = np.tile(engine.fiscal.power_tags(), peers.n // len(engine.fiscal.power_tags()))
+        rows = [list(history["tags"]).index(tag) for tag in tags]
+        for month in (0, 17, 120):
+            peers.m = month
+            for bit, tech in enumerate(engine.g.LOG_TECHS):
+                expected = (history["techs"][rows, month] >> bit) & 1
+                np.testing.assert_array_equal(peers.has(tech), expected)
 
     def test_a_calm_good_keeps_its_label_inside_the_buffer(self):
         e = self.economy()
@@ -389,7 +383,14 @@ class TunerParityTests(unittest.TestCase):
         cfg = engine.defaults()
         cfg["inputs"]["years"] = 2
         values = [{"LEV_SAFE": 2}, {"LEV_SAFE": 4}]
-        packed = engine.batch(([0, 1], "ai", values, cfg, 4, 7))
+        for seed in (7, 23):
+            self.check_candidate_batch(cfg, values, seed)
+
+    def check_candidate_batch(self, cfg, values, seed):
+        packed = engine.batch(([0, 1], "ai", values, cfg, 4, seed))
         for i, candidate in enumerate(values):
-            single = engine.job((i, "ai", candidate, cfg, 4, 7))
-            self.assertEqual(single[2:], packed[i][2:])
+            single = engine.job((i, "ai", candidate, cfg, 4, seed))
+            for expected, actual in zip(single[2:], packed[i][2:]):
+                self.assertEqual(expected.keys(), actual.keys())
+                for metric in expected:
+                    np.testing.assert_equal(actual[metric], expected[metric], err_msg=metric)

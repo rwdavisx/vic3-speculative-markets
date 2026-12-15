@@ -1,0 +1,21 @@
+namespace = spec_mechanics_bank_rate_warning
+spec_mechanics_bank_rate_warning.1 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        activate_law = law_type:law_interventionism
+        remove_variable = spec_panic
+        remove_variable = spec_rate_paid
+        set_variable = { name = spec_conf value = 80 }
+        set_variable = { name = spec_stance value = 3 }
+        set_variable = { name = spec_rate_start value = 3 }
+        spec_mechanics_warning_choice = yes
+        if = { limit = { spec_bank_rate_pct = 6 var:spec_conf = 56 } debug_log = "HOTFIX PASS warning_raises_to_high_and_pays_three_skips" }
+        else = { debug_log = "HOTFIX FAIL warning_raises_to_high_and_pays_three_skips" }
+        spec_stance_to_loose = yes
+        spec_stance_to_dear = yes
+        if = { limit = { var:spec_conf = 56 } debug_log = "HOTFIX PASS warning_and_buttons_share_paid_levels" }
+        else = { debug_log = "HOTFIX FAIL warning_and_buttons_share_paid_levels" }
+        debug_log = "HOTFIX SUITE COMPLETE"
+    }
+}

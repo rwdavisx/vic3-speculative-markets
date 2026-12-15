@@ -27,7 +27,7 @@ def evaluate(expression, country, selected):
     return eval(expression, {"__builtins__": {}}, {
         "And3": lambda a, b, c: a and b and c, "And": lambda a, b: a and b, "Or": lambda a, b: a or b,
         "Not": lambda a: not a, "GreaterThan_CFixedPoint": lambda a, b: a > b,
-        "EqualTo_CFixedPoint": lambda a, b: a == b, "no": False,
+        "LessThan_CFixedPoint": lambda a, b: a < b, "EqualTo_CFixedPoint": lambda a, b: a == b, "no": False,
         "GreaterThanOrEqualTo_CFixedPoint": lambda a, b: a >= b,
         "SelectLocalization": lambda test, yes, no: yes if test else no,
         "Select_CFixedPoint": lambda test, yes, no: yes if test else no,
@@ -70,13 +70,13 @@ class FinanceUiTests(unittest.TestCase):
                 self.assertTrue(evaluate(self.empty, self.country(), selection))
         self.assertFalse(evaluate(self.empty, self.country(), {mt.CAT: "food", il.TIER: "3"}))
 
-    def test_great_issue_is_an_active_control(self):
+    def test_only_intervention_column_controls_count_as_active(self):
         selected = {il.ACTIVE: "yes"}
         self.assertFalse(evaluate(self.row, self.country(), selected))
-        for active in ("spec_ui_r_grain", "spec_ui_e_grain", "spec_issue_grain"):
+        self.assertFalse(evaluate(self.row, self.country(spec_issue_grain=1), selected))
+        for active in ("spec_ui_r_grain", "spec_ui_e_grain"):
             with self.subTest(active=active):
-                value = 1 if active == "spec_issue_grain" else 2
-                country = self.country(**{active: value})
+                country = self.country(**{active: 2})
                 self.assertTrue(evaluate(self.row, country, selected))
                 self.assertFalse(evaluate(self.empty, country, selected))
                 self.assertTrue(evaluate(self.empty, country, selected | {mt.CAT: "defence"}))
@@ -86,7 +86,10 @@ class FinanceUiTests(unittest.TestCase):
         self.assertFalse(evaluate(self.row, self.country(word=0, spec_issue_grain=1), {}))
 
     def test_filter_caption_uses_finance_selection(self):
-        expression = self.loc["SPEC_CURRENT_GOODS_FILTERS"][1:-1]
+        caption = self.loc["SPEC_CURRENT_GOODS_FILTERS"]
+        expression, tier, mood = re.findall(r"\[([^\]]+)\]", caption)
+        self.assertIn(il.TIER, tier)
+        self.assertIn(il.SENT_F, mood)
         self.assertNotIn("MarketPanel", expression)
         self.assertEqual(evaluate(expression, {}, {}), "ALL_GOODS")
         for category in mt.CATEGORIES:
@@ -101,15 +104,15 @@ class FinanceUiTests(unittest.TestCase):
             self.assertTrue(evaluate(rings[i], {}, {}))
             for selected in mt.CATEGORIES:
                 self.assertEqual(evaluate(rings[i], {}, {mt.CAT: selected}), sector == selected)
-        self.assertEqual(filters.count("goods_filter_button = {"), 2 * len(rings))
+        self.assertEqual(filters.count("button_icon_round_big = {"), 2 * len(rings))
 
-    def test_sector_filters_fit_two_centered_rows(self):
+    def test_sector_filters_fit_one_centered_row(self):
         rows = mt.cat_filters().split("flowcontainer = { parentanchor = center spacing = 3")[1:]
-        self.assertEqual([row.count("round_frame_dec.dds") for row in rows], [5, 4])
+        self.assertEqual([row.count("round_frame_dec.dds") for row in rows], [9])
         for row in rows:
             count = row.count("round_frame_dec.dds")
             self.assertEqual(row.count("round_button_big_wood_map_interaction.dds"), count * 2)
-            self.assertEqual(row.count("size = { 52 52 }"), count * 2)
+            self.assertEqual(row.count("size = { 36 36 }"), count * 2)
             self.assertEqual(row.count("size = { 40 40 }"), count * 2)
 
     def test_sector_box_and_tooltips(self):
@@ -130,7 +133,7 @@ class FinanceUiTests(unittest.TestCase):
         for sector in sectors.GROUPS:
             name = "SPEC_SECTOR_" + sector.upper()
             item = self.loc[name + "_ITEM"]
-            self.assertIn(f"#tooltip:[Country.GetTooltipTag],{name}_TT ", item)
+            self.assertIn(f"#tooltip:[GetMetaPlayer.GetPlayedOrObservedCountry.GetTooltipTag],{name}_TT ", item)
             self.assertIn(f"@spec_sector_{sector}!", item)
             self.assertIn(f"icon = spec_sector_{sector}\n", mt.icons.texticons())
             clauses = [part for part in tooltip.split("[AddLocalizationIf(")
@@ -138,20 +141,22 @@ class FinanceUiTests(unittest.TestCase):
             ranks = [int(re.search(r", '\(CFixedPoint\)(\d+)'\),", part)[1]) for part in clauses]
             self.assertEqual(ranks, [5, 6, 7, 8, 9])
 
-    def test_ranked_goods_summary_uses_displayed_country_in_observer_mode(self):
+    def test_sentiment_filters_use_displayed_country_in_observer_mode(self):
         board = mt.goods_board({"CATEGORY": self.categories})
-        charts_at = board.index('text = "CHARTS"')
-        filters_at = board.index('text = "FILTERS"', charts_at)
-        rows_at = board.index('tooltip = "SPEC_JE_FAVOURED_TT"', filters_at)
-        header_at = board.index('sort_button = {', rows_at)
-        summary = board[filters_at:header_at]
-        self.assertNotIn("Goods.GetNameNoFormatting", summary)
-        self.assertIn("Country.MakeScope.Var('spec_conf').IsSet", summary)
-        self.assertNotIn("Country.IsLocalPlayer", summary)
-        for key in ("fav1", "fav2", "fav3", "shun1", "shun2"):
-            self.assertIn(f"Country.MakeScope.Var('spec_{key}').GetGoods", summary)
-        self.assertEqual(summary.count('tooltip = "SPEC_JE_FAVOURED_GOOD_TT"'), 3)
-        self.assertEqual(summary.count('tooltip = "SPEC_JE_SHUNNED_GOOD_TT"'), 2)
+        self.assertLess(board.index('text = "CHARTS"'), board.index('text = "FILTERS"'))
+        for term in (-2, 0, 2):
+            for mood in ("fav", "shun"):
+                with self.subTest(term=term, mood=mood):
+                    shown = term > 0 if mood == "fav" else term < 0
+                    selected = {il.SENT_F: mood}
+                    country = self.country(spec_term_grain=term)
+                    self.assertEqual(evaluate(self.row, country, selected), shown)
+                    self.assertEqual(evaluate(self.empty, country, selected), not shown)
+        for good in self.categories:
+            row = il.row(good)
+            self.assertIn(f"Country.MakeScope.Var('spec_term_{good}')", row)
+            for label in ("FAVOURED", "SHUNNED"):
+                self.assertIn(f'tooltip = "SPEC_JE_{label}_GOOD_TT"', row)
 
     def test_sector_chart_empty_scope_has_no_dynamic_script_value_lookup(self):
         import charts
@@ -169,9 +174,10 @@ class FinanceUiTests(unittest.TestCase):
         for model in (rivals.OUTGOING, rivals.INCOMING):
             self.assertIn(f'datamodel = "[{model}]"', gui)
         self.assertIn("spec_rv_observed_in", rivals.INCOMING)
-        for script in ("spec_rv_rope", "spec_rv_n_push_me", "spec_rv_n_push_it"):
+        for script, source in (("spec_rv_rope", gui), ("spec_rv_n_push_me", rivals.loc()),
+                               ("spec_rv_n_push_it", rivals.loc())):
             self.assertIn(f"GuiScope.SetRoot(Country.MakeScope).AddScope('spec_rival_me', "
-                          f"GetMetaPlayer.GetPlayedOrObservedCountry.MakeScope).ScriptValue('{script}')", gui)
+                          f"GetMetaPlayer.GetPlayedOrObservedCountry.MakeScope).ScriptValue('{script}')", source)
         strips = re.findall(r'using = set_level_bar_background.*?set_level_bar_item', gui, re.S)
         self.assertEqual(len(strips), 2)
         for strip in strips:
@@ -179,10 +185,13 @@ class FinanceUiTests(unittest.TestCase):
 
     def test_sector_header_uses_vanilla_plate_without_unsupported_widget_margin(self):
         board = il.board({"CATEGORY": self.categories})
-        headers = re.findall(r'widget = \{\s+size = \{ \d+ 38 \}\s+([^{}]*?)background = \{\s+texture = "gfx/interface/buttons/expand_button_bg.dds"', board, re.S)
-        self.assertTrue(headers)
-        for header in headers:
-            self.assertNotIn("margin_top", header)
+        for sector in self.categories.values():
+            marker = f'tooltip = "SPEC_SECTOR_{sector.upper()}_TT"'
+            headers = re.findall(r'section_header_button = \{\s+' + re.escape(marker)
+                                 + r'(.*?)blockoverride "onclick_showless"', board, re.S)
+            self.assertEqual(len(headers), 1)
+            self.assertIn(f"text = \"SPEC_SECTOR_{sector.upper()}\"", headers[0])
+            self.assertNotIn("margin_top", headers[0])
 
     def test_pressure_chip_uses_tenths_and_keeps_precision_on_hover(self):
         for total in (0, 0.01, -0.01, 0.049, -0.049, 0.05, -0.05, 0.09, -0.09, 1, -1):

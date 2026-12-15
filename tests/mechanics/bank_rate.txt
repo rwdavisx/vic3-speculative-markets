@@ -1,0 +1,69 @@
+namespace = spec_mechanics_bank_rate
+spec_mechanics_bank_rate.1 = {
+ type = country_event
+ hidden = yes
+ immediate = {
+  activate_law = law_type:law_interventionism
+  remove_variable = spec_panic
+  remove_variable = spec_rate_paid
+  remove_variable = spec_rate_start
+  set_variable = { name = spec_stance value = 3 }
+  set_variable = { name = spec_conf value = 95 }
+  spec_stance_to_loose = yes
+  if = { limit = { spec_bank_rate_pct = 1 var:spec_conf = 95 } debug_log = "HOTFIX PASS minimum" }
+  else = { debug_log = "HOTFIX FAIL minimum" }
+  spec_stance_to_cheap = yes
+  if = { limit = { spec_bank_rate_pct = 2 var:spec_conf = 95 } debug_log = "HOTFIX PASS first_step_free" }
+  else = { debug_log = "HOTFIX FAIL first_step_free" }
+  spec_stance_to_easy = yes
+  if = { limit = { spec_bank_rate_pct = 3 var:spec_conf = 87 } debug_log = "HOTFIX PASS second_step_costs_eight" }
+  else = { debug_log = "HOTFIX FAIL second_step_costs_eight" }
+  spec_stance_to_normal = yes
+  if = { limit = { spec_bank_rate_pct = 4 var:spec_conf = 79 } debug_log = "HOTFIX PASS third_step_costs_eight" }
+  else = { debug_log = "HOTFIX FAIL third_step_costs_eight" }
+  spec_stance_to_dear = yes
+  if = { limit = { spec_bank_rate_pct = 6 var:spec_conf = 71 } debug_log = "HOTFIX PASS fourth_step_costs_eight" }
+  else = { debug_log = "HOTFIX FAIL fourth_step_costs_eight" }
+  spec_stance_to_steep = yes
+  if = { limit = { spec_bank_rate_pct = 8 var:spec_conf = 63 } debug_log = "HOTFIX PASS fifth_step_costs_eight" }
+  else = { debug_log = "HOTFIX FAIL fifth_step_costs_eight" }
+  spec_stance_to_tight = yes
+  if = { limit = { spec_bank_rate_pct = 10 var:spec_conf = 55 } debug_log = "HOTFIX PASS sixth_step_costs_eight" }
+  else = { debug_log = "HOTFIX FAIL sixth_step_costs_eight" }
+  spec_stance_to_loose = yes
+  if = { limit = { spec_bank_rate_pct = 1 var:spec_conf = 55 } debug_log = "HOTFIX PASS cut_free" }
+  else = { debug_log = "HOTFIX FAIL cut_free" }
+  spec_stance_to_tight = yes
+  if = { limit = { spec_bank_rate_pct = 10 var:spec_conf = 55 } debug_log = "HOTFIX PASS retrace_free" }
+  else = { debug_log = "HOTFIX FAIL retrace_free" }
+  spec_stance_to_loose = yes
+  spec_mechanics_rate_month = yes
+  spec_stance_to_steep = yes
+  if = { limit = { var:spec_conf = 23 } debug_log = "HOTFIX PASS fresh_month_charges_again" }
+  else = { debug_log = "HOTFIX FAIL fresh_month_charges_again" }
+  spec_stance_to_loose = yes
+  spec_mechanics_rate_month = yes
+  set_variable = spec_panic
+  spec_stance_to_tight = yes
+  if = { limit = { var:spec_conf = 23 spec_bank_rate_pct = 10 } debug_log = "HOTFIX PASS panic_jump_free" }
+  else = { debug_log = "HOTFIX FAIL panic_jump_free" }
+  remove_variable = spec_rate_levels
+  set_variable = { name = spec_stance value = 1 }
+  spec_mechanics_rate_month = yes
+  spec_mechanics_rate_month = yes
+  if = { limit = { spec_bank_rate_pct = 1 } debug_log = "HOTFIX PASS old_loose_migrates_once" }
+  else = { debug_log = "HOTFIX FAIL old_loose_migrates_once" }
+  remove_variable = spec_rate_levels
+  set_variable = { name = spec_stance value = -1 }
+  spec_mechanics_rate_month = yes
+  spec_mechanics_rate_month = yes
+  if = { limit = { spec_bank_rate_pct = 10 } debug_log = "HOTFIX PASS old_tight_migrates_once" }
+  else = { debug_log = "HOTFIX FAIL old_tight_migrates_once" }
+  remove_variable = spec_rate_levels
+  spec_stance_to_easy = yes
+  spec_mechanics_rate_month = yes
+  if = { limit = { spec_bank_rate_pct = 3 } debug_log = "HOTFIX PASS new_choice_before_migration" }
+  else = { debug_log = "HOTFIX FAIL new_choice_before_migration" }
+  debug_log = "HOTFIX SUITE COMPLETE"
+ }
+}
