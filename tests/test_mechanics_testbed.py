@@ -26,7 +26,9 @@ class MechanicsHarnessTests(unittest.TestCase):
         fixture = self.root / "tests/mechanics"
         fixture.mkdir(parents=True)
         self.fixture = fixture / "sample.txt"
-        self.fixture.write_text('debug_log = "HOTFIX PASS a"\ndebug_log = "HOTFIX FAIL a"\ndebug_log = "HOTFIX SUITE COMPLETE"')
+        self.fixture.write_text('namespace = spec_mechanics_sample\nspec_mechanics_sample.1 = {\n'
+                                'debug_log = "HOTFIX PASS a"\ndebug_log = "HOTFIX FAIL a"\n'
+                                'debug_log = "HOTFIX SUITE COMPLETE"\n}\n')
         (fixture / "sample.helpers.json").write_text(json.dumps({"helper": {"path": "common/on_actions/production.txt", "start": "# begin", "end": "# end"}}))
         self.out = self.root / "runs/test"
         self.patcher = patch.object(testbed, "ROOT", self.root)
