@@ -46,6 +46,10 @@ def local_checks(source=None, *, beta=False):
         "CMF": ["-m", "unittest", "discover", "-s", "compatibility/cmf", "-p", "test_build.py"],
     }
 
+    if beta:
+        commands["Story rules"] = ["tests/stories/verify.py", str(target)]
+        commands["Story negative controls"] = ["tests/stories/check_mutations.py", str(target)]
+
     def run(item):
         name, args = item
         started = time.monotonic()
@@ -69,6 +73,8 @@ def local_checks(source=None, *, beta=False):
             total = re.search(r"Ran (\d+) tests?", result.stdout)
             skipped = re.search(r"skipped=(\d+)", result.stdout)
             details = f", {total[1]} tests" if total else ""
+            if name.startswith("Story "):
+                details = f", {len(re.findall(r'^PASS ', result.stdout, re.M))} checks"
             if skipped:
                 details += f", {skipped[1]} skipped"
             status = "FAIL" if result.returncode else "SKIP" if skipped and (not total or total[1] == "0") else "PASS"
@@ -148,6 +154,7 @@ def immediate_cases():
         "panic", "pledge_cash", "renown_score", "rival_ai", "rival_bounds", "rival_choose",
         "review_120", "investor_sentiment", "rival_large_network", "rival_network",
         "rival_points", "rival_press", "rival_put", "rival_year", "standing", "supply_preview",
+        "story_risks",
     )
     available = []
     for case in sorted((*IMMEDIATE, *individual)):
