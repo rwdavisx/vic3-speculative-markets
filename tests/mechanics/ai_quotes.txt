@@ -1,0 +1,153 @@
+namespace = spec_mechanics_ai_quotes
+spec_mechanics_ai_quotes.1 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        # Run the yearly per-country decision on the fixture country, with its actual market.
+        remove_variable = spec_exch_house
+        clear_variable_list = spec_quoted
+        set_variable = { name = spec_quote_n value = 0 }
+        set_variable = { name = spec_board_slots value = 1 }
+        # Block competing goods without changing their trade.
+        set_variable = { name = spec_word_aeroplanes value = 6 }
+        remove_variable = spec_quote_aeroplanes
+        set_variable = { name = spec_word_ammunition value = 6 }
+        remove_variable = spec_quote_ammunition
+        set_variable = { name = spec_word_artillery value = 6 }
+        remove_variable = spec_quote_artillery
+        set_variable = { name = spec_word_automobiles value = 6 }
+        remove_variable = spec_quote_automobiles
+        set_variable = { name = spec_word_clippers value = 6 }
+        remove_variable = spec_quote_clippers
+        set_variable = { name = spec_word_clothes value = 6 }
+        remove_variable = spec_quote_clothes
+        set_variable = { name = spec_word_coal value = 6 }
+        remove_variable = spec_quote_coal
+        set_variable = { name = spec_word_coffee value = 6 }
+        remove_variable = spec_quote_coffee
+        set_variable = { name = spec_word_copper value = 6 }
+        remove_variable = spec_quote_copper
+        set_variable = { name = spec_word_dye value = 6 }
+        remove_variable = spec_quote_dye
+        set_variable = { name = spec_word_electricity value = 6 }
+        remove_variable = spec_quote_electricity
+        set_variable = { name = spec_word_engines value = 6 }
+        remove_variable = spec_quote_engines
+        set_variable = { name = spec_word_explosives value = 6 }
+        remove_variable = spec_quote_explosives
+        set_variable = { name = spec_word_fabric value = 6 }
+        remove_variable = spec_quote_fabric
+        set_variable = { name = spec_word_fertilizer value = 6 }
+        remove_variable = spec_quote_fertilizer
+        set_variable = { name = spec_word_fine_art value = 6 }
+        remove_variable = spec_quote_fine_art
+        set_variable = { name = spec_word_fish value = 6 }
+        remove_variable = spec_quote_fish
+        set_variable = { name = spec_word_fruit value = 6 }
+        remove_variable = spec_quote_fruit
+        set_variable = { name = spec_word_furniture value = 6 }
+        remove_variable = spec_quote_furniture
+        set_variable = { name = spec_word_glass value = 6 }
+        remove_variable = spec_quote_glass
+        set_variable = { name = spec_word_grain value = 6 }
+        remove_variable = spec_quote_grain
+        set_variable = { name = spec_word_groceries value = 6 }
+        remove_variable = spec_quote_groceries
+        set_variable = { name = spec_word_hardwood value = 6 }
+        remove_variable = spec_quote_hardwood
+        set_variable = { name = spec_word_iron value = 6 }
+        remove_variable = spec_quote_iron
+        set_variable = { name = spec_word_lead value = 6 }
+        remove_variable = spec_quote_lead
+        set_variable = { name = spec_word_liquor value = 6 }
+        remove_variable = spec_quote_liquor
+        set_variable = { name = spec_word_luxury_clothes value = 6 }
+        remove_variable = spec_quote_luxury_clothes
+        set_variable = { name = spec_word_luxury_furniture value = 6 }
+        remove_variable = spec_quote_luxury_furniture
+        set_variable = { name = spec_word_meat value = 6 }
+        remove_variable = spec_quote_meat
+        set_variable = { name = spec_word_merchant_marine value = 6 }
+        remove_variable = spec_quote_merchant_marine
+        set_variable = { name = spec_word_oil value = 6 }
+        remove_variable = spec_quote_oil
+        set_variable = { name = spec_word_opium value = 6 }
+        remove_variable = spec_quote_opium
+        set_variable = { name = spec_word_paper value = 6 }
+        remove_variable = spec_quote_paper
+        set_variable = { name = spec_word_porcelain value = 6 }
+        remove_variable = spec_quote_porcelain
+        set_variable = { name = spec_word_radios value = 6 }
+        remove_variable = spec_quote_radios
+        set_variable = { name = spec_word_rubber value = 6 }
+        remove_variable = spec_quote_rubber
+        set_variable = { name = spec_word_silk value = 6 }
+        remove_variable = spec_quote_silk
+        set_variable = { name = spec_word_small_arms value = 6 }
+        remove_variable = spec_quote_small_arms
+        set_variable = { name = spec_word_steamers value = 6 }
+        remove_variable = spec_quote_steamers
+        set_variable = { name = spec_word_steel value = 6 }
+        remove_variable = spec_quote_steel
+        set_variable = { name = spec_word_sugar value = 6 }
+        remove_variable = spec_quote_sugar
+        set_variable = { name = spec_word_sulfur value = 6 }
+        remove_variable = spec_quote_sulfur
+        set_variable = { name = spec_word_tanks value = 6 }
+        remove_variable = spec_quote_tanks
+        set_variable = { name = spec_word_tea value = 6 }
+        remove_variable = spec_quote_tea
+        set_variable = { name = spec_word_telephones value = 6 }
+        remove_variable = spec_quote_telephones
+        set_variable = { name = spec_word_tobacco value = 6 }
+        remove_variable = spec_quote_tobacco
+        set_variable = { name = spec_word_tools value = 6 }
+        remove_variable = spec_quote_tools
+        set_variable = { name = spec_word_wine value = 6 }
+        remove_variable = spec_quote_wine
+        set_variable = { name = spec_word_wood value = 6 }
+        remove_variable = spec_quote_wood
+        if = { limit = { spec_mv_grain > 0 } debug_log = "HOTFIX PASS quotation_market_has_grain" }
+        else = { debug_log = "HOTFIX FAIL quotation_market_has_grain" }
+        # Grain at 5% is below the ordinary 8% threshold.
+        set_variable = { name = spec_mv_total value = { value = spec_mv_grain multiply = 20 } }
+        remove_variable = spec_word_grain
+        spec_mechanics_ai_quote = yes
+        if = { limit = { NOT = { has_variable = spec_quote_grain } var:spec_quote_n = 0 } debug_log = "HOTFIX PASS unrated_thin_trade_does_not_qualify" }
+        else = { debug_log = "HOTFIX FAIL unrated_thin_trade_does_not_qualify" }
+        # Grain at 10% qualifies on volume, but Eager is too hot.
+        set_variable = { name = spec_mv_total value = { value = spec_mv_grain multiply = 10 } }
+        set_variable = { name = spec_word_grain value = 5 }
+        spec_mechanics_ai_quote = yes
+        if = { limit = { NOT = { has_variable = spec_quote_grain } var:spec_quote_n = 0 } debug_log = "HOTFIX PASS eager_grain_skipped" }
+        else = { debug_log = "HOTFIX FAIL eager_grain_skipped" }
+        remove_variable = spec_word_grain
+        spec_mechanics_ai_quote = yes
+        if = { limit = { has_variable = spec_quote_grain var:spec_quote_n = 1 } debug_log = "HOTFIX PASS unrated_major_grain_quoted" }
+        else = { debug_log = "HOTFIX FAIL unrated_major_grain_quoted" }
+        # Keep the incumbent even when another good becomes eligible.
+        set_variable = { name = spec_word_grain value = 6 }
+        set_variable = { name = spec_word_coal value = 4 }
+        set_variable = { name = spec_mv_total value = { value = spec_mv_coal multiply = 10 } }
+        spec_mechanics_ai_quote = yes
+        if = { limit = { spec_mv_coal > 0 has_variable = spec_quote_grain NOT = { has_variable = spec_quote_coal } var:spec_quote_n = 1 } debug_log = "HOTFIX PASS full_board_keeps_hot_incumbent" }
+        else = { debug_log = "HOTFIX FAIL full_board_keeps_hot_incumbent" }
+        set_variable = { name = spec_board_slots value = 2 }
+        spec_mechanics_ai_quote = yes
+        if = { limit = { has_variable = spec_quote_coal has_variable = spec_quote_grain var:spec_quote_n = 2 } debug_log = "HOTFIX PASS keen_coal_takes_new_slot" }
+        else = { debug_log = "HOTFIX FAIL keen_coal_takes_new_slot" }
+        # An instrument can quote a cool or unrated good at 5% (above the player minimum).
+        remove_variable = spec_quote_grain
+        clear_variable_list = spec_quoted
+        add_to_variable_list = { name = spec_quoted target = g:coal }
+        set_variable = { name = spec_quote_coal value = 1 }
+        set_variable = { name = spec_quote_n value = 1 }
+        remove_variable = spec_word_grain
+        set_variable = { name = spec_exch_house value = 7 }
+        set_variable = { name = spec_mv_total value = { value = spec_mv_grain multiply = 20 } }
+        spec_mechanics_ai_quote = yes
+        if = { limit = { has_variable = spec_quote_grain has_variable = spec_quote_coal var:spec_quote_n = 2 } debug_log = "HOTFIX PASS unrated_instrument_good_uses_player_volume_minimum" }
+        else = { debug_log = "HOTFIX FAIL unrated_instrument_good_uses_player_volume_minimum" }
+        debug_log = "HOTFIX SUITE COMPLETE"
+    }
+}

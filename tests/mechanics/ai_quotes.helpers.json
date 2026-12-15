@@ -1,0 +1,7 @@
+{
+  "spec_mechanics_ai_quote": {
+    "path": "common/scripted_effects/spec_centre_effects.txt",
+    "start": "\t\t# the AI's quoted goods (exchanges.py)\n\t\tevery_country = {\n\t\t\tlimit = { is_player = no has_variable = spec_exch_stand var:spec_exch_stand >= 1 has_variable = spec_mv_total var:spec_mv_total > 0 }\n",
+    "end": "\n\t\t}\n\t\tset_global_variable = { name = spec_pun_price"
+  }
+}
