@@ -94,6 +94,7 @@ class TunerParityTests(unittest.TestCase):
         e.m += engine.centres.CHARTER_LOCK * 12
         self.assertFalse(e.grant_charter("share")[0])
         e.tech_at["stock_exchange"][:] = 0
+        e.renown[:] = 2
         self.assertTrue(e.grant_charter("share")[0])
         self.assertEqual(e.trust[0], before * (1 - engine.centres.CHARTER_COST))
 
