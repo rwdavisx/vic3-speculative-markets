@@ -1,4 +1,4 @@
-Ã¯Â»Â¿namespace = spec_mechanics_successors
+namespace = spec_mechanics_successors
 spec_mechanics_successors.1 = { type = country_event hidden = yes immediate = {
 c:FRA = {
 activate_law = law_type:law_interventionism

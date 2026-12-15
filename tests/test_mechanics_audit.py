@@ -11,6 +11,21 @@ import mechanics_audit as audit
 
 
 class AuditTests(unittest.TestCase):
+    def test_a_readable_event_requires_its_real_namespace_and_entry_point(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(audit.mechanics, "ROOT", Path(tmp)):
+            fixture = Path(tmp) / "tests/mechanics/proof.txt"
+            fixture.parent.mkdir(parents=True)
+            script = ('# example\nnamespace = spec_mechanics_proof\n'
+                      'spec_mechanics_proof.1 = { debug_log = "HOTFIX PASS one"\n'
+                      'debug_log = "HOTFIX FAIL one" debug_log = "HOTFIX SUITE COMPLETE" }\n')
+            fixture.write_text(script, encoding="utf-8-sig")
+            self.assertEqual(audit.mechanics.fixture_contract("proof")[2], ["one"])
+            for bad in ("\u00ef\u00bb\u00bf" + script, script.replace(".1 =", ".2 ="),
+                        script.replace("namespace = spec_mechanics_proof", "namespace = different")):
+                fixture.write_text(bad, encoding="utf-8-sig")
+                with self.assertRaisesRegex(ValueError, "namespace or first event"):
+                    audit.mechanics.fixture_contract("proof")
+
     def test_incomplete_or_failed_runs_never_claim_a_clean_selection(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(audit.quick, "ROOT", Path(tmp)):
             root = Path(tmp)

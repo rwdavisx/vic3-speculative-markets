@@ -41,6 +41,12 @@ def inventory(immediate):
 def fixture_contract(suite):
     fixture = ROOT / "tests/mechanics" / f"{suite}.txt"
     script = fixture.read_text(encoding="utf-8-sig")
+    # An incorrectly decoded BOM once turned the namespace into a different
+    # token. The event never ran although all its assertion strings were valid.
+    prefix = re.escape(f"spec_mechanics_{suite}")
+    if (not re.match(rf"(?:\s*#[^\n]*\n)*\s*namespace\s*=\s*{prefix}\b", script)
+            or not re.search(rf"(?m)^\s*{prefix}\.1\s*=\s*\{{", script)):
+        raise ValueError(f"Missing or invalid namespace or first event in {fixture.name}")
     expected = re.findall(r'"HOTFIX PASS (\w+)"', script)
     failures = re.findall(r'"HOTFIX FAIL (\w+)"', script)
     if not expected or len(expected) != len(set(expected)) or sorted(expected) != sorted(failures):
