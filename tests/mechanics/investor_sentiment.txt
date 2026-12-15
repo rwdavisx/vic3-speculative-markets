@@ -5,6 +5,15 @@ spec_mechanics_investor_sentiment.1 = {
     immediate = {
         remove_variable = spec_term_grain
         remove_variable = spec_case_grain
+        # The monthly driver initializes these before observing any goods.
+        clear_variable_list = spec_fav_goods
+        clear_variable_list = spec_shun_goods
+        set_variable = { name = spec_fav_n value = 0 }
+        set_variable = { name = spec_shun_n value = 0 }
+        set_local_variable = { name = spec_sentiment_active value = 0 }
+        # Neutral confidence and a reference 2% supply share isolate price and term length.
+        set_variable = { name = spec_conf value = 50 }
+        set_variable = { name = spec_mv_total value = { value = spec_mv_grain multiply = 50 } }
         set_variable = { name = spec_test_supply value = 0.01 }
         set_variable = { name = spec_test_price value = 0.10 }
         while = { count = 6
@@ -20,19 +29,30 @@ spec_mechanics_investor_sentiment.1 = {
         else = { debug_log = "HOTFIX FAIL opposite_price_restarts_evidence" }
         spec_grant_fav = { G = grain }
         while = { count = 11
-            remove_variable = spec_fav1
+            clear_variable_list = spec_fav_goods
+            set_variable = { name = spec_fav_n value = 0 }
+            set_local_variable = { name = spec_sentiment_active value = 0 }
             spec_sentiment_observe = { G = grain TURNOVER = var:spec_test_supply PRICE = var:spec_test_price }
         }
-        if = { limit = { var:spec_fav1 = g:grain var:spec_term_grain = 1 spec_sentiment_factor_grain = 1.12 NOT = { has_variable = spec_case_grain } }
+        # The final month earns one sixth of the 10% base, scaled by the live price gap above base.
+        set_variable = { name = spec_test_fav_gap value = { value = spec_dev_grain min = 0 divide = 0.2 } }
+        set_variable = { name = spec_test_one_month value = { value = 1 divide = 6 } }
+        set_variable = { name = spec_test_factor value = { value = 0.1 multiply = var:spec_test_fav_gap multiply = var:spec_test_one_month add = 1 } }
+        if = { limit = { spec_mv_grain > 0 is_target_in_variable_list = { name = spec_fav_goods target = g:grain } var:spec_fav_n = 1 var:spec_term_grain = 1 spec_sentiment_factor_grain = var:spec_test_factor NOT = { has_variable = spec_case_grain } }
             debug_log = "HOTFIX PASS full_year_no_early_reversal" }
         else = { debug_log = "HOTFIX FAIL full_year_no_early_reversal" }
-        remove_variable = spec_fav1
+        clear_variable_list = spec_fav_goods
+        set_variable = { name = spec_fav_n value = 0 }
+        set_local_variable = { name = spec_sentiment_active value = 0 }
         spec_sentiment_observe = { G = grain TURNOVER = var:spec_test_supply PRICE = var:spec_test_price }
-        if = { limit = { NOT = { has_variable = spec_term_grain } var:spec_case_grain = -1 spec_sentiment_factor_grain = 1 }
+        if = { limit = { NOT = { has_variable = spec_term_grain } var:spec_fav_n = 0 NOT = { is_target_in_variable_list = { name = spec_fav_goods target = g:grain } } var:spec_case_grain = -1 spec_sentiment_factor_grain = 1 }
             debug_log = "HOTFIX PASS expiry_removes_bonus" }
         else = { debug_log = "HOTFIX FAIL expiry_removes_bonus" }
         spec_grant_shun = { G = grain }
-        if = { limit = { var:spec_term_grain = -12 spec_sentiment_factor_grain = 0.88 }
+        # At full term strength only a discount below base price increases the penalty.
+        set_variable = { name = spec_test_shun_gap value = { value = spec_dev_grain multiply = -1 min = 0 divide = 0.2 } }
+        set_variable = { name = spec_test_factor value = { value = -0.1 multiply = var:spec_test_shun_gap add = 1 } }
+        if = { limit = { is_target_in_variable_list = { name = spec_shun_goods target = g:grain } var:spec_shun_n = 1 var:spec_term_grain = -12 spec_sentiment_factor_grain = var:spec_test_factor }
             debug_log = "HOTFIX PASS shunning_penalizes_interest" }
         else = { debug_log = "HOTFIX FAIL shunning_penalizes_interest" }
         debug_log = "HOTFIX SUITE COMPLETE"
