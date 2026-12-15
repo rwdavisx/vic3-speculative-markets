@@ -206,6 +206,10 @@ class CompatibilityTests(unittest.TestCase):
         self.assertNotIn("PopupManager.OpenAlert", button)
 
     def test_metadata_uses_game_supported_cmf_dependency_only(self):
+        self.assertEqual(self.manifest["load_order"],
+                         [json.loads(read(SPEC / ".metadata/metadata.json"))["id"],
+                          json.loads(read(CMF / ".metadata/metadata.json"))["id"],
+                          "speculative_markets_cmf_compat"])
         metadata = json.loads(read(self.out / ".metadata/metadata.json"))
         relationships = metadata["relationships"]
         cmf_id = "com.github.Victoria-3-Modding-Co-op.Community-Mod-Framework"

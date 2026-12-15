@@ -307,7 +307,7 @@ def build(spec=DEFAULT_SPEC, cmf=DEFAULT_CMF, out=DEFAULT_OUT):
         "built_at_utc": datetime.now(timezone.utc).isoformat(), "builder_version": VERSION,
         "output": str(out), "parents": parents,
         "output_files": {rel: _sha(data) for rel, data in files.items()},
-        "load_order": [SPEC_ID, CMF_ID, metadata["id"]],
+        "load_order": [parents["speculative_markets"]["metadata"]["id"], CMF_ID, metadata["id"]],
         "notes": ["The two parents may be swapped; this patch must follow both.",
                   f"Built from Speculative Markets {spec_version}; enable either stable or the matching beta, never both.",
                   "Only CMF is a mandatory metadata dependency; the required SM channel choice is documented for players.",
