@@ -5,15 +5,18 @@ text into one language so it reads like Victoria 3's own translation of that lan
 
 ## Files
 
-- Read: `G:\GameDev\speculative-markets\tools\i18n\source\1.txt` to `5.txt`. One string per line, tab-separated:
-  `id`, `key`, `English`, and sometimes hints saying what each `{n}` is.
-- Write: `G:\GameDev\speculative-markets\tools\i18n\<language>\1.json` to `5.json`, one per source file, UTF-8, shaped
-  `{"<id>": "<translation>", ...}`. Write one file at a time.
-- Check: `py -3 tools/i18n.py check <language>`, run from `G:\GameDev\speculative-markets` in PowerShell (the Bash tool
-  is broken here). You are done when it reports 0 missing and 0 broken. "stale" should be 0 too.
-- Vanilla wording: `py -3 tools/i18n.py terms <language> "Market Price" Authority Throughput` prints how the game
-  translates a term. Vanilla's own files are in `G:\SteamLibrary\steamapps\common\Victoria 3\game\localization\<language>`.
-- Touch nothing else. Do not edit `tools/i18n.py`, `mod/` or another language's folder.
+Select the exact generated build in PowerShell. Export its English text to a fresh directory so the last kit stays available.
+
+```powershell
+$env:SPEC_MOD_OUT = (Resolve-Path beta/release_152b3/mod).Path
+py -3 -B tools/i18n.py source --out build_scratch/translation_152b3
+```
+
+- Read all numbered text files in the export. Each line contains a string ID, a representative key, the English text and sometimes hints for the numbered placeholders.
+- Store translations in a new JSON file in `tools/i18n/<language>/`, using the form `{"<id>": "<translation>"}`. Keep previous translations. The game files are generated.
+- Run `py -3 -B tools/i18n.py check <language>` with the same build selected. Resolve every missing, empty or broken entry. Historical IDs can remain for older builds. Identical phrases include proper names and deserve review.
+- Run `py -3 -B tools/i18n.py terms <language> "Market Price" Authority Throughput` to compare the game's wording.
+- Keep changes within the selected language's folder. Clear `SPEC_MOD_OUT` when finished.
 
 ## Keep exactly
 

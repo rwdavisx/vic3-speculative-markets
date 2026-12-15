@@ -2,7 +2,7 @@
 expressions, numbers and names becoming {1}, {2}, so a translation survives changes to them, and stored under a hash of
 the masked English in tools/i18n/<language>/*.json. A string with no translation stays English until it has one.
 
-Usage: py -3 tools/i18n.py source          writes tools/i18n/source/<n>.txt, the strings to translate
+Usage: py -3 tools/i18n.py source [--out PATH]   writes numbered files with the strings to translate
        py -3 tools/i18n.py check [language]  every translation against its English: what is missing, stale or broken
        py -3 tools/i18n.py prune [language]  drops the stale ones (copy tools/i18n first)
        py -3 tools/i18n.py terms <language> <English>...  vanilla's wording of a term, for matching it"""
@@ -161,36 +161,50 @@ def hint(token):
     return "a value"
 
 
-def source(per_file=160):
-    out = STORE / "source"
-    out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("*.txt"):
-        old.unlink()
+def source(per_file=160, *, out=None):
+    custom = out is not None
+    out = Path(out) if custom else STORE / "source"
     items = sorted(strings().items(), key=lambda kv: kv[1][0])
+    if not items:
+        raise ValueError(f"No English strings in {MOD}")
+    # Only the default, ignored export folder has replaceable numbered files.
+    # For another build, use a fresh destination and keep the old export intact.
+    out.mkdir(parents=True, exist_ok=not custom)
+    obsolete = {p for p in out.glob("*.txt") if p.stem.isdecimal()}
     for part in range((len(items) + per_file - 1) // per_file):
         lines = []
         for masked, (key, tokens) in items[part * per_file:(part + 1) * per_file]:
             hints = [f"{{{n}}}={h}" for n, t in enumerate(tokens, 1) if (h := hint(t))]
             lines.append(f"{string_id(masked)}\t{key}\t{masked}" + ("\t" + "; ".join(hints) if hints else ""))
-        (out / f"{part + 1}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{len(items)} strings, {sum(len(re.findall(r'[^\W\d_]+', m)) for m in strings())} words, {part + 1} files")
+        path = out / f"{part + 1}.txt"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        obsolete.discard(path)
+    for old in obsolete:
+        old.unlink()
+    words = sum(len(re.findall(r"[^\W\d_]+", m)) for m, _ in items)
+    print(f"{len(items)} strings, {words} words, {part + 1} files in {out}")
 
 
 def check(languages):
     found = strings()
     ids = {string_id(m): m for m in found}
+    if not ids:
+        print(f"No English strings in {MOD}")
+        return 1
     failed = 0
     for language in languages:
         table = load(language)
-        broken = {i: problems(ids[i], t) for i, t in table.items() if i in ids}
+        missing = [i for i in ids if not isinstance(table.get(i), str) or not table[i].strip()]
+        broken = {i: problems(ids[i], t) for i, t in table.items() if i in ids and isinstance(t, str) and t.strip()}
         broken = {i: b for i, b in broken.items() if b}
-        missing = [i for i in ids if i not in table]
         same = [i for i, t in table.items() if i in ids and t == ids[i] and len(ids[i].split()) > 2]
         print(f"{language}: {len(table)} stored, {len(missing)} missing, {len(broken)} broken, "
               f"{len(same)} identical phrases including proper names, {sum(i not in ids for i in table)} historical IDs")
+        for i in missing[:20]:
+            print(f"  {i} {found[ids[i]][0]}: missing or empty")
         for i, b in list(broken.items())[:40]:
             print(f"  {i} {found[ids[i]][0]}: {'; '.join(b)}")
-        failed += len(broken)
+        failed += len(missing) + len(broken)
     return failed
 
 
@@ -222,7 +236,7 @@ def output_problems(folder, languages=LANGUAGES):
             key, value = entry.groups()
             if key in rows or value.count("[") != value.count("]"):
                 issues.append(f"{path.name} has a duplicate key or unbalanced expression in {key}")
-            rows[key] = sorted(REFERENCE.findall(value))
+            rows[key] = (bool(value.strip()), sorted(REFERENCE.findall(value)))
         return rows
 
     english = folder / "localization/english"
@@ -356,7 +370,10 @@ def prune(languages):
 if __name__ == "__main__":
     command, args = (sys.argv + [""])[1], sys.argv[2:]
     if command == "source":
-        source()
+        import argparse
+        parser = argparse.ArgumentParser(description="Export a translation kit for the selected build")
+        parser.add_argument("--out", type=Path, help="Create a new directory instead of refreshing tools/i18n/source")
+        source(out=parser.parse_args(args).out)
     elif command == "check":
         sys.exit(1 if check(args or LANGUAGES) else 0)
     elif command == "prune":
