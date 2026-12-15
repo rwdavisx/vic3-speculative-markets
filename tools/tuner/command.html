@@ -48,6 +48,10 @@ details.panel > summary { cursor: pointer; font-family: var(--display); font-siz
 details.panel > summary::before { content: "▸ "; color: var(--edge); } details.panel[open] > summary::before { content: "▾ "; }
 details.panel > summary .hint { font-family: var(--body); margin-left: 10px; }
 .sub { margin-top: 14px; }
+.ordergrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; margin-top: 12px; }
+.ordergrid label { color: var(--dim); display: block; font-size: 15px; }
+.ordergrid select, .ordergrid textarea { font: inherit; display: block; width: 100%; margin: 4px 0 8px; padding: 5px 8px; color: var(--cream); background: #1a1f29; border: 1px solid #3a4152; border-radius: 3px; }
+.ordergrid textarea { min-height: 5em; resize: vertical; }
 .prow { display: grid; grid-template-columns: minmax(0, 1fr) 5.6em 1.4em 4.6em 4.6em; gap: 4px 6px; align-items: center; padding: 3px 0; border-bottom: 1px solid #1f2430; font-size: 15px; }
 .prow label { color: var(--dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prow.changed label { color: var(--gold-hi); }
@@ -180,6 +184,25 @@ table.t select { background: #1a1f29; border: 1px solid #3a4152; border-radius: 
     <div class="sub" id="kmbox"><p class="empty">Loading…</p></div>
   </details>
 
+  <details class="panel" id="orders">
+    <summary>Player orders <span class="hint" id="order-summary">Follow player strategy</span></summary>
+    <div class="ordergrid">
+      <fieldset>
+        <legend>Finance policy</legend>
+        <label for="playercharter">Exchange charter when eligible</label>
+        <select id="playercharter"><option value="">No charter order</option></select>
+        <label for="playercredit">Bank Rate after Central Banking</label>
+        <select id="playercredit"><option value="">Follow player strategy</option></select>
+      </fieldset>
+      <fieldset>
+        <legend>Goods orders</legend>
+        <label for="leverorders">Enter a date, good and action on each line. Use encourage or restrain. Repeat the action to lift it.</label>
+        <textarea id="leverorders" rows="3" placeholder="1836-02-01 grain encourage"></textarea>
+      </fieldset>
+    </div>
+    <p class="hint">Applies to player strategies on the next run. AI countries make their own decisions.</p>
+  </details>
+
   <div class="panel bar" role="group" aria-label="Watch one run">
     <span class="date" id="date">January 1836</span>
     <span class="pill" id="stage">Steady</span>
@@ -188,7 +211,8 @@ table.t select { background: #1a1f29; border: 1px solid #3a4152; border-radius: 
     <button class="btn quiet" id="stepb" type="button" disabled>One month</button>
     <label for="speed">Speed <select id="speed"><option value="1400">Slow</option><option value="700">Normal</option><option value="250" selected>Fast</option><option value="60">Very fast</option></select></label>
     <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Month">
-    <span class="wstat" id="wstat"></span>
+    <span class="wstat" id="wstat" role="status"></span>
+    <span class="wstat" id="exchange-state"></span>
   </div>
 
   <div class="grid">
@@ -277,7 +301,8 @@ table.t select { background: #1a1f29; border: 1px solid #3a4152; border-radius: 
     <ul>
       <li>After Central Banking, a player order takes precedence over the strategy’s Bank Rate. Simulated countries move one level per month or go straight to the target during a panic. The game also allows sharper rises at a cost to Market Confidence.</li>
       <li>By default each economy draws its budget, reserves, government debt and spare Authority together from recorded countries. Research follows the prerequisite tree and observed unlock dates. AI goods interventions use per-good Authority costs and subsidies. Rescue and loan buy-ups spend from the same treasury.</li>
-      <li>A Long Depression needs an eligible Great Power in an active panic. Its spread and recovery are approximations. Goods use bounded price episodes and the previous month's category trend. Player scenarios can specify an Exchange charter and credit policy. AI charter choices, contests, Great Issues, rivals, power blocs and Relief Works are outside the model.</li>
+      <li>Player charters affect lending, trust, boom losses, capital flight and panic duration where applicable. Renown income uses monthly Standing and Trust. AI charter choices, speciality races, quoted goods, company bonuses, Great Issues and rival actions are outside the model.</li>
+      <li>A Long Depression needs an eligible Great Power in an active panic. Its spread and recovery are approximations. Goods use bounded price episodes and the previous month's category trend. The model omits power blocs and Relief Works.</li>
       <li>Each candidate receives the same seeded input draws. Repeating a check with a different seed shows how much the results depend on the sampled economies and worlds.</li>
       <li id="replay"></li>
     </ul>
@@ -299,7 +324,15 @@ const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n)
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })
   .then(r => r.ok ? r.json() : r.text().then(t => ({ ok: false, msg: t, log: t })));
-const BOTN = { passive: "Hands off", careful: "Careful", skilled: "Skilled", reckless: "Reckless", nobuy: "Reckless, never buys up", ai: "The AI" };
+const BOTN = {
+  passive: "Hands off", careful: "Careful", skilled: "Skilled", reckless: "Reckless", nobuy: "Reckless, never buys up",
+  cut4: "Cut at 4 months", hold6: "Hold near 6 months", run10: "Run to 10 months", run12: "Run to 12 months",
+  blind10: "Debt only, 10 months", blind12: "Debt only, 12 months", skilled_timing: "Follow the panic alert",
+  run12_norescue: "12 months, no rescue", cut4_mid: "4 months, Medium floor", run10_low: "10 months, Low floor",
+  careful_max: "Careful, Maximum rate", ai: "The AI", ai_prudent: "Prudent AI", ai_steady: "Steady AI",
+  ai_balanced: "Balanced AI", ai_bold: "Bold AI", ai_speculator: "Speculator AI"
+};
+for (const key of ["careful", "cut4", "hold6", "run10", "run12"]) BOTN[key + "t"] = BOTN[key] + " with AI tools";
 const BOTC = { passive: "#c9bc9c", careful: "#7d93b3", skilled: "#b58ad8", reckless: "#e07060", nobuy: "#9e4a44", ai: "#c9a35a" };
 const RUNC = ["#4fc3d9", "#e88ad1", "#f2d04b", "#7fd18b", "#f08f3c", "#a0a8ff"];  // runs, live or kept, apart from the players' colours
 const whoName = w => w.split("-").map(b => BOTN[b] || b).join(" minus ");
@@ -372,7 +405,7 @@ const base = () => R && S && S.id !== R.baseline ? R.cands.find(c => c.id === R.
 const targetFor = (metric, who) => C.targets.find(t => t.metric === metric && t.who === who);
 function loadLatest() {
   return fetch("/api/latest").then(r => r.json()).then(r => {
-    R = r; if (!R) return;
+    R = r; if (!R) { plain(); return; }
     const keep = S && R.cands.find(c => c.id === S.id && c.bands);
     S = keep || R.cands.find(c => c.bands) || R.cands[0];
     $("cand").innerHTML = R.cands.map(c => `<option value="${c.id}"${c.id === S.id ? " selected" : ""}>#${c.id}${c.id === R.baseline ? " the current numbers" : ""}: ${c.parts.filter(p => p.in).length} of ${c.parts.length} on target, score ${c.score.toFixed(2)}${c.bands ? "" : " (no charts kept)"}</option>`).join("");
@@ -506,7 +539,8 @@ function startRun(sweep) {
   const spec = runSpec(sweep);
   if (sweep && !Object.keys(spec.vary).length) { $("progt").textContent = "Tick a row to search first."; return; }
   $("progt").textContent = "Starting…"; $("progf").style.width = "0";
-  post("/api/sweep", spec).then(r => { if (r && r.msg) $("progt").textContent = r.msg; });
+  post("/api/sweep", spec).then(r => { if (r && r.msg) $("progt").textContent = r.msg; })
+    .catch(e => { $("progt").textContent = "Check failed. " + e.message; });
 }
 
 // ---------- live: every run's tries as they come, from this page or the command line ----------
@@ -546,7 +580,7 @@ function plain() {
   } else if (R && S) {
     const met = S.parts.filter(p => p.in).length;
     $("now").innerHTML = `Last run: <b>${esc(R.note || R.label)}</b>, ${esc(R.time)}. <b>${met} of ${S.parts.length}</b> targets met.`;
-  } else $("now").textContent = "Nothing run yet.";
+  } else $("now").textContent = "No saved checks yet. Run a check to compare strategies or watch one country below.";
   if (!R || !S) { $("issues").innerHTML = ""; return; }
   const out = S.parts.filter(p => p.value != null && !p.in);
   $("issues").innerHTML = out.length ? out.map(p => `<li class="out">${esc(C.metrics[p.metric]?.[0] || p.metric)} (${esc(whoName(p.who))}) is ${p.value.toFixed(1)}; it should be ${p.lo} to ${p.hi}.</li>`).join("")
@@ -680,16 +714,23 @@ function buildInputs() {
     }
     root.appendChild(f);
   }
-  const orders = document.createElement("fieldset");
-  const finance = document.createElement("fieldset");
-  finance.innerHTML = '<legend>Player finance policy</legend><label for="playercharter">Exchange charter when eligible</label> <select id="playercharter"><option value="">No charter order</option><option value="commodity">Commodity Exchange</option><option value="money">Money Market</option><option value="share">Share Market</option></select> <label for="playercredit">Bank Rate after Central Banking</label> <select id="playercredit"><option value="">Follow player strategy</option></select>';
+}
+function buildOrders() {
+  for (const [key, name] of Object.entries(C.charters)) {
+    $("playercharter").add(new Option(name, key));
+  }
   const rates = {loose: "Minimum", cheap: "Very Low", easy: "Low", normal: "Medium", dear: "High", steep: "Very High", tight: "Maximum"};
   for (const [key, pct] of Object.entries(C.bank_rates)) {
-    finance.querySelector("#playercredit").add(new Option(`${rates[key]} (${pct}%)`, key));
+    $("playercredit").add(new Option(`${rates[key]} (${pct}%)`, key));
   }
-  root.appendChild(finance);
-  orders.innerHTML = '<legend>Player goods orders</legend><label for="leverorders">Optional. Enter one date, good and action per line. Use encourage or restrain. Repeating an action asks to lift it.</label><textarea id="leverorders" rows="3" placeholder="1836-02-01 grain encourage"></textarea>';
-  root.appendChild(orders);
+  function summarizeOrders() {
+    const choices = [$("playercharter"), $("playercredit")].filter(el => el.value).map(el => el.selectedOptions[0].text);
+    const count = $("leverorders").value.split(/\r?\n/).filter(line => line.trim()).length;
+    if (count) choices.push(count + (count === 1 ? " goods order" : " goods orders"));
+    $("order-summary").textContent = choices.join(" · ") || "Follow player strategy";
+  }
+  $("orders").addEventListener("input", summarizeOrders);
+  summarizeOrders();
 }
 function readCfg() {
   const cfg = structuredClone(C.cfg);
@@ -797,6 +838,8 @@ const bandOf = c => C.bands.find(b => c < b[2]) || C.bands[C.bands.length - 1];
 const cap = s => s[0].toUpperCase() + s.slice(1);
 function render() {
   const F = frames[fi]; if (!F) return;
+  const charter = C.charter_by_id[F.charter] || "No charter";
+  txt("exchange-state", `${charter} · Trust ${pct(F.exchange_trust, 1)} · ${F.renown} Renown`);
   const K = C.consts, b = bandOf(F.conf), pm = Math.max(F.pool_month, 1);
   txt("date", dateOf(F.m)); const pill = $("stage"); pill.textContent = cap(b[0]); pill.style.background = cssv("--" + b[0]);
   $("scrub").value = fi;
@@ -902,14 +945,18 @@ function addLog() {
   while (ul.children.length > 120) ul.lastChild.remove();
 }
 function watch() {
+  const bot = $("player").value || "passive", player = BOTN[bot] || bot;
+  const orders = C.ai_bots.includes(bot) ? "AI decisions" : $("order-summary").textContent;
+  play(false);
   $("watchb").disabled = true; txt("wstat", "Running…");
-  post("/api/watch", { values: S ? S.values : {}, cfg: readCfg(), bot: $("player").value || "passive", seed: +$("seed").value }).then(r => {
-    if (!r.frames) { $("watchb").disabled = false; txt("wstat", r.msg || "Failed."); return; }
+  post("/api/watch", { values: S ? S.values : {}, cfg: readCfg(), bot, seed: +$("seed").value }).then(r => {
+    if (!r.frames) { txt("wstat", r.msg || "Run failed."); return; }
     frames = r.frames; fi = 0; $("scrub").max = frames.length - 1;
-    $("watchb").disabled = false; $("play").disabled = false; $("stepb").disabled = false;
+    $("play").disabled = false; $("stepb").disabled = false;
     record(); rebuildLog(); render(); play(true);
-    txt("wstat", `${BOTN[$("player").value] || ""}, ${r.econ.replace(/_/g, " ")}, ${r.money.replace(/_/g, " ")}: ${f1(r.summary.panics_per_century.mean)} panics a century`);
-  });
+    txt("wstat", `${player} · ${orders} · ${r.econ.replace(/_/g, " ")}, ${r.money.replace(/_/g, " ")} · ${f1(r.summary.panics_per_century.mean)} panics a century`);
+  }).catch(e => txt("wstat", "Run failed. " + e.message))
+    .finally(() => { $("watchb").disabled = false; });
 }
 function play(on) {
   clearInterval(timer); timer = null;
@@ -925,7 +972,11 @@ $("scrub").addEventListener("input", e => { play(false); fi = +e.target.value; r
 Promise.all([fetch("/api/config").then(r => r.json()), fetch("/works.json").then(r => r.json())]).then(([c, w]) => {
   C = c; W = w;
   $("player").innerHTML = C.bots.map(b => `<option value="${b}"${b === "passive" ? " selected" : ""}>${BOTN[b] || b}</option>`).join("");
-  buildTargets(); buildParams(); buildInputs(); buildWorks(); select("conf"); fitBoard();
+  // The player comparison lists have hundreds of choices per target. Build them
+  // only if the user opens Settings, and preserve edits when it is closed.
+  const initTargets = () => { if ($("settings").open && !$("ttable").rows.length) buildTargets(); };
+  $("settings").addEventListener("toggle", initTargets);
+  initTargets(); buildParams(); buildInputs(); buildOrders(); buildWorks(); select("conf"); fitBoard();
   $("replay").innerHTML = `Replay (planned): the mod's log line would add <code style="font-size:13px">${esc(C.replay.fragment)}</code>`;
   requestAnimationFrame(twLoop);
   loadLatest(); loadRuns();

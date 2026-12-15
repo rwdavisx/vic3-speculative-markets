@@ -31,6 +31,7 @@ import economy  # noqa: E402
 import exposure  # noqa: E402
 import generate as g  # noqa: E402
 import journal  # noqa: E402
+import renown  # noqa: E402
 import leverage as lv  # noqa: E402
 import levers  # noqa: E402
 import market_tab  # noqa: E402
@@ -635,7 +636,15 @@ def word_boundaries():
     return tuple([float(f"{value:.4g}") for value in limits] for limits in (cuts, up, down))
 
 
-CHARTERS = {"commodity": 1, "money": 2, "share": 3}
+# Keep the first three scenario keys compatible with previously saved orders.
+CHARTERS = {"commodity": 1, "money": 2, "share": 3, "curb": 4, "free_port": 5}
+CHARTER_NAMES = {key: centres.CHARTERS[code][0] for key, code in CHARTERS.items()}
+# The game applies these at the point of the corresponding spec_nx_* value,
+# before caps and rounding. Index zero is an Exchange without a charter.
+CHARTER_FACTORS = {
+    hook: np.array([centres.CHARTER_FX.get(i, {}).get(hook, 1.0) for i in range(1 + max(CHARTERS.values()))])
+    for hook in ("ceiling", "crash", "burst", "flight", "panic")
+}
 # The decision loop works in fractions of the full move before taking one step.
 # Keep the original endpoint keys so saved scenarios still select the same rates.
 PLAYER_CREDIT = {key: level / 3 for key, level in g.STANCES}
@@ -644,7 +653,7 @@ PLAYER_CREDIT = {key: level / 3 for key, level in g.STANCES}
 def player_finance_orders(cfg):
     charter, credit = cfg.get("player_charter"), cfg.get("player_credit")
     if charter is not None and charter not in CHARTERS:
-        raise ValueError("Choose a Commodity Exchange, Money Market or Share Market.")
+        raise ValueError(f"Unknown charter {charter!r}. Choose from {', '.join(CHARTER_NAMES.values())}.")
     if credit is not None and credit not in PLAYER_CREDIT:
         raise ValueError(f"Unknown Bank Rate {credit!r}. Choose from {', '.join(PLAYER_CREDIT)}.")
     return charter, PLAYER_CREDIT.get(credit)
@@ -1049,7 +1058,10 @@ class Economies:
         self.caught_m, self.caught, self.ld_phase = np.zeros(n, int), np.zeros(n, bool), np.zeros(n, int)  # spec_caught; last month's Long Depression phase
         self.charter = np.zeros(n, int)
         self.charter_until = np.zeros(n, int)
-        self.desired_charter, self.desired_credit = player_finance_orders(cfg) if BOTS[bot] != "ai" and not peer else (None, None)
+        self.renown = np.full(n, renown.START if renown.ON else 0, int)
+        self.renown_ring = np.zeros(n)
+        accepts_orders = BOTS[bot] != "ai" and not peer
+        self.desired_charter, self.desired_credit = player_finance_orders(cfg) if accepts_orders else (None, None)
         self.rule = "heightened" if I["heightened"] else "historical"
         self.money, self.law_mult, self.panic_mult, self.alloc = self.money_base.copy(), np.ones(n), np.ones(n), np.ones(n)
         # journal.reform_parts: the Monetary Standard's, times the institutions a Commission of Inquiry made (the AI's only)
@@ -1171,7 +1183,7 @@ class Economies:
         self.start = np.full((n, G), np.nan)  # generate: spec_start_<g>, the slow average as a boom began
         self.word = np.zeros((n, G), int)
         self.lever, self.push, self.risk, self.h_raw = np.zeros((n, G), int), np.ones((n, G)), np.zeros((n, G)), np.ones((n, G))  # levers.py: -1 Restrain, 1 Encourage
-        self.player_orders = player_lever_orders(cfg.get("player_lever_orders", ())) if bot != "ai" else {}
+        self.player_orders = player_lever_orders(cfg.get("player_lever_orders", ())) if accepts_orders else {}
         if self.player_orders:
             self.lever_wait = np.zeros((n, G), int)
             self.grace_until = np.zeros((n, G), int)
@@ -1417,9 +1429,12 @@ class Economies:
         default chips are left out; the engine draws foreign shocks and wars without the plays that warn of them."""
         top = np.where(self.lever == -1, 0, self.risk).max(1)
         top = np.where(top >= 1, np.minimum(top, self.conf), 0)
-        per = self.K["BURST_PER_HEAT"] if self.rule == "historical" else self.hv("HV_PER", "per")
-        burst = np.where(self.has_heat, np.minimum(self.heat * per, self.K["BURST_BELOW"]), 0)
+        burst = np.where(self.has_heat, np.minimum(self.burst_loss(), self.K["BURST_BELOW"]), 0)
         return np.maximum(self.conf - top - np.where(burst > 0.05, burst, 0), 0)
+
+    def burst_loss(self):
+        per = self.K["BURST_PER_HEAT"] if self.rule == "historical" else self.hv("HV_PER", "per")
+        return self.heat * per * CHARTER_FACTORS["burst"][self.charter]
 
     def stance_hype(self):  # generate.values: spec_stance_hype
         return self.rate_mix(1.0, g.STANCE_HYPE["loose"], g.STANCE_HYPE["tight"])
@@ -1830,7 +1845,7 @@ class Economies:
         if self.desired_charter:
             self.grant_charter(self.desired_charter)
         hm = self.law_mult * self.stance_hype() * np.where(self.has("joint_stock_companies"), vt.STOCK_HYPE, 1) * self.depth * self.band_gain()
-        hm *= np.where(self.charter == 1, centres.KNOWN_HYPE, 1) * np.take([1.0, *(centres.HYPE[i] for i in (1, 2, 3))], self.stand)  # spec_exch_hype
+        hm *= np.take([1.0, *(centres.HYPE[i] for i in (1, 2, 3))], self.stand)  # spec_exch_hype
         hmd = self.law_mult * np.minimum(self.stance_hype(), 1) * np.where(self.has("joint_stock_companies"), vt.STOCK_HYPE, 1) * self.depth
         # each good's price (generate: spec_dev_<g>), its fast and slow averages, and their gap's push (spec_trend_<g>)
         keep, sd = self.price_keep[:, None], self.price_sd()
@@ -1941,7 +1956,7 @@ class Economies:
         conf_rel = self.conf / K["CONF_START"]
         if not _off(K, "CRASH_CONF_POW"):  # proposal: an ending scales with confidence to this power (soft landings from high up)
             conf_rel = np.where(np.asarray(K["CRASH_CONF_POW"]) == 1, conf_rel, np.maximum(conf_rel, 0) ** K["CRASH_CONF_POW"])
-        crash_scale = conf_rel * self.depth * self.steady * self.fin_risk()  # spec_crash_scale
+        crash_scale = conf_rel * self.depth * self.steady * self.fin_risk() * CHARTER_FACTORS["crash"][self.charter]
         c_crash = np.maximum(-crash_raw * crash_scale, -K["CONF_CRASH_MAX"])
         c_restrain = np.maximum(-restrain_raw * crash_scale, -K["CONF_CRASH_MAX"] - c_crash)  # spec_boom_floor
         sev_rate = _first([sev == s for s in (1, 2, 3)], [rate[s] for s in (1, 2, 3)], 0)
@@ -1970,6 +1985,7 @@ class Economies:
         safe = (self.conf >= diplomacy.FLIGHT_FROM) & ~self.in_panic & (self.war_left <= 0) & (self.foreign <= 0)  # spec_capital_flight
         c_foreign *= np.where(self.stand == 3, centres.WORLD_SHELTER, 1)  # spec_world_shelter
         exch_flight = np.take([1.0, *(centres.FLIGHT[i] for i in (1, 2, 3))], self.stand) * np.where(self.pledge, centres.PLEDGE_FLIGHT, 1)
+        exch_flight *= CHARTER_FACTORS["flight"][self.charter]
         c_foreign += np.where(safe, self.flight * exch_flight * (1 + diplomacy.RATE_FLIGHT * self.dear_round), 0)  # spec_exch_flight  # diplomacy.MONTHLY adds spec_c_flight to spec_c_foreign
         if self.replay:  # the log's figure has the Currency Standards multiplier and the flight gate in it already
             c_foreign = self.rp_foreign
@@ -2013,12 +2029,11 @@ class Economies:
         stance_credit = self.rate_mix(1.0, K["LOOSE_CREDIT"], K["TIGHT_CREDIT"])
         lax_credit = self.lax_k("LAX_CREDIT")
         credit_base = np.minimum((self.conf - K["CREDIT_FROM"]) / (100 - K["CREDIT_FROM"]) * K["CREDIT_SHARE"], K["CREDIT_FLOW_MAX"])
-        ceiling = pm * K["CREDIT_CEILING"]
+        ceiling = pm * K["CREDIT_CEILING"] * CHARTER_FACTORS["ceiling"][self.charter]
         climit = np.where(ld == 1, 0, self.credit_limit())  # depression.NO_CREDIT: none in the World Crash
         self.climit_now = self.credit_limit()  # proposal Carrying Cost's Loose premium: Normal's ceiling is a share of this
         room = np.maximum(self.lev_income(pm) * climit - self.debt, 0)
         credit = credit_base * pm * self.law_mult * tech_credit * stance_credit * lax_credit * crunch_lend * self.reform["credit"] * self.I["e_credit"]
-        credit *= np.where(self.charter == 3, centres.KNOWN_CREDIT, 1)
         if not _off(K, "NORMAL_SHARE"):  # proposal: Normal (and Tight) lends only to its share of the Lending Limit; Loose to all of it
             room = np.maximum(self.lev_income(pm) * climit * (K["NORMAL_SHARE"] + self.cheap * (1 - K["NORMAL_SHARE"])) - self.debt, 0)  # spec_lend_limit
         credit = np.maximum(np.minimum(np.minimum(credit, ceiling), room), 0)
@@ -2113,10 +2128,10 @@ class Economies:
         self.has_heat &= ~(cools & (self.heat < 1))
         self.mania &= ~(self.mania & (self.conf < K["MANIA_RESET"]))
         burst = self.has_heat & (self.conf < K["BURST_BELOW"])
-        per = K["BURST_PER_HEAT"] if self.rule == "historical" else self.hv("HV_PER", "per")
+        burst_loss = self.burst_loss()
         # proposal LEV_BURST_MAX: a burst's own cap, and the total's (0: LEV_CRUNCH_MAX)
         bmax = K["LEV_CRUNCH_MAX"] if _off(K, "LEV_BURST_MAX") else np.where(np.asarray(K["LEV_BURST_MAX"]) > 0, K["LEV_BURST_MAX"], K["LEV_CRUNCH_MAX"])
-        xs = np.minimum((self.heat * per - self.conf) * self.debt_point_scale, bmax)  # leverage.ON_BURST (spec_nx_burst and spec_nx_bad are 1: no Exchange specialities)
+        xs = np.minimum((burst_loss - self.conf) * self.debt_point_scale, bmax)
         self.xs_bad = np.where(burst & (xs > 0), xs, 0)
         newc = burst & (xs > 0)
         self.bite = np.where(newc & ~(self.crunch > 0), 0, self.bite)
@@ -2124,7 +2139,7 @@ class Economies:
         combined = np.minimum(self.crunch + self.xs_bad, K["LEV_CRUNCH_MAX"] if _off(K, "LEV_BURST_MAX") else np.maximum(bmax, self.crunch))
         self.bailed &= ~(combined > self.crunch)
         self.crunch = combined
-        c_burst = np.where(burst, np.maximum(-self.heat * per, -self.conf), 0)
+        c_burst = np.where(burst, np.maximum(-burst_loss, -self.conf), 0)
         self.conf = np.where(burst, np.maximum(self.conf + c_burst, 0), self.conf)
         self.heat, self.has_heat = np.where(burst, 0, self.heat), self.has_heat & ~burst
 
@@ -2150,7 +2165,7 @@ class Economies:
         self.panic_cd = np.where(end, K["PANIC_COOLDOWN"], self.panic_cd)
         self.since_end = np.where(end, 0, self.since_end + 1)
         if start.any():
-            months = np.maximum(np.ceil(K["PANIC_DAYS"] / 30 * self.panic_mult), 1)  # spec_panic_months (spec_nx_panic 1)
+            months = np.maximum(np.ceil(K["PANIC_DAYS"] / 30 * self.panic_mult * CHARTER_FACTORS["panic"][self.charter]), 1)
             trust = _clip(1.2 - self.legit / 250, 0.8, 1.2)  # spec_trust_mult
             lev_len = 1 + _clip(lev3 - risk_from(K), 0, K["LEV_RUIN"] - risk_from(K)) * K["PANIC_LEV_LEN"]
             months = np.maximum(np.ceil(months * trust * self.reform["panic_len"] * lev_len), 1)  # spec_panic_months_trust
@@ -2213,7 +2228,7 @@ class Economies:
         lax_jump = lax_jump + lax_jump2
 
         # the Exchange's trust (centres._trust, _crunch, boom_end, spec_exch_panic_cut, PANIC_OVER), for next month's links
-        loss = self.reform["loss"] * np.where(self.charter == 2, centres.KNOWN_LOSS, 1)
+        loss = self.reform["loss"]
         by = [K[k] for k in TRUST_KEYS]  # centres.TRUST_BY_LAX, graded by level (centres._trust), from K so a sweep reaches it
         gain = np.where(self.lax < cycle.LAX_CUTS[0], by[0], np.where(self.lax < cycle.LAX_CUTS[1], by[1], by[2])) * centres.TRUST_MONTH
         month = np.where(self.lax >= cycle.LAX_CUTS[3], by[4] * centres.TRUST_MONTH * loss,
@@ -2221,9 +2236,11 @@ class Economies:
         tr = self.trust + np.where(self.in_panic, 0, month) - (self.crunch > 0) * centres.LINK_CRUNCH * centres.CRUNCH * loss
         if centres.REST_ON:  # D-002 (centres.rest_parts, _trust): a step a month toward the resting point, no flat changes
             c = cycle.LAX_CUTS
+            lev_penalty = np.where(self.charter == 4, centres.REST_LEV_CURB, K["TRUST_REST_LEV"])
+            bad_penalty = np.where(self.charter == 2, centres.REST_BAD_BANKERS, K["TRUST_REST_BAD"])
             rest = (K["TRUST_REST_BASE"]
                     + _first([self.lax < c[0], self.lax < c[1], self.lax < c[2], self.lax < c[3]], [K[k] for k in REST_KEYS[:4]], K[REST_KEYS[4]])
-                    - np.maximum(lev3 - K["TRUST_REST_LEV_FROM"], 0) * K["TRUST_REST_LEV"] - np.maximum(self.crunch, 0) * K["TRUST_REST_BAD"]
+                    - np.maximum(lev3 - K["TRUST_REST_LEV_FROM"], 0) * lev_penalty - np.maximum(self.crunch, 0) * bad_penalty
                     + sum(self.enacted[r] for r in journal.REFORMS) * K["TRUST_REST_REFORM"] + self.pledge * K["TRUST_REST_PLEDGE"]
                     + np.minimum(np.floor(self.calm_m / 12) * K["TRUST_REST_CALM"], K["TRUST_REST_CALM_MAX"]))
             self.trust_rest = rest = _clip(rest, 0, 100) * centres.TRUST_MONTH
@@ -2244,6 +2261,7 @@ class Economies:
         cut_t = cut_t * np.where(self.caught, centres.CAUGHT_CUT, 1)  # and for a panic caught from abroad
         tr = np.where(start, tr * (1 - cut_t * loss), tr) * np.where(over, 1 - centres.PANIC_OVER_CUT * loss, 1)
         self.trust = _clip(tr, 0, centres.CALM)
+        self.accrue_renown()
 
         # results
         s = self.stats
@@ -2352,6 +2370,7 @@ class Economies:
                       bailout_cost=self.treasury_price(self.crunch ** 2 * K["LEV_BAILOUT_COST"])[i], bailed=bool(self.bailed[i]),
                       stance_cd=int(self.stance_cd[i]), reserves=self.reserves[i], in_default=bool(self.in_default[i]),
                       exchange_trust=self.trust[i] / centres.CALM, charter=int(self.charter[i]),
+                      renown=int(self.renown[i]), renown_ring=self.renown_ring[i],
                       restraining=int((self.lever[i] < 0).sum()), encouraging=int((self.lever[i] > 0).sum()),
                       rescue_now=bool(self.did_rescue[i]), bailout_now=bool(self.did_bailout[i]), stance_now=int(self.did_stance[i]))
             self.hist.append({k: (round(float(v), 4) if isinstance(v, (float, np.floating)) else v) for k, v in fr.items()})
@@ -2442,13 +2461,28 @@ class Economies:
         cum = np.cumsum(w / w.sum(1, keepdims=True), 1)
         return (u[:, None] > cum).sum(1)
 
+    def accrue_renown(self):
+        """Monthly Standing and Trust income. The simulator omits specialities and quoted goods."""
+        if not renown.ON:
+            return
+        band = np.minimum((self.trust * 4 / centres.CALM).astype(int), 3)
+        gain = (renown.BASE + self.stand * renown.PER_STAND) * np.take(renown.BAND, band)
+        self.renown_ring += np.where(self.law_mult > 0, gain, 0)
+        bank = (self.renown_ring >= renown.RING) & (self.law_mult > 0)
+        self.renown += bank
+        self.renown_ring[bank] -= renown.RING
+
     def grant_charter(self, name):
         """A player order, subject to the technology gate, ten-year lock and replacement cost."""
         kind = CHARTERS[name]
         eligible = (self.charter != kind) & (self.m >= self.charter_until) & self.has("banking") & (self.law_mult > 0)
         if kind == 3:
             eligible &= self.has("stock_exchange")
-        self.trust *= np.where(eligible & (self.charter != 0), 1 - centres.CHARTER_COST, 1)
+        replacement = self.charter != 0
+        if renown.ON:
+            eligible &= ~replacement | (self.renown >= renown.COST_CHARTER)
+            self.renown[eligible & replacement] -= renown.COST_CHARTER
+        self.trust[eligible & replacement] *= 1 - centres.CHARTER_COST
         self.charter[eligible] = kind
         self.charter_until[eligible] = self.m + 12 * centres.CHARTER_LOCK
         return eligible

@@ -52,8 +52,7 @@ FLIGHT_IF = "at International Standing or higher, or as a [concept_great_power]"
 PRESTIGE = tuning.get("EXCH_PRESTIGE", 0.02)      # above Provincial and unlisted: the listed places have their own modifier
 MAIN_SHARE = tuning.get("CENTRES_MAIN_SHARE", 0.01)  # a good with this share of the market's trade: its boom's end moves trust and gets a toast (generate.TOAST_SHARE)
 TRUST_END = tuning.get("EXCH_TRUST_END", {1: 2, 2: -6, 3: -18})  # a boom's ending: Correction, Bust, Collapse
-# the three old charter effects (Investor Reaction x1.1, Trust losses x0.75, credit lent x1.1) went with the five
-# charters (owner 2026-12-05); the tuner's engine still multiplies by these
+# The old three-charter text still needs neutral factors. Both game and tuner use CHARTER_FX below.
 KNOWN_HYPE = KNOWN_LOSS = KNOWN_CREDIT = 1
 # what each of the five charters does (CHARTERS): a multiplier on a hook as NAME_FX's, whatever the specialities held
 # owner 2026-12-05 "Yes, add both": every charter carries a cost of its own; the Merchants' Bourse +25% bust losses,
