@@ -8,9 +8,11 @@ spec_mechanics_loan_rate_fixed.1 = {
             save_scope_as = spec_sd_lender
             add_treasury = 1000000
             add_investment_pool = 1000000
+            set_variable = spec_rate_levels
             set_variable = { name = spec_stance value = -3 }
             set_variable = { name = spec_sd_rating value = 100 }
         }
+        set_variable = spec_rate_levels
         set_variable = { name = spec_stance value = 3 }
         set_variable = { name = spec_sd_rating value = 80 }
         if = { limit = { spec_sd_interest_rate = 0.12 } debug_log = "HOTFIX PASS lender_ten_percent_borrower_two_percent" }

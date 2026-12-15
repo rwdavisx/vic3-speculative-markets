@@ -1,31 +1,52 @@
 namespace = spec_mechanics_cashflow
 spec_mechanics_cashflow.1 = { type = country_event hidden = yes immediate = {
  activate_law = law_type:law_interventionism
+ activate_law = law_type:law_spec_bimetallism
+ spec_ld_leave = yes
+ set_variable = spec_debt_units_v2
+ set_variable = spec_rate_levels
+ set_variable = { name = spec_lax value = 0.5 }
+ remove_variable = spec_sd_out
+ remove_variable = spec_lev_old
+ remove_variable = spec_lev_fade
+ remove_variable = spec_crunch_bite
  remove_variable = spec_panic
  remove_variable = spec_crunch
- set_variable = { name = spec_conf value = 55 }
+ set_variable = { name = spec_conf value = 40 }
  set_variable = { name = spec_debt value = 10000 }
- set_variable = { name = spec_stance value = -1 }
+ set_variable = { name = spec_stance value = -3 }
  add_investment_pool = { value = investment_pool multiply = -1 }
  add_investment_pool = 5000
+ # Maximum Bank Rate pays off 10% of debt while the pool can cover it.
+ if = { limit = { investment_pool = 5000 spec_credit_repay = 1000 spec_credit_runoff = 1000 } debug_log = "HOTFIX PASS maximum_bank_rate_repayment_quote" }
+ else = { debug_log = "HOTFIX FAIL maximum_bank_rate_repayment_quote" }
  spec_mechanics_cashflow = yes
-if = { limit = { investment_pool = 4800 var:spec_debt = 9800 } debug_log = "HOTFIX PASS repayment_removes_exact_pool_cash_and_debt" }
+if = { limit = { investment_pool = 4000 var:spec_debt = 9000 var:spec_credit_given = 0 } debug_log = "HOTFIX PASS repayment_removes_exact_pool_cash_and_debt" }
 else = { debug_log = "HOTFIX FAIL repayment_removes_exact_pool_cash_and_debt" }
 
  add_investment_pool = { value = investment_pool multiply = -1 }
+ # With only 10 cash, 0.95% base runoff still retires 95 of 10,000 debt.
  add_investment_pool = 10
  set_variable = { name = spec_debt value = 10000 }
  spec_mechanics_cashflow = yes
-if = { limit = { investment_pool = 0 var:spec_debt = 9800 } debug_log = "HOTFIX PASS insufficient_pool_writes_off_unpaid_runoff" }
+if = { limit = { investment_pool = 0 var:spec_debt = 9905 var:spec_credit_given = 0 } debug_log = "HOTFIX PASS insufficient_pool_writes_off_unpaid_runoff" }
 else = { debug_log = "HOTFIX FAIL insufficient_pool_writes_off_unpaid_runoff" }
 
  set_variable = { name = spec_debt value = 0 }
- set_variable = { name = spec_stance value = 1 }
- set_variable = { name = spec_conf value = 75 }
+ set_variable = { name = spec_stance value = 3 }
+ set_variable = { name = spec_conf value = 100 }
+ # Quote the issue before the production effect posts its two ledger entries.
+ set_variable = { name = spec_test_loan_quote value = spec_credit }
+ set_variable = { name = spec_mv_total value = { value = spec_mv_steel add = spec_mv_coal } }
  spec_mechanics_cashflow = yes
-if = { limit = { var:spec_credit_given > 0 investment_pool = var:spec_credit_given var:spec_debt = var:spec_credit_given } debug_log = "HOTFIX PASS new_credit_adds_same_amount_to_pool_and_debt" }
+if = { limit = { var:spec_test_loan_quote > 0 var:spec_credit_given = var:spec_test_loan_quote investment_pool = var:spec_test_loan_quote var:spec_debt = var:spec_test_loan_quote } debug_log = "HOTFIX PASS new_credit_adds_same_amount_to_pool_and_debt" }
 else = { debug_log = "HOTFIX FAIL new_credit_adds_same_amount_to_pool_and_debt" }
 
+ set_variable = { name = spec_hm value = 1 }
+ set_variable = { name = spec_hmd value = 1 }
+ set_variable = { name = spec_n_end_3 value = 0 }
+ remove_variable = spec_cat_trend_materials
+ remove_variable = spec_cat_trend_energy
  set_variable = { name = spec_c_crash value = 0 }
  set_variable = { name = spec_crash_base value = 0 }
  set_variable = { name = spec_trust_end_up value = 0 }

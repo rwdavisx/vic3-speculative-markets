@@ -34,7 +34,7 @@ spec_mechanics_depression.1 = {
         else = { debug_log = "HOTFIX FAIL country_can_recover_before_world" }
         set_global_variable = { name = spec_ld_progress value = 98 }
         spec_ld_tick = yes
-        if = { limit = { global_var:spec_ld_phase = 3 global_var:spec_ld_progress = 100 global_var:spec_ld_months = 12 } debug_log = "HOTFIX PASS world_recovery_ends_depression_early" }
+        if = { limit = { global_var:spec_ld_phase = 3 global_var:spec_ld_progress = 100 global_var:spec_ld_months = 24 } debug_log = "HOTFIX PASS world_recovery_ends_depression_early" }
         else = { debug_log = "HOTFIX FAIL world_recovery_ends_depression_early" }
         spec_ld_world = { AMOUNT = 50 }
         if = { limit = { global_var:spec_ld_progress = 100 } debug_log = "HOTFIX PASS world_recovery_upper_bound" }

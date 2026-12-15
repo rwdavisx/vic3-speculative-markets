@@ -4,6 +4,11 @@ spec_mechanics_bank_rate_legacy.1 = {
     hidden = yes
     immediate = {
         activate_law = law_type:law_interventionism
+        # Use a baseline above the rescue price floor, without other discounts.
+        activate_law = law_type:law_spec_gold_standard
+        remove_variable = spec_llr
+        remove_variable = spec_pledge
+        remove_variable = spec_lax
         remove_variable = spec_panic
         remove_variable = spec_rate_levels
         remove_variable = spec_rate_start
