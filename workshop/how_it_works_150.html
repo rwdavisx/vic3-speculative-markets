@@ -1,4 +1,6 @@
 <title>How Speculative Markets Works</title>
+<meta charset="utf-8">
+<meta name="claude:search" content="An interactive explainer for the Speculative Markets mod for Victoria 3. One country's financial system is laid out as a machine room of linked panels, booms, market confidence, banks, leverage, panics and bad debts, that runs month by month. A guided tour walks through one boom and its bust, then the Bank Rate and other levers are yours, with charts of market history. A playable economic simulator.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,6 +122,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .chart text { font: 500 12px var(--body); fill: var(--mute); }
 .chart text.bt { font: 600 13px var(--body); fill: var(--dim); }
 .chart text.mk { font: 600 12px var(--body); fill: var(--red); }
+/* GDP up front: the headline figure beside its chart, stacked on a narrow screen */
+.gdp-body { display: grid; grid-template-columns: minmax(12em, 16em) minmax(0, 1fr); gap: 8px 22px; align-items: center; }
+@container (max-width: 720px) { .gdp-body { grid-template-columns: minmax(0, 1fr); } }
+#gdp-v { display: block; font: 700 clamp(38px, 5vw, 56px)/1.05 var(--display); color: #fff; font-variant-numeric: tabular-nums; }
+#gdp-v.good { color: var(--out); } #gdp-v.bad { color: var(--red); }
+.gdp-fig p { margin: 4px 0 0; color: var(--dim); font-size: 15px; line-height: 1.35; }
+.gdp-fig p.ks { font-size: 14px; color: var(--mute); }
 .news { display: flex; flex-direction: column; }
 .log { min-height: 260px; flex: 1 1 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; font-size: 15px; }
 .log li { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; padding: 4px 0; border-bottom: 1px solid #1f2430; }
@@ -223,6 +232,15 @@ body.touring { padding-right: calc(var(--dock) + 16px); }
     <button class="btn quiet" id="restart" type="button">Restart</button>
   </div>
 
+  <section class="panel chart" id="gdp" aria-labelledby="gdp-h">
+    <header><h2 id="gdp-h">GDP</h2><span class="hint">an illustration over the last 20 years, hover to read any month</span></header>
+    <div class="gdp-body">
+      <div class="gdp-fig" data-tip="c:GDP"><b id="gdp-v">+0.0%</b><p id="gdp-w">against the same country without the mod</p><p class="ks" id="gdp-s"></p></div>
+      <svg id="chart3" viewBox="0 0 660 146" data-tip="chart3" role="img" aria-label="An illustrative GDP against the same country without the mod's booms, loans and panics, over the last 20 years"></svg>
+    </div>
+    <div class="key" data-key="gdp"></div>
+  </section>
+
   <div class="grid">
     <section class="panel works" aria-label="How the systems connect">
       <div class="scroll">
@@ -303,8 +321,8 @@ body.touring { padding-right: calc(var(--dock) + 16px); }
   </div>
   <div class="lower">
     <section class="panel chart" id="econ" aria-labelledby="econ-h">
-      <header><h2 id="econ-h">The Good and the Economy</h2><span class="hint">the same 20 years, hover to read any month</span></header>
-      <svg id="chart2" viewBox="0 0 660 394" data-tip="chart2" role="img" aria-label="The booming good's investor interest, the Credit Network and Debt Service, and an illustrative GDP over the last 20 years"></svg>
+      <header><h2 id="econ-h">The Good and the Credit Network</h2><span class="hint">the same 20 years, hover to read any month</span></header>
+      <svg id="chart2" viewBox="0 0 660 294" data-tip="chart2" role="img" aria-label="The booming good's investor interest, and the Credit Network and Debt Service, over the last 20 years"></svg>
       <div class="key" data-key="econ"></div>
     </section>
     <section class="panel news" aria-labelledby="log-h">
@@ -434,7 +452,9 @@ const IMPACTS = [[GEN.IMPACT.gentle, "Gentle"], [GEN.IMPACT.turbulent, "Turbulen
 const impactName = v => (IMPACTS.find(x => x[0] === v) || IMPACTS[1])[1];
 // how the tuner (tools/tuner/inputs.json) turns the market's effects into GDP, measured in paired games. A unit of Throughput moves
 // output, and a unit of construction or of pool income (a small share of GDP) changes growth a year
-const GROW = { TP: 0.6, BUILD: 0.07, INV: 0.25, POOL: 0.0061 };
+// EASE: the share of Throughput's effect on GDP that catches up each month. 2026-12-10 headless games (build_scratch/scar):
+// a five-month panic took GDP down over about three months and back over two to three; 0.4 fit that best
+const GROW = { TP: 0.6, BUILD: 0.07, INV: 0.25, POOL: 0.0061, EASE: 0.4 };
 const BUILD_FLOOR = -95;  // buildings always go up at 5% of their usual speed
 // the wider world's pull on confidence, a stand-in: wars, panics abroad, capital flight, growth and business mood. The tuner's
 // passive economies (engine.py, 300 worlds) give these a spread of about 1.5 a month, a third of it carried into the next month
@@ -501,7 +521,10 @@ const fl3 = v => Math.floor(v * 1000 + 1e-9) / 1000;  // the modifiers move in 0
 const K = { ...DEF };                                        // the mechanics you are trying
 // your country and the stand-ins: both runs share them. INCOME is what leverage counts a month: the pool's income, or at least
 // LEV_INCOME_FLOOR (0.6%) of GDP. The pool here takes in a fixed £100, above that floor, so leverage reads straight off the debt
-const W = { ...SCEN.steady, AUTO: 1, POOL: 100, INCOME: 100 };
+const W = { ...SCEN.steady, POOL: 100, INCOME: 100 };
+// the tour holds its first boom open until its "The booms end" step. Kept out of W, so a scenario or a second tour can't copy it
+// into WDEF and leave every later boom running for ever
+let holdBooms = false;
 // your levers, both runs share them: credit is the Bank Rate's level (3 the Minimum to -3 the Maximum), impact the game rule
 const L = { credit: 0, interv: 0, money: MONEY0, impact: GEN.IMPACT.turbulent };
 
@@ -515,9 +538,9 @@ function makeSim(K, seed, quiet) {
     panic: null, cooldown: 0, sinceEnd: 1e6, lent: 0, lev: 0, stress: 0, threshold: K.PANIC, closed: null, xs: 0, trust: GEN.CALM / 2, exp: 0, push: 1, encOff: false,
     net: 0, netLost: 0, netLev: 0, carry: 0, price: 1, mania: false,
     phase: "boom", phaseLeft: 12 + Math.floor(rand() * 13), bw: W.BOOM, F: {}, B: {}, out: {}, hist: [], lastPanic: null,
-    tot: { months: 0, panics: 0, panicMonths: 0, mania: 0, bursts: 0, tp: 0, build: 0, netMax: 0 },
+    tot: { months: 0, panics: 0, panicMonths: 0, mania: 0, bursts: 0, tp: 0, build: 0, netMax: 0, gdpGap: 0 },
     h: 1, peak: 1, X: 0, boomLen: 0, boomAt: 0, quietLen: 0, quietAt: 0, glut: 0, sev: null, h0: 1, endTo: 0.3, fallAt: 0, endAt: -1, fever: false,
-    cap: 100, trend: 100, gdp: 100, spend: W.POOL };
+    cap: 100, trend: 100, gdp: 100, felt: 0, spend: W.POOL };
   S.boomLen = S.phaseLeft; S.X = 2.6 + rand() * 3.8; S.land = rand(); S.bw = W.BOOM * (1 - TIMER.SPREAD + 2 * TIMER.SPREAD * rand());  // the first boom: how long it runs, how high its interest can climb, and how far its price will fall
   const say = (t, kind = "") => { if (!quiet) addLog(S.month, t, kind); };
   // the Bank Rate's two sides (generate.values: spec_rate_cheap, spec_rate_dear): a third of each end's change per level, or a
@@ -636,7 +659,7 @@ function makeSim(K, seed, quiet) {
     const F = S.F = {}, B = S.B = {}, M = MONEY[L.money];
     const before = { lent: S.lent, lev: S.lev, heat: S.heat, state: netState() };
     S.month++;
-    if (S.phase === "boom") { S.boomAt++; if (W.AUTO && --S.phaseLeft <= 0) endBooms(); }
+    if (S.phase === "boom") { S.boomAt++; if (!holdBooms && --S.phaseLeft <= 0) endBooms(); }
     else if (S.phase === "quiet" && --S.phaseLeft <= 0) {
       S.phase = "boom"; S.phaseLeft = S.boomLen = TIMER.BOOM[0] + Math.floor(rand() * (TIMER.BOOM[1] - TIMER.BOOM[0] + 1)); S.boomAt = 0; S.fever = false; S.encOff = false;
       S.X = 2.6 + rand() * 3.8; S.land = rand(); S.bw = W.BOOM * (1 - TIMER.SPREAD + 2 * TIMER.SPREAD * rand());
@@ -781,7 +804,8 @@ function makeSim(K, seed, quiet) {
     // Throughput moves output; the trend is the same country with none of the mod's effects
     S.spend = Math.max(W.POOL * Math.max(1 + S.out.inv / 100, 0) + S.lent - (F.repaid || 0) - (F.recall || 0), 0) * (1 - S.out.cut);
     S.cap *= 1.0015 * Math.exp(GROW.INV / 12 * GROW.POOL * Math.max(S.out.inv, -98) / 100 + GROW.BUILD / 12 * S.out.build / 100); S.trend *= 1.0015;
-    S.gdp = S.cap * Math.max(1 + GROW.TP * S.out.tp / 100, 0.05);
+    S.felt += (S.out.tp - S.felt) * GROW.EASE;
+    S.gdp = S.cap * Math.max(1 + GROW.TP * S.felt / 100, 0.05); S.tot.gdpGap += S.gdp / S.trend - 1;
     if (before.lent <= 0 && S.lent > 0) say("Banks start lending.");
     if (before.lent > 0 && S.lent <= 0 && !S.panic) say(`Banks stop lending, as ${S.closed || (st() === 3 ? "the Lending Limit is reached" : `the ${rateName(st())} Bank Rate lends no further`)}.`);
     if (before.lev <= K.LEV_STRESS_FROM && S.lev > K.LEV_STRESS_FROM) say(`[Credit Leverage] passes #v ${K.LEV_STRESS_FROM}#! months. A panic would now leave [Bad Debts].`, "bad");
@@ -1068,7 +1092,7 @@ function render() {
   txt("v-lax", sim.laxWord()); txt("u-lax", `${f1(S.lax * 100)} (${sgn(sim.laxMonth() * 100, 2)})`);
   txt("s-lax", `lends ×${sim.laxMult(K.LAX_CREDIT).toFixed(2)}, recalls ${pct(K.CLAWBACK * sim.laxMult(K.LAX_RECALL))}`, "ns");
   ease("m-lax", "x", S.lax * 172 - 1.5);
-  num("v-credit", S.debt, money); txt("u-credit", `limit ${money(W.LIMIT * W.INCOME)}`);
+  num("v-credit", S.debt, money); txt("u-credit", `limit ${W.LIMIT} months`);  // in months, as in the game. The pound figure (it would not fit beside £1,000 and up) is in the tooltip
   txt("s-credit", `${money(F.repaid || 0)} repaid this month`, "ns");
   setW("f-credit", clamp(S.debt / (W.LIMIT * W.INCOME), 0, 1) * 172); $("f-credit").setAttribute("fill", cssv("--gold"));
   const ls = sim.lendLine() / W.LIMIT * 172; ease("lim-credit", "x1", ls); ease("lim-credit", "x2", ls);
@@ -1170,6 +1194,11 @@ function keyNumbers(sim) {
     `[Throughput] ${signed(O.tp)}, investment ${signed(O.inv)}, [Construction] ${signed(O.build)}. An illustration, 1836 = 100`);
   kpi("run", String(t.panics), t.panics === 1 ? "panic" : "panics", "",
     `In #v ${f1(t.months / 12)}#! years, with #v ${t.panicMonths}#! months of panic and #v ${t.mania}#! ${t.mania === 1 ? "Mania" : "Manias"}. Average [Construction] ${signed(t.build / Math.max(t.months, 1))}`);
+  // the GDP headline up front: where the economy stands against the same country without the mod, now and on average this run
+  const gv = $("gdp-v"), avg = t.gdpGap / Math.max(t.months, 1) * 100;
+  gv.textContent = `${sgn(dev * 100, 1)}%`; gv.className = dev > 0.0005 ? "good" : dev < -0.0005 ? "bad" : "";
+  $("gdp-w").textContent = `${dev < -0.0005 ? "below" : "above"} the same country without the mod's booms, loans and panics`;
+  setHTML($("gdp-s"), T(`${signed(avg)} on average over #v ${f1(t.months / 12)}#! years. GDP #v ${f1(S.gdp)}#!, 1836 = 100`));
 }
 
 // what a highlighted term or a Key Number means, in the game's words where it has them
@@ -1192,7 +1221,7 @@ const gloss = name => ({
   "Construction": `How efficiently your country builds. The [Credit Network] raises it and [Debt Service] lowers it, and a [Financial Panic] and [Bad Debts] cut it. However low it goes, buildings still go up at #v 5%#! of their usual speed.\nAn industry also builds #P ${pct(K.BB_STEP)}#! faster with every good it makes #v Eager#!, and #P ${pct(2 * K.BB_STEP)}#! with every one #v Feverish#!. The bigger a good's share of its industry's trade, the more of that it brings.`,
   "Credit Network": `A network of banks, contractors and railway companies grows around your credit while you borrow in calm years, so your builders finish sooner.\nEach calm month, with no [Financial Panic] and no [Bad Debts], it grows toward a size set by [Credit Leverage], #P +${pct(live.netTo(2), 1)}#! at #v 2#!, #P +${pct(live.netTo(6))}#! at #v 6#! and #P +${pct(live.netTo(12))}#! at #v 12#! months of construction. The more leverage, the faster it also grows on itself, up to #P +${pct(live.netRate(12), 1)}#! of itself a month at #v 12#! months, until it nears #P +${pct(K.NET_CAP)}#!. Once the borrowing ends it keeps its size for years, losing #v ${pct(K.NET_DECAY, 2)}#! of itself a month. #v ${pct(K.NET_BOOM)}#! of it goes to the industries booming now.\nA [Financial Panic] breaks it, and it loses #N ${pct(K.NET_CUT)}#! of itself${K.NET_CUT_STRESS ? `, more the higher the leverage, #N ${pct(Math.min(K.NET_CUT + K.NET_CUT_STRESS, 1))}#! at #v ${K.LEV_RUIN}#! months` : ""}. A burst of [Speculative Excess] takes a share that grows with leverage, none at #v ${K.LEV_SAFE}#! months and #N ${pct(K.NET_BURST)}#! at #v ${K.LEV_RUIN}#!.`,
   "Debt Service": `The construction your country gives up to carry its [Credit Leverage], as builders and money go into servicing what the banks have lent. It is set against what the [Credit Network] gives.\nIt costs #N −${pct(K.CARRY_HI, 1)}#! for each month past what a Medium Bank Rate lends, #v ${pct(K.NORMAL_SHARE)}#! of the Lending Limit. Only the Low, Very Low and Minimum lend past that line.\nAll of it is multiplied by the Price of Credit. The Bank Rate sets its base, from #P ×${GEN.RATE_PRICE.loose}#! at the Minimum to #N ×${GEN.RATE_PRICE.tight}#! at the Maximum. Credit is also dearer while [Market Confidence] is low or [Lending Standards] are strict, and much dearer during a [Financial Panic] and for #v ${K.AFTER_MONTHS}#! months after one. An Exchange that is Distrusted pays #N ×${(1 + K.RATE_TRUST_LO).toFixed(2)}#!, Doubted #N ×${(1 + K.RATE_TRUST_LO / 2).toFixed(2)}#!, Respected #P ×${(1 - K.RATE_TRUST_HI / 2).toFixed(2)}#! and Trusted #P ×${(1 - K.RATE_TRUST_HI).toFixed(2)}#!.`,
-  "GDP": `The size of your economy. Here it is only an illustration. [Throughput] moves it up and down at once. [Construction], and to a small degree investment, change how fast it grows, and what they build stays built. The dashed line is the same country with none of the mod's booms, loans or panics.`,
+  "GDP": `The size of your economy. Here it is only an illustration. [Throughput] moves it up and down, felt in full and worn off over a few months as in the game. [Construction], and to a small degree investment, change how fast it grows, and what they build stays built. The dashed line is the same country with none of the mod's booms, loans or panics.`,
   "This run so far": `A tally since this run began. Restart replays the same months, so play it again with other levers and compare.`,
 })[name];
 
@@ -1260,7 +1289,8 @@ function info(id, sim = live) {
     case "credit": return {
       head: `[Outstanding Credit] #v ${money(S.debt)}#!`,
       text: `What the country owes its banks. The pool repays #v ${pct(K.CREDIT_RUNOFF, 2)}#! of it a month, up to #v ${pct(K.CREDIT_RUNOFF_TIGHT)}#! at the Maximum Bank Rate, and a panic cuts it by the share the banks call back. What the pool cannot pay of that, the banks lose.`,
-      lines: [`#N −${money(F.repaid || 0)}#! repaid`, `#P +${money(F.lent || 0)}#! lent`, F.recall ? `#N −${money(F.recall)}#! called back` : null],
+      lines: [`#N −${money(F.repaid || 0)}#! repaid`, `#P +${money(F.lent || 0)}#! lent`, F.recall ? `#N −${money(F.recall)}#! called back` : null,
+        `Lending Limit #v ${W.LIMIT}#! months of pool income, #v ${money(W.LIMIT * W.INCOME)}#! here`],
       calc: [["Last month", "", `#v ${money(B.debt0 ?? S.debt)}#!`], ["Repaid", `${pct(K.CREDIT_RUNOFF, 2)} a month, at the High, Very High and Maximum ${GEN.RATE_CURVES.round.map(x => pct(K.CREDIT_RUNOFF_TIGHT * x)).join(", ")}`, `#v −${money(F.repaid || 0)}#!`], ["Lent", "", `#v +${money(F.lent || 0)}#!`],
         ["Called back", "when a panic breaks out", `#v −${money(F.recall || 0)}#!`],
         ["Now", "", `#v ${money(S.debt)}#!`, "sum"], ["Lending Limit", `${W.LIMIT} months × ${money(W.INCOME)}`, `#v ${money(W.LIMIT * W.INCOME)}#!`],
@@ -1455,7 +1485,8 @@ function chartTip(id) {
   const rows = id === "chart2" ? [
     `[Investor Interest] #v ${h.h.toFixed(1)}×#!, ${interestWord(h.h)}${h.h >= HYPE.HOT ? ", booming" : ""}`, h.end ? `#N The boom ends in a ${h.end}#!` : "",
     `[Credit Network] #P +${f1(h.net)}%#!, [Debt Service] #N −${f1(h.carry)}%#!, at a Price of Credit of #v ×${h.price.toFixed(2)}#!`,
-    `Credit's net effect on [Construction] ${signed(h.neteff)}`, `GDP #v ${f1(h.gdp)}#!, against #v ${f1(h.trend)}#! on the steady trend`]
+    `Credit's net effect on [Construction] ${signed(h.neteff)}`]
+    : id === "chart3" ? [`GDP #v ${f1(h.gdp)}#!, against #v ${f1(h.trend)}#! for the same country without the mod`, `That is ${signed((h.gdp / h.trend - 1) * 100)}`]
     : [`[Market Confidence] #v ${f1(h.conf)}#!, ${stageOf(h.conf)[0]}`, `Panic Threshold #v ${f1(h.thr)}#!`, `[Credit Leverage] #v ${f1(h.lev)}#! months`,
       h.crunch > 0.05 ? `[Bad Debts] #N ${f1(h.crunch)}#!, #v ${f1(h.bite)}#! of it felt` : "No [Bad Debts]"];
   if (h.panic) rows.push("#N A [Financial Panic] is on#!");
@@ -1510,16 +1541,18 @@ function chart(now = performance.now()) {
   $("chart").innerHTML = s;
   if (tourI >= 0) $("tc-chart").innerHTML = s;  // the tour panel keeps the record in view
   const nMax = Math.ceil(Math.max(5, ...H.map(h => Math.max(h.net, h.neteff))) / 5) * 5, nMin = Math.floor(Math.min(0, ...H.map(h => h.neteff)) / 5) * 5;
-  const g = H.length ? H.flatMap(h => [h.gdp, h.trend]) : [100];
-  const gLo = Math.floor(Math.min(...g) / 10) * 10, gHi = Math.max(Math.ceil(Math.max(...g) / 10) * 10, gLo + 20);
   $("chart2").innerHTML = bandsSVG(H, p, [
     { title: "Investor Interest in the booming good, a multiple of normal", y0: 20, y1: 160, min: 0.1, max: HYPE.MAX, log: true, marks: "h",
       zones: INTEREST.map(([nm, lo, c], i) => [Math.max(lo, 0.1), INTEREST[i + 1]?.[1] ?? HYPE.MAX, c, nm]), refs: [{ v: HYPE.HOT, col: "--cream", dash: "2 4" }],
       series: [{ k: "h", col: "--s-lev", w: 2.2, dot: true }] },
     { title: "Credit Network, and credit's net effect on construction", y0: 194, y1: 264, min: nMin, max: nMax, refs: nMin < 0 ? [{ v: 0, col: "--dim" }] : [],
-      ticks: [[nMax, `+${nMax}%`], ...(nMin < 0 ? [[nMin, `${nMin}%`]] : []), [0, "0%"]], series: [{ k: "net", col: "--out", area: true }, { k: "neteff", col: "--gold-hi", w: 2, dot: true }] },
-    { title: "GDP, an illustration (1836 = 100)", y0: 298, y1: 368, min: gLo, max: gHi, ticks: [[gHi, gHi], [gLo, gLo]],
-      series: [{ k: "trend", col: "--dim", w: 1.5, dash: "4 4" }, { k: "gdp", col: "--s-gdp", w: 2.2, dot: true }] }], hi);
+      ticks: [[nMax, `+${nMax}%`], ...(nMin < 0 ? [[nMin, `${nMin}%`]] : []), [0, "0%"]], series: [{ k: "net", col: "--out", area: true }, { k: "neteff", col: "--gold-hi", w: 2, dot: true }] }], hi);
+  // GDP as its gap to the same country without the mod: a few percent either way, which a chart of the level itself hides under growth
+  const G = H.map(h => ({ ...h, gap: (h.gdp / h.trend - 1) * 100 })), gm = Math.max(2, ...G.map(h => Math.abs(h.gap)));
+  const gs = gm <= 2 ? 2 : gm <= 5 ? 5 : Math.ceil(gm / 10) * 10;
+  $("chart3").innerHTML = bandsSVG(G, p, [
+    { title: "GDP against the same country without the mod", y0: 24, y1: 116, min: -gs, max: gs, ticks: [[gs, `+${gs}%`], [0, "0%"], [-gs, `−${gs}%`]],
+      refs: [{ v: 0, col: "--dim" }], series: [{ k: "gap", col: "--s-gdp", w: 2.6, dot: true }] }], hi);
 }
 
 const WDEF = { ...W };
@@ -1539,12 +1572,15 @@ const syncSeg = (id, v) => $(id).querySelectorAll("button").forEach(x => x.setAt
 bindSeg("credit", "credit", Number); bindSeg("interv", "interv", Number); bindSeg("money", "money", String); bindSeg("impact", "impact", Number);
 $("rescue").addEventListener("click", () => { live.rescue(); base.rescue(); render(); });
 $("bailout").addEventListener("click", () => { live.bailout(); base.bailout(); render(); });
-$("play").addEventListener("click", () => play(!timer));
-$("stepb").addEventListener("click", () => { play(false); monthMs = 500; tick(); });
+// the clock's own controls take over from the tour: it closes first, which lets its held boom go (the tour layer lets clicks through)
+const takeOver = () => { if (tourI >= 0) tourEnd(); };
+$("play").addEventListener("click", () => { if (tourI >= 0) tourEnd(); else play(!timer); });
+$("stepb").addEventListener("click", () => { takeOver(); play(false); monthMs = 500; tick(); });
 $("speed").addEventListener("change", () => { if (timer) play(true); });
-$("endb").addEventListener("click", () => { live.endBooms(); base.endBooms(); if (!timer) render(); });
-$("restart").addEventListener("click", () => restart());
+$("endb").addEventListener("click", () => { takeOver(); live.endBooms(); base.endBooms(); if (!timer) render(); });
+$("restart").addEventListener("click", () => { takeOver(); restart(); });
 $("scen").addEventListener("change", () => {
+  takeOver();
   const sc = SCEN[$("scen").value]; Object.assign(W, sc); Object.assign(WDEF, W);
   seed = SEED;
   L.credit = sc.credit; syncSeg("credit", L.credit); syncAllK(); restart();
@@ -1582,7 +1618,7 @@ const STEPS = [
     text: () => `Quiet months make banks laxer, and months with [Bad Debts] make them stricter. They are #v ${live.laxWord()}#! now. Laxer banks lend more, put more into booms and make credit cheaper, but in a panic they call back more of what is owed, #N ${pct(K.CLAWBACK * live.laxMult(K.LAX_RECALL))}#! at this level. Calm months at Sound or stricter standards build the Exchange's trust, now #v ${Math.round(live.trustT() * 100)}#!, and each month at a Very Low or Minimum Bank Rate takes a little of it.` },
   // the booms run on until leverage is near the limit, then end; the what-if runs start the month they end (each returns true)
   { on: ["booms", "conf", "panic", "p-trigger"], until: S => !!S.panic, max: 72, title: "The booms end",
-    each: () => { const S = live.S; if (S.phase === "boom" && S.lev >= 8.5) { live.endBooms(); base.endBooms(); W.AUTO = WDEF.AUTO; } return S.phase === "ending" && S.fallAt === 0; },
+    each: () => { const S = live.S; if (S.phase === "boom" && S.lev >= 8.5) { live.endBooms(); base.endBooms(); holdBooms = false; } return S.phase === "ending" && S.fallAt === 0; },
     text: () => (live.S.sev ? `Interest fell back, so the boom ended in a #N ${live.S.sev}#!. ` : `Interest is falling back, and without the boom confidence sinks toward #v ${K.CONF_START}#!. `)
       + (live.S.panic ? `Confidence fell under the red line at #v ${f1(live.S.panic.thr)}#!, and a [Financial Panic] broke out.` : `Confidence fell, but it held above the red line this time.`) },
   { on: ["panic", "credit", "net", "p-recall", "p-netcut"], title: "The panic",
@@ -1594,7 +1630,7 @@ const STEPS = [
   { on: ["#levers"], title: "Your levers",
     text: () => live.S.panic && !live.S.panic.rescued ? `These are the levers you have in the game. A panic is on, so try #v Lend to the Banks#! now and watch confidence jump. Hover any lever for what it does.` : `These are the levers you have in the game. Hover any of them for what it does.` },
   { on: ["#record", "#dash"], title: "Market History",
-    text: () => `The top band is [Market Confidence] against the Panic Threshold, the middle one [Credit Leverage] against its safe line and what the Bank Rate lends, and the bottom one [Bad Debts]. Panics are shaded red. Hover the chart to read any month. Key Numbers, beside it, sums up where you stand, and The Good and the Economy below charts the good's interest, the [Credit Network] and an illustrative GDP.` },
+    text: () => `The top band is [Market Confidence] against the Panic Threshold, the middle one [Credit Leverage] against its safe line and what the Bank Rate lends, and the bottom one [Bad Debts]. Panics are shaded red. Hover the chart to read any month. Key Numbers, beside it, sums up where you stand, and The Good and the Credit Network below charts the good's interest and the [Credit Network]. Where it all lands is GDP, charted at the top of the page against the same country without the mod.` },
   { on: ["#clock"], title: "Your turn",
     text: () => `Press #v Play#! to let the months run, or go one month at a time. #v Restart#! starts a new run, and #v Take the tour#! brings this back.` },
 ];
@@ -1669,8 +1705,8 @@ const WHAT = {
 };
 const snap = () => ({ live: live.clone(), base: base.clone(), L: { ...L } });
 function whatRun(b, sc, months) {
-  const keepL = { ...L }, keepW = { ...W };
-  Object.assign(L, b.L, sc.L || {}); Object.assign(W, { AUTO: WDEF.AUTO }, sc.W || {});
+  const keepL = { ...L }, keepW = { ...W }, keepHold = holdBooms;
+  Object.assign(L, b.L, sc.L || {}); Object.assign(W, sc.W || {}); holdBooms = false;  // a what-if run's booms end on their own
   const sim = b.live.clone(), S = sim.S; if (sc.setup) sc.setup(sim);
   const rows = []; let panics = 0, bad = S.crunch, tp = 0, gdp = 0, cost = 0, badMonths = 0;
   for (let m = 0; m < months; m++) {
@@ -1680,7 +1716,7 @@ function whatRun(b, sc, months) {
     bad = Math.max(bad, S.crunch); tp += S.out.tp; gdp += (S.gdp / S.trend - 1) * 100;
     rows.push({ conf: S.conf, thr: S.threshold, crunch: S.crunch, panic: !!S.panic });
   }
-  Object.assign(L, keepL); Object.assign(W, keepW);
+  Object.assign(L, keepL); Object.assign(W, keepW); holdBooms = keepHold;
   return { rows, panics, bad, badMonths, tp: tp / months, gdp: gdp / months, cost };
 }
 function whatChart(r, badMax) {
@@ -1721,16 +1757,16 @@ const KEYS = { conf: ["line", "--s-conf", "Market Confidence"], thr: ["dash", "-
   lev: ["line", "--s-lev", "Credit Leverage"], safe: ["dash", "--dim", "Safe leverage"], normal: ["dash", "--gold", "What the Bank Rate lends"], bad: ["area", "--s-red", "Bad Debts"], felt: ["line", "--s-red", "Bad Debts felt"],
   h: ["line", "--s-lev", "Investor Interest"], hot: ["dot", "--cream", `Booming from ${HYPE.HOT}×`], end: ["mark", "--s-red", "A boom ends"],
   net: ["area", "--out", "Credit Network"], neteff: ["line", "--gold-hi", "Less Debt Service"], gdp: ["line", "--s-gdp", "GDP"], base: ["dash", "--dim", "Without the mod's effects"] };
-const KEYSETS = { "": ["conf", "thr", "panic", "lev", "safe", "normal", "bad", "felt"], econ: ["h", "hot", "end", "net", "neteff", "gdp", "base", "panic"] };
+const KEYSETS = { "": ["conf", "thr", "panic", "lev", "safe", "normal", "bad", "felt"], econ: ["h", "hot", "end", "net", "neteff", "panic"], gdp: ["gdp", "base", "panic"] };
 const keyHTML = ids => ids.map(k => { const [m, c, t] = KEYS[k]; return `<span><i class="${m}" style="--c:var(${c})"></i>${t}</span>`; }).join("");
 const syncLevers = () => { syncSeg("credit", L.credit); syncSeg("interv", L.interv); syncSeg("money", L.money); syncSeg("impact", L.impact); syncAllK(); };
 async function watch(i, j) {
   if (watching && watching.i === i && watching.j === j) { endWatch(); return; }
   endWatch();
   const w = WHAT[STEPS[i].title], b = branch[w.from === 0 ? 0 : i], sc = w.runs[j];
-  watching = { i, j, live, base, L: { ...L }, W: { ...W } };
+  watching = { i, j, live, base, L: { ...L }, W: { ...W }, hold: holdBooms };
   live = b.live.clone(false); base = b.base.clone();
-  Object.assign(L, b.L, sc.L || {}); Object.assign(W, { AUTO: WDEF.AUTO }, sc.W || {});
+  Object.assign(L, b.L, sc.L || {}); Object.assign(W, sc.W || {}); holdBooms = false;
   if (sc.setup) { sc.setup(live); sc.setup(base); }
   syncLevers(); flashes = {}; tickAt = -1e9;
   addLog(live.S.month, `We try #v ${sc.name}#! instead. It plays out over #v ${w.months}#! months.`, "act");
@@ -1741,7 +1777,7 @@ async function watch(i, j) {
 function endWatch() {
   if (!watching) return;
   runTok++; const w = watching; watching = null;
-  live = w.live; base = w.base; Object.assign(L, w.L); Object.assign(W, w.W);
+  live = w.live; base = w.base; Object.assign(L, w.L); Object.assign(W, w.W); holdBooms = w.hold;
   syncLevers(); flashes = {}; tickAt = -1e9; $("tc-run").textContent = "";
   addLog(live.S.month, "Back to the tour's own run.", "");
   render(); if (tourI >= 0) showWhat(tourI);
@@ -1803,14 +1839,14 @@ async function tourGo(i) {
 }
 function tourStart() {
   endWatch(); play(false); tipFor = null; $("tip").hidden = true;
-  Object.assign(W, TOUR_WORLD); Object.assign(WDEF, W); W.AUTO = 0; seed = TOUR_SEED; Object.assign(L, { credit: 0, interv: 0, money: MONEY0, impact: GEN.IMPACT.turbulent });
+  Object.assign(W, TOUR_WORLD); Object.assign(WDEF, W); holdBooms = true; seed = TOUR_SEED; Object.assign(L, { credit: 0, interv: 0, money: MONEY0, impact: GEN.IMPACT.turbulent });
   syncLevers();
   restart(0); live.S.land = base.S.land = 0.99; live.S.bw = base.S.bw = TOUR_BOOM;  // the tour's first boom is a big, overbuilt one
   tourDone = -1; branch = [snap()]; whatCache = [];
   document.body.classList.add("touring"); $("tour").hidden = false; cancelAnimationFrame(tourRaf); tourI = 0; render(); tourRaf = requestAnimationFrame(tourFollow); tourGo(0);
 }
 function tourEnd() {
-  endWatch(); tourI = -1; W.AUTO = WDEF.AUTO; syncAllK(); cancelAnimationFrame(tourRaf); $("tour").hidden = true; document.body.classList.remove("touring"); $("tc-run").textContent = "";
+  endWatch(); tourI = -1; holdBooms = false; syncAllK(); cancelAnimationFrame(tourRaf); $("tour").hidden = true; document.body.classList.remove("touring"); $("tc-run").textContent = "";
   try { localStorage.setItem("ww-toured", "1"); } catch (e) { /* the tour simply shows again next time */ }
   play(true);
 }

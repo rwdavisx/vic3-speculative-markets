@@ -1,0 +1,436 @@
+{
+ "build": "1.2.0",
+ "made": "2026-11-22",
+ "source": "Game values: three 10-year headless AI-only 1.2.0 games (runs/windows_120/parallel3), the 1836 bookmark and the campaign's 1866 and 1896 saves.",
+ "eras": [
+  "1836-1846",
+  "1866-1876",
+  "1896-1906"
+ ],
+ "metrics": [
+  {
+   "key": "panics_per_decade",
+   "label": "Panics per country per decade",
+   "unit": "",
+   "game": [
+    0.078,
+    0.616,
+    0.803
+   ],
+   "tuner": [
+    0.059,
+    0.373,
+    0.683
+   ],
+   "game_n": [
+    39,
+    31,
+    39
+   ],
+   "game_se": [
+    0.044,
+    0.178,
+    0.158
+   ]
+  },
+  {
+   "key": "mania_pct",
+   "label": "Months in Mania",
+   "unit": "%",
+   "game": [
+    0.0,
+    0.271,
+    2.91
+   ],
+   "tuner": [
+    0.012,
+    1.27,
+    2.793
+   ],
+   "game_n": [
+    39,
+    31,
+    39
+   ],
+   "game_se": [
+    null,
+    0.218,
+    1.393
+   ]
+  },
+  {
+   "key": "low_pct",
+   "label": "Months Wary or in Panic",
+   "unit": "%",
+   "game": [
+    1.119,
+    12.989,
+    11.659
+   ],
+   "tuner": [
+    0.761,
+    7.495,
+    9.539
+   ],
+   "game_n": [
+    39,
+    31,
+    39
+   ],
+   "game_se": [
+    0.3,
+    3.089,
+    2.45
+   ]
+  },
+  {
+   "key": "lev_mean",
+   "label": "Leverage, mean months",
+   "unit": "",
+   "game": [
+    2.284,
+    3.051,
+    3.669
+   ],
+   "tuner": [
+    2.787,
+    3.298,
+    3.844
+   ],
+   "game_n": [
+    39,
+    31,
+    39
+   ],
+   "game_se": [
+    0.151,
+    0.18,
+    0.24
+   ]
+  },
+  {
+   "key": "frozen_months_pct",
+   "label": "Months with lending frozen",
+   "unit": "%",
+   "game": [
+    0.0,
+    0.054,
+    2.918
+   ],
+   "tuner": [
+    0.068,
+    0.268,
+    1.578
+   ],
+   "game_n": [
+    39,
+    31,
+    39
+   ],
+   "game_se": [
+    null,
+    0.054,
+    1.285
+   ]
+  },
+  {
+   "key": "panic_months_pct",
+   "label": "Months in panic",
+   "unit": "%",
+   "game": [
+    0.217,
+    1.0,
+    1.86
+   ],
+   "tuner": [
+    0.147,
+    0.789,
+    1.708
+   ],
+   "game_n": [
+    39,
+    31,
+    39
+   ],
+   "game_se": [
+    0.127,
+    0.324,
+    0.386
+   ]
+  },
+  {
+   "key": "crunch_months_pct",
+   "label": "Months with Bad Debts",
+   "unit": "%",
+   "game": [
+    0.478,
+    3.169,
+    11.364
+   ],
+   "tuner": [
+    0.658,
+    3.328,
+    8.899
+   ],
+   "game_n": [
+    39,
+    31,
+    39
+   ],
+   "game_se": [
+    0.348,
+    1.182,
+    2.717
+   ]
+  },
+  {
+   "key": "conf_mean",
+   "label": "Confidence, mean",
+   "unit": "",
+   "game": [
+    56.006,
+    52.112,
+    55.602
+   ],
+   "tuner": [
+    55.55,
+    55.177,
+    56.323
+   ],
+   "game_n": [
+    39,
+    31,
+    39
+   ],
+   "game_se": [
+    0.408,
+    1.11,
+    1.374
+   ]
+  }
+ ],
+ "notes": [
+  "Game values: three 10-year headless AI-only 1.2.0 games (runs/windows_120/parallel3), the 1836 bookmark and the campaign's 1866 and 1896 saves.",
+  "The game values cover the 40 largest economies in each window's first month. game_se is the spread across those countries over the square root of their count. Countries in one game share a world, so it understates run-to-run noise.",
+  "The tuner values come from 1000 economies of the AI preset (engine.defaults(), bot ai, seed 1), run from 1836 and cut into the same months.",
+  "A panic already running in a window's first month does not count as one of that window's panics, on both sides.",
+  "Lending counts as frozen in a month when Bad Debts are at or above the stop line (spec_crunch_lend at 0), read from the logged crunch and lax."
+ ],
+ "drivers": {
+  "1836-1846": {
+   "game": {
+    "trust_low_pct": 1.576,
+    "lax_mean": 0.524,
+    "boom_mean": 2.007,
+    "lend_per_pool_month": 0.08,
+    "lend_months": 871,
+    "lures_per_country_decade": 1.677,
+    "lure_size_pool_months": 4.5,
+    "econ_pct": {
+     "traditionalism": 41.853,
+     "agrarianism": 12.79,
+     "interventionism": 40.198,
+     "extraction_economy": 5.159
+    },
+    "money_pct": {
+     "bimetallism": 97.463,
+     "gold_standard": 2.537
+    },
+    "tech_pct": {
+     "banking": 55.439,
+     "currency_standards": 88.844,
+     "international_trade": 100.0,
+     "stock_exchange": 54.772,
+     "joint_stock_companies": 14.467,
+     "central_banking": 21.109,
+     "investment_banks": 0.0,
+     "international_exchange_standards": 0.0,
+     "mutual_funds": 0.0,
+     "modern_financial_instruments": 0.0,
+     "macroeconomics": 0.0
+    },
+    "boom_raw_mean": 7.589,
+    "raids_per_country_decade": 0.49,
+    "raid_size_conf": 4.0,
+    "raid_ok_pct": 63.158
+   },
+   "tuner": {
+    "trust_low_pct": 0.547,
+    "lax_mean": 0.573,
+    "boom_mean": 1.828,
+    "lend_per_pool_month": 0.101,
+    "lend_months": 11444,
+    "lures_per_country_decade": 1.487,
+    "lure_size_pool_months": 4.5,
+    "econ_pct": {
+     "traditionalism": 37.723,
+     "agrarianism": 10.762,
+     "interventionism": 43.837,
+     "laissez_faire": 1.377,
+     "extraction_economy": 6.3
+    },
+    "money_pct": {
+     "bimetallism": 96.494,
+     "gold_standard": 3.506
+    },
+    "tech_pct": {
+     "banking": 60.332,
+     "currency_standards": 86.751,
+     "international_trade": 100.0,
+     "stock_exchange": 59.755,
+     "joint_stock_companies": 17.035,
+     "central_banking": 20.082,
+     "investment_banks": 0.0,
+     "international_exchange_standards": 0.0,
+     "mutual_funds": 0.0,
+     "modern_financial_instruments": 0.0,
+     "macroeconomics": 0.0
+    }
+   }
+  },
+  "1866-1876": {
+   "game": {
+    "trust_low_pct": 42.867,
+    "lax_mean": 0.644,
+    "boom_mean": 1.582,
+    "lend_per_pool_month": 0.102,
+    "lend_months": 499,
+    "lures_per_country_decade": 1.103,
+    "lure_size_pool_months": 4.5,
+    "econ_pct": {
+     "traditionalism": 27.467,
+     "agrarianism": 25.818,
+     "interventionism": 36.983,
+     "laissez_faire": 3.947,
+     "extraction_economy": 5.785
+    },
+    "money_pct": {
+     "bimetallism": 93.593,
+     "gold_standard": 6.407
+    },
+    "tech_pct": {
+     "banking": 100.0,
+     "currency_standards": 100.0,
+     "international_trade": 100.0,
+     "stock_exchange": 100.0,
+     "joint_stock_companies": 82.941,
+     "central_banking": 72.452,
+     "investment_banks": 0.0,
+     "international_exchange_standards": 0.0,
+     "mutual_funds": 0.0,
+     "modern_financial_instruments": 0.0,
+     "macroeconomics": 0.0
+    },
+    "boom_raw_mean": 4.333,
+    "raids_per_country_decade": 0.065,
+    "raid_size_conf": 4.0,
+    "raid_ok_pct": 100.0
+   },
+   "tuner": {
+    "trust_low_pct": 32.893,
+    "lax_mean": 0.641,
+    "boom_mean": 2.009,
+    "lend_per_pool_month": 0.116,
+    "lend_months": 21252,
+    "lures_per_country_decade": 0.575,
+    "lure_size_pool_months": 4.5,
+    "econ_pct": {
+     "traditionalism": 24.923,
+     "agrarianism": 22.925,
+     "interventionism": 38.752,
+     "laissez_faire": 8.0,
+     "extraction_economy": 5.4
+    },
+    "money_pct": {
+     "bimetallism": 92.86,
+     "gold_standard": 7.14
+    },
+    "tech_pct": {
+     "banking": 100.0,
+     "currency_standards": 100.0,
+     "international_trade": 100.0,
+     "stock_exchange": 100.0,
+     "joint_stock_companies": 84.594,
+     "central_banking": 74.308,
+     "investment_banks": 0.32,
+     "international_exchange_standards": 0.0,
+     "mutual_funds": 2.438,
+     "modern_financial_instruments": 0.0,
+     "macroeconomics": 0.0
+    }
+   }
+  },
+  "1896-1906": {
+   "game": {
+    "trust_low_pct": 54.236,
+    "lax_mean": 0.657,
+    "boom_mean": 2.275,
+    "lend_per_pool_month": 0.189,
+    "lend_months": 970,
+    "lures_per_country_decade": 0.931,
+    "lure_size_pool_months": 4.53,
+    "econ_pct": {
+     "traditionalism": 20.616,
+     "agrarianism": 23.309,
+     "interventionism": 38.216,
+     "laissez_faire": 15.274,
+     "extraction_economy": 2.585
+    },
+    "money_pct": {
+     "bimetallism": 82.594,
+     "gold_standard": 17.406
+    },
+    "tech_pct": {
+     "banking": 100.0,
+     "currency_standards": 100.0,
+     "international_trade": 100.0,
+     "stock_exchange": 100.0,
+     "joint_stock_companies": 100.0,
+     "central_banking": 98.298,
+     "investment_banks": 46.209,
+     "international_exchange_standards": 9.306,
+     "mutual_funds": 54.61,
+     "modern_financial_instruments": 0.0,
+     "macroeconomics": 0.0
+    },
+    "boom_raw_mean": 5.74,
+    "raids_per_country_decade": 0.078,
+    "raid_size_conf": 4.0,
+    "raid_ok_pct": 100.0
+   },
+   "tuner": {
+    "trust_low_pct": 42.912,
+    "lax_mean": 0.634,
+    "boom_mean": 2.26,
+    "lend_per_pool_month": 0.181,
+    "lend_months": 25977,
+    "lures_per_country_decade": 0.603,
+    "lure_size_pool_months": 4.5,
+    "econ_pct": {
+     "traditionalism": 20.7,
+     "agrarianism": 20.087,
+     "interventionism": 41.1,
+     "laissez_faire": 16.113,
+     "extraction_economy": 2.0
+    },
+    "money_pct": {
+     "bimetallism": 82.672,
+     "gold_standard": 17.328
+    },
+    "tech_pct": {
+     "banking": 100.0,
+     "currency_standards": 100.0,
+     "international_trade": 100.0,
+     "stock_exchange": 100.0,
+     "joint_stock_companies": 100.0,
+     "central_banking": 97.693,
+     "investment_banks": 43.738,
+     "international_exchange_standards": 12.668,
+     "mutual_funds": 52.186,
+     "modern_financial_instruments": 0.002,
+     "macroeconomics": 0.0
+    }
+   }
+  }
+ }
+}

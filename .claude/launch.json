@@ -25,6 +25,20 @@
         "build_scratch/progress"
       ],
       "port": 8770
+    },
+    {
+      "name": "workshop",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-3",
+        "-B",
+        "-m",
+        "http.server",
+        "8771",
+        "--directory",
+        "workshop"
+      ],
+      "port": 8771
     }
   ]
 }
