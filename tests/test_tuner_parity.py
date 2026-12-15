@@ -368,6 +368,21 @@ class TunerParityTests(unittest.TestCase):
         e.step()
         self.assertEqual(e.lever[0, 0], 0)
 
+    def test_goods_order_belongs_only_to_the_player(self):
+        cfg = engine.defaults()
+        cfg["inputs"].update(fiscal_profiles=0, goods=[24, 24], ai_authority=[50, 50])
+        cfg["player_lever_orders"] = ["1836-01-28 grain encourage"]
+        for bot in ("ai", "ai_prudent", "ai_steady", "ai_balanced", "ai_bold", "ai_speculator"):
+            with self.subTest(bot=bot):
+                ai = engine.Economies(engine.current(), cfg, bot, 1, 7)
+                self.assertFalse(ai.player_orders)
+        owner = engine.Economies(engine.current(), cfg, "hold6t", 1, 7)
+        owner.step()
+        self.assertTrue(owner.player_orders)
+        self.assertFalse(owner.worlds.peers.player_orders)
+        peer = engine.Economies(engine.current(), cfg, "hold6t", 1, 7, peer=True)
+        self.assertFalse(peer.player_orders)
+
     def test_player_goods_orders_observe_grace_and_restart_the_three_pulse_wait(self):
         cfg = engine.defaults()
         cfg["inputs"].update(fiscal_profiles=0, goods=[24, 24], ai_authority=[50, 50], boom_rate=[0, 0])
