@@ -882,7 +882,21 @@ def values():
            flag("spec_rescued_value", "has_variable = spec_rescued"),
            # the Bank Rescue halved the panic's penalties; a suspended Bank Act leaves them in full (1.4.1)
            flag("spec_eased_value", "has_variable = spec_rescued NOT = { has_variable = spec_suspended }"),
-           "spec_stance_value = {\n\tvalue = 0\n\tif = {\n\t\tlimit = { has_variable = spec_stance }\n\t\tvalue = var:spec_stance\n\t}\n}",
+           # A 1.5.1 save can be opened, quoted a loan or charged for a rate change
+           # before its first monthly pulse. Read the old endpoints as full levels
+           # immediately. The pulse below persists this result exactly once.
+           """spec_stance_value = {
+	value = 0
+	if = {
+		limit = { has_variable = spec_stance }
+		value = var:spec_stance
+		if = {
+			limit = { NOT = { has_variable = spec_rate_levels } }
+			multiply = 3
+			round = yes
+		}
+	}
+}""",
            # how far the Bank Rate stands toward Cheap Money and toward the Crisis Rate, 0 to 1 (rate_mix)
            "spec_rate_cheap = {\n\tvalue = spec_stance_value\n\tdivide = 3\n\tmin = 0\n}", "spec_rate_dear = {\n\tvalue = spec_stance_value\n\tdivide = -3\n\tmin = 0\n}",
            *(rate_curve(s, c) for s in ("cheap", "dear") for c in RATE_CURVES),
@@ -1689,7 +1703,7 @@ spec_monthly = {{
 				limit = {{ NOT = {{ has_variable = spec_rate_levels }} }}
 				if = {{
 					limit = {{ has_variable = spec_stance }}
-					set_variable = {{ name = spec_stance value = {{ value = var:spec_stance multiply = 3 round = yes }} }}
+					set_variable = {{ name = spec_stance value = spec_stance_value }}
 				}}
 				set_variable = spec_rate_levels
 			}}
@@ -3035,11 +3049,13 @@ def main(log=False):
              ("monetary", __import__("monetary").loc()), ("cmf_button", cmf_button.loc())]
     english = "".join(t for _, t in parts)
     # which generator wrote each key, for the text editor page (tools/text_editor.py)
-    src = Path(__file__).resolve().parent.parent / "runs/text_editor/sources.json"
-    src.parent.mkdir(parents=True, exist_ok=True)
-    src.write_text(__import__("json").dumps(
-        {m[1]: n for n, t in parts for m in re.finditer(r"^ ([A-Za-z0-9_.\-]+):\d* \"", t, re.M)}), encoding="utf-8")
-    english = __import__("handwritten").apply(tuning.plain(english))  # text/english.yml, written by hand, wins
+    record = not os.environ.get("SPEC_TUNING")
+    if record:
+        src = Path(__file__).resolve().parent.parent / "runs/text_editor/sources.json"
+        src.parent.mkdir(parents=True, exist_ok=True)
+        src.write_text(__import__("json").dumps(
+            {m[1]: n for n, t in parts for m in re.finditer(r"^ ([A-Za-z0-9_.\-]+):\d* \"", t, re.M)}), encoding="utf-8")
+    english = __import__("handwritten").apply(tuning.plain(english), record=record)
     write("localization/english/spec_markets_l_english.yml", english)
     write("localization/english/replace/spec_markets_replace_l_english.yml", pool_breakdown())
     write("common/game_rules/spec_game_rules.txt", "spec_market_volatility = {\n\tdefault = spec_volatility_historical\n\n"

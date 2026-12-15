@@ -12,6 +12,8 @@ PATH = Path(os.environ.get("SPEC_TUNING") or Path(__file__).resolve().parent / "
 try:
     _VALUES = json.loads(PATH.read_text(encoding="utf-8") or "{}")
 except FileNotFoundError:
+    if os.environ.get("SPEC_TUNING"):
+        raise  # An explicit release or experiment must use its intended settings.
     _VALUES = {}
 
 

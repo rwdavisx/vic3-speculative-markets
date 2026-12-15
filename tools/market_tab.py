@@ -117,8 +117,9 @@ CONF = v("spec_conf", 55)
 # what the bar, ring, stage icon and figure show: spec_conf_shown glides weekly to each month's figure (journal.GLIDE);
 # tooltips keep the real one
 SHOWN = f"{P}.Var('spec_conf_shown').GetValueWithDefault({CONF})"
-# variable reads, not the script values spec_stance_value and spec_in_panic: the tab evaluates these every frame
-STANCE = v("spec_stance", 0)
+# Use the same normalized level for selection, previews and costs, even before
+# the first pulse of a save from the three-level credit system.
+STANCE = sv("spec_stance_value")
 IN_PANIC = f"{P}.Var('spec_panic').IsSet"  # spec_panic counts the months left, from 1 up, while a panic runs
 ACTIVE = gt(sv("spec_law_mult"))
 
@@ -747,6 +748,10 @@ def needs_row():
 """
 
 
+# An advisory only. It must not alter the danger band or any lending rule.
+CHEAP_CREDIT_NOTICE_MONTHS = 4
+
+
 def needs_loc(k):
     can = lambda key: f"GetScriptedGui('spec_sgui_{key}').IsValid(GuiScope.SetRoot({P}).End)"
     tight = f"EqualTo_CFixedPoint({STANCE}, {fx(-3)})"
@@ -755,8 +760,9 @@ def needs_loc(k):
     import journal  # imports this module
     chain = [(can("rescue"), "RESCUE"), (IN_PANIC, "PANIC"), (can("bailout"), "BAILOUT"), (f"And({close}, {can_tighten})", "CLOSE"), (close, "CLOSE_EARLY"),
              (f"GreaterThanOrEqualTo_CFixedPoint({sv('spec_burst_now')}, {fx(journal.BUBBLE_ALERT)})", "BUBBLE"),
-             # 2026-11-29 the user: only once Dangerous; past SAFE is what the Banking tab's Leverage bar shows
-             (f"And({gt(sv('spec_lev'), leverage.DANGER)}, {can_tighten})", "LEVERAGE")]
+             (f"And({gt(sv('spec_lev'), leverage.DANGER)}, {can_tighten})", "LEVERAGE"),
+             (f"And3({gt(STANCE)}, {can_tighten}, GreaterThanOrEqualTo_CFixedPoint("
+              f"{sv('spec_lev')}, {fx(CHEAP_CREDIT_NOTICE_MONTHS)}))", "CHEAP")]
     def choose(end):
         out = f"'SPEC_NEEDS_NOTHING{end}'"
         for cond, key in reversed(chain):
@@ -769,6 +775,7 @@ def needs_loc(k):
              "CLOSE_EARLY": "#N A panic could start.#! Restrain our riskiest boom.",
              "BUBBLE": "#N A bubble is growing.#! Let the air out before it bursts.",
              "LEVERAGE": "#N Leverage is dangerous.#! Raise the Bank Rate to lower it.",
+             "CHEAP": "#yellow Cheap credit adds debt.#! Consider raising the Bank Rate.",
              "NOTHING": "#P Nothing needs us right now.#!"}
     # the tooltip: what is wrong in figures, then what we can do about it, each line only while it applies
     mc, fp, tight_c = "[concept_spec_market_confidence]", "[concept_spec_financial_panic]", "[Concept('concept_spec_credit_policy','$concept_spec_credit_policy_tight$')]"
@@ -811,6 +818,10 @@ def needs_loc(k):
                             f"[SelectLocalization({gt(sv('spec_lev'), leverage.DANGER)}, 'SPEC_LEV_ADVICE_DANGER', 'SPEC_LEV_ADVICE_RISKY')]\\n"
                             f"[AddLocalizationIf({calc.shows(sv('spec_pl_lev'))}, 'SPEC_LEV_PL')][AddLocalizationIf({calc.shows(sv('spec_crunch_tp_if_pct'))}, 'SPEC_LEV_IF_PANIC_LINE')]",
                             "DO_TIGHT", "DO_POOL", after=carry_it),
+            "CHEAP": tip("Cheap Credit", f"Our banks have lent us #v [{sv('spec_lev')}|1]#! months of [concept_investment_pool] income. "
+                         f"More debt makes a {fp} more likely and can leave banks with more [concept_spec_bad_debts].\\n\\n"
+                         f"Raise the [concept_spec_credit_policy] one level a month to avoid losing {mc}. "
+                         f"At #v {k['RATE_PCT']['dear']}%#! or above, banks collect repayments faster.", after=banking),
             "NOTHING": tip("Nothing Needs Us", f"If every risk struck at once, {mc} would fall to #v [{sv('spec_after_risks')}|1]#!. A {fp} starts below #v [{sv('spec_panic_at')}|1]#!.{bad_line}")}
     extra = {"PL": f"\\n\\nOur [concept_spec_leverage] of #v [{sv('spec_lev_risk')}|1]#! months[AddLocalizationIf({gt(sv('spec_sd_lev'), 0.05)}, 'SPEC_PL_LEV_ABROAD')] raised the Panic Threshold by #N [{sv('spec_pl_lev')}|1]#!.", "HURTS": f"Until then, [concept_private_construction] is #N [{sv('spec_panic_cut_shown')}|%0]#! lower.",
              "BAD": "$SPEC_LEV_BAD_NOW$", "RESCUED": "We have already stepped in, so it has to run its course.",
@@ -2456,17 +2467,19 @@ def loc(k):
 
     # a sharp rise's fright, on a level that would cost it now (spec_rate_fright_<level>: none in a panic)
     stance_loc = (' SPEC_STANCE_CURRENT_MARK: " $TAX_OR_EXPENSE_LEVEL_CURRENT$"\n'
+                  ' SPEC_RATE_DEBT: "#N Extra lending adds debt.#! Higher [concept_spec_leverage] makes a [concept_spec_financial_panic] more likely."\n'
                   + "".join(f' SPEC_RATE_FRIGHT_{t.upper()}: "\\n\\n#N -[{sv("spec_rate_fright_" + t)}|0]#! #yellow [concept_spec_market_confidence] from a Sharp Rise#!'
                             f'\\n#weak Raising the rate more than one level in a month frightens the market.#!"\n' for t, *_ in STANCE_ICONS))
     for t, n, *_ in STANCE_ICONS:
         T = t.upper()
+        debt_warning = "\\n$SPEC_RATE_DEBT$" if n > 0 else ""
         for c, *_ in STANCE_ICONS:
             stance_loc += (f' SPEC_STANCE_{T}_VS_{c.upper()}: "Current Lending: @money!{shown[t]}"\n' if c == t else
                            f' SPEC_STANCE_{T}_VS_{c.upper()}: "Predicted Lending: @money!{shown[t]}\\nChange in lending from '
                            f'current rate: #variable @money![Subtract_CFixedPoint({prev[t]}, {prev[c]})|+=D]#!"\n')
         stance_loc += (f' SPEC_STANCE_{T}_TT: "#variable $concept_spec_credit_policy_{t}$#![SelectLocalization(EqualTo_CFixedPoint('
                        f"{STANCE}, {fx(n)}), 'SPEC_STANCE_CURRENT_MARK', 'SPEC_CREDIT_CURRENT')]\\n$TOOLTIP_DELIMITER$\\n"
-                       f'{by_stance(f"SPEC_STANCE_{T}_VS")}\\n$TOOLTIP_DELIMITER${level_effects(t, n)}'
+                       f'{by_stance(f"SPEC_STANCE_{T}_VS")}{debt_warning}\\n$TOOLTIP_DELIMITER${level_effects(t, n)}'
                        f"[AddLocalizationIf({gt(sv('spec_rate_fright_' + t))}, 'SPEC_RATE_FRIGHT_{T}')]{why(t, n)}\"\n")
     stance_loc += "".join(when_loc)
     goods ="[Concept('concept_good','$concept_goods$')]"
