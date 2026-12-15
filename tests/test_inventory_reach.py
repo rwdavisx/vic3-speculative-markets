@@ -98,18 +98,23 @@ class Reach(unittest.TestCase):
         self.assertNotEqual(a, self.worlds(20).duration.shape)
 
     def test_charter_cost_and_lock(self):  # centres.CHARTER_COST, CHARTER_LOCK: the second charter
-        def grant(cost, lock):
-            with swap(centres, "CHARTER_COST", cost), swap(centres, "CHARTER_LOCK", lock):
+        for cost, lock in ((0.25, 10), (0.5, 10), (0.25, 3)):
+            with self.subTest(cost=cost, lock=lock), swap(centres, "CHARTER_COST", cost), swap(centres, "CHARTER_LOCK", lock):
                 e = economy_("careful")
                 e.tech_line = None
-                e.tech_at.update(banking=np.zeros(e.n, int), stock_exchange=np.zeros(e.n, int))
-                e.law_mult[:], e.trust[:] = 1, 100
-                e.grant_charter("commodity")
-                e.m += 12 * 5
-                e.grant_charter("money")
-                return e.trust.copy(), e.charter.copy()
-        self.assertFalse(np.array_equal(grant(0.25, 10)[0], grant(0.5, 3)[0]))
-        self.assertFalse(np.array_equal(grant(0.25, 10)[1], grant(0.25, 3)[1]))
+                e.tech_at["banking"][:] = 0
+                e.law_mult[:], e.trust[:], e.renown[:] = 1, 100, 2
+                self.assertTrue(e.grant_charter("commodity").all())
+                e.m += 12 * lock - 1
+                self.assertFalse(e.grant_charter("money").any())
+                np.testing.assert_array_equal(e.charter, 1)
+                np.testing.assert_array_equal(e.trust, 100)
+                np.testing.assert_array_equal(e.renown, 2)
+                e.m += 1
+                self.assertTrue(e.grant_charter("money").all())
+                np.testing.assert_array_equal(e.charter, 2)
+                np.testing.assert_array_equal(e.trust, 100 * (1 - cost))
+                np.testing.assert_array_equal(e.renown, 0)
 
     def test_broke_weeks(self):  # economy.BROKE_WEEKS: nearly bankrupt this many weeks out
         def near(w):
