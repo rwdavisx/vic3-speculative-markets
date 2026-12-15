@@ -1,4 +1,21 @@
-# Live player takeover test
+# Live game checks
+
+## Finance
+
+Run from the repository root. Omitting `--launch` prepares a new private profile without opening Victoria 3.
+
+```powershell
+py -3 -B tests/manual/finance_session.py --engine beta/release_152b3/mod --case credit --launch
+py -3 -B tests/manual/finance_session.py --engine beta/release_152b3/mod --case clean --patch build_scratch/next_update/cmf_152b3/mod --launch
+```
+
+Start a sandbox as Great Britain. The credit fixture sets five months of leverage and Very Low after the first market update. Pause and open Finance. Inspect the cheap credit advice, the Banking tab, the selected rate and its tooltip. Take one free upward step, then check that Medium clears the advice and that retracing a paid step in the same month incurs no new charge. Use **Inspect cheap credit** under Journal → Decisions to reset while paused. The clean session adds no scripts.
+
+Check Open Finance in the Financial Markets journal entry and in a goods panel. Record where each lands, then open a native panel and, with the patch enabled, a CMF window. Check that switching back closes the previous window. A log report does not establish what the interface displayed.
+
+The two native war fixtures can also be launched with `--case war_campaign` or `--case late_peace`. Use the timing in each fixture. Close the game normally to finish the process and log report. The session records its beta hash, loaded mods, added scripts and cumulative logs under `runs/live_*`. Never package that copy.
+
+## Live player takeover test
 
 For the 1.2 Money Market Trust and domestic bulletin UI check, stage `py -3 -B tests/manual/market_feedback.py --source beta/feedback_120/mod --out runs/unique_feedback_run/mod`. Launch that copy in a private profile. Use the test decision, open the Finance Trust tooltip and inspect the domestic bulletin. The production Trust components must add to the monthly change. The bulletin should show the seeded category counts after its counters have cleared.
 

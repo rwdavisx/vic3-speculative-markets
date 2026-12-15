@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import observe
 
 
-def launch(run, settings_profile):
+def launch(run, settings_profile, *, load_order=None):
     run = run.resolve()
     if not (run / 'mod/mechanics-test-manifest.json').is_file():
         raise ValueError('Expected a prepared mechanics fixture')
@@ -23,7 +23,8 @@ def launch(run, settings_profile):
     if (settings_profile / 'shadercache').is_dir():
         shutil.copytree(settings_profile / 'shadercache', profile / 'shadercache')
     (profile / 'content_load.json').write_text(json.dumps({
-        'enabledMods': [{'path': str(run / 'mod')}], 'disabledDLC': [], 'enabledUGC': []}))
+        'enabledMods': [{'path': str(path)} for path in (load_order or [run / 'mod'])],
+        'disabledDLC': [], 'enabledUGC': []}))
     cmd = [str(observe.GAME / 'victoria3.exe'), '-gdpr-compliant', '-debug_mode',
            '-nosounds', '-no_crash_reporter', f'-userdir={profile}']
     env = {**os.environ, 'SteamAppId': observe.STEAM_APP_ID,
@@ -43,6 +44,7 @@ def launch(run, settings_profile):
     for mirror in mirrors:
         mirror.poll()
     print(f'Exit {process.returncode}', flush=True)
+    return process.returncode
 
 
 if __name__ == '__main__':
