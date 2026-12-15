@@ -1,0 +1,58 @@
+namespace = spec_mechanics_rate_upgrade
+spec_mechanics_rate_upgrade.1 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        debug_log = "HOTFIX FAIL target_bootstrap_restarted"
+    }
+}
+spec_mechanics_rate_upgrade.2 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        if = { limit = { var:spec_stance ?= 1 c:FRA = { var:spec_stance ?= 0 } c:PRU = { var:spec_stance ?= -1 } } debug_log = "HOTFIX PASS saved_three_country_raw_settings" }
+        else = { debug_log = "HOTFIX FAIL saved_three_country_raw_settings" }
+        if = { limit = { has_variable = spec_test_upgrade_conf var:spec_conf = var:spec_test_upgrade_conf } debug_log = "HOTFIX PASS saved_confidence_is_unchanged" }
+        else = { debug_log = "HOTFIX FAIL saved_confidence_is_unchanged" }
+        if = {
+            limit = { var:spec_test_upgrade_channel ?= 1 }
+            if = { limit = { NOT = { has_variable = spec_rate_levels } c:FRA = { NOT = { has_variable = spec_rate_levels } } c:PRU = { NOT = { has_variable = spec_rate_levels } } } debug_log = "HOTFIX PASS stable_arrives_without_seven_level_markers" }
+            else = { debug_log = "HOTFIX FAIL stable_arrives_without_seven_level_markers" }
+            if = { limit = { spec_bank_rate_pct = 1 c:FRA = { spec_bank_rate_pct = 4 } c:PRU = { spec_bank_rate_pct = 10 } } debug_log = "HOTFIX PASS stable_effective_rates_before_conversion" }
+            else = { debug_log = "HOTFIX FAIL stable_effective_rates_before_conversion" }
+            spec_stance_to_dear = yes
+            if = { limit = { var:spec_stance ?= -1 spec_bank_rate_pct = 6 has_variable = spec_rate_levels var:spec_rate_start ?= 3 var:spec_rate_paid ?= 3 var:spec_conf ?= 66 } debug_log = "HOTFIX PASS stable_manual_change_marks_conversion_and_charges_24" }
+            else = { debug_log = "HOTFIX FAIL stable_manual_change_marks_conversion_and_charges_24" }
+        }
+        else_if = {
+            limit = { var:spec_test_upgrade_channel ?= 2 }
+            if = { limit = { has_variable = spec_rate_levels c:FRA = { has_variable = spec_rate_levels } c:PRU = { has_variable = spec_rate_levels } } debug_log = "HOTFIX PASS beta_arrives_with_seven_level_markers" }
+            else = { debug_log = "HOTFIX FAIL beta_arrives_with_seven_level_markers" }
+            if = { limit = { spec_bank_rate_pct = 3 var:spec_rate_start ?= 0 var:spec_rate_paid ?= 1 var:spec_conf ?= 82 c:FRA = { spec_bank_rate_pct = 4 } c:PRU = { spec_bank_rate_pct = 6 } } debug_log = "HOTFIX PASS beta_intermediates_and_prior_payment_survive" }
+            else = { debug_log = "HOTFIX FAIL beta_intermediates_and_prior_payment_survive" }
+            spec_stance_to_tight = yes
+            if = { limit = { spec_bank_rate_pct = 10 var:spec_stance ?= -3 var:spec_conf ?= 74 var:spec_rate_start ?= 0 var:spec_rate_paid ?= 2 } debug_log = "HOTFIX PASS beta_next_unpaid_skip_costs_eight" }
+            else = { debug_log = "HOTFIX FAIL beta_next_unpaid_skip_costs_eight" }
+        }
+        else = { debug_log = "HOTFIX FAIL pending_event_lost_source_identity" }
+        spec_stance_to_loose = yes
+        if = { limit = { var:spec_test_upgrade_channel ?= 2 } spec_stance_to_tight = yes }
+        spec_stance_to_dear = yes
+        if = { limit = { spec_bank_rate_pct = 6 OR = { AND = { var:spec_test_upgrade_channel ?= 1 var:spec_conf ?= 66 var:spec_rate_paid ?= 3 } AND = { var:spec_test_upgrade_channel ?= 2 var:spec_conf ?= 74 var:spec_rate_paid ?= 2 } } } debug_log = "HOTFIX PASS retracing_paid_levels_is_free" }
+        else = { debug_log = "HOTFIX FAIL retracing_paid_levels_is_free" }
+        trigger_event = { id = spec_mechanics_rate_upgrade.4 days = 32 }
+    }
+}
+spec_mechanics_rate_upgrade.4 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        if = { limit = { has_variable = spec_rate_levels var:spec_rate_start ?= -1 NOT = { has_variable = spec_rate_paid } } debug_log = "HOTFIX PASS next_month_begins_at_manually_selected_high" }
+        else = { debug_log = "HOTFIX FAIL next_month_begins_at_manually_selected_high" }
+        if = { limit = { c:FRA = { has_variable = spec_rate_levels var:spec_rate_start ?= 0 } } debug_log = "HOTFIX PASS untouched_neutral_remains_medium_at_month_start" }
+        else = { debug_log = "HOTFIX FAIL untouched_neutral_remains_medium_at_month_start" }
+        if = { limit = { c:PRU = { has_variable = spec_rate_levels } OR = { AND = { var:spec_test_upgrade_channel ?= 1 c:PRU = { var:spec_rate_start ?= -3 } } AND = { var:spec_test_upgrade_channel ?= 2 c:PRU = { var:spec_rate_start ?= -1 } } } } debug_log = "HOTFIX PASS untouched_tight_or_high_preserves_origin_at_month_start" }
+        else = { debug_log = "HOTFIX FAIL untouched_tight_or_high_preserves_origin_at_month_start" }
+        debug_log = "HOTFIX SUITE COMPLETE"
+    }
+}

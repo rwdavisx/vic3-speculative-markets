@@ -1,0 +1,9 @@
+# Bank Rate save handoff
+
+Run each source separately. Copy its event file into a disposable copy of the respective published mod. From the first initialized British monthly pulse in an observer game, fire event `spec_mechanics_rate_upgrade.1` once. The following day the three countries select rates using that release's effects. Save after `HOTFIX UPGRADE SEED READY` and before event .2 is due 16 days after bootstrap.
+
+Load the same save in a fresh game process with the candidate and `target.txt` replacing the source event file. Omit the source bootstrap hook. The saved event must invoke .2 in Britain. Keep the game running another 32 days through .4. For a February 1 bootstrap this means saving around February 5 and finishing by March 25. Check both full error logs, the source-specific and target-specific assertions, and exactly one completion in the target process.
+
+The stable setters store +1/0/−1 without a version marker. Upon loading, those values represent 1%/4%/10%. The beta setters store the same raw numbers with a marker and mean 3%/4%/6%. In the beta case Britain's first month starts at Medium. Going to Very High then cutting to Low before saving carries one previously paid skip into the next process. The tightest subsequent selection costs one more skip. The stable path instead rises from the legacy Minimum to High and pays for three skipped levels. Both paths retrace already paid levels in the same month. Britain starts with 90 confidence and an interventionist economy.
+
+After reload, the neutral and negative country settings are untouched by the fixture. The month-start assertions read the production snapshot taken before the AI selects its next rate, which may change the current raw setting. These fixtures exercise the scripted effects used by the controls. They do not drive the live Finance UI.

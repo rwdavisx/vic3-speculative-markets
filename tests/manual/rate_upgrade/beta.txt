@@ -1,0 +1,36 @@
+namespace = spec_mechanics_rate_upgrade
+spec_mechanics_rate_upgrade.1 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        trigger_event = { id = spec_mechanics_rate_upgrade.3 days = 1 }
+        trigger_event = { id = spec_mechanics_rate_upgrade.2 days = 16 }
+    }
+}
+spec_mechanics_rate_upgrade.3 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        set_variable = { name = spec_test_upgrade_channel value = 2 }
+        activate_law = law_type:law_interventionism
+        remove_variable = spec_panic
+        set_variable = { name = spec_conf value = 90 }
+        spec_stance_to_steep = yes
+        spec_stance_to_easy = yes
+        c:FRA = { spec_stance_to_normal = yes }
+        c:PRU = { spec_stance_to_dear = yes }
+        set_variable = { name = spec_test_upgrade_conf value = var:spec_conf }
+        if = { limit = { var:spec_rate_start ?= 0 var:spec_rate_paid ?= 1 var:spec_conf = 82 } debug_log = "HOTFIX PASS beta_source_paid_one_skip_from_medium" }
+        else = { debug_log = "HOTFIX FAIL beta_source_paid_one_skip_from_medium" }
+        if = { limit = { var:spec_stance ?= 1 has_variable = spec_rate_levels c:FRA = { var:spec_stance ?= 0 has_variable = spec_rate_levels } c:PRU = { var:spec_stance ?= -1 has_variable = spec_rate_levels } } debug_log = "HOTFIX PASS beta_source_raw_settings" }
+        else = { debug_log = "HOTFIX FAIL beta_source_raw_settings" }
+        debug_log = "HOTFIX UPGRADE SEED READY beta"
+    }
+}
+spec_mechanics_rate_upgrade.2 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        debug_log = "HOTFIX FAIL source_process_ran_pending_handoff"
+    }
+}
