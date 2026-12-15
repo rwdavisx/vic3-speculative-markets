@@ -24,6 +24,13 @@ set_variable = { name = spec_trust_end_up value = 0 }
 set_variable = { name = spec_trust_end_down value = 0 }
 set_variable = { name = spec_c_boom value = 0 }
 set_variable = { name = spec_c_restrain value = 0 }
+# The prior market pulse may already have stored a steel boom start.
+# Hold the price landing 20 percentage points below its start so only
+# the selected peak distinguishes correction, bust and collapse.
+remove_variable = spec_term_steel
+set_variable = { name = spec_start_steel value = { value = spec_dev_steel add = 0.2 } }
+if = { limit = { spec_dev_steel < spec_land_steel spec_sev_next_steel = 3 } debug_log = "HOTFIX PASS deep_landing_input_open_market" }
+else = { debug_log = "HOTFIX FAIL deep_landing_input_open_market" }
 spec_mechanics_steel_month = yes
 if = { limit = { var:spec_glut_steel = 3 } debug_log = "HOTFIX PASS collapse_starts_year_recovery" }
 else = { debug_log = "HOTFIX FAIL collapse_starts_year_recovery" }

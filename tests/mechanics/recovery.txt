@@ -30,6 +30,13 @@ c:GBR = {
  set_variable = { name = spec_trust_end_down value = 0 }
  set_variable = { name = spec_c_boom value = 0 }
  set_variable = { name = spec_c_restrain value = 0 }
+ # The prior market pulse may already have stored a steel boom start.
+ # Hold the price landing 20 percentage points below its start so only
+ # the selected peak distinguishes correction, bust and collapse.
+ remove_variable = spec_term_steel
+ set_variable = { name = spec_start_steel value = { value = spec_dev_steel add = 0.2 } }
+ if = { limit = { spec_dev_steel < spec_land_steel spec_sev_next_steel = 1 } debug_log = "HOTFIX PASS deep_landing_input_gbr" }
+ else = { debug_log = "HOTFIX FAIL deep_landing_input_gbr" }
  spec_mechanics_steel_month = yes
  if = { limit = { var:spec_glut_steel = 1 } debug_log = "HOTFIX PASS recovery_started_gbr" }
 else = { debug_log = "HOTFIX FAIL recovery_started_gbr" }
@@ -61,6 +68,13 @@ c:FRA = {
  set_variable = { name = spec_trust_end_down value = 0 }
  set_variable = { name = spec_c_boom value = 0 }
  set_variable = { name = spec_c_restrain value = 0 }
+ # The prior market pulse may already have stored a steel boom start.
+ # Hold the price landing 20 percentage points below its start so only
+ # the selected peak distinguishes correction, bust and collapse.
+ remove_variable = spec_term_steel
+ set_variable = { name = spec_start_steel value = { value = spec_dev_steel add = 0.2 } }
+ if = { limit = { spec_dev_steel < spec_land_steel spec_sev_next_steel = 2 } debug_log = "HOTFIX PASS deep_landing_input_fra" }
+ else = { debug_log = "HOTFIX FAIL deep_landing_input_fra" }
  spec_mechanics_steel_month = yes
  if = { limit = { var:spec_glut_steel = 2 } debug_log = "HOTFIX PASS recovery_started_fra" }
 else = { debug_log = "HOTFIX FAIL recovery_started_fra" }
@@ -92,6 +106,13 @@ c:PRU = {
  set_variable = { name = spec_trust_end_down value = 0 }
  set_variable = { name = spec_c_boom value = 0 }
  set_variable = { name = spec_c_restrain value = 0 }
+ # The prior market pulse may already have stored a steel boom start.
+ # Hold the price landing 20 percentage points below its start so only
+ # the selected peak distinguishes correction, bust and collapse.
+ remove_variable = spec_term_steel
+ set_variable = { name = spec_start_steel value = { value = spec_dev_steel add = 0.2 } }
+ if = { limit = { spec_dev_steel < spec_land_steel spec_sev_next_steel = 3 } debug_log = "HOTFIX PASS deep_landing_input_pru" }
+ else = { debug_log = "HOTFIX FAIL deep_landing_input_pru" }
  spec_mechanics_steel_month = yes
  if = { limit = { var:spec_glut_steel = 3 } debug_log = "HOTFIX PASS recovery_started_pru" }
 else = { debug_log = "HOTFIX FAIL recovery_started_pru" }

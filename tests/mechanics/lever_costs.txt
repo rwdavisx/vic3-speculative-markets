@@ -4,11 +4,17 @@ activate_law = law_type:law_interventionism
 capital = {
     if = { limit = { NOT = { exists = b:building_steel_mill } } create_building = { building = building_steel_mill level = 3 } }
     if = { limit = { NOT = { exists = b:building_coal_mine } } create_building = { building = building_coal_mine level = 3 } }
+    if = { limit = { NOT = { exists = b:building_tooling_workshop } } create_building = { building = building_tooling_workshop level = 3 } }
+    if = { limit = { NOT = { exists = b:building_iron_mine } } create_building = { building = building_iron_mine level = 3 } }
 }
 remove_variable = spec_bust_steel
 remove_variable = spec_bust_coal
 remove_variable = spec_term_steel
 remove_variable = spec_term_coal
+remove_variable = spec_bust_tools
+remove_variable = spec_bust_iron
+remove_variable = spec_term_tools
+remove_variable = spec_term_iron
 remove_variable = spec_encourage_aeroplanes
 remove_variable = spec_restrain_aeroplanes
 remove_variable = spec_encourage_ammunition
@@ -118,8 +124,12 @@ capital = {
     b:building_steel_mill = { owner = { set_variable = { name = spec_test_steel_base value = prev.modifier:building_throughput_add } } }
     b:building_coal_mine = { owner = { set_variable = { name = spec_test_coal_base value = prev.modifier:building_throughput_add } } }
 }
-set_variable = { name = spec_test_steel_encouraged value = { value = var:spec_test_steel_base add = 0.1 } }
-set_variable = { name = spec_test_coal_restrained value = { value = var:spec_test_coal_base subtract = 0.1 } }
+# Pair each producer with an untreated building in the same capital and broad
+# sector. Compare changes from each building's own baseline at the same dates.
+capital = { b:building_tooling_workshop = { owner = { set_variable = { name = spec_test_tools_base value = prev.modifier:building_throughput_add } } } }
+capital = { b:building_iron_mine = { owner = { set_variable = { name = spec_test_iron_base value = prev.modifier:building_throughput_add } } } }
+if = { limit = { capital = { exists = b:building_tooling_workshop exists = b:building_iron_mine } } debug_log = "HOTFIX PASS untreated_comparison_producers_exist" }
+else = { debug_log = "HOTFIX FAIL untreated_comparison_producers_exist" }
 # Exercise the production toggles, including invalidation of cached building modifiers.
 g:steel = { save_scope_as = spec_good }
 spec_lever_toggle = { KIND = encourage }
@@ -143,8 +153,28 @@ if = { limit = { spec_lever_levy_coal > 0 var:spec_test_tax = var:spec_test_expe
 else = { debug_log = "HOTFIX FAIL restraint_income_matches_actual_tax_modifier" }
 if = { limit = { var:spec_test_auth = var:spec_test_expected_auth } debug_log = "HOTFIX PASS lever_authority_matches_actual_cost" }
 else = { debug_log = "HOTFIX FAIL lever_authority_matches_actual_cost" }
-if = { limit = { capital = { b:building_steel_mill = { has_modifier = spec_bp_up_steel modifier:building_throughput_add = owner.var:spec_test_steel_encouraged } b:building_coal_mine = { has_modifier = spec_bp_down_coal modifier:building_throughput_add = owner.var:spec_test_coal_restrained } } } debug_log = "HOTFIX PASS lever_throughput_modifiers_present" }
-else = { debug_log = "HOTFIX FAIL lever_throughput_modifiers_present" }
+capital = { b:building_steel_mill = { owner = { set_variable = { name = spec_test_steel_on value = prev.modifier:building_throughput_add } } } }
+capital = { b:building_tooling_workshop = { owner = { set_variable = { name = spec_test_tools_on value = prev.modifier:building_throughput_add } } } }
+set_variable = { name = spec_test_steel_net value = {
+    value = var:spec_test_steel_on
+    subtract = var:spec_test_steel_base
+    subtract = { value = var:spec_test_tools_on subtract = var:spec_test_tools_base }
+} }
+debug_log = "HOTFIX SAMPLE on_steel target_before=[THIS.Var('spec_test_steel_base').GetValue] target_now=[THIS.Var('spec_test_steel_on').GetValue] control_before=[THIS.Var('spec_test_tools_base').GetValue] control_now=[THIS.Var('spec_test_tools_on').GetValue]"
+if = { limit = { capital = { b:building_steel_mill = { has_modifier = spec_bp_up_steel } } var:spec_test_steel_net = 0.1 } debug_log = "HOTFIX PASS active_steel_producer_has_exact_lever_effect" }
+else = { debug_log = "HOTFIX FAIL active_steel_producer_has_exact_lever_effect" }
+capital = { b:building_coal_mine = { owner = { set_variable = { name = spec_test_coal_on value = prev.modifier:building_throughput_add } } } }
+capital = { b:building_iron_mine = { owner = { set_variable = { name = spec_test_iron_on value = prev.modifier:building_throughput_add } } } }
+set_variable = { name = spec_test_coal_net value = {
+    value = var:spec_test_coal_on
+    subtract = var:spec_test_coal_base
+    subtract = { value = var:spec_test_iron_on subtract = var:spec_test_iron_base }
+} }
+debug_log = "HOTFIX SAMPLE on_coal target_before=[THIS.Var('spec_test_coal_base').GetValue] target_now=[THIS.Var('spec_test_coal_on').GetValue] control_before=[THIS.Var('spec_test_iron_base').GetValue] control_now=[THIS.Var('spec_test_iron_on').GetValue]"
+if = { limit = { capital = { b:building_coal_mine = { has_modifier = spec_bp_down_coal } } var:spec_test_coal_net = -0.1 } debug_log = "HOTFIX PASS active_coal_producer_has_exact_lever_effect" }
+else = { debug_log = "HOTFIX FAIL active_coal_producer_has_exact_lever_effect" }
+if = { limit = { capital = { b:building_tooling_workshop = { NOR = { has_modifier = spec_bp_up_steel has_modifier = spec_bp_down_steel } } } capital = { b:building_iron_mine = { NOR = { has_modifier = spec_bp_up_coal has_modifier = spec_bp_down_coal } } } } debug_log = "HOTFIX PASS active_levers_leave_comparison_producers_untreated" }
+else = { debug_log = "HOTFIX FAIL active_levers_leave_comparison_producers_untreated" }
 
 spec_update_levers = yes
 set_variable = { name = spec_test_expected_expense value = spec_lever_subsidy_steel }
@@ -166,16 +196,30 @@ spec_mechanics_lever_costs.5 = { type = country_event hidden = yes immediate = {
 if = { limit = { modifier:country_expenses_add = var:spec_test_expense_base modifier:country_tax_income_add = var:spec_test_tax_base modifier:country_authority_add = var:spec_test_auth_base NOR = { has_modifier = spec_lever_encourage_steel has_modifier = spec_lever_restrain_coal } } debug_log = "HOTFIX PASS cancelling_levers_removes_all_added_costs" }
 else = { debug_log = "HOTFIX FAIL cancelling_levers_removes_all_added_costs" }
 capital = { b:building_steel_mill = { owner = { set_variable = { name = spec_test_steel_after value = prev.modifier:building_throughput_add } } } }
-debug_log = "HOTFIX SAMPLE steel_throughput before=[THIS.Var('spec_test_steel_base').GetValue] after=[THIS.Var('spec_test_steel_after').GetValue]"
+capital = { b:building_tooling_workshop = { owner = { set_variable = { name = spec_test_tools_after value = prev.modifier:building_throughput_add } } } }
+set_variable = { name = spec_test_steel_net value = {
+    value = var:spec_test_steel_after
+    subtract = var:spec_test_steel_base
+    subtract = { value = var:spec_test_tools_after subtract = var:spec_test_tools_base }
+} }
+debug_log = "HOTFIX SAMPLE after_steel target_before=[THIS.Var('spec_test_steel_base').GetValue] target_now=[THIS.Var('spec_test_steel_after').GetValue] control_before=[THIS.Var('spec_test_tools_base').GetValue] control_now=[THIS.Var('spec_test_tools_after').GetValue]"
 if = { limit = { capital = { b:building_steel_mill = { NOT = { has_modifier = spec_bp_up_steel } } } } debug_log = "HOTFIX PASS cancelling_removes_steel_producer_modifier" }
 else = { debug_log = "HOTFIX FAIL cancelling_removes_steel_producer_modifier" }
-if = { limit = { var:spec_test_steel_after = var:spec_test_steel_base } debug_log = "HOTFIX PASS cancelling_restores_steel_producer_throughput" }
+if = { limit = { var:spec_test_steel_net = 0 } debug_log = "HOTFIX PASS cancelling_restores_steel_producer_throughput" }
 else = { debug_log = "HOTFIX FAIL cancelling_restores_steel_producer_throughput" }
 capital = { b:building_coal_mine = { owner = { set_variable = { name = spec_test_coal_after value = prev.modifier:building_throughput_add } } } }
-debug_log = "HOTFIX SAMPLE coal_throughput before=[THIS.Var('spec_test_coal_base').GetValue] after=[THIS.Var('spec_test_coal_after').GetValue]"
+capital = { b:building_iron_mine = { owner = { set_variable = { name = spec_test_iron_after value = prev.modifier:building_throughput_add } } } }
+set_variable = { name = spec_test_coal_net value = {
+    value = var:spec_test_coal_after
+    subtract = var:spec_test_coal_base
+    subtract = { value = var:spec_test_iron_after subtract = var:spec_test_iron_base }
+} }
+debug_log = "HOTFIX SAMPLE after_coal target_before=[THIS.Var('spec_test_coal_base').GetValue] target_now=[THIS.Var('spec_test_coal_after').GetValue] control_before=[THIS.Var('spec_test_iron_base').GetValue] control_now=[THIS.Var('spec_test_iron_after').GetValue]"
 if = { limit = { capital = { b:building_coal_mine = { NOT = { has_modifier = spec_bp_down_coal } } } } debug_log = "HOTFIX PASS cancelling_removes_coal_producer_modifier" }
 else = { debug_log = "HOTFIX FAIL cancelling_removes_coal_producer_modifier" }
-if = { limit = { var:spec_test_coal_after = var:spec_test_coal_base } debug_log = "HOTFIX PASS cancelling_restores_coal_producer_throughput" }
+if = { limit = { var:spec_test_coal_net = 0 } debug_log = "HOTFIX PASS cancelling_restores_coal_producer_throughput" }
 else = { debug_log = "HOTFIX FAIL cancelling_restores_coal_producer_throughput" }
+if = { limit = { capital = { b:building_tooling_workshop = { NOR = { has_modifier = spec_bp_up_steel has_modifier = spec_bp_down_steel } } } capital = { b:building_iron_mine = { NOR = { has_modifier = spec_bp_up_coal has_modifier = spec_bp_down_coal } } } } debug_log = "HOTFIX PASS comparison_producers_still_untreated_after_cancellation" }
+else = { debug_log = "HOTFIX FAIL comparison_producers_still_untreated_after_cancellation" }
 debug_log = "HOTFIX SUITE COMPLETE"
 } }
