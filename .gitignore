@@ -15,6 +15,11 @@ __pycache__/
 /beta/audit_baseline/mod/
 /beta/rival_notifications/mod/
 /beta/journal_inheritance/mod/
+# Keep the immutable versioned manifests and settings, skip local build copies.
+/beta/release_*/mod/
+/beta/release_*/build_manifest.json
+/beta/candidate_*/mod/
+/beta/candidate_*/build_manifest.json
 /mockup/
 /art/refs/
 /art/shots/
