@@ -5,19 +5,30 @@ if = { limit = { NOT = { has_technology_researched = central_banking } } add_tec
 set_variable = { name = spec_conf value = 66 }
 set_variable = { name = spec_temper value = -1 }
 set_variable = { name = spec_debt value = { value = spec_lev_income multiply = 2.55 } }
-spec_stance_to_tight = yes
+remove_variable = spec_panic
+remove_variable = spec_crunch
+remove_variable = spec_ai_fever
+set_variable = spec_rate_levels
+set_variable = { name = spec_stance value = -3 }
 remove_variable = spec_stance_cooldown
 spec_mechanics_ai_policy = yes
-if = { limit = { spec_stance_value = 0 } debug_log = "HOTFIX PASS cools_to_normal" }
-else = { debug_log = "HOTFIX FAIL cools_to_normal" }
+if = { limit = { spec_stance_value = -2 } debug_log = "HOTFIX PASS ai_eases_one_step_from_maximum" }
+else = { debug_log = "HOTFIX FAIL ai_eases_one_step_from_maximum" }
 set_variable = { name = spec_conf value = 0 }
 set_variable = { name = spec_heat value = 10000 }
 set_variable = { name = spec_c_total value = 0 }
-set_variable = { name = spec_crunch value = 19 }
+set_variable = spec_debt_units_v2
+set_variable = { name = spec_crunch value = 18 }
 set_variable = { name = spec_crunch_bite value = 5 }
 spec_mechanics_burst = yes
-if = { limit = { var:spec_crunch = 20 } debug_log = "HOTFIX PASS burst_caps_accumulated_debts" }
+if = { limit = { var:spec_crunch = 19 } debug_log = "HOTFIX PASS burst_caps_accumulated_debts" }
 else = { debug_log = "HOTFIX FAIL burst_caps_accumulated_debts" }
+# A burst cannot forgive debts already above the burst-only cap.
+set_variable = { name = spec_crunch value = 20 }
+set_variable = { name = spec_heat value = 10000 }
+spec_mechanics_burst = yes
+if = { limit = { var:spec_crunch = 20 } debug_log = "HOTFIX PASS burst_preserves_existing_twenty_points" }
+else = { debug_log = "HOTFIX FAIL burst_preserves_existing_twenty_points" }
 if = { limit = { spec_crunch_if <= 20 } debug_log = "HOTFIX PASS panic_forecast_respects_cap" }
 else = { debug_log = "HOTFIX FAIL panic_forecast_respects_cap" }
 spec_start_panic = yes
@@ -43,12 +54,16 @@ remove_modifier = spec_credit_crunch_v2
 set_variable = { name = spec_crunch value = 30 }
 set_variable = { name = spec_crunch_bite value = 15 }
 add_modifier = { name = spec_credit_crunch multiplier = 15 }
-if = { limit = { spec_crunch_tp_pct = 6 spec_crunch_tp_full_pct = 12 } debug_log = "HOTFIX PASS legacy_preview_preserves_bite" }
+if = { limit = { spec_crunch_tp_pct >= 5.99 spec_crunch_tp_pct <= 6.01 spec_crunch_tp_full_pct >= 11.99 spec_crunch_tp_full_pct <= 12.01 } debug_log = "HOTFIX PASS legacy_preview_preserves_bite" }
 else = { debug_log = "HOTFIX FAIL legacy_preview_preserves_bite" }
 spec_migrate_debt_units = yes
+set_variable = { name = spec_test_migrated_total value = var:spec_crunch }
+set_variable = { name = spec_test_migrated_bite value = var:spec_crunch_bite }
 spec_migrate_debt_units = yes
-if = { limit = { var:spec_crunch = 6 var:spec_crunch_bite = 3 has_modifier = spec_credit_crunch_v2 NOT = { has_modifier = spec_credit_crunch } } debug_log = "HOTFIX PASS legacy_conversion_once" }
+if = { limit = { var:spec_crunch >= 3.999 var:spec_crunch <= 4.001 var:spec_crunch_bite >= 1.999 var:spec_crunch_bite <= 2.001 has_modifier = spec_credit_crunch_v2 NOT = { has_modifier = spec_credit_crunch } } debug_log = "HOTFIX PASS legacy_conversion_once" }
 else = { debug_log = "HOTFIX FAIL legacy_conversion_once" }
+if = { limit = { var:spec_crunch = var:spec_test_migrated_total var:spec_crunch_bite = var:spec_test_migrated_bite } debug_log = "HOTFIX PASS repeat_migration_preserves_exact_values" }
+else = { debug_log = "HOTFIX FAIL repeat_migration_preserves_exact_values" }
 # A reversible click must not earn approval or reopen the lever during its three-month wait.
 remove_variable = spec_encourage_steel
 remove_variable = spec_restrain_steel

@@ -3,6 +3,9 @@ spec_mechanics_rival_network.1 = { type = country_event hidden = yes immediate =
 set_global_variable = { name = spec_rival_year days = 3650 }
 every_country = { limit = { OR = { this = c:GBR this = c:FRA this = c:PRU } }
 save_scope_as = spec_t
+# Monetary law and instrument specialities can change trust lost.
+activate_law = law_type:law_spec_bimetallism
+remove_variable = spec_instr
 every_rival_country = { save_temporary_scope_as = spec_tx scope:spec_t = { remove_diplomatic_pact = { country = scope:spec_tx type = rivalry } } }
 every_rivaling_country = { remove_diplomatic_pact = { country = scope:spec_t type = rivalry } }
 clear_variable_list = spec_rv_chosen clear_variable_map = spec_rv_pts clear_variable_list = spec_rv_keep remove_variable = spec_rv_n_chosen
@@ -29,6 +32,10 @@ c:PRU = { set_variable = { name = spec_centre_trust value = 60 } }
 set_relations = { country = c:FRA value = -100 }
 set_relations = { country = c:PRU value = -100 }
 c:FRA = { set_relations = { country = c:PRU value = -100 } }
+# Each settlement frees the slots, so start this case with fresh named contests.
+c:GBR = { add_to_variable_list = { name = spec_rv_chosen target = c:FRA } add_to_variable_list = { name = spec_rv_age_0 target = c:FRA } }
+c:FRA = { add_to_variable_list = { name = spec_rv_chosen target = c:PRU } add_to_variable_list = { name = spec_rv_age_0 target = c:PRU } }
+c:PRU = { add_to_variable_list = { name = spec_rv_chosen target = c:GBR } add_to_variable_list = { name = spec_rv_age_0 target = c:GBR } }
 while = { count = 60 spec_rival_contest = yes }
 if = { limit = { c:GBR = { var:spec_centre_trust = 72 } } debug_log = "HOTFIX PASS cycle_hostile_gbr" }
 else = { debug_log = "HOTFIX FAIL cycle_hostile_gbr" }

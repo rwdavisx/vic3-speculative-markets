@@ -3,6 +3,9 @@ spec_mechanics_rival_press.1 = { type = country_event hidden = yes immediate = {
 set_global_variable = { name = spec_rival_year days = 3650 }
 every_country = { limit = { OR = { this = c:GBR this = c:FRA this = c:PRU this = c:AUS } }
 save_scope_as = spec_t
+# Monetary law and instrument specialities can change trust lost.
+activate_law = law_type:law_spec_bimetallism
+remove_variable = spec_instr
 every_rival_country = { save_temporary_scope_as = spec_tx scope:spec_t = { remove_diplomatic_pact = { country = scope:spec_tx type = rivalry } } }
 every_rivaling_country = { remove_diplomatic_pact = { country = scope:spec_t type = rivalry } }
 clear_variable_list = spec_rv_chosen clear_variable_map = spec_rv_pts clear_variable_list = spec_rv_keep remove_variable = spec_rv_n_chosen
@@ -14,7 +17,7 @@ c:GBR = { add_to_variable_list = { name = spec_rv_chosen target = c:FRA } }
 c:GBR = { add_to_variable_list = { name = spec_rv_chosen target = c:PRU } }
 c:GBR = { add_to_variable_list = { name = spec_rv_chosen target = c:AUS } }
 every_country = { limit = { OR = { this = c:GBR this = c:FRA this = c:PRU this = c:AUS } } remove_variable = spec_rv_raid remove_variable = spec_rv_raid_pm remove_variable = spec_rv_lure remove_variable = spec_rv_lurer remove_variable = spec_rv_lure_share clear_variable_list = spec_rv_shield clear_variable_list = spec_rv_cd_shore remove_variable = spec_rv_hit remove_variable = spec_rv_hit_by remove_variable = spec_rv_hit_ok remove_variable = spec_rv_hit_recent remove_variable = spec_panic clear_variable_list = spec_rv_cd_raid clear_variable_list = spec_rv_cd_lure clear_variable_list = spec_rv_cd_press if = { limit = { has_modifier = spec_rv_press_1 } remove_modifier = spec_rv_press_1 } if = { limit = { has_modifier = spec_rv_press_2 } remove_modifier = spec_rv_press_2 } if = { limit = { has_modifier = spec_rv_press_3 } remove_modifier = spec_rv_press_3 } set_variable = { name = spec_conf value = 55 } set_variable = { name = spec_centre_trust value = 60 } set_variable = { name = spec_centre_score value = 100 } }
-c:FRA = { save_scope_as = target }
+c:FRA = { activate_law = law_type:law_censorship save_scope_as = target }
 spec_rv_press = yes
 if = { limit = { c:FRA = { var:spec_centre_trust = 58 var:spec_rv_hit = 3 } } debug_log = "HOTFIX PASS press_costs_trust" }
 else = { debug_log = "HOTFIX FAIL press_costs_trust" }
@@ -41,14 +44,18 @@ spec_rv_press = yes
 if = { limit = { c:FRA = { var:spec_centre_trust = 59 } } debug_log = "HOTFIX PASS shore_halves_press" }
 else = { debug_log = "HOTFIX FAIL shore_halves_press" }
 set_variable = { name = spec_test_exposed value = 0 }
+set_variable = { name = spec_test_wrong_price value = 0 }
 while = { count = 200
 every_country = { limit = { OR = { this = c:GBR this = c:FRA } } remove_variable = spec_rv_raid remove_variable = spec_rv_raid_pm remove_variable = spec_rv_lure remove_variable = spec_rv_lurer remove_variable = spec_rv_lure_share clear_variable_list = spec_rv_shield clear_variable_list = spec_rv_cd_shore remove_variable = spec_rv_hit remove_variable = spec_rv_hit_by remove_variable = spec_rv_hit_ok remove_variable = spec_rv_hit_recent remove_variable = spec_panic clear_variable_list = spec_rv_cd_raid clear_variable_list = spec_rv_cd_lure clear_variable_list = spec_rv_cd_press if = { limit = { has_modifier = spec_rv_press_1 } remove_modifier = spec_rv_press_1 } if = { limit = { has_modifier = spec_rv_press_2 } remove_modifier = spec_rv_press_2 } if = { limit = { has_modifier = spec_rv_press_3 } remove_modifier = spec_rv_press_3 } set_variable = { name = spec_conf value = 55 } set_variable = { name = spec_centre_trust value = 60 } set_variable = { name = spec_centre_score value = 100 } }
 c:FRA = { save_scope_as = target }
 spec_rv_press = yes
 if = { limit = { c:FRA = { var:spec_rv_hit_ok = -1 } } change_variable = { name = spec_test_exposed add = 1 } }
+if = { limit = { OR = { AND = { c:FRA = { var:spec_rv_hit_ok = -1 } NOT = { var:spec_centre_trust = 58 } } AND = { c:FRA = { var:spec_rv_hit_ok = 1 } NOT = { var:spec_centre_trust = 60 } } } } change_variable = { name = spec_test_wrong_price add = 1 } }
 }
-if = { limit = { var:spec_test_exposed >= 35 var:spec_test_exposed <= 85 } debug_log = "HOTFIX PASS press_exposure_odds" }
+if = { limit = { var:spec_test_exposed >= 20 var:spec_test_exposed <= 60 } debug_log = "HOTFIX PASS press_exposure_odds" }
 else = { debug_log = "HOTFIX FAIL press_exposure_odds" }
+if = { limit = { var:spec_test_wrong_price = 0 } debug_log = "HOTFIX PASS every_press_result_charges_correct_side" }
+else = { debug_log = "HOTFIX FAIL every_press_result_charges_correct_side" }
 debug_log = "HOTFIX INFO press_exposed=[THIS.Var('spec_test_exposed').GetValue] of 200"
 debug_log = "HOTFIX SUITE COMPLETE"
 } }

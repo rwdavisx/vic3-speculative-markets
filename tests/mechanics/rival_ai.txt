@@ -29,7 +29,14 @@ c:FRA = {
     spec_rv_ai_act = yes
     if = { limit = { NOT = { has_local_variable = spec_rv_ai_moved } } debug_log = "HOTFIX PASS early_tied_contest_waits" }
     else = { debug_log = "HOTFIX FAIL early_tied_contest_waits" }
-    add_to_variable_list = { name = spec_rv_age_3 target = c:PRU }
+    # The five-year contest clock stores elapsed months. At 35 months an even contest
+    # is still outside the final two years. The next month crosses that boundary.
+    add_to_variable_list = { name = spec_rv_age_35 target = c:PRU }
+    spec_rv_ai_act = yes
+    if = { limit = { NOT = { has_local_variable = spec_rv_ai_moved } NOT = { is_target_in_variable_list = { name = spec_rv_cd_lure target = c:PRU } } } debug_log = "HOTFIX PASS tied_contest_waits_through_month_35" }
+    else = { debug_log = "HOTFIX FAIL tied_contest_waits_through_month_35" }
+    clear_variable_list = spec_rv_age_35
+    add_to_variable_list = { name = spec_rv_age_36 target = c:PRU }
     spec_rv_ai_act = yes
     if = { limit = { is_target_in_variable_list = { name = spec_rv_cd_lure target = c:PRU } } debug_log = "HOTFIX PASS late_tied_contest_acts" }
     else = { debug_log = "HOTFIX FAIL late_tied_contest_acts" }
@@ -52,7 +59,7 @@ c:FRA = {
     else = { debug_log = "HOTFIX FAIL decisive_leader_holds" }
     c:PRU = { remove_variable = spec_rv_lure }  # the earlier lure has ended
     set_variable = { name = spec_centre_score value = 1 }
-    clear_variable_list = spec_rv_age_3
+    clear_variable_list = spec_rv_age_36
     c:PRU = { save_scope_as = target }
     set_variable = { name = spec_debt value = 0 }  # isolate this look from credit raised by the previous lure
     spec_rv_ai_act = yes
