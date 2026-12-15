@@ -1,6 +1,7 @@
 {
   "calendar": {
     "blue_chips": "1836.9.10",
+    "blue_expiry": "1837.7.1",
     "building_groups": "1836.4.1",
     "campaign_invariants": "1836.4.1",
     "campaign_repeated": "1841.5.1",

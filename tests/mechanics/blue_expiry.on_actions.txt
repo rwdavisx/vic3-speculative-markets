@@ -1,0 +1,8 @@
+﻿on_monthly_pulse_country = { on_actions = { spec_test_blue_expiry_clock } }
+spec_test_blue_expiry_clock = {
+    trigger = { c:GBR ?= this }
+    effect = {
+        if = { limit = { has_variable = spec_test_blue_expiry_prepare has_variable = spec_conf spec_market_light = no NOT = { has_variable = spec_light } } trigger_event = { id = spec_mechanics_blue_expiry.2 days = 2 } }
+        else_if = { limit = { has_variable = spec_test_blue_deadline var:spec_test_blue_deadline <= game_date NOT = { has_variable = spec_test_blue_finished } } trigger_event = { id = spec_mechanics_blue_expiry.5 days = 1 } }
+    }
+}

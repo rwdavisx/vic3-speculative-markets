@@ -1,0 +1,60 @@
+﻿# Standalone GBR, calendar. Retain the four-pulse blue_chips case separately.
+namespace = spec_mechanics_blue_expiry
+spec_mechanics_blue_expiry.1 = { type = country_event hidden = yes immediate = {
+    activate_law = law_type:law_interventionism
+    if = { limit = { NOT = { has_variable = spec_exch_on } } spec_exch_found = yes }
+    if = { limit = { NOT = { has_technology_researched = stock_exchange } } add_technology_researched = stock_exchange }
+    set_variable = { name = spec_exch_hold days = 650 }
+    set_variable = spec_test_blue_expiry_prepare
+    trigger_event = { id = spec_mechanics_blue_expiry.6 days = 510 }
+} }
+spec_mechanics_blue_expiry.2 = { type = country_event hidden = yes immediate = {
+    remove_variable = spec_test_blue_expiry_prepare
+    company:company_hbc = {
+        save_scope_as = spec_bc_co
+        set_variable = spec_test_blue_expiry_original
+        set_variable = spec_blue_chip
+        set_variable = { name = spec_bc_low value = 1 }
+        set_variable = { name = spec_test_blue_native_timer days = 360 }
+    }
+    set_variable = { name = spec_test_blue_native_timer days = 360 }
+    set_variable = { name = spec_test_blue_deadline value = { value = game_date add = 360 } }
+    if = { limit = { gold_reserves < spec_bc_prop_cost } add_treasury = spec_bc_prop_cost }
+    if = { limit = { gold_reserves >= spec_bc_prop_cost } spec_test_blue_paid_option = yes }
+    if = { limit = { any_company = { has_variable = spec_test_blue_expiry_original has_variable = spec_blue_chip NOT = { has_variable = spec_bc_low } var:spec_bc_propped ?= root.var:spec_test_blue_deadline } } debug_log = "HOTFIX PASS paid_option_sets_360_day_deadline_and_clears_slip" }
+    else = { debug_log = "HOTFIX FAIL paid_option_sets_360_day_deadline_and_clears_slip" }
+    trigger_event = { id = spec_mechanics_blue_expiry.3 days = 359 }
+    trigger_event = { id = spec_mechanics_blue_expiry.4 days = 361 }
+    # Suppress an unrelated fresh bailout. Compare the stored expiry independently at day 359.
+    trigger_event = { id = spec_mechanics_blue_expiry.7 days = 1 }
+} }
+spec_mechanics_blue_expiry.7 = { type = country_event hidden = yes immediate = {
+    if = { limit = { NOT = { has_variable = spec_test_blue_finished } }
+        if = { limit = { gold_reserves > 0 } add_treasury = { value = gold_reserves multiply = -1 } }
+        trigger_event = { id = spec_mechanics_blue_expiry.7 days = 1 }
+    }
+} }
+spec_mechanics_blue_expiry.3 = { type = country_event hidden = yes immediate = {
+    if = { limit = { var:spec_test_blue_deadline > game_date any_company = { has_variable = spec_test_blue_expiry_original has_variable = spec_blue_chip var:spec_bc_propped ?= root.var:spec_test_blue_deadline NOT = { has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS paid_status_still_protects_on_day_359" }
+    else = { debug_log = "HOTFIX FAIL paid_status_still_protects_on_day_359" }
+} }
+spec_mechanics_blue_expiry.4 = { type = country_event hidden = yes immediate = {
+    if = { limit = { has_variable = spec_test_blue_native_timer } debug_log = "HOTFIX SAMPLE day361_country_timer=present" }
+    else = { debug_log = "HOTFIX SAMPLE day361_country_timer=absent" }
+    if = { limit = { any_company = { has_variable = spec_test_blue_expiry_original has_variable = spec_test_blue_native_timer } } debug_log = "HOTFIX SAMPLE day361_company_timer=present" }
+    else = { debug_log = "HOTFIX SAMPLE day361_company_timer=absent" }
+    if = { limit = { any_company = { has_variable = spec_test_blue_expiry_original has_variable = spec_bc_propped } } debug_log = "HOTFIX SAMPLE day361_protection_marker=present" }
+    else = { debug_log = "HOTFIX SAMPLE day361_protection_marker=absent" }
+} }
+spec_mechanics_blue_expiry.5 = { type = country_event hidden = yes immediate = {
+    set_variable = spec_test_blue_finished
+    if = { limit = { has_variable = spec_conf spec_market_light = no NOT = { has_variable = spec_light } any_company = { has_variable = spec_test_blue_expiry_original has_variable = spec_blue_chip prosperity < 70 NOT = { has_variable = spec_bc_fragile } } } debug_log = "HOTFIX PASS paid_control_is_alive_low_and_full_market" }
+    else = { debug_log = "HOTFIX FAIL paid_control_is_alive_low_and_full_market" }
+    if = { limit = { any_company = { has_variable = spec_test_blue_expiry_original NOT = { has_variable = spec_bc_propped } var:spec_bc_low ?= 1 } } debug_log = "HOTFIX PASS first_low_pulse_after_paid_deadline_counts" }
+    else = { debug_log = "HOTFIX FAIL first_low_pulse_after_paid_deadline_counts" }
+} }
+spec_mechanics_blue_expiry.6 = { type = country_event hidden = yes immediate = {
+    if = { limit = { has_variable = spec_test_blue_finished } debug_log = "HOTFIX PASS received_post_deadline_pulse" }
+    else = { debug_log = "HOTFIX FAIL received_post_deadline_pulse" }
+    debug_log = "HOTFIX SUITE COMPLETE"
+} }

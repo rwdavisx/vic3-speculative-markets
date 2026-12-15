@@ -1,0 +1,7 @@
+{
+  "spec_test_blue_paid_option": {
+    "path": "events/spec_bluechip_events.txt",
+    "start": "custom_tooltip = spec_bluechip.2.a.tt\n\t\thidden_effect = {\n",
+    "end": "\n\t\t}\n\t\tai_chance = {"
+  }
+}
