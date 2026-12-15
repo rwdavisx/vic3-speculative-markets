@@ -50,6 +50,96 @@ else = { debug_log = "HOTFIX FAIL lost_status_stops_counting" }
 company:company_hbc = { set_variable = { name = spec_bc_months value = 11 } spec_mechanics_blue = yes }
 if = { limit = { company:company_hbc = { NOT = { has_variable = spec_bc_months } NOT = { has_variable = spec_blue_chip } } } debug_log = "HOTFIX PASS low_month_resets_the_climb" }
 else = { debug_log = "HOTFIX FAIL low_month_resets_the_climb" }
+# Deadline equality ends the status before this low month is adjudicated.
+# The undated value 1 from older saves carries no recoverable deadline.
+company:company_hbc = {
+    remove_variable = spec_bc_low
+    remove_variable = spec_bc_propped
+    remove_variable = spec_bc_fragile
+    set_variable = spec_blue_chip
+    set_variable = { name = spec_bc_propped value = { value = game_date add = 1 } }
+    spec_mechanics_blue = yes
+}
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc prosperity < 70 has_variable = spec_bc_propped has_variable = spec_blue_chip NOT = { has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS protected_tomorrow_deadline_on_first_low" }
+else = { debug_log = "HOTFIX FAIL protected_tomorrow_deadline_on_first_low" }
+company:company_hbc = {
+    remove_variable = spec_bc_low
+    remove_variable = spec_bc_propped
+    remove_variable = spec_bc_fragile
+    set_variable = spec_blue_chip
+    set_variable = { name = spec_bc_propped value = game_date }
+    spec_mechanics_blue = yes
+}
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc prosperity < 70 NOT = { has_variable = spec_bc_propped } has_variable = spec_blue_chip var:spec_bc_low ?= 1 } } debug_log = "HOTFIX PASS protected_today_deadline_on_first_low" }
+else = { debug_log = "HOTFIX FAIL protected_today_deadline_on_first_low" }
+company:company_hbc = {
+    remove_variable = spec_bc_low
+    remove_variable = spec_bc_propped
+    remove_variable = spec_bc_fragile
+    set_variable = spec_blue_chip
+    set_variable = { name = spec_bc_propped value = { value = game_date subtract = 1 } }
+    spec_mechanics_blue = yes
+}
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc prosperity < 70 NOT = { has_variable = spec_bc_propped } has_variable = spec_blue_chip var:spec_bc_low ?= 1 } } debug_log = "HOTFIX PASS protected_yesterday_deadline_on_first_low" }
+else = { debug_log = "HOTFIX FAIL protected_yesterday_deadline_on_first_low" }
+company:company_hbc = {
+    remove_variable = spec_bc_low
+    remove_variable = spec_bc_propped
+    remove_variable = spec_bc_fragile
+    set_variable = spec_blue_chip
+    set_variable = { name = spec_bc_propped value = 1 }
+    spec_mechanics_blue = yes
+}
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc prosperity < 70 has_variable = spec_bc_propped has_variable = spec_blue_chip NOT = { has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS protected_legacy_deadline_on_first_low" }
+else = { debug_log = "HOTFIX FAIL protected_legacy_deadline_on_first_low" }
+company:company_hbc = {
+    remove_variable = spec_bc_low
+    remove_variable = spec_bc_propped
+    remove_variable = spec_bc_fragile
+    set_variable = spec_blue_chip
+    set_variable = { name = spec_bc_fragile value = { value = game_date add = 1 } }
+    spec_mechanics_blue = yes
+}
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc prosperity < 70 has_variable = spec_bc_fragile NOR = { has_variable = spec_blue_chip has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS fragile_tomorrow_deadline_on_first_low" }
+else = { debug_log = "HOTFIX FAIL fragile_tomorrow_deadline_on_first_low" }
+company:company_hbc = {
+    remove_variable = spec_bc_low
+    remove_variable = spec_bc_propped
+    remove_variable = spec_bc_fragile
+    set_variable = spec_blue_chip
+    set_variable = { name = spec_bc_fragile value = game_date }
+    spec_mechanics_blue = yes
+}
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc prosperity < 70 NOT = { has_variable = spec_bc_fragile } has_variable = spec_blue_chip var:spec_bc_low ?= 1 } } debug_log = "HOTFIX PASS fragile_today_deadline_on_first_low" }
+else = { debug_log = "HOTFIX FAIL fragile_today_deadline_on_first_low" }
+company:company_hbc = {
+    remove_variable = spec_bc_low
+    remove_variable = spec_bc_propped
+    remove_variable = spec_bc_fragile
+    set_variable = spec_blue_chip
+    set_variable = { name = spec_bc_fragile value = { value = game_date subtract = 1 } }
+    spec_mechanics_blue = yes
+}
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc prosperity < 70 NOT = { has_variable = spec_bc_fragile } has_variable = spec_blue_chip var:spec_bc_low ?= 1 } } debug_log = "HOTFIX PASS fragile_yesterday_deadline_on_first_low" }
+else = { debug_log = "HOTFIX FAIL fragile_yesterday_deadline_on_first_low" }
+company:company_hbc = {
+    remove_variable = spec_bc_low
+    remove_variable = spec_bc_propped
+    remove_variable = spec_bc_fragile
+    set_variable = spec_blue_chip
+    set_variable = { name = spec_bc_fragile value = 1 }
+    spec_mechanics_blue = yes
+}
+if = { limit = { any_company = { has_variable = spec_test_blue_original_hbc prosperity < 70 has_variable = spec_bc_fragile NOR = { has_variable = spec_blue_chip has_variable = spec_bc_low } } } debug_log = "HOTFIX PASS fragile_legacy_deadline_on_first_low" }
+else = { debug_log = "HOTFIX FAIL fragile_legacy_deadline_on_first_low" }
+# Restore scratch state before the independent four-month observation.
+company:company_hbc = {
+    remove_variable = spec_blue_chip
+    remove_variable = spec_bc_low
+    remove_variable = spec_bc_fragile
+    remove_variable = spec_bc_propped
+    remove_variable = spec_bc_wobble
+}
 # Start all calendar counters at zero. Do not run the company helper again.
 company:company_hbc = { set_variable = spec_blue_chip }
 company:company_east_india_company = {
