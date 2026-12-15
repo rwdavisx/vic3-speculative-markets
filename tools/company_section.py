@@ -122,7 +122,9 @@ def chip():
 # blue chips (companies.BLUE_UPDATE): the status, its run of low months, or the climb towards it; never two at once
 _CV = lambda n: f"Company.MakeScope.Var('{n}')"
 BC, BC_LOW, BC_CLIMB = (f"{_CV(n)}.IsSet" for n in ("spec_blue_chip", "spec_bc_low", "spec_bc_months"))
-COTY, PROPPED, FRAGILE = (f"{_CV(n)}.IsSet" for n in ("spec_coty", "spec_bc_propped", "spec_bc_fragile"))  # bluechips.py
+COTY = f"{_CV('spec_coty')}.IsSet"
+PROPPED = gt("Company.MakeScope.ScriptValue('spec_bc_propped_active')")
+FRAGILE = gt("Company.MakeScope.ScriptValue('spec_bc_fragile_active')")
 str_row = lambda: (f"Add_CFixedPoint(Divide_CFixedPoint(Company.GetProsperity, {fx(__import__('centres').CO_STRENGTH)}), "
            f"Select_CFixedPoint({BC}, {fx(companies.BLUE_BONUS)}, {fx(0)}))")  # what it adds to centres' spec_log_kstr
 

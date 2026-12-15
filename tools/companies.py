@@ -53,6 +53,14 @@ BLUE_UPDATE = f"""		set_local_variable = {{ name = spec_nx_bc value = spec_nx_bl
 			remove_variable = spec_bc_new
 			remove_variable = spec_bc_wobble
 			if = {{
+				limit = {{ has_variable = spec_bc_propped spec_bc_propped_active = 0 }}
+				remove_variable = spec_bc_propped
+			}}
+			if = {{
+				limit = {{ has_variable = spec_bc_fragile spec_bc_fragile_active = 0 }}
+				remove_variable = spec_bc_fragile
+			}}
+			if = {{
 				limit = {{ prosperity >= {BLUE_PROSPER:g} }}
 				remove_variable = spec_bc_low
 				if = {{

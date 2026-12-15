@@ -1481,7 +1481,7 @@ spec_rv_raided = {{
 	random_company = {{  # rattles a blue chip (bluechips.RATTLE_DAYS)
 		limit = {{
 			has_variable = spec_blue_chip
-			NOT = {{ has_variable = spec_bc_fragile }}
+			spec_bc_fragile_active = 0
 		}}
 		{BC.timed_status('spec_bc_fragile', BC.RATTLE_DAYS)}
 	}}

@@ -144,6 +144,23 @@ def counted(n, t):
     return f"{t}add = {{ value = {n} max = {CAP} }}\n"
 
 
+def _status_value(name):
+    # Company variables can survive their native timer. Use the stored end day
+    # everywhere the status matters, including between monthly updates. Old
+    # saves used undated flags, which carry no deadline we can compare.
+    return f"""{name}_active = {{
+	value = 0
+	if = {{
+		limit = {{
+			has_variable = {name}
+			OR = {{ var:{name} <= 1 var:{name} > game_date }}
+		}}
+		add = 1
+	}}
+}}
+"""
+
+
 def values():
     return f"""# blue chips (bluechips.py): the share of collapse and foreign panic losses kept, by the blue chips counted
 spec_bc_shelter = {{
@@ -151,6 +168,8 @@ spec_bc_shelter = {{
 	subtract = {{ value = spec_bc_counted multiply = {SHELTER:g} }}
 }}
 
+{_status_value("spec_bc_propped")}
+{_status_value("spec_bc_fragile")}
 # Monthly updates at the owner's current rate, from the company's saved progress.
 spec_bc_updates_left = {{
 	value = {__import__("companies").BLUE_MONTHS}
