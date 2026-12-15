@@ -35,6 +35,23 @@ The selected cases and the full audit are alternative scopes. The full run takes
 
 The audit writes an incremental index under `runs/audit_*/index.json`. Every row names a raw report, its digest, assertion counts, dates and a separate cumulative error-log result. An interrupted index with `finished: false` is incomplete. Check failures even when every assertion passed. The two manual war cases and five optional compatibility cases in [calendar.json](tests/mechanics/calendar.json) have separate requirements and are outside the standalone count.
 
+For a full candidate, use the exact index and one-game report printed by the preceding commands. Run the verifier in the same checkout before removing raw evidence.
+
+```powershell
+py -3 -B tools/verify_audit.py --engine $beta --contracts-ref $review --index runs/AUDIT_DIRECTORY/index.json --quick runs/QUICK_DIRECTORY/report.json --out runs/verified.json
+```
+
+It recreates the disposable test scripts, compares the loaded game files, re-reads every raw report, assertion log, error log and date, and checks the saved-game hashes. A partial selection cannot produce a full verification record. The one-game batch repeats some isolated checks, so keep its count separate.
+
+## Long campaign
+
+```powershell
+py -3 -B tools/campaign_health.py --engine $beta --contracts-ref $review --years 1
+py -3 -B tools/campaign_health.py --engine $beta --contracts-ref $review
+```
+
+The first command checks the observer for one year. The second starts a fresh campaign, samples active markets every quarter for a century and writes `quarters.csv` and `report.json` under `runs/health_*`. Check exact quarter coverage, positive observations and the cumulative game log. Country counts include repeat observations across quarters. The campaign measures rule consistency and stability, not the quality of a balance choice.
+
 ## Save upgrades
 
 ```powershell
@@ -50,4 +67,4 @@ The prior build must match the stable 1.5.1 or beta 1.5.2-beta.2 release manifes
 - Verify visible text, disabled and selected states, affordable actions and resulting values in the running game. After navigation changes use both journal and goods-panel shortcuts and confirm their selected tabs. Check native and CMF panel transitions where applicable.
 - Rebuild [CMF compatibility](compatibility/cmf/README.md) after either parent's GUI changes. Record the parent versions and any changed patch bytes.
 - Keep separate evidence for real peace or capitulation actions. Headless fixtures cannot establish live UI or war outcomes.
-- Keep disposable copies, saves, logs and fixtures outside the package. Check the staged archive against the intended channel and manifest. Only a successful Workshop upload and verification establish publication.
+- Keep disposable copies, saves, logs and fixtures outside the package. Run `py -3 -B tools/stage_workshop.py beta PATH_TO_ZIP --check` for a temporary preview of the channel, manifest, content and thumbnail. This leaves the registered staging area untouched. Only a successful Workshop upload and verification establish publication.

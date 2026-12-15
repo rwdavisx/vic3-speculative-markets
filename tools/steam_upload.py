@@ -106,7 +106,11 @@ def receipt(action, channel, data):
 
 def inspect_stage(channel):
     item = json.loads((STAGING / "manifest.json").read_text(encoding="utf-8"))["items"][channel]
-    folder = STAGING / channel
+    return inspect_files(channel, STAGING / channel, item)
+
+
+def inspect_files(channel, folder, item):
+    """Check the same rules in a disposable preview and the registered staging folder."""
     if folder.resolve() != folder:
         raise ValueError("Staging directory is redirected")
     hashes = {}
@@ -117,14 +121,14 @@ def inspect_stage(channel):
             hashes[path.relative_to(folder).as_posix()] = sha(path.read_bytes())
     if hashes != item["files_sha256"]:
         raise ValueError("Staged files no longer match their accepted upload manifest")
-    metadata = json.loads((folder / ".metadata/metadata.json").read_text(encoding="utf-8"))
+    metadata = json.loads((folder / ".metadata/metadata.json").read_text(encoding="utf-8-sig"))
     if metadata["id"] != CHANNELS[channel][0] or metadata["version"] != item["version"]:
         raise ValueError("Staged mod identity/version mismatch")
     if any(rel.get("rel_type") != "dependency" for rel in metadata.get("relationships", [])):
         raise ValueError("Game-rejected metadata relationship")
     thumbnail = folder / "thumbnail.png"
     if not (16 <= thumbnail.stat().st_size < 1048576):
-        raise ValueError("Preview must be between16bytes and1MiB")
+        raise ValueError("Preview must be at least 16 bytes and smaller than 1 MiB")
     return {"channel": channel, "folder": str(folder), "id": metadata["id"],
             "version": metadata["version"], "title": CHANNELS[channel][1],
             "tags": metadata.get("tags", []), "file_count": len(hashes),
