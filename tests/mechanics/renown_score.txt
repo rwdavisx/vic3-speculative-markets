@@ -22,6 +22,13 @@ set_variable = { name = spec_centre_trust value = 180 }
 if = { limit = { spec_centre_size = 157.5 } debug_log = "HOTFIX PASS trust_180_score" }
 else = { debug_log = "HOTFIX FAIL trust_180_score" }
 set_variable = spec_issue
+set_variable = { name = spec_issue_w value = 0 }
+if = { limit = { spec_centre_size = 157.5 } debug_log = "HOTFIX PASS zero_trade_weight_issue_has_no_bonus" }
+else = { debug_log = "HOTFIX FAIL zero_trade_weight_issue_has_no_bonus" }
+set_variable = { name = spec_issue_w value = 0.4 }
+if = { limit = { spec_centre_size = 173.25 } debug_log = "HOTFIX PASS forty_percent_weight_issue_adds_ten_percent" }
+else = { debug_log = "HOTFIX FAIL forty_percent_weight_issue_adds_ten_percent" }
+set_variable = { name = spec_issue_w value = 1 }
 if = { limit = { spec_centre_size = 196.875 } debug_log = "HOTFIX PASS great_issue_quarter_bonus" }
 else = { debug_log = "HOTFIX FAIL great_issue_quarter_bonus" }
 remove_variable = spec_issue

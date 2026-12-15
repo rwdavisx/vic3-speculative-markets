@@ -1,0 +1,41 @@
+# Early Finance tooltip queries can precede the first market sample.
+# Evaluate the public value directly in every state. The full error-log gate
+# catches unsafe missing-variable reads even when the expression returns zero.
+namespace = spec_mechanics_supply_preview
+spec_mechanics_supply_preview.1 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+        if = { limit = { has_variable = spec_mv_total }
+            set_local_variable = { name = prior_total value = var:spec_mv_total }
+        }
+        remove_variable = spec_mv_total
+        if = { limit = { spec_term_supply_steel = 0 } debug_log = "HOTFIX PASS supply_preview_before_first_sample_is_zero" }
+        else = { debug_log = "HOTFIX FAIL supply_preview_before_first_sample_is_zero" }
+
+        set_variable = { name = spec_mv_total value = 0 }
+        if = { limit = { spec_term_supply_steel = 0 } debug_log = "HOTFIX PASS supply_preview_zero_sample_is_zero" }
+        else = { debug_log = "HOTFIX FAIL supply_preview_zero_sample_is_zero" }
+        set_variable = { name = spec_mv_total value = -1 }
+        if = { limit = { spec_term_supply_steel = 0 } debug_log = "HOTFIX PASS supply_preview_negative_total_is_zero" }
+        else = { debug_log = "HOTFIX FAIL supply_preview_negative_total_is_zero" }
+
+        # Price steel at its base value of 50 per sell order. A market total
+        # four times this measured turnover gives an independently known share.
+        set_variable = { name = spec_mv_total value = {
+            value = 0
+            market = { mg:steel = { add = market_goods_sell_orders } }
+            multiply = 200
+        } }
+        if = { limit = { var:spec_mv_total > 0 spec_term_supply_steel = 0.25 } debug_log = "HOTFIX PASS supply_preview_measured_steel_is_one_quarter" }
+        else = { debug_log = "HOTFIX FAIL supply_preview_measured_steel_is_one_quarter" }
+        if = { limit = { spec_mv_aeroplanes = 0 var:spec_mv_total > 0 spec_term_supply_aeroplanes = 0 } debug_log = "HOTFIX PASS supply_preview_unproduced_good_has_zero_share" }
+        else = { debug_log = "HOTFIX FAIL supply_preview_unproduced_good_has_zero_share" }
+
+        if = { limit = { has_local_variable = prior_total }
+            set_variable = { name = spec_mv_total value = local_var:prior_total }
+        }
+        else = { remove_variable = spec_mv_total }
+        debug_log = "HOTFIX SUITE COMPLETE"
+    }
+}
