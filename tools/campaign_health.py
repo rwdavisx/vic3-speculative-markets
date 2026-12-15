@@ -24,7 +24,7 @@ SCRIPTS = {
 FIELDS = ("health_sample", "markets", "mapped_rates", "nonmedium", "outstanding_credit",
           "trust_records", "panics", "bad_debts", "invalid")
 SAMPLE = re.compile(r"HOTFIX INFO " + " ".join(fr"{k}=(\d+)(?:\.0+)?" for k in FIELDS)
-                    + r" date=([A-Za-z]+ \d{1,2}, \d{4})")
+                    + r" day=(\d{6})(?:\.0+)?(?=\s|$)")
 
 
 def samples(text, years):
@@ -32,7 +32,7 @@ def samples(text, years):
     rows = []
     for values in SAMPLE.findall(text):
         row = dict(zip(FIELDS, map(int, values[:-1])))
-        row["date"] = datetime.strptime(values[-1], "%B %d, %Y").date().isoformat()
+        row["date"] = probe.game_day(int(values[-1])).isoformat()
         rows.append(row)
     expected = [(i + 1, f"{1836 + i // 4}-{3 * (i % 4 + 1):02d}") for i in range(years * 4)]
     observed = [(r["health_sample"], r["date"][:7]) for r in rows]
@@ -66,7 +66,7 @@ def run(source, years, contracts):
     shutil.copytree(source, mod)
     if quick.beta_identity(mod)["source_tree_sha256"] != identity["source_tree_sha256"]:
         raise ValueError("The staged copy differs from the selected build")
-    additions = {**probe.files(), **{path: (FIXTURES / filename).read_text(encoding="utf-8-sig")
+    additions = {**probe.files(clock=True), **{path: (FIXTURES / filename).read_text(encoding="utf-8-sig")
                                     for path, filename in SCRIPTS.items()}}
     for path, contents in additions.items():
         mechanics.inject(mod / path, contents)

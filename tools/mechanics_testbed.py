@@ -111,7 +111,7 @@ def prepare(source, out, suite):
     shutil.copytree(source, out)
     if release_guard.hashes(out) != hashes:
         raise ValueError("The fixture copy differs from the selected beta")
-    for rel, content in probe.files().items():
+    for rel, content in probe.files(clock=True).items():
         inject(out / rel, content)
     inject(out / "events/zz_spec_mechanics_tests.txt", script)
     action = f'''on_monthly_pulse_country = {{ on_actions = {{ spec_mechanics_start }} }}

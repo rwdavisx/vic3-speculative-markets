@@ -5,6 +5,7 @@ default), so a vanilla control run can be set beside ours: generate.py adds it t
 Usage: py -3 tools/probe.py <folder> writes the logging-only mod there."""
 import json
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 MARKER = "SPEC_PROBE init OK"
@@ -19,7 +20,24 @@ FINANCE_TECHS = ("banking", "currency_standards", "international_trade", "stock_
 CALLS = {"cg": "GetConstructionGoodsExpenses", "pcg": "GetPrivateConstructionGoodsExpenses", "cu": "CalcUsedConstruction"}
 
 
-def files(*, fiscal=False):
+def game_day(day):
+    """Victoria 3 counts from year * 365. February always has 28 days."""
+    year, offset = divmod(day, 365)
+    return (date(2001, 1, 1) + timedelta(days=offset)).replace(year=year)
+
+
+def files(*, fiscal=False, clock=False):
+    if clock:
+        if fiscal:
+            raise ValueError("The calendar probe does not record fiscal data")
+        # TimeKeeper requests interface access from an effect. Even on a vanilla
+        # headless world it trips Victoria 3's GameStateAccess assertion.
+        return {VALUES: "spec_probe_day = { value = game_date }\n",
+                ACTIONS: """on_monthly_pulse_country = { on_actions = { spec_probe_monthly } }
+spec_probe_monthly = {
+    effect = { debug_log = "PROBE tag=clock day=[THIS.ScriptValue('spec_probe_day')]" }
+}
+"""}
     sampled, flags = FIELDS, FLAGS
     if fiscal:
         sampled = {**FIELDS, "cash": "gold_reserves", "sdebt": "scaled_debt", "net": "net_total_income",

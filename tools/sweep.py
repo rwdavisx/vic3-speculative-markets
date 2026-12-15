@@ -104,7 +104,12 @@ def poll(job):
         text = job.pop("pending", "") + text
         text, _, job["pending"] = text.rpartition("\n")
         job["seen"].extend(l for l in text.splitlines() if "SPEC" in l or "PROBE" in l or "HOTFIX " in l)
-        dates = re.findall(r"PROBE tag=\w+ date=(.+?) \w+=", text)
+        days = re.findall(r"PROBE tag=clock day=(\d{6})(?:\.0+)?(?=\s|$)", text)
+        if days:
+            stamp = probe.game_day(int(days[-1]))
+            dates = [f"{stamp:%B} {stamp.day}, {stamp.year}"]
+        else:
+            dates = re.findall(r"PROBE tag=\w+ date=(.+?) \w+=", text)
         if dates and dates[-1] != job["date"]:
             job["date"], job["last"] = dates[-1], time.time()
 

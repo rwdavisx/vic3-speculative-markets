@@ -170,7 +170,7 @@ def prepare_batch(source, dest, cases, *, expected_tree=None):
     shutil.copytree(source, dest)
     if expected_tree and beta_identity(dest)["source_tree_sha256"] != expected_tree:
         raise ValueError("The engine copy differs from the selected beta")
-    for name, content in probe.files().items():
+    for name, content in probe.files(clock=True).items():
         mechanics.inject(dest / name, content)
     expected = []
     helpers = []
@@ -238,7 +238,7 @@ def execute_batch(source, cases, *, identity=None, contracts=None):
     dest = ROOT / "runs" / stamp / "mod"
     identity = identity or beta_identity(source)
     expected = prepare_batch(source, dest, cases, expected_tree=identity["source_tree_sha256"])
-    test_files = {name: mechanics.digest(dest / name) for name in probe.files()}
+    test_files = {name: mechanics.digest(dest / name) for name in probe.files(clock=True)}
     test_files.update({p.relative_to(dest).as_posix(): mechanics.digest(p) for p in sorted(dest.rglob("zz_fast_*.txt"))})
     # A month is enough to initialize Finance and enter the dispatcher.
     sweep.run(stamp, {"test": str(dest)}, 1, UNTIL, 1, timeout=4)

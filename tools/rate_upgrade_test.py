@@ -33,12 +33,12 @@ spec_mechanics_upgrade_start = {
 """
 
 
-def stage(source, folder, phase):
+def stage(source, folder, phase, *, old_probe=False):
     original = release_guard.hashes(source)
     shutil.copytree(source, folder)
     if release_guard.hashes(folder) != original:
         raise ValueError("Save test copy differs from the selected release")
-    for rel, text in probe.files().items():
+    for rel, text in probe.files(clock=not old_probe).items():
         mechanics.inject(folder / rel, text)
     if phase != "target":
         mechanics.inject(folder / "common/on_actions/zz_spec_mechanics_upgrade.txt", START)
@@ -88,16 +88,20 @@ def run(prior, target, contracts=None, replay=None):
     name = datetime.now(timezone.utc).strftime(f"upgrade_{channel}_%Y%m%d_%H%M%S_%f")
     root = ROOT / "runs" / name
     before, after = root / "before/mod", root / "after/mod"
-    source_script, source_files = stage(prior, before, channel)
+    # Old checkpoints include the full economic probe in their staged hashes.
+    # Reconstruct it only when validating that exact pre-existing evidence.
+    previous = json.loads(replay.read_text()) if replay else None
+    old_probe = bool(replay and previous.get("source_clock") != "game_date")
+    source_script, source_files = stage(prior, before, channel, old_probe=old_probe)
     target_script, target_files = stage(target, after, "target")
     report = {**identity, **(contracts or {}), "prior": meta["version"], "prior_archive_sha256": record["archive_sha256"],
+              "source_clock": "economic" if old_probe else "game_date",
               "injected_sha256": {"before": source_files, "after": target_files}, "ok": False}
     output = root / "report.json"
     print(f"Testing {meta['version']} -> {identity['source_version']}. Report {output}", flush=True)
     start, end = "1836.2.5", "1836.3.25"
     origin = name
     if replay:
-        previous = json.loads(replay.read_text())
         origin = replay.resolve().parent.name
         if (not re.fullmatch(rf"upgrade_{channel}_\d{{8}}_\d{{6}}_\d{{6}}", origin)
                 or previous["prior_archive_sha256"] != record["archive_sha256"]
