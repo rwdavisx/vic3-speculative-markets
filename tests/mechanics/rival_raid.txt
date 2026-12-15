@@ -25,8 +25,13 @@ else = { debug_log = "HOTFIX FAIL raid_refused_without_rivalry" }
 c:FRA = { save_scope_as = target }
 set_variable = { name = spec_test_gold value = gold_reserves }
 spec_rv_raid = yes
-if = { limit = { gold_reserves < var:spec_test_gold } debug_log = "HOTFIX PASS raid_costs_treasury" }
-else = { debug_log = "HOTFIX FAIL raid_costs_treasury" }
+if = { limit = { gold_reserves = var:spec_test_gold is_target_in_variable_list = { name = spec_rv_camp_raid_6 target = c:FRA } } debug_log = "HOTFIX PASS raid_begins_without_upfront_charge" }
+else = { debug_log = "HOTFIX FAIL raid_begins_without_upfront_charge" }
+set_variable = { name = spec_test_instalment value = { value = spec_rv_cost divide = 6 } }
+spec_rv_campaigns = yes
+set_variable = { name = spec_test_charge_error value = { value = var:spec_test_gold subtract = gold_reserves subtract = var:spec_test_instalment } }
+if = { limit = { var:spec_test_instalment > 1 var:spec_test_charge_error >= -1 var:spec_test_charge_error <= 1 is_target_in_variable_list = { name = spec_rv_camp_raid_5 target = c:FRA } } debug_log = "HOTFIX PASS raid_costs_one_monthly_instalment" }
+else = { debug_log = "HOTFIX FAIL raid_costs_one_monthly_instalment" }
 if = { limit = { is_target_in_variable_list = { name = spec_rv_cd_raid target = c:FRA } NOT = { spec_can_rv_raid = yes } } debug_log = "HOTFIX PASS raid_sets_cooldown" }
 else = { debug_log = "HOTFIX FAIL raid_sets_cooldown" }
 if = { limit = { c:FRA = { var:spec_rv_hit = 1 var:spec_rv_hit_by = c:GBR has_variable = spec_rv_hit_recent } } debug_log = "HOTFIX PASS raid_logged_on_target" }

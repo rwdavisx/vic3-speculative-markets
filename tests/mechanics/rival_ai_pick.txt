@@ -10,6 +10,7 @@ trigger_event = { id = spec_mechanics_rival_ai_pick.2 days = 8 }
 spec_mechanics_rival_ai_pick.2 = { type = country_event hidden = yes immediate = {
 every_country = {
     clear_variable_list = spec_rv_chosen clear_variable_map = spec_rv_pts
+    clear_variable_list = spec_rv_choosers
     clear_variable_list = spec_rv_keep
     remove_variable = spec_rv_n_chosen
     remove_variable = spec_rv_focus
@@ -22,38 +23,44 @@ c:AUS = { set_variable = { name = spec_exch_stand value = 0 } set_variable = { n
 c:RUS = { set_variable = { name = spec_exch_stand value = 3 } set_variable = { name = spec_centre_score value = 10 } set_variable = { name = spec_centre_trust value = 60 } }
 if = { limit = { c:FRA = { has_strategic_region_interest_tier = { strategic_region = c:AUS.capital.region value >= 2 } has_strategic_region_interest_tier = { strategic_region = c:PRU.capital.region value >= 2 } } } debug_log = "HOTFIX PASS candidate_regions_engaged" }
 else = { debug_log = "HOTFIX FAIL candidate_regions_engaged" }
-spec_rv_ai_pick = yes
-c:FRA = { save_scope_as = spec_rival_me every_in_list = { variable = spec_rv_chosen set_variable = { name = spec_test_prize value = spec_rv_ai_pick_v } debug_log = "HOTFIX INFO pick=[THIS.GetCountry.GetTagName] prize=[THIS.Var('spec_test_prize').GetValue]" } }
-
+# The yearly scheduler registers the eligible exchanges before each country's own look.
+clear_global_variable_list = spec_rv_exch
+every_country = {
+    limit = { has_variable = spec_exch_stand has_variable = spec_centre_score has_variable = spec_centre_trust }
+    add_to_global_variable_list = { name = spec_rv_exch target = this }
+}
+c:FRA = { spec_rv_ai_pick = yes }
 if = { limit = { c:FRA = { is_target_in_variable_list = { name = spec_rv_chosen target = c:PRU } var:spec_rv_n_chosen = 1 } } debug_log = "HOTFIX PASS provincial_names_best_prize" }
 else = { debug_log = "HOTFIX FAIL provincial_names_best_prize" }
 if = { limit = { c:FRA = { NOT = { is_target_in_variable_list = { name = spec_rv_chosen target = c:RUS } } } } debug_log = "HOTFIX PASS ai_reach_excludes_world_centre" }
 else = { debug_log = "HOTFIX FAIL ai_reach_excludes_world_centre" }
+c:PRU = { spec_rv_ai_pick = yes }
 if = { limit = { c:PRU = { NOT = { is_target_in_variable_list = { name = spec_rv_chosen target = c:FRA } } } } debug_log = "HOTFIX PASS weaker_candidate_cannot_reciprocate" }
 else = { debug_log = "HOTFIX FAIL weaker_candidate_cannot_reciprocate" }
-spec_rv_ai_pick = yes
+c:FRA = { spec_rv_ai_pick = yes }
 if = { limit = { c:FRA = { is_target_in_variable_list = { name = spec_rv_chosen target = c:PRU } var:spec_rv_n_chosen = 1 } } debug_log = "HOTFIX PASS repeat_pick_keeps_full_slot" }
 else = { debug_log = "HOTFIX FAIL repeat_pick_keeps_full_slot" }
 c:PRU = { set_variable = { name = spec_exch_stand value = 3 } }
-spec_rv_ai_pick = yes
+c:FRA = { spec_rv_ai_pick = yes }
 if = { limit = { c:FRA = { is_target_in_variable_list = { name = spec_rv_chosen target = c:PRU } } } debug_log = "HOTFIX PASS standing_drift_keeps_existing_contest" }
 else = { debug_log = "HOTFIX FAIL standing_drift_keeps_existing_contest" }
 c:FRA = { set_variable = { name = spec_exch_stand value = 1 } }
-spec_rv_ai_pick = yes
+c:FRA = { spec_rv_ai_pick = yes }
 if = { limit = { c:FRA = { is_target_in_variable_list = { name = spec_rv_chosen target = c:AUS } is_target_in_variable_list = { name = spec_rv_chosen target = c:PRU } var:spec_rv_n_chosen = 2 } } debug_log = "HOTFIX PASS higher_standing_fills_second_slot" }
 else = { debug_log = "HOTFIX FAIL higher_standing_fills_second_slot" }
 c:PRU = { set_variable = { name = spec_centre_score value = 300 } }
-spec_rv_ai_pick = yes
+c:FRA = { spec_rv_ai_pick = yes }
 if = { limit = { c:FRA = { is_target_in_variable_list = { name = spec_rv_chosen target = c:PRU } } } debug_log = "HOTFIX PASS new_losing_contest_kept_for_first_year" }
 else = { debug_log = "HOTFIX FAIL new_losing_contest_kept_for_first_year" }
 c:FRA = { clear_variable_list = spec_rv_keep }
-spec_rv_ai_pick = yes
+c:FRA = { spec_rv_ai_pick = yes }
 if = { limit = { c:FRA = { NOT = { is_target_in_variable_list = { name = spec_rv_chosen target = c:PRU } } is_target_in_variable_list = { name = spec_rv_chosen target = c:AUS } var:spec_rv_n_chosen = 1 } } debug_log = "HOTFIX PASS ai_cuts_losing_contest" }
 else = { debug_log = "HOTFIX FAIL ai_cuts_losing_contest" }
 c:FRA = { set_variable = { name = spec_test_trust_before value = var:spec_centre_trust } }
 c:AUS = { remove_variable = spec_centre_score }
-spec_rv_ai_pick = yes
+c:FRA = { spec_rv_ai_pick = yes }
 if = { limit = { c:FRA = { NOT = { is_target_in_variable_list = { name = spec_rv_chosen target = c:AUS } } var:spec_centre_trust = var:spec_test_trust_before } } debug_log = "HOTFIX PASS unscored_exchange_dropped" }
 else = { debug_log = "HOTFIX FAIL unscored_exchange_dropped" }
+clear_global_variable_list = spec_rv_exch
 debug_log = "HOTFIX SUITE COMPLETE"
 } }

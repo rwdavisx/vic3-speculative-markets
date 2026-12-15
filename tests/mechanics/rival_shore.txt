@@ -20,8 +20,13 @@ if = { limit = { spec_can_rv_shore = yes } debug_log = "HOTFIX PASS shore_allowe
 else = { debug_log = "HOTFIX FAIL shore_allowed" }
 set_variable = { name = spec_test_gold value = gold_reserves }
 spec_rv_shore = yes
-if = { limit = { gold_reserves < var:spec_test_gold } debug_log = "HOTFIX PASS shore_costs_treasury" }
-else = { debug_log = "HOTFIX FAIL shore_costs_treasury" }
+if = { limit = { gold_reserves = var:spec_test_gold is_target_in_variable_list = { name = spec_rv_camp_shore_12 target = c:FRA } } debug_log = "HOTFIX PASS shore_begins_without_upfront_charge" }
+else = { debug_log = "HOTFIX FAIL shore_begins_without_upfront_charge" }
+set_variable = { name = spec_test_instalment value = { value = spec_rv_cost divide = 12 } }
+spec_rv_campaigns = yes
+set_variable = { name = spec_test_charge_error value = { value = var:spec_test_gold subtract = gold_reserves subtract = var:spec_test_instalment } }
+if = { limit = { var:spec_test_instalment > 1 var:spec_test_charge_error >= -1 var:spec_test_charge_error <= 1 is_target_in_variable_list = { name = spec_rv_camp_shore_11 target = c:FRA } } debug_log = "HOTFIX PASS shore_costs_one_monthly_instalment" }
+else = { debug_log = "HOTFIX FAIL shore_costs_one_monthly_instalment" }
 if = { limit = { is_target_in_variable_list = { name = spec_rv_shield target = c:FRA } NOT = { is_target_in_variable_list = { name = spec_rv_shield target = c:PRU } } } debug_log = "HOTFIX PASS shore_protects_against_named_rival" }
 else = { debug_log = "HOTFIX FAIL shore_protects_against_named_rival" }
 if = { limit = { is_target_in_variable_list = { name = spec_rv_cd_shore target = c:FRA } NOT = { spec_can_rv_shore = yes } } debug_log = "HOTFIX PASS shore_sets_target_cooldown" }
