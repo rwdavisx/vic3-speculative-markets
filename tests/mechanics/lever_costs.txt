@@ -120,9 +120,11 @@ capital = {
 }
 set_variable = { name = spec_test_steel_encouraged value = { value = var:spec_test_steel_base add = 0.1 } }
 set_variable = { name = spec_test_coal_restrained value = { value = var:spec_test_coal_base subtract = 0.1 } }
-set_variable = spec_encourage_steel
-set_variable = spec_restrain_coal
-spec_update_levers = yes
+# Exercise the production toggles, including invalidation of cached building modifiers.
+g:steel = { save_scope_as = spec_good }
+spec_lever_toggle = { KIND = encourage }
+g:coal = { save_scope_as = spec_good }
+spec_lever_toggle = { KIND = restrain }
 set_variable = { name = spec_test_expected_expense value = spec_lever_subsidy_steel }
 set_variable = { name = spec_test_expected_tax value = spec_lever_levy_coal }
 set_variable = { name = spec_test_expected_auth value = spec_lever_authority }
@@ -154,15 +156,26 @@ change_variable = { name = spec_test_repeat subtract = var:spec_test_expense_bas
 if = { limit = { var:spec_test_repeat = var:spec_test_expected_expense } debug_log = "HOTFIX PASS repeated_lever_update_does_not_stack_cost" }
 else = { debug_log = "HOTFIX FAIL repeated_lever_update_does_not_stack_cost" }
 
-remove_variable = spec_encourage_steel
-remove_variable = spec_restrain_coal
-spec_update_levers = yes
+g:steel = { save_scope_as = spec_good }
+spec_lever_toggle = { KIND = encourage }
+g:coal = { save_scope_as = spec_good }
+spec_lever_toggle = { KIND = restrain }
 trigger_event = { id = spec_mechanics_lever_costs.5 days = 1 }
 } }
 spec_mechanics_lever_costs.5 = { type = country_event hidden = yes immediate = {
 if = { limit = { modifier:country_expenses_add = var:spec_test_expense_base modifier:country_tax_income_add = var:spec_test_tax_base modifier:country_authority_add = var:spec_test_auth_base NOR = { has_modifier = spec_lever_encourage_steel has_modifier = spec_lever_restrain_coal } } debug_log = "HOTFIX PASS cancelling_levers_removes_all_added_costs" }
 else = { debug_log = "HOTFIX FAIL cancelling_levers_removes_all_added_costs" }
-if = { limit = { capital = { b:building_steel_mill = { NOT = { has_modifier = spec_bp_up_steel } modifier:building_throughput_add = owner.var:spec_test_steel_base } b:building_coal_mine = { NOT = { has_modifier = spec_bp_down_coal } modifier:building_throughput_add = owner.var:spec_test_coal_base } } } debug_log = "HOTFIX PASS cancelling_restores_both_producers_throughput" }
-else = { debug_log = "HOTFIX FAIL cancelling_restores_both_producers_throughput" }
+capital = { b:building_steel_mill = { owner = { set_variable = { name = spec_test_steel_after value = prev.modifier:building_throughput_add } } } }
+debug_log = "HOTFIX SAMPLE steel_throughput before=[THIS.Var('spec_test_steel_base').GetValue] after=[THIS.Var('spec_test_steel_after').GetValue]"
+if = { limit = { capital = { b:building_steel_mill = { NOT = { has_modifier = spec_bp_up_steel } } } } debug_log = "HOTFIX PASS cancelling_removes_steel_producer_modifier" }
+else = { debug_log = "HOTFIX FAIL cancelling_removes_steel_producer_modifier" }
+if = { limit = { var:spec_test_steel_after = var:spec_test_steel_base } debug_log = "HOTFIX PASS cancelling_restores_steel_producer_throughput" }
+else = { debug_log = "HOTFIX FAIL cancelling_restores_steel_producer_throughput" }
+capital = { b:building_coal_mine = { owner = { set_variable = { name = spec_test_coal_after value = prev.modifier:building_throughput_add } } } }
+debug_log = "HOTFIX SAMPLE coal_throughput before=[THIS.Var('spec_test_coal_base').GetValue] after=[THIS.Var('spec_test_coal_after').GetValue]"
+if = { limit = { capital = { b:building_coal_mine = { NOT = { has_modifier = spec_bp_down_coal } } } } debug_log = "HOTFIX PASS cancelling_removes_coal_producer_modifier" }
+else = { debug_log = "HOTFIX FAIL cancelling_removes_coal_producer_modifier" }
+if = { limit = { var:spec_test_coal_after = var:spec_test_coal_base } debug_log = "HOTFIX PASS cancelling_restores_coal_producer_throughput" }
+else = { debug_log = "HOTFIX FAIL cancelling_restores_coal_producer_throughput" }
 debug_log = "HOTFIX SUITE COMPLETE"
 } }

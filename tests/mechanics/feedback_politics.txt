@@ -4,15 +4,38 @@ spec_mechanics_feedback_politics.1 = { type = country_event hidden = yes immedia
     remove_variable = spec_crunch
     set_variable = { name = spec_c_crash value = 0 }
     set_variable = { name = spec_c_restrain value = 0 }
+    # Hold the other inputs to the resting point constant across the simulated months.
+    activate_law = law_type:law_interventionism
+    activate_law = law_type:law_spec_gold_standard
+    remove_variable = spec_note
+    remove_variable = spec_llr
+    remove_variable = spec_company_law
+    remove_variable = spec_pledge
+    remove_variable = spec_debt
+    remove_variable = spec_sd_out
+    remove_variable = spec_hall
+    remove_variable = spec_centre_calm
+    set_variable = spec_rate_levels
+    # At High, one third of the dear-side repair still competes with quiet-month loosening.
     set_variable = { name = spec_stance value = -1 }
+    set_variable = { name = spec_lax value = 0.75 }
+    spec_test_feedback_standards = yes
+    if = { limit = { spec_bank_rate_pct = 6 var:spec_lax > 0.749 var:spec_lax < 0.751 } debug_log = "HOTFIX PASS high_rate_does_not_apply_maximum_repair" }
+    else = { debug_log = "HOTFIX FAIL high_rate_does_not_apply_maximum_repair" }
+    set_variable = { name = spec_stance value = -3 }
     set_variable = { name = spec_centre_trust value = 30 }
     set_variable = { name = spec_lax value = 0.75 }
     set_variable = { name = spec_exch_known value = 2 }
-    while = { count = 72
+    spec_test_feedback_standards = yes
+    spec_test_feedback_trust = yes
+    if = { limit = { spec_bank_rate_pct = 10 var:spec_lax > 0.745 var:spec_lax < 0.747 var:spec_centre_trust = 31.2 } debug_log = "HOTFIX PASS maximum_repairs_standards_and_trust_gains_one_display_point" }
+    else = { debug_log = "HOTFIX FAIL maximum_repairs_standards_and_trust_gains_one_display_point" }
+    while = { count = 71
         spec_test_feedback_standards = yes
         spec_test_feedback_trust = yes
     }
-    if = { limit = { var:spec_lax = 0.5 var:spec_centre_trust > 60 } debug_log = "HOTFIX PASS six_quiet_years_rebuild_damaged_money_market_trust" }
+    # At Sound, 75 base + 8 gives a trust target of 83/100 (99.6 in the saved units).
+    if = { limit = { var:spec_lax = 0.5 spec_trust_rest_pts = 83 var:spec_centre_trust = 99.6 } debug_log = "HOTFIX PASS six_quiet_years_rebuild_damaged_money_market_trust" }
     else = { debug_log = "HOTFIX FAIL six_quiet_years_rebuild_damaged_money_market_trust" }
     remove_modifier = spec_trust_0
     trigger_event = { id = spec_mechanics_feedback_politics.4 days = 2 }
