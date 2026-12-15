@@ -89,6 +89,9 @@ class MechanicsHarnessTests(unittest.TestCase):
         errors.write_text("")
         cases = [('HOTFIX SUITE COMPLETE', 1),
                  ('HOTFIX PASS a', 1),
+                 ('HOTFIX PASS a\nHOTFIX PASS a\nHOTFIX SUITE COMPLETE', 1),
+                 ('HOTFIX PASS a\nHOTFIX SUITE COMPLETE\nHOTFIX SUITE COMPLETE', 1),
+                 ('HOTFIX PASS a\nHOTFIX PASS unknown\nHOTFIX SUITE COMPLETE', 1),
                  ('HOTFIX PASS a\nHOTFIX FAIL a\nHOTFIX SUITE COMPLETE', 1),
                  ('HOTFIX PASS a\nHOTFIX SUITE COMPLETE', 0)]
         for text, expected in cases:

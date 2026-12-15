@@ -1,7 +1,24 @@
-import re
+import argparse
+from collections import Counter
+import json
+import os
 from pathlib import Path
-# static checks on a built mod (braces, loc keys, concepts): reads SPEC_MOD_OUT, else mod/ (read only)
-import os; MOD = Path(os.environ.get("SPEC_MOD_OUT") or Path(__file__).resolve().parent.parent / "mod").resolve(); from game_path import GAME
+import re
+import sys
+
+from game_path import GAME
+import release_guard
+
+ROOT = Path(__file__).resolve().parents[1]
+MOD = Path(os.environ.get("SPEC_MOD_OUT") or ROOT / "mod").resolve()
+parser = argparse.ArgumentParser(description="Check the generated build selected by SPEC_MOD_OUT, or mod/.")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--released", action="store_true", help="Verify the published stable snapshot against its release hashes")
+mode.add_argument("--beta", action="store_true", help="Verify a packaged beta of the current generator version")
+args = parser.parse_args()
+if args.released and MOD != ROOT / "mod":
+    parser.error("--released is only valid for the stable mod/ snapshot")
+
 def braces(s):
     d = 0; i = 0
     while i < len(s):
@@ -37,9 +54,10 @@ mod = keys(MOD / "localization/english/spec_markets_l_english.yml")
 raw = (MOD / "localization/english/spec_markets_l_english.yml").read_text(encoding="utf-8-sig").splitlines()
 badlines = [l[:60] for l in raw[1:] if l.strip() and not keyre.match(l)]
 print("mod loc keys:", len(mod), "malformed lines:", badlines)
-dup = [k for k in mod if sum(1 for l in raw if l.startswith(f" {k}:")) > 1]
+key_counts = Counter(m[1] for m in map(keyre.match, raw) if m)
+dup = [k for k, count in key_counts.items() if count > 1]
 print("duplicate keys:", dup)
-brk = [k for k, v in mod.items() if v.count("[") != v.count("]") or v.count("#") and False]
+brk = [k for k, v in mod.items() if v.count("[") != v.count("]")]
 print("unbalanced [] in values:", brk)
 van = {}
 for p in (GAME / "localization/english").rglob("*.yml"): van.update(keys(p))
@@ -62,21 +80,27 @@ problems = {"unbalanced braces": bad, "malformed loc lines": badlines, "duplicat
             "$keys$ without loc": sorted(k for k in dollar if k not in mod and k not in van),
             "concepts missing name/desc": [c for c in mdefs if c not in mod or c + "_desc" not in mod],
             "SPEC_ keys missing": sorted(k for k in spec_upper if k not in mod)}
-# release guard: no debug script, and one version number in the generator, the metadata and the Workshop description
-import json, sys
-ROOT = Path(__file__).resolve().parent.parent
-if MOD == ROOT / "mod":
-    debug = ["spec_log_values.txt"] if (MOD / "common/script_values/spec_log_values.txt").exists() else []
-    debug += ["test events"] if "spec_markets.90 =" in(MOD / "events/spec_markets_events.txt").read_text(encoding="utf-8-sig") else []
-    problems["debug script in mod/ (built with --log)"] = debug
-    built = (ROOT / "built_against.txt").read_text(encoding="utf-8").strip() if (ROOT / "built_against.txt").exists() else "never recorded"
-    game = re.search(r'"rawVersion":\s*"([^"]+)"', (GAME.parent / "launcher/launcher-settings.json").read_text(encoding="utf-8")).group(1)
-    supported = json.loads((MOD / ".metadata/metadata.json").read_text(encoding="utf-8-sig"))["supported_game_version"]
-    print("game:", game, "built against:", built, "supported:", supported)
-    problems["game changed since the build (run generate.py again)"] = [f"{built} -> {game}"] if built != game else []
-    problems["game version outside supported_game_version"] = [] if re.fullmatch(supported.replace(".", r"\.").replace("*", ".*"), game) else [f"{game} vs {supported}"]
-    # a stray debug_log in a release writes to every player's log
-    problems["debug_log lines in mod/"] = sorted({p.name for p in MOD.rglob("*.txt") if "debug_log" in p.read_text(encoding="utf-8-sig")})
+# Verify the actual channel, including side builds with their own game provenance.
+metadata = json.loads((MOD / ".metadata/metadata.json").read_text(encoding="utf-8-sig"))
+channel = "speculative_markets_beta" if args.beta else "speculative_markets"
+if metadata["id"] != channel:
+    problems["wrong channel"] = [metadata["id"], channel]
+if any(item.get("rel_type") != "dependency" or item.get("id") in
+       {"speculative_markets", "speculative_markets_beta"} for item in metadata.get("relationships", [])):
+    problems["unsupported or conflicting mod relationships"] = metadata["relationships"]
+try:
+    release_guard.check_content({p.relative_to(MOD).as_posix(): p.read_bytes()
+                                if p.suffix.lower() in {".gui", ".txt", ".yml"} else b""
+                                for p in MOD.rglob("*") if p.is_file()})
+except ValueError as exc:
+    problems["release content"] = [str(exc)]
+record = (ROOT if MOD == ROOT / "mod" else MOD / ".metadata") / "built_against.txt"
+built = record.read_text(encoding="utf-8").strip() if record.exists() else "never recorded"
+game = re.search(r'"rawVersion":\s*"([^"]+)"', (GAME.parent / "launcher/launcher-settings.json").read_text(encoding="utf-8")).group(1)
+supported = metadata["supported_game_version"]
+print("game:", game, "built against:", built, "supported:", supported)
+problems["game changed since the build (run generate.py again)"] = [f"{built} -> {game}"] if built != game else []
+problems["game version outside supported_game_version"] = [] if re.fullmatch(re.escape(supported).replace(r"\*", ".*"), game) else [f"{game} vs {supported}"]
 # the feature switches (tools/tuning.json or SPEC_TUNING, as generate.py reads them) against what the build holds: a
 # rebuild must give back the mod as built, so each switch's feature is in the mod exactly when the switch is on.
 # (module, switch, a definition the build has only with it on); a switch its module no longer has is skipped
@@ -163,11 +187,25 @@ versions = {"generate.py": re.search(r'^VERSION = "([^"]+)"', (ROOT / "tools/gen
 _desc = re.search(r"^\[b\](\d+\.\d+\.\d+)\[/b\]", (ROOT / "workshop/description.bbcode").read_text(encoding="utf-8"), re.M)
 if _desc:
     versions["description.bbcode"] = _desc.group(1)
-metadata = MOD / ".metadata/metadata.json"
-if metadata.exists():
-    versions["metadata.json"] = json.loads(metadata.read_text(encoding="utf-8-sig"))["version"]
-elif MOD == ROOT / "mod":
-    problems["release metadata missing"] = [str(metadata)]
+version = metadata["version"]
+if args.released:
+    # Developers can work ahead of subscribers. Only a byte-exact release may
+    # use its own version in place of the development generator version.
+    manifest = ROOT / "releases" / f"Speculative_Markets_{version}.manifest.json"
+    try:
+        release = release_guard.verify_manifest(manifest, metadata, release_guard.hashes(MOD))
+        versions = {"released snapshot": release["version"]}
+        if release["built_against"] != built:
+            problems["stable build provenance mismatch"] = [release["built_against"], built]
+    except (OSError, ValueError, KeyError) as exc:
+        problems["published stable snapshot"] = [str(exc)]
+elif args.beta:
+    match = re.fullmatch(r"(\d+\.\d+\.\d+)-beta\.[1-9]\d*", version)
+    if not match:
+        problems["invalid beta metadata version"] = [version]
+    else:
+        version = match[1]
+versions["metadata.json"] = version
 problems["version mismatch"] = [versions] if len(set(versions.values())) > 1 else []
 failed = {k: v for k, v in problems.items() if v}
 print("versions:", versions)

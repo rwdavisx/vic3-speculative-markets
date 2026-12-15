@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,7 @@ import time
 import hotfix_testbed
 import mechanics_testbed as mechanics
 import probe
+import release_guard
 import rival_notification_testbed
 
 
@@ -27,13 +29,18 @@ IMMEDIATE = (
     "exchange_monthly", "goods", "interventions", "journal",
     "output_baskets", "politics", "pursuit_weights", "renown_reach",
     "rival_notifications", "technology", "finance_priority", "player_feedback",
+    "bank_rate", "bank_rate_warning", "loan_rate_fixed", "bank_rate_legacy", "ai_quotes",
 )
 
 
-def local_checks(source):
+def local_checks(source=None, *, beta=False):
+    # With no candidate, check the current generators in Python and the published
+    # snapshot on disk. When a candidate is selected, all three checks use it.
+    target = source or ROOT / "mod"
+    mode = ["--beta"] if beta else ["--released"] if source is None else []
     commands = {
         "Python": ["-m", "unittest", "discover", "-s", "tests"],
-        "Generated mod": ["tools/check.py"],
+        "Generated mod": ["tools/check.py", *mode],
         "CMF": ["-m", "unittest", "discover", "-s", "compatibility/cmf", "-p", "test_build.py"],
     }
 
@@ -41,10 +48,11 @@ def local_checks(source):
         name, args = item
         started = time.monotonic()
         env = os.environ.copy()
-        if name == "Generated mod":
-            env["SPEC_MOD_OUT"] = str(source)
-        elif name == "CMF":
-            env["SPEC_CMF_TEST_PARENT"] = str(source)
+        env.pop("SPEC_MOD_OUT", None)
+        if name == "Generated mod" or (name == "Python" and source is not None):
+            env["SPEC_MOD_OUT"] = str(target)
+        if name == "CMF":
+            env["SPEC_CMF_TEST_PARENT"] = str(target)
         result = subprocess.run([sys.executable, "-B", *args], cwd=ROOT, text=True, errors="replace",
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
         return name, result, time.monotonic() - started
@@ -52,11 +60,70 @@ def local_checks(source):
     ok = True
     with ThreadPoolExecutor(max_workers=len(commands)) as pool:
         for name, result, elapsed in pool.map(run, commands.items()):
-            print(f"{name}: {'FAIL' if result.returncode else 'PASS'} ({elapsed:.1f}s)", flush=True)
+            total = re.search(r"Ran (\d+) tests?", result.stdout)
+            skipped = re.search(r"skipped=(\d+)", result.stdout)
+            details = f", {total[1]} tests" if total else ""
+            if skipped:
+                details += f", {skipped[1]} skipped"
+            status = "FAIL" if result.returncode else "SKIP" if skipped and (not total or total[1] == "0") else "PASS"
+            print(f"{name}: {status} ({elapsed:.1f}s{details})", flush=True)
             if result.returncode:
                 print(result.stdout)
                 ok = False
     return ok
+
+
+def check_fixtures(source=None):
+    """Spot stale helper boundaries without launching any game or installing a fixture."""
+    count = assertions = 0
+    for path in sorted((ROOT / "tests/mechanics").glob("*.txt")):
+        if "." in path.stem:  # suite-specific modifiers and on_actions
+            continue
+        _, _, names = mechanics.fixture_contract(path.stem)
+        if source:
+            mechanics.fixture_helpers(source, path.stem)
+        count += 1
+        assertions += len(names)
+    print(f"Fixture definitions: {count} suites, {assertions} assertions"
+          + (", production helper boundaries checked" if source else ""), flush=True)
+
+
+def beta_identity(folder, original=None):
+    """Verify the actual package, even when the release ZIP lives in another checkout."""
+    metadata = json.loads((folder / ".metadata/metadata.json").read_text(encoding="utf-8-sig"))
+    match = re.fullmatch(r"(\d+\.\d+\.\d+)-beta\.([1-9]\d*)", metadata["version"])
+    if metadata["id"] != "speculative_markets_beta" or not match:
+        raise ValueError("Engine fixtures require a versioned beta build.")
+    files = release_guard.hashes(folder)
+    version = metadata["version"]
+    tag = f"Speculative_Markets_Beta_{version}"
+    release = folder.parent / "releases" / f"{tag}.manifest.json"
+    verified = []
+    archive_sha = None
+    if folder.name == "mod":
+        for path in (folder.parent / "build_manifest.json", release):
+            if path.is_file():
+                record = release_guard.verify_manifest(path, metadata, files, beta=True)
+                if archive_sha and record["archive_sha256"] != archive_sha:
+                    raise ValueError("Conflicting archive hashes in beta manifests")
+                archive_sha = record["archive_sha256"]
+                verified.append(path.name)
+        archive = release.with_name(tag + ".zip")
+        if archive_sha and archive.exists():
+            if mechanics.digest(archive) != archive_sha:
+                raise ValueError("Beta ZIP differs from its release manifest")
+            verified.append(archive.name)
+    if original is not None:
+        # Recreate the one permitted launcher change as well as every gameplay byte.
+        sys.path.insert(0, str(ROOT))
+        from beta import build
+        expected, _, _ = build.beta_files(build.snapshot(original), int(match[2]))
+        if files != {k: build.digest(data) for k, data in expected.items()}:
+            raise ValueError("The selected beta is not the packaged --source build")
+        verified.append("source")
+    tree = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+    return {"source_version": version, "source_tree_sha256": tree, "source_file_count": len(files),
+            "recorded_archive_sha256": archive_sha, "verified_against": verified}
 
 
 def immediate_cases():
@@ -80,10 +147,14 @@ def immediate_cases():
     return available
 
 
-def prepare_batch(source, dest, cases):
+def prepare_batch(source, dest, cases, *, expected_tree=None):
+    if not cases or len(set(cases)) != len(cases):
+        raise ValueError("Select one or more distinct mechanics cases")
     if json.loads((source / ".metadata/metadata.json").read_text(encoding="utf-8-sig"))["id"] != "speculative_markets_beta":
         raise ValueError("Engine fixtures require a beta build.")
     shutil.copytree(source, dest)
+    if expected_tree and beta_identity(dest)["source_tree_sha256"] != expected_tree:
+        raise ValueError("The engine copy differs from the selected beta")
     for name, content in probe.files().items():
         (dest / name).write_text(content, encoding="utf-8-sig")
     expected = []
@@ -116,47 +187,73 @@ spec_fast_batch = {
     return expected
 
 
-def engine_batch(source, cases):
-    import sweep
-    stamp = "quick_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
-    dest = ROOT / "runs" / stamp / "mod"
-    expected = prepare_batch(source, dest, cases)
-    # A month is enough to initialize Finance and enter the dispatcher.
-    sweep.run(stamp, {"test": str(dest)}, 1, "1836.2.10", 1, timeout=4)
-    evidence = ROOT / "runs" / f"sweep_{stamp}" / "test_01"
+def assess_evidence(evidence, cases, expected):
     assertions = evidence / "assertions.log"
     log = assertions.read_text(encoding="utf-8") if assertions.is_file() else ""
     results = hotfix_testbed.RESULT.findall(log)
     failed = [name for result, name in results if result == "FAIL"]
     passed = Counter(name for result, name in results if result == "PASS")
+    seen = Counter(name for _, name in results)
+    required = Counter(expected)
     completed = Counter(re.findall(r"HOTFIX COMPLETE (\w+)", log))
     error_log = evidence / "error.log"
     errors = hotfix_testbed.check_error_logs([error_log]) if error_log.is_file() else {"blocking_error_count": None}
-    meta = json.loads((evidence / "meta.json").read_text())
-    ok = (meta["status"] == "done" and not failed and passed == Counter(expected)
-          and completed == Counter(cases) and errors["blocking_error_count"] == 0)
-    report = {"passed": ok, "source": str(source), "source_version": json.loads((source / ".metadata/metadata.json").read_text(encoding="utf-8-sig"))["version"],
-              "cases": cases, "assertions_passed": sum(passed.values()), "failed": failed,
-              "missing": list((Counter(expected) - passed).elements()), "completions": dict(completed),
-              "error_gate": errors, "game_status": meta["status"], "evidence": str(evidence)}
+    info = evidence / "meta.json"
+    meta = json.loads(info.read_text(encoding="utf-8")) if info.is_file() else {}
+    cumulative = meta.get("error_log_cumulative") is True and error_log.is_file()
+    assertions_ok = bool(expected) and not failed and passed == required and completed == Counter(cases)
+    errors_ok = cumulative and errors["blocking_error_count"] == 0
+    status = meta.get("status", "missing")
+    return {"passed": status == "done" and assertions_ok and errors_ok,
+            "cases": cases, "assertion_gate": assertions_ok,
+            "assertions_expected": len(expected), "assertions_passed": sum((passed & required).values()),
+            "failed": failed, "missing": list((required - seen).elements()),
+            "duplicates": {k: n for k, n in seen.items() if n > 1},
+            "unexpected": sorted(seen.keys() - required.keys()), "completions": dict(completed),
+            "error_gate": {**errors, "cumulative": cumulative, "passed": errors_ok},
+            "game_status": status, "evidence": str(evidence),
+            "evidence_sha256": {p.name: mechanics.digest(p) for p in (assertions, error_log, info) if p.is_file()}}
+
+
+def engine_batch(source, cases, *, identity=None):
+    import sweep
+    stamp = "quick_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
+    dest = ROOT / "runs" / stamp / "mod"
+    identity = identity or beta_identity(source)
+    expected = prepare_batch(source, dest, cases, expected_tree=identity["source_tree_sha256"])
+    test_files = {p.relative_to(dest).as_posix(): mechanics.digest(p) for p in sorted(dest.rglob("zz_fast_*.txt"))}
+    # A month is enough to initialize Finance and enter the dispatcher.
+    sweep.run(stamp, {"test": str(dest)}, 1, "1836.2.10", 1, timeout=4)
+    evidence = ROOT / "runs" / f"sweep_{stamp}" / "test_01"
+    report = {**assess_evidence(evidence, cases, expected), "source": str(source),
+              **identity, "injected_scripts_sha256": test_files}
     path = dest.parent / "report.json"
     path.write_text(json.dumps(report, indent=2) + "\n")
-    print(f"One game: {sum(passed.values())}/{len(expected)} assertions; {'PASS' if ok else 'FAIL'}. {path}")
-    return ok
+    print(f"One game: {report['assertions_passed']}/{len(expected)} assertions, "
+          f"{report['error_gate']['blocking_error_count']} blocking errors, "
+          f"{'PASS' if report['passed'] else 'FAIL'}. {path}", flush=True)
+    return report["passed"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ROOT / "mod", help="Generated stable layout for static checks")
+    parser.add_argument("--source", type=Path, help="Generated stable layout for static checks or byte comparison with --engine")
     parser.add_argument("--engine", type=Path, metavar="BETA_MOD", help="Also check immediate mechanics in one game")
     parser.add_argument("--cases", nargs="+", choices=immediate_cases(), help="Run selected immediate cases in one disposable world; the default group is tested together")
     args = parser.parse_args()
     if args.cases and (not args.engine or len(args.cases) != len(set(args.cases))):
         parser.error("--cases requires --engine and distinct case names")
     started = time.monotonic()
-    ok = local_checks(args.source.resolve())
-    if ok and args.engine:
-        ok = engine_batch(args.engine.resolve(), args.cases or IMMEDIATE)
+    source = args.source.resolve() if args.source else None
+    engine = args.engine.resolve() if args.engine else None
+    try:
+        identity = beta_identity(engine, source) if engine else None
+        check_fixtures(engine or source)
+        ok = local_checks(engine or source, beta=bool(engine))
+        if ok and engine:
+            ok = engine_batch(engine, args.cases or IMMEDIATE, identity=identity)
+    except (ValueError, KeyError, OSError) as error:
+        parser.exit(1, f"Checks failed: {error}\n")
     print(f"Elapsed {time.monotonic() - started:.1f}s", flush=True)
     return int(not ok)
 
