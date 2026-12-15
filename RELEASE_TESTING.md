@@ -56,10 +56,11 @@ The first command checks the observer for one year. The second starts a fresh ca
 
 ```powershell
 py -3 -B tools/rate_upgrade_test.py --prior mod --engine $beta --contracts-ref $review
+py -3 -B tools/rate_upgrade_test.py --prior PATH_TO_EXTRACTED_BETA_1 --engine $beta --contracts-ref $review
 py -3 -B tools/rate_upgrade_test.py --prior PATH_TO_EXTRACTED_BETA_2 --engine $beta --contracts-ref $review
 ```
 
-The prior build must match the stable 1.5.1 or beta 1.5.2-beta.2 release manifest. Each run seeds a private save through the old rate controls, then opens it with the target beta. Use `--replay runs/upgrade_.../report.json` to run a different target on the identical local save. The original checkpoint, setup scripts and recorded evidence are verified again.
+The prior build must match the release manifest for stable 1.5.1 or the first or second public 1.5.2 beta. Each run seeds a private save through the old rate controls, then opens it with the target beta. Use `--replay runs/upgrade_.../report.json` to run a different target on the identical local save. The original checkpoint, setup scripts and recorded evidence are verified again.
 
 ## Live and release evidence
 

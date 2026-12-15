@@ -18,8 +18,9 @@ import release_guard
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests/manual/rate_upgrade"
 RELEASES = {
-    "stable": ROOT / "releases/Speculative_Markets_1.5.1.manifest.json",
-    "beta": ROOT / "beta/release_152b2c/releases/Speculative_Markets_Beta_1.5.2-beta.2.manifest.json",
+    ("stable", "1.5.1"): ROOT / "releases/Speculative_Markets_1.5.1.manifest.json",
+    ("beta", "1.5.2-beta.1"): ROOT / "beta/release_152/releases/Speculative_Markets_Beta_1.5.2-beta.1.manifest.json",
+    ("beta", "1.5.2-beta.2"): ROOT / "beta/release_152b2c/releases/Speculative_Markets_Beta_1.5.2-beta.2.manifest.json",
 }
 START = """on_monthly_pulse_country = { on_actions = { spec_mechanics_upgrade_start } }
 spec_mechanics_upgrade_start = {
@@ -79,7 +80,10 @@ def run(prior, target, contracts=None, replay=None):
     import sweep
     meta = json.loads((prior / ".metadata/metadata.json").read_text(encoding="utf-8-sig"))
     channel = "beta" if meta["id"] == "speculative_markets_beta" else "stable"
-    record = release_guard.verify_manifest(RELEASES[channel], meta, release_guard.hashes(prior), beta=channel == "beta")
+    release = RELEASES.get((channel, meta["version"]))
+    if release is None:
+        raise ValueError("Select stable 1.5.1 or a published 1.5.2 beta")
+    record = release_guard.verify_manifest(release, meta, release_guard.hashes(prior), beta=channel == "beta")
     identity = quick_test.beta_identity(target)
     name = datetime.now(timezone.utc).strftime(f"upgrade_{channel}_%Y%m%d_%H%M%S_%f")
     root = ROOT / "runs" / name
@@ -132,7 +136,8 @@ def run(prior, target, contracts=None, replay=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prior", type=Path, required=True, help="Released stable 1.5.1 or extracted 1.5.2-beta.2")
+    parser.add_argument("--prior", type=Path, required=True,
+                        help="Released stable 1.5.1 or extracted 1.5.2-beta.1 or 1.5.2-beta.2")
     parser.add_argument("--engine", type=Path, required=True, help="Target beta")
     parser.add_argument("--replay", type=Path, help="Reuse the exact checkpoint of an earlier two-process report")
     parser.add_argument("--contracts-ref", help="Require test inputs at the reviewed commit")
