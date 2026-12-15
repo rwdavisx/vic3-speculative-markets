@@ -1,0 +1,54 @@
+namespace = spec_mechanics_rival_override
+spec_mechanics_rival_override.1 = { type = country_event hidden = yes immediate = {
+    # Fresh 1836 GBR, disposable save. Two independent tied, named AI contests.
+    # Lure is affordable; raids and press are on their usual per-target cooldowns.
+    every_country = {
+        limit = { OR = { this = c:FRA this = c:PRU this = c:AUS this = c:RUS } }
+        set_variable = { name = spec_exch_stand value = 1 }
+        set_variable = { name = spec_centre_score value = 100 }
+        set_variable = { name = spec_centre_trust value = 60 }
+        set_variable = { name = spec_debt value = 0 }
+        remove_variable = spec_bc_n
+        remove_variable = spec_rv_focus
+        remove_variable = spec_rv_hit_recent
+        remove_variable = spec_rv_lure
+        remove_variable = spec_panic
+        clear_variable_map = spec_rv_pts
+        clear_variable_list = spec_rv_chosen
+        clear_variable_list = spec_rv_cd_lure
+    }
+    remove_global_variable = spec_rv_ai_force
+    c:PRU = { save_scope_as = target }
+    c:FRA = {
+        add_to_variable_list = { name = spec_rv_chosen target = c:PRU }
+        add_to_variable_list = { name = spec_rv_cd_raid target = c:PRU }
+        add_to_variable_list = { name = spec_rv_cd_press target = c:PRU }
+        add_to_variable_list = { name = spec_rv_age_35 target = c:PRU }
+        if = { limit = { spec_can_rv_lure = yes spec_lev = 0 } debug_log = "HOTFIX PASS ordinary_contest_has_available_move" }
+        else = { debug_log = "HOTFIX FAIL ordinary_contest_has_available_move" }
+        spec_rv_ai_act = yes
+        if = { limit = { NOT = { is_target_in_variable_list = { name = spec_rv_cd_lure target = c:PRU } } c:PRU = { NOT = { has_variable = spec_rv_lure } } } debug_log = "HOTFIX PASS ordinary_tied_contest_waits" }
+        else = { debug_log = "HOTFIX FAIL ordinary_tied_contest_waits" }
+
+        # Old development data is the only changed input. It must not accelerate the contest.
+        set_global_variable = spec_rv_ai_force
+        spec_rv_ai_act = yes
+        if = { limit = { NOT = { is_target_in_variable_list = { name = spec_rv_cd_lure target = c:PRU } } c:PRU = { NOT = { has_variable = spec_rv_lure } } } debug_log = "HOTFIX PASS stale_debug_data_cannot_accelerate_a_tie" }
+        else = { debug_log = "HOTFIX FAIL stale_debug_data_cannot_accelerate_a_tie" }
+        remove_global_variable = spec_rv_ai_force
+    }
+
+    # The first legitimate late month on a separate contest. Independent even if the stale flag fired.
+    remove_local_variable = spec_rv_ai_moved
+    c:RUS = { save_scope_as = target }
+    c:AUS = {
+        add_to_variable_list = { name = spec_rv_chosen target = c:RUS }
+        add_to_variable_list = { name = spec_rv_cd_raid target = c:RUS }
+        add_to_variable_list = { name = spec_rv_cd_press target = c:RUS }
+        add_to_variable_list = { name = spec_rv_age_36 target = c:RUS }
+        spec_rv_ai_act = yes
+        if = { limit = { is_target_in_variable_list = { name = spec_rv_cd_lure target = c:RUS } c:RUS = { spec_rv_active_lure = yes var:spec_rv_lurer ?= c:AUS } } debug_log = "HOTFIX PASS legitimate_late_tie_starts_actual_lure" }
+        else = { debug_log = "HOTFIX FAIL legitimate_late_tie_starts_actual_lure" }
+    }
+    debug_log = "HOTFIX SUITE COMPLETE"
+} }

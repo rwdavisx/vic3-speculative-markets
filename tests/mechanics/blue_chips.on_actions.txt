@@ -1,0 +1,15 @@
+# Sample one day after each production pulse, regardless of handler order.
+on_monthly_pulse_country = { on_actions = { spec_mechanics_blue_clock } }
+spec_mechanics_blue_clock = {
+    trigger = { c:GBR ?= this }
+    effect = {
+        if = {
+            limit = { has_variable = spec_test_blue_prepare spec_market_light = no NOT = { has_variable = spec_light } }
+            trigger_event = { id = spec_mechanics_blue_chips.2 days = 2 }
+        }
+        else_if = {
+            limit = { has_variable = spec_test_blue_month var:spec_test_blue_month < 4 }
+            trigger_event = { id = spec_mechanics_blue_chips.4 days = 1 }
+        }
+    }
+}

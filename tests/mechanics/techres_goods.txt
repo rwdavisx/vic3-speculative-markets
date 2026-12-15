@@ -1,0 +1,51 @@
+namespace = spec_mechanics_techres_goods
+spec_mechanics_techres_goods.1 = { type = country_event hidden = yes immediate = {
+    activate_law = law_type:law_interventionism
+    if = { limit = { global_var:spec_bt_g1_building_synthetics_plant ?= g:cosmetics NOT = { has_global_variable = spec_bt_g2_building_synthetics_plant } } debug_log = "HOTFIX PASS techres_cosmetics_replaces_vanilla_synthetics_outputs" }
+    else = { debug_log = "HOTFIX FAIL techres_cosmetics_replaces_vanilla_synthetics_outputs" }
+    if = { limit = { global_var:spec_bt_g1_building_datacenter_industry ?= g:organized_data global_var:spec_bt_g2_building_datacenter_industry ?= g:ai_systems } debug_log = "HOTFIX PASS techres_datacenter_has_primary_and_secondary_outputs" }
+    else = { debug_log = "HOTFIX FAIL techres_datacenter_has_primary_and_secondary_outputs" }
+    if = { limit = { global_var:spec_bt_g1_building_uranium_mine ?= g:good_uranium global_var:spec_bt_g1_building_instrument_workshops ?= g:elgar_instruments } debug_log = "HOTFIX PASS techres_covers_redefined_uranium_and_instruments" }
+    else = { debug_log = "HOTFIX FAIL techres_covers_redefined_uranium_and_instruments" }
+
+    capital = {
+        if = { limit = { NOT = { exists = b:building_synthetics_plant } } create_building = { building = building_synthetics_plant level = 1 } }
+        if = { limit = { NOT = { exists = b:building_tooling_workshop } } create_building = { building = building_tooling_workshop level = 1 } }
+    }
+    remove_variable = spec_bust_cosmetics
+    remove_variable = spec_term_cosmetics
+    remove_variable = spec_restrain_cosmetics
+    remove_variable = spec_encourage_cosmetics
+    spec_update_levers = yes
+    trigger_event = { id = spec_mechanics_techres_goods.2 days = 1 }
+} }
+spec_mechanics_techres_goods.2 = { type = country_event hidden = yes immediate = {
+    if = { limit = { capital = { exists = b:building_synthetics_plant exists = b:building_tooling_workshop } } debug_log = "HOTFIX PASS techres_target_and_untreated_workshop_exist" }
+    else = { debug_log = "HOTFIX FAIL techres_target_and_untreated_workshop_exist" }
+    g:cosmetics = { save_scope_as = spec_good }
+    spec_lever_toggle = { KIND = encourage }
+    trigger_event = { id = spec_mechanics_techres_goods.3 days = 1 }
+} }
+spec_mechanics_techres_goods.3 = { type = country_event hidden = yes immediate = {
+    if = { limit = { has_variable = spec_encourage_cosmetics spec_bpr_cosmetics = 10 capital = { b:building_synthetics_plant = { has_modifier = spec_bp_up_cosmetics } b:building_tooling_workshop = { NOT = { has_modifier = spec_bp_up_cosmetics } } } } debug_log = "HOTFIX PASS techres_encouragement_reaches_only_cosmetics_producer" }
+    else = { debug_log = "HOTFIX FAIL techres_encouragement_reaches_only_cosmetics_producer" }
+    g:cosmetics = { save_scope_as = spec_good }
+    spec_lever_toggle = { KIND = encourage }
+    trigger_event = { id = spec_mechanics_techres_goods.4 days = 1 }
+} }
+spec_mechanics_techres_goods.4 = { type = country_event hidden = yes immediate = {
+    if = { limit = { NOT = { has_variable = spec_encourage_cosmetics } spec_bpr_cosmetics = 0 capital = { b:building_synthetics_plant = { NOT = { has_modifier = spec_bp_up_cosmetics } } } } debug_log = "HOTFIX PASS techres_cancel_cleans_country_and_producer" }
+    else = { debug_log = "HOTFIX FAIL techres_cancel_cleans_country_and_producer" }
+    # Compare actual monthly rebuilding under a known glut, even if this new plant cannot hire.
+    set_variable = { name = spec_glut_cosmetics value = 6 }
+    set_variable = { name = spec_word_ai_systems value = 99 }
+    remove_variable = spec_word_cosmetics
+    trigger_event = { id = spec_mechanics_techres_goods.5 days = 35 }
+} }
+spec_mechanics_techres_goods.5 = { type = country_event hidden = yes immediate = {
+    if = { limit = { spec_mv_ai_systems = 0 has_variable = spec_word_ai_systems var:spec_word_ai_systems = 0 has_variable = spec_hype_ai_systems } debug_log = "HOTFIX PASS techres_untraded_ai_systems_reverts_to_no_dealings" }
+    else = { debug_log = "HOTFIX FAIL techres_untraded_ai_systems_reverts_to_no_dealings" }
+    if = { limit = { has_variable = spec_word_cosmetics var:spec_hype_cosmetics = 0.4 OR = { var:spec_word_cosmetics = 0 var:spec_word_cosmetics = 2 } } debug_log = "HOTFIX PASS techres_cosmetics_monthly_glut_cold_or_untraded" }
+    else = { debug_log = "HOTFIX FAIL techres_cosmetics_monthly_glut_cold_or_untraded" }
+    debug_log = "HOTFIX SUITE COMPLETE"
+} }

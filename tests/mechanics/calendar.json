@@ -1,6 +1,6 @@
 {
   "calendar": {
-    "blue_chips": "1836.9.1",
+    "blue_chips": "1836.9.10",
     "building_groups": "1836.4.1",
     "campaign_invariants": "1836.4.1",
     "campaign_repeated": "1841.5.1",
@@ -47,6 +47,8 @@
     "morgenroete_endings",
     "morgenroete_migration",
     "mr_campaign_invariants",
-    "old_bridge_migration"
+    "old_bridge_migration",
+    "techres_goods",
+    "bpm_goods"
   ]
 }

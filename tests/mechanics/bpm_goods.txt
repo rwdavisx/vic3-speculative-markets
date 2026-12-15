@@ -1,0 +1,32 @@
+namespace = spec_mechanics_bpm_goods
+spec_mechanics_bpm_goods.1 = { type = country_event hidden = yes immediate = {
+    # In Britain grain and fabric both trade. Isolate the groups' one-good opposition pools.
+    set_local_variable = { name = test_market_total value = var:spec_mv_total }
+    remove_variable = spec_igs_liberals_grain
+    remove_variable = spec_igs_conservatives_fabric
+    set_variable = { name = spec_mv_total value = 0 }
+    spec_igs_dis_liberals = yes
+    spec_igs_dis_conservatives = yes
+    if = { limit = { NOR = { has_variable = spec_igs_liberals_grain has_variable = spec_igs_conservatives_fabric } } debug_log = "HOTFIX PASS bpm_no_stance_without_market_trade" }
+    else = { debug_log = "HOTFIX FAIL bpm_no_stance_without_market_trade" }
+
+    # Allow both positive-volume goods to qualify without depending on their market share this month.
+    set_variable = { name = spec_mv_total value = 1 }
+    if = { limit = { exists = ig:ig_liberals exists = ig:ig_conservatives spec_mv_grain > 0 spec_mv_fabric > 0 } debug_log = "HOTFIX PASS bpm_political_groups_and_trade_present" }
+    else = { debug_log = "HOTFIX FAIL bpm_political_groups_and_trade_present" }
+    spec_igs_dis_liberals = yes
+    if = { limit = { var:spec_igs_liberals_grain ?= -1 NOT = { has_variable = spec_igs_conservatives_fabric } } debug_log = "HOTFIX PASS bpm_liberals_oppose_grain_independently" }
+    else = { debug_log = "HOTFIX FAIL bpm_liberals_oppose_grain_independently" }
+    spec_igs_dis_conservatives = yes
+    if = { limit = { var:spec_igs_conservatives_fabric ?= -1 var:spec_igs_liberals_grain ?= -1 } debug_log = "HOTFIX PASS bpm_conservatives_oppose_fabric_independently" }
+    else = { debug_log = "HOTFIX FAIL bpm_conservatives_oppose_fabric_independently" }
+    set_variable = { name = spec_mv_total value = local_var:test_market_total }
+
+    # Force the otherwise random loss of a favored good in a bust. Opposition survives.
+    set_variable = { name = spec_igs_conservatives_grain value = 1 }
+    remove_variable = spec_issue_grain
+    spec_igs_on_bust_grain = { CHANCE = 100 }
+    if = { limit = { NOT = { has_variable = spec_igs_conservatives_grain } var:spec_igs_liberals_grain ?= -1 var:spec_igs_conservatives_fabric ?= -1 var:spec_igs_op_grain ?= 1 var:spec_igs_op_fabric ?= 1 } debug_log = "HOTFIX PASS bpm_bust_drops_support_preserves_both_oppositions" }
+    else = { debug_log = "HOTFIX FAIL bpm_bust_drops_support_preserves_both_oppositions" }
+    debug_log = "HOTFIX SUITE COMPLETE"
+} }

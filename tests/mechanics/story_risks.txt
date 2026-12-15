@@ -1,0 +1,104 @@
+# Run in initialized observer Britain. Each helper contains the exact executable
+# leaf of one native random_list. verify.py independently checks its probability
+# and choice routing. These checks exercise outcome effects, not an RNG sample.
+namespace = spec_mechanics_story_risks
+spec_mechanics_story_risks.1 = {
+    type = country_event
+    hidden = yes
+    immediate = {
+    activate_law = law_type:law_interventionism
+    add_radicals = { value = -1 }
+    add_loyalists = { value = -1 }
+    capital = { set_variable = { name = spec_test_before_middle value = {
+        value = 0
+        every_scope_pop = { limit = { strata = middle } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    capital = { set_variable = { name = spec_test_before_lower value = {
+        value = 0
+        every_scope_pop = { limit = { strata = lower } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    add_radicals = { value = small_radicals strata = middle }
+    capital = { set_variable = { name = spec_test_reference_middle value = {
+        value = 0
+        every_scope_pop = { limit = { strata = middle } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    add_radicals = { value = -1 }
+    if = { limit = { capital = { var:spec_test_reference_middle > var:spec_test_before_middle } } debug_log = "HOTFIX PASS adverse_comparison_has_radicalizable_middle_population" }
+    else = { debug_log = "HOTFIX FAIL adverse_comparison_has_radicalizable_middle_population" }
+    add_radicals = { value = -1 }
+    set_variable = { name = spec_conf value = 50 }
+    set_variable = { name = spec_c_total value = 7 }
+    set_variable = { name = spec_c_caution value = 3 }
+    spec_test_story_bank_mild = yes
+    if = { limit = { var:spec_conf = 48 var:spec_c_total = 5 var:spec_c_caution = 1 } debug_log = "HOTFIX PASS bank_mild_confidence_and_accounting" }
+    else = { debug_log = "HOTFIX FAIL bank_mild_confidence_and_accounting" }
+    capital = { set_variable = { name = spec_test_observed_middle value = {
+        value = 0
+        every_scope_pop = { limit = { strata = middle } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    capital = { set_variable = { name = spec_test_observed_lower value = {
+        value = 0
+        every_scope_pop = { limit = { strata = lower } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    if = { limit = { capital = { var:spec_test_observed_middle = var:spec_test_before_middle var:spec_test_observed_lower = var:spec_test_before_lower } } debug_log = "HOTFIX PASS bank_mild_radicalization" }
+    else = { debug_log = "HOTFIX FAIL bank_mild_radicalization" }
+    add_radicals = { value = -1 }
+    set_variable = { name = spec_conf value = 50 }
+    set_variable = { name = spec_c_total value = 7 }
+    set_variable = { name = spec_c_caution value = 3 }
+    spec_test_story_bank_run = yes
+    if = { limit = { var:spec_conf = 42 var:spec_c_total = -1 var:spec_c_caution = -5 } debug_log = "HOTFIX PASS bank_run_confidence_and_accounting" }
+    else = { debug_log = "HOTFIX FAIL bank_run_confidence_and_accounting" }
+    capital = { set_variable = { name = spec_test_observed_middle value = {
+        value = 0
+        every_scope_pop = { limit = { strata = middle } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    capital = { set_variable = { name = spec_test_observed_lower value = {
+        value = 0
+        every_scope_pop = { limit = { strata = lower } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    if = { limit = { capital = { var:spec_test_observed_middle = var:spec_test_reference_middle var:spec_test_observed_lower = var:spec_test_before_lower } } debug_log = "HOTFIX PASS bank_run_radicalization" }
+    else = { debug_log = "HOTFIX FAIL bank_run_radicalization" }
+    add_radicals = { value = -1 }
+    set_variable = { name = spec_conf value = 50 }
+    set_variable = { name = spec_c_total value = 7 }
+    set_variable = { name = spec_c_caution value = 3 }
+    spec_test_story_foreign_mild = yes
+    if = { limit = { var:spec_conf = 49 var:spec_c_total = 6 var:spec_c_caution = 2 } debug_log = "HOTFIX PASS foreign_mild_confidence_and_accounting" }
+    else = { debug_log = "HOTFIX FAIL foreign_mild_confidence_and_accounting" }
+    capital = { set_variable = { name = spec_test_observed_middle value = {
+        value = 0
+        every_scope_pop = { limit = { strata = middle } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    capital = { set_variable = { name = spec_test_observed_lower value = {
+        value = 0
+        every_scope_pop = { limit = { strata = lower } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    if = { limit = { capital = { var:spec_test_observed_middle = var:spec_test_before_middle var:spec_test_observed_lower = var:spec_test_before_lower } } debug_log = "HOTFIX PASS foreign_mild_radicalization" }
+    else = { debug_log = "HOTFIX FAIL foreign_mild_radicalization" }
+    add_radicals = { value = -1 }
+    set_variable = { name = spec_conf value = 50 }
+    set_variable = { name = spec_c_total value = 7 }
+    set_variable = { name = spec_c_caution value = 3 }
+    spec_test_story_foreign_contagion = yes
+    if = { limit = { var:spec_conf = 44 var:spec_c_total = 1 var:spec_c_caution = -3 } debug_log = "HOTFIX PASS foreign_contagion_confidence_and_accounting" }
+    else = { debug_log = "HOTFIX FAIL foreign_contagion_confidence_and_accounting" }
+    capital = { set_variable = { name = spec_test_observed_middle value = {
+        value = 0
+        every_scope_pop = { limit = { strata = middle } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    capital = { set_variable = { name = spec_test_observed_lower value = {
+        value = 0
+        every_scope_pop = { limit = { strata = lower } add = { value = pop_radical_fraction multiply = total_size } }
+    } } }
+    if = { limit = { capital = { var:spec_test_observed_middle = var:spec_test_before_middle var:spec_test_observed_lower = var:spec_test_before_lower } } debug_log = "HOTFIX PASS foreign_contagion_radicalization" }
+    else = { debug_log = "HOTFIX FAIL foreign_contagion_radicalization" }
+    set_variable = { name = spec_conf value = 3 }
+    set_variable = { name = spec_c_total value = 0 }
+    set_variable = { name = spec_c_caution value = 0 }
+    spec_test_story_bank_run = yes
+    if = { limit = { var:spec_conf = 0 var:spec_c_total = -3 var:spec_c_caution = -3 } debug_log = "HOTFIX PASS bank_run_floor_charges_only_available_confidence" }
+    else = { debug_log = "HOTFIX FAIL bank_run_floor_charges_only_available_confidence" }
+    debug_log = "HOTFIX SUITE COMPLETE"
+    }
+}

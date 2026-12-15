@@ -1,0 +1,22 @@
+{
+  "spec_test_story_bank_mild": {
+    "path": "events/spec_markets_story_events.txt",
+    "start": "\t\t}\n\t\trandom_list = {\n\t\t\t50 = {",
+    "end": "\n\t\t\t}"
+  },
+  "spec_test_story_bank_run": {
+    "path": "events/spec_markets_story_events.txt",
+    "start": "\t\t\tspec_story_conf = { AMOUNT = -2 }\n\t\t}\n\t\t\t}\n\t\t\t50 = {",
+    "end": "\n\t\t\t}"
+  },
+  "spec_test_story_foreign_mild": {
+    "path": "events/spec_markets_story_events.txt",
+    "start": "\t\tdefault_option = yes\n\t\trandom_list = {\n\t\t\t60 = {",
+    "end": "\n\t\t\t}"
+  },
+  "spec_test_story_foreign_contagion": {
+    "path": "events/spec_markets_story_events.txt",
+    "start": "\t\t}\n\t\t\t}\n\t\t\t40 = {",
+    "end": "\n\t\t\t}"
+  }
+}
