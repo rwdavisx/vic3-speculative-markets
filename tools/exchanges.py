@@ -353,6 +353,9 @@ SLOT_FREE = (f"has_variable = {hall.SLOTS} OR = {{ NOT = {{ has_variable = spec_
 # a Free Port Exchange quotes goods of FREEPORT_SHARE of the usual share. ponytail: any good, not only those we import
 QUOTE_W_FP = round(QUOTE_W * FREEPORT_SHARE, 3)
 TRADED = (f"OR = {{ spec_weight_$G$ >= {QUOTE_W:.4g} AND = {{ var:spec_exch_known ?= 5 spec_weight_$G$ >= {QUOTE_W_FP:g} }} }}")
+# The board may open after measuring trade and before the first interest rating.
+# Both player and AI can quote such a good, subject to volume and slot checks.
+COOL_ENOUGH = f"OR = {{ NOT = {{ has_variable = spec_word_$G$ }} var:spec_word_$G$ < {EAGER} }}"
 
 
 def _chain(body, trigger=False):
@@ -391,7 +394,7 @@ spec_quote_free = {{
 		# a good is quoted before it runs hot, not once its boom's end can be read (owner 2026-12-05 "move and rules")
 		custom_tooltip = {{
 			text = spec_quote_cool_tt
-			OR = {{ NOT = {{ has_variable = spec_word_$G$ }} var:spec_word_$G$ < {EAGER} }}
+			{COOL_ENOUGH}
 		}}
 	}}
 	# and it stays while a Great Issue runs in it
@@ -456,7 +459,7 @@ def ai_quote(t):
         return ""
     u = t + "\t"
     one = lambda g, extra, test: (f"{u}if = {{\n{u}\tlimit = {{ {extra}{SLOT_FREE} NOT = {{ has_variable = spec_quote_{g} }} "
-                                  f"{test} var:spec_word_{g} < {EAGER} }}\n{u}\tspec_quote_toggle = {{ G = {g} }}\n{u}}}\n")
+                                  f"{test} {COOL_ENOUGH.replace('$G$', g)} }}\n{u}\tspec_quote_toggle = {{ G = {g} }}\n{u}}}\n")
     body = "".join(one(g, f"var:spec_exch_house ?= {N[k]} ", f"spec_weight_{g} >= {QUOTE_W:.4g}") for k, g in INSTR_GOOD.items())
     # spec_weight_<g> stops at EXPOSURE_FULL's share, so the AI's larger share reads the trade value itself
     body += f"{u}set_local_variable = {{ name = spec_ai_quote_min value = {{ value = var:spec_mv_total multiply = {AI_QUOTE_W:g} }} }}\n"
