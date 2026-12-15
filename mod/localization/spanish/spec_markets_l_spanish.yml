@@ -5773,3 +5773,6 @@
  law_spec_gold_standard_desc: "Cada billete puede canjearse por un peso fijo de oro. Los prestamistas confían en ese dinero, pero en un pánico los bancos no pueden emitir más de lo que su oro permite."
  law_spec_fiat_money: "Dinero fiduciario"
  law_spec_fiat_money_desc: "La moneda no se apoya en nada más que la palabra del gobierno. El dinero nuevo puede rescatar a los bancos y mantener el crédito en marcha, pero los inversores confían menos en él."
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

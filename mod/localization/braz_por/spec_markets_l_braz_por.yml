@@ -5773,3 +5773,6 @@
  law_spec_gold_standard_desc: "Toda cédula pode ser trocada por um peso fixo de ouro. Os credores confiam nesse dinheiro, mas em um pânico os bancos não podem emitir mais do que seu ouro permite."
  law_spec_fiat_money: "Moeda Fiduciária"
  law_spec_fiat_money_desc: "A moeda não se apoia em nada além da palavra do governo. Dinheiro novo pode salvar os bancos e manter o crédito fluindo, mas os investidores confiam menos nele."
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

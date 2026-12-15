@@ -5773,3 +5773,6 @@
  law_spec_gold_standard_desc: "Her banknot sabit bir ağırlıkta altınla değiştirilebilir. Borç verenler böyle paraya güvenir, ancak bir panik sırasında bankalar altınlarının izin verdiğinden fazlasını basamaz."
  law_spec_fiat_money: "İtibari Para"
  law_spec_fiat_money_desc: "Para, hükümetin sözünden başka hiçbir şeye dayanmaz. Yeni para bankaları kurtarıp kredinin akmasını sağlayabilir, ancak yatırımcılar ona daha az güvenir."
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

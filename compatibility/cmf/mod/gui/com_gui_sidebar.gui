@@ -49,39 +49,15 @@ types information_panel_bar_types {
 			on_start = "[InformationPanelBar.ClosePanel]"
 		}
 
-		spec_finance_navigation_guard = {}
 		widget = {
-			position = { 0 78 }
-			size = { 100% 100% }
-			scissor = yes
-			vbox = {
-				margin_top = 7
-				margin_bottom = 78
-				hbox = {
-					layoutpolicy_horizontal = expanding
-					layoutpolicy_vertical = expanding
-					spec_finance_window = {}
-					widget = {
-						layoutpolicy_horizontal = expanding
-						layoutpolicy_vertical = expanding
-					}
-				}
+			size = { 0 0 }
+			state = {
+				name = _show
+				trigger_on_create = yes
+				on_finish = "[GetVariableSystem.Set('spec_bar_ours', 'yes')]"
 			}
 		}
-		# "Our Exchange", centred on the screen as vanilla's power bloc customization (exchanges.popup_type)
-		spec_exch_popup = {
-			visible = "[And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.Exists('spec_exch_design'))]"
-		}
-		# another Exchange, clicked in the Exchanges tab (exchanges.view_popup_type)
-		spec_exch_view_popup = {
-			visible = "[And(GetVariableSystem.Exists('spec_finance'), And(GetVariableSystem.Exists('spec_exch_viewing'), GetPlayer.MakeScope.Var('spec_exch_view').IsSet))]"
-		}
-		spec_charter_popup = {
-			visible = "[And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.Exists('spec_charter_pick'))]"
-		}
-		spec_close_popup = {
-			visible = "[And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.Exists('spec_exch_closing'))]"
-		}
+		spec_finance_host = {}
 		# the flag's pole and drape, then the rank badge, again over the Finance window, as vanilla's panels leave them
 		# showing (flags.gui:353 fancy_flag, ingame_hud.gui:271); cut at the window's top so the 3D flag stays the top bar's
 		widget = {
@@ -1173,13 +1149,13 @@ types spec_cmf_sidebar_extensions {
                     widget = {
                         widget = {
                             state = {
-                                trigger_when = "[GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+                                trigger_when = "[And(GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End), Not(ObjectsEqual(Scope.GetFlagName, 'spec_finance_sgui')))]"
                                 on_finish = "[GetScriptedGui('com_sidebar_add_visible_item').Execute(GuiScope.AddScope('flag', GetIdeology(Scope.GetFlagName).MakeScope).End)]"
                             }
                         }
                         widget = {
                             state = {
-                                trigger_when = "[Not(GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End))]"
+                                trigger_when = "[Not(And(GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End), Not(ObjectsEqual(Scope.GetFlagName, 'spec_finance_sgui'))))]"
                                 on_finish = "[GetScriptedGui('com_sidebar_remove_hidden_item').Execute(GuiScope.AddScope('flag', GetIdeology(Scope.GetFlagName).MakeScope).End)]"
                             }
                         }
@@ -1192,7 +1168,7 @@ types spec_cmf_sidebar_extensions {
                     widget = {
                         datacontext = "[GetIdeology(Scope.GetFlagName)]"
                         widget = {
-                            visible = "[GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+                            visible = "[And(GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End), Not(ObjectsEqual(Scope.GetFlagName, 'spec_finance_sgui')))]"
                             state = {
                                 trigger_on_create = yes
                                 name = _show
@@ -1204,7 +1180,7 @@ types spec_cmf_sidebar_extensions {
                             }
                         }
                         widget = {
-                            visible = "[Not(GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End))]"
+                            visible = "[Not(And(GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End), Not(ObjectsEqual(Scope.GetFlagName, 'spec_finance_sgui'))))]"
                             state = {
                                 trigger_on_create = yes
                                 name = _show
@@ -1247,7 +1223,7 @@ types spec_cmf_sidebar_extensions {
         datacontext = "[GetIdeology(Scope.GetFlagName)]"
         datacontext = "[GetScriptedGui(Scope.GetFlagName)]"
         enabled = "[ScriptedGui.IsValid(GuiScope.SetRoot(Country.MakeScope).End)]"
-        visible = "[ScriptedGui.IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+        visible = "[And(ScriptedGui.IsShown(GuiScope.SetRoot(Country.MakeScope).End), Not(ObjectsEqual(Scope.GetFlagName, 'spec_finance_sgui')))]"
 
         widget = {
             parentanchor = bottom|left

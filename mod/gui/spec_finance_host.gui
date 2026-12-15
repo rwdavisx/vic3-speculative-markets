@@ -1,0 +1,89 @@
+﻿types spec_finance_host_types {
+	# the Finance window, its popups and the guard that closes it for vanilla panels: in our sidebar, or below
+	type spec_finance_host = widget {
+		size = { 100% 100% }
+		spec_finance_navigation_guard = {}
+		widget = {
+			position = { 0 78 }
+			size = { 100% 100% }
+			scissor = yes
+			vbox = {
+				margin_top = 7
+				margin_bottom = 78
+				hbox = {
+					layoutpolicy_horizontal = expanding
+					layoutpolicy_vertical = expanding
+					spec_finance_window = {}
+					widget = {
+						layoutpolicy_horizontal = expanding
+						layoutpolicy_vertical = expanding
+					}
+				}
+			}
+		}
+		# "Our Exchange", centred on the screen as vanilla's power bloc customization (exchanges.popup_type)
+		spec_exch_popup = {
+			visible = "[And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.Exists('spec_exch_design'))]"
+		}
+		# another Exchange, clicked in the Exchanges tab (exchanges.view_popup_type)
+		spec_exch_view_popup = {
+			visible = "[And(GetVariableSystem.Exists('spec_finance'), And(GetVariableSystem.Exists('spec_exch_viewing'), GetPlayer.MakeScope.Var('spec_exch_view').IsSet))]"
+		}
+		spec_charter_popup = {
+			visible = "[And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.Exists('spec_charter_pick'))]"
+		}
+		spec_close_popup = {
+			visible = "[And(GetVariableSystem.Exists('spec_finance'), GetVariableSystem.Exists('spec_exch_closing'))]"
+		}
+	}
+}
+
+widget = {
+	name = spec_finance_cmf_host
+	layer = layer_ingame_menu  # under the HUD, so CMF's sidebar and the flag stay over the window (as Morgenröte's)
+	size = { 100% 100% }
+	visible = "[And(Not(GetVariableSystem.Exists('spec_bar_ours')), GetPlayer.IsValid)]"
+	using = hud_visibility
+		widget = {
+			state = {
+				trigger_when = "[And(GetVariableSystem.HasValue('com_open_window', 'spec_finance_sgui'), Not(GetVariableSystem.Exists('spec_cmf_held')))]"
+				on_finish = "[InformationPanelBar.ClosePanel]"
+				on_finish = "[MapListPanelManager.CloseCurrentPanel]"
+				on_finish = "[GetVariableSystem.SetIf('spec_finance', 'open', Not(GetVariableSystem.Exists('spec_finance')))]"
+				on_finish = "[GetVariableSystem.Clear('spec_pick_slot')]"
+			}
+		}
+		widget = {
+			state = {
+				trigger_when = "[And(GetVariableSystem.Exists('spec_finance'), Not(GetVariableSystem.Exists('spec_cmf_held')))]"
+				on_finish = "[GetVariableSystem.Set('com_open_window', 'spec_finance_sgui')]"
+				on_finish = "[GetVariableSystem.Set('spec_cmf_held', 'yes')]"
+			}
+		}
+		widget = {
+			state = {
+				trigger_when = "[And3(GetVariableSystem.Exists('spec_cmf_held'), Not(GetVariableSystem.Exists('spec_finance')), GetVariableSystem.HasValue('com_open_window', 'spec_finance_sgui'))]"
+				on_finish = "[GetVariableSystem.Clear('com_open_window')]"
+			}
+		}
+		widget = {
+			state = {
+				trigger_when = "[And3(GetVariableSystem.Exists('spec_cmf_held'), Not(GetVariableSystem.Exists('spec_finance')), Not(GetVariableSystem.HasValue('com_open_window', 'spec_finance_sgui')))]"
+				on_finish = "[GetVariableSystem.Clear('spec_cmf_held')]"
+			}
+		}
+		widget = {
+			state = {
+				trigger_when = "[GetVariableSystem.HasValue('spec_finance', 'journal_map')]"
+				on_finish = "[InformationPanelBar.ClosePanel]"
+			}
+		}
+		widget = {
+			state = {
+				trigger_when = "[And3(GetVariableSystem.Exists('spec_cmf_held'), Not(GetVariableSystem.HasValue('com_open_window', 'spec_finance_sgui')), Or(GetVariableSystem.Exists('com_open_window'), MapListPanelManager.IsVisible))]"
+				on_finish = "[GetVariableSystem.Clear('spec_finance')]"
+				on_finish = "[GetVariableSystem.Clear('spec_pick_slot')]"
+			}
+		}
+	spec_finance_host = {}
+}

@@ -5773,3 +5773,6 @@
  law_spec_gold_standard_desc: "Chaque billet de banque est convertible en un poids fixe d’or. Les prêteurs se fient à cette monnaie, mais lors d’une panique, les banques ne peuvent émettre plus que ce que leur or permet."
  law_spec_fiat_money: "Monnaie fiduciaire"
  law_spec_fiat_money_desc: "La monnaie ne repose sur rien d’autre que la parole du gouvernement. Émettre de la monnaie peut sauver les banques et maintenir le crédit, mais les investisseurs lui font moins confiance."
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

@@ -1,0 +1,4 @@
+﻿# CMF's sidebar button for Finance: it shows, enables and runs this
+spec_finance_sgui = {
+	scope = country
+}

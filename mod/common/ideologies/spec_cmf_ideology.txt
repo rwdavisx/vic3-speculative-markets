@@ -1,0 +1,7 @@
+﻿# CMF's sidebar takes a button's icon and label from the ideology named as its flag
+spec_finance_sgui = {
+	icon = "gfx/interface/main_hud/spec_finance_btn.dds"
+	show_in_list = no
+	priority = 0
+	character_ideology = no
+}

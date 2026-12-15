@@ -5776,3 +5776,6 @@
  law_spec_gold_standard_desc: "Every banknote may be exchanged for a fixed weight of gold. Lenders trust such money, but in a panic the banks can issue no more than their gold allows."
  law_spec_fiat_money: "Fiat Money"
  law_spec_fiat_money_desc: "The currency rests on nothing but the government's word. New money can rescue the banks and keep credit flowing, but investors put less faith in it."
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

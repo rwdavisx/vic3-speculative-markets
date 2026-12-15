@@ -5773,3 +5773,6 @@
  law_spec_gold_standard_desc: "Каждую банкноту можно обменять на твёрдо установленный вес золота. Кредиторы доверяют таким деньгам, но во время паники банки не могут выпустить больше, чем позволяет их золото."
  law_spec_fiat_money: "Неразменные деньги"
  law_spec_fiat_money_desc: "Валюта держится лишь на слове правительства. Новые деньги могут спасти банки и поддержать кредит, но инвесторы меньше им доверяют."
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

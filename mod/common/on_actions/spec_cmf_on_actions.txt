@@ -1,0 +1,25 @@
+﻿# Finance in CMF's sidebar list: new games at once, older saves within a month
+on_game_started = {
+	on_actions = { spec_cmf_register }
+}
+on_monthly_pulse = {
+	on_actions = { spec_cmf_register }
+}
+spec_cmf_register = {
+	effect = {
+		if = {
+			limit = {
+				NOT = {
+					is_target_in_global_variable_list = {
+						name = custom_button_list_flag
+						target = flag:spec_finance_sgui
+					}
+				}
+			}
+			add_to_global_variable_list = {
+				name = custom_button_list_flag
+				target = flag:spec_finance_sgui
+			}
+		}
+	}
+}

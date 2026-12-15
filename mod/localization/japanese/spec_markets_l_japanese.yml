@@ -5773,3 +5773,6 @@
  law_spec_gold_standard_desc: "すべての銀行券は一定量の金と交換できます。貸し手はこうした通貨を信頼しますが、恐慌の際、銀行は保有する金の範囲内でしか通貨を発行できません。"
  law_spec_fiat_money: "不換紙幣"
  law_spec_fiat_money_desc: "通貨の裏付けは政府の約束だけです。新たな通貨で銀行を救済し、信用の流れを保てますが、投資家からの信頼は薄れます。"
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

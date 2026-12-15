@@ -5773,3 +5773,6 @@
  law_spec_gold_standard_desc: "모든 은행권은 정해진 무게의 금으로 교환할 수 있습니다. 대부자들은 이런 화폐를 신뢰하지만, 공황이 닥치면 은행은 보유한 금이 허락하는 만큼만 발행할 수 있습니다."
  law_spec_fiat_money: "불환 화폐"
  law_spec_fiat_money_desc: "통화는 오직 정부의 약속에만 기대고 있습니다. 새 돈으로 은행을 구제하고 신용의 흐름을 유지할 수 있지만, 투자자들은 이를 덜 신뢰합니다."
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

@@ -5773,3 +5773,6 @@
  law_spec_gold_standard_desc: "Każdy banknot można wymienić na stałą ilość złota. Wierzyciele ufają takiemu pieniądzowi, ale w czasie paniki banki nie mogą emitować więcej, niż pozwala im ich złoto."
  law_spec_fiat_money: "Pieniądz fiducjarny"
  law_spec_fiat_money_desc: "Waluta opiera się wyłącznie na słowie rządu. Nowy pieniądz może ratować banki i utrzymać przepływ kredytu, ale inwestorzy mniej mu ufają."
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

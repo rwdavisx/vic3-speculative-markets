@@ -5773,3 +5773,6 @@
  law_spec_gold_standard_desc: "每张纸币都可兑换固定重量的黄金。放贷者信任这种货币，但在恐慌中，银行的发行量不能超过其黄金储备所允许的数额。"
  law_spec_fiat_money: "法定货币"
  law_spec_fiat_money_desc: "货币的价值仅以政府的信用为依托。新发行的货币可以拯救银行、维持信贷流通，但投资者对它的信任会降低。"
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

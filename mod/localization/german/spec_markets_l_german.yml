@@ -5773,3 +5773,6 @@
  law_spec_gold_standard_desc: "Jede Banknote lässt sich gegen ein festes Gewicht Gold eintauschen. Kreditgeber vertrauen solchem Geld, doch in einer Panik können die Banken nicht mehr ausgeben, als ihr Gold erlaubt."
  law_spec_fiat_money: "Papierwährung"
  law_spec_fiat_money_desc: "Die Währung stützt sich allein auf das Wort der Regierung. Neues Geld kann die Banken retten und den Kredit am Fließen halten, doch Investoren vertrauen ihm weniger."
+ spec_finance_sgui: "spec_finance_sgui"
+ spec_finance_sgui_desc: "$SPEC_FINANCE_BTN$"
+ spec_finance_sgui_tooltip: "$SPEC_FINANCE_BUTTON_TT$"

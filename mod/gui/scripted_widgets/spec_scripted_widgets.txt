@@ -1,0 +1,1 @@
+﻿gui/spec_finance_host.gui = spec_finance_cmf_host
