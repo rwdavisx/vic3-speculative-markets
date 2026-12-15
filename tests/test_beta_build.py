@@ -38,7 +38,11 @@ class BetaBuildTests(unittest.TestCase):
         before = builder.snapshot(self.source)
         first = builder.build(self.source, self.out, 1)
         archive = Path(first["archive"]).read_bytes()
+        versioned = Path(first["archive"]).with_suffix(".manifest.json")
+        evidence = versioned.read_bytes()
         second = builder.build(self.source, self.out, 1)
+        self.assertEqual(versioned.read_bytes(), evidence)
+        self.assertEqual(first["built_at_utc"], second["built_at_utc"])
         self.assertEqual(before, builder.snapshot(self.source))
         self.assertEqual(archive, Path(second["archive"]).read_bytes())
         result = builder.snapshot(self.out / "mod")
@@ -52,6 +56,32 @@ class BetaBuildTests(unittest.TestCase):
         self.assertIn("never both", metadata["short_description"])
         with zipfile.ZipFile(first["archive"]) as packed:
             self.assertEqual(result, {name: packed.read(name) for name in packed.namelist()})
+
+    def test_committed_manifest_pins_the_version_without_a_local_zip(self):
+        first = builder.build(self.source, self.out)
+        archive = Path(first["archive"])
+        data = archive.read_bytes()
+        archive.unlink()
+        before = builder.snapshot(self.out)
+        path = self.source / "events/spec_events.txt"
+        original = path.read_bytes()
+        path.write_bytes(b"other = {}")
+        with self.assertRaisesRegex(ValueError, "increase --revision"):
+            builder.build(self.source, self.out)
+        self.assertEqual(before, builder.snapshot(self.out))
+        path.write_bytes(original)
+        builder.build(self.source, self.out)
+        self.assertEqual(data, archive.read_bytes())
+        self.assertEqual(before, {k: v for k, v in builder.snapshot(self.out).items() if not k.endswith(".zip")})
+
+    def test_helper_only_fixtures_cannot_ship(self):
+        for name, content in (("events/zz_fast_demo.txt", b""),
+                              ("common/scripted_effects/game.txt", b"spec_mechanics_setup = {}"),
+                              ("common/on_actions/bootstrap.txt", b"spec_fast_batch = {}"),
+                              ("mechanics-test-manifest.json", b"{}"),
+                              ("common/script_values/spec_log_values.txt", b"")):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "test/debug"):
+                builder.beta_files({**builder.snapshot(self.source), name: content}, 1)
 
     def test_game_reader_rejects_launcher_only_relationship_types(self):
         source = builder.snapshot(self.source)

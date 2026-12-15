@@ -13,10 +13,14 @@ import io
 import json
 from pathlib import Path
 import re
+import sys
 import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from release_guard import check_content
+
 RELEASES = ROOT / "releases"
 PREFIXES = {
     "speculative_markets": "Speculative_Markets",
@@ -53,10 +57,7 @@ def package(folder):
             not isinstance(item, dict) or item.get("rel_type") != "dependency"
             for item in relationships):
         raise ValueError("Victoria 3 1.15.1 metadata supports only dependency relationships")
-    for rel, data in files.items():
-        if Path(rel).suffix.lower() in {".txt", ".gui", ".yml"}:
-            if re.search(r"\bdebug_log\b|HOTFIX (?:PASS|FAIL)|PROBE tag=|spec_hotfix", data.decode("utf-8-sig")):
-                raise ValueError(f"Refusing test/debug content: {rel}")
+    check_content(files)
     if RELEASES.resolve() != RELEASES:
         raise ValueError("Release directory must not be redirected")
     stem = f"{PREFIXES[mod_id]}_{version}"

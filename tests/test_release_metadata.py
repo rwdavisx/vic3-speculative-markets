@@ -14,6 +14,24 @@ spec.loader.exec_module(packager)
 
 
 class ReleaseMetadataTests(unittest.TestCase):
+    def test_stable_rejects_an_instrumented_build_without_log_calls(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "mod"
+            (source / ".metadata").mkdir(parents=True)
+            (source / ".metadata/metadata.json").write_text(
+                '{"id":"speculative_markets","version":"1.5.2"}', encoding="utf-8")
+            with patch.object(packager, "RELEASES", root / "releases"):
+                for name, content in (("zz_fast_helpers.txt", "setup = {}"),
+                                      ("game.txt", "spec_mechanics_setup = {}"),
+                                      ("hotfix-test-manifest.json", "{}")):
+                    path = source / name
+                    path.write_text(content, encoding="utf-8")
+                    with self.subTest(name=name), self.assertRaisesRegex(ValueError, "test/debug"):
+                        packager.package(source)
+                    self.assertFalse(packager.RELEASES.exists())
+                    path.unlink()
+
     def test_game_rejected_relationships_fail_before_artifact_creation(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -18,6 +18,9 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from release_guard import check_content
+
 BETA_ROOT = ROOT / "beta"
 STABLE_ID = "speculative_markets"
 BETA_ID = "speculative_markets_beta"
@@ -27,6 +30,14 @@ GUIDANCE = "Enable either Speculative Markets or Speculative Markets - Beta, nev
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def _install_new(staged, path):
+    """Expose a complete file in one operation, never replacing a concurrent release."""
+    if os.name == "nt":
+        staged.rename(path)  # Windows rename fails if the destination already exists.
+    else:
+        os.link(staged, path)  # Both paths are in the same output directory tree.
 
 
 def snapshot(folder):
@@ -60,11 +71,7 @@ def beta_files(source, revision):
             not isinstance(item, dict) or item.get("rel_type") != "dependency"
             for item in relationships):
         raise ValueError("Victoria 3 1.15.1 metadata supports only dependency relationships")
-    for rel, data in source.items():
-        if Path(rel).suffix.lower() in {".txt", ".gui", ".yml"}:
-            text = data.decode("utf-8-sig")
-            if re.search(r"\bdebug_log\b|HOTFIX (?:PASS|FAIL)|PROBE tag=|spec_hotfix", text):
-                raise ValueError(f"Refusing test/debug content: {rel}")
+    check_content(source)
     # Copy descriptive game fields, never publishing IDs or distribution tokens.
     beta = {key: metadata[key] for key in
             ("supported_game_version", "tags", "game_custom_data") if key in metadata}
@@ -152,6 +159,25 @@ def build(source=ROOT / "mod", out=BETA_ROOT, revision=1):
             "files_sha256": {rel: digest(data) for rel, data in files.items()},
             "changed_source_files": [METADATA], "guidance": GUIDANCE,
         }
+        # ZIPs are normally ignored by Git. A checkout with only the versioned
+        # manifest must still reject replacement bytes, including source changes.
+        if manifest_path.exists():
+            previous_record = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+            pinned = ("beta_id", "beta_version", "source_version", "archive_sha256",
+                      "files_sha256", "source_files_sha256", "changed_source_files")
+            if any(previous_record.get(k) != manifest[k] for k in pinned):
+                raise ValueError("This version already has a different recorded build; increase --revision")
+            manifest["built_at_utc"] = previous_record["built_at_utc"]
+        rendered = json.dumps(manifest, indent=2) + "\n"
+        staged_manifest = staging / manifest_path.name
+        staged_manifest.write_text(rendered, encoding="utf-8")
+        staged_current = staging / "build_manifest.json"
+        staged_current.write_text(rendered, encoding="utf-8")
+        # Existing artifacts are immutable, even on an identical rebuild.
+        if not archive_path.exists():
+            _install_new(staged_archive, archive_path)
+        if not manifest_path.exists():
+            _install_new(staged_manifest, manifest_path)
         # Previous output was fingerprint-checked above. Move it inside this
         # validated staging directory, with rollback if the new rename fails.
         target = out / "mod"
@@ -160,14 +186,13 @@ def build(source=ROOT / "mod", out=BETA_ROOT, revision=1):
             target.rename(previous)
         try:
             staged_mod.rename(target)
+            staged_current.replace(out / "build_manifest.json")
         except OSError:
+            if target.exists() and not staged_mod.exists():
+                target.rename(staged_mod)
             if previous.exists():
                 previous.rename(target)
             raise
-        staged_archive.replace(archive_path)
-        rendered = json.dumps(manifest, indent=2) + "\n"
-        manifest_path.write_text(rendered, encoding="utf-8")
-        (out / "build_manifest.json").write_text(rendered, encoding="utf-8")
     return manifest
 
 
