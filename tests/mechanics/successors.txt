@@ -1,4 +1,4 @@
-﻿namespace = spec_mechanics_successors
+Ã¯Â»Â¿namespace = spec_mechanics_successors
 spec_mechanics_successors.1 = { type = country_event hidden = yes immediate = {
 c:FRA = {
 activate_law = law_type:law_interventionism
@@ -43,8 +43,17 @@ activate_law = law_type:law_interventionism
 trigger_event = { id = spec_mechanics_successors.6 days = 40 }
 } }
 spec_mechanics_successors.6 = { type = country_event hidden = yes immediate = {
-if = { limit = { has_variable = spec_conf var:spec_conf >= 0 var:spec_conf <= 100 has_variable = spec_debt var:spec_debt >= 0 has_variable = spec_fast_steel has_variable = spec_stance } debug_log = "HOTFIX PASS revolution_finance_initialized" } else = { debug_log = "HOTFIX FAIL revolution_finance_initialized" }
-if = { limit = { is_player = no NOT = { has_variable = spec_je_added } } debug_log = "HOTFIX PASS revolution_ai_does_not_claim_player_journal" } else = { debug_log = "HOTFIX FAIL revolution_ai_does_not_claim_player_journal" }
+if = { limit = { has_variable = spec_conf var:spec_conf >= 0 var:spec_conf <= 100 has_variable = spec_debt var:spec_debt >= 0 has_variable = spec_stance } debug_log = "HOTFIX PASS revolution_finance_initialized" } else = { debug_log = "HOTFIX FAIL revolution_finance_initialized" }
+# Standing determines whether this AI should have sampled its own goods.
+if = { limit = { OR = {
+    AND = { spec_market_light = yes has_variable = spec_light NOR = { has_variable = spec_fast_steel has_variable = spec_fast_grain } }
+    AND = { spec_market_light = no NOT = { has_variable = spec_light } has_variable = spec_fast_steel has_variable = spec_fast_grain }
+} } debug_log = "HOTFIX PASS revolution_goods_history_matches_standing" }
+else = { debug_log = "HOTFIX FAIL revolution_goods_history_matches_standing" }
+if = { limit = { is_player = no OR = {
+    AND = { spec_tab_shown = yes has_variable = spec_je_added exists = je:je_spec_markets }
+    AND = { spec_tab_shown = no NOT = { has_variable = spec_je_added } }
+} } debug_log = "HOTFIX PASS revolution_observer_market_journal_ownership" } else = { debug_log = "HOTFIX FAIL revolution_observer_market_journal_ownership" }
 set_global_variable = spec_test_revolution_done
 } }
 spec_mechanics_successors.5 = { type = country_event hidden = yes immediate = {
@@ -54,7 +63,16 @@ activate_law = law_type:law_interventionism
 trigger_event = { id = spec_mechanics_successors.7 days = 40 }
 } }
 spec_mechanics_successors.7 = { type = country_event hidden = yes immediate = {
-if = { limit = { has_variable = spec_conf var:spec_conf >= 0 var:spec_conf <= 100 has_variable = spec_debt var:spec_debt >= 0 has_variable = spec_fast_steel has_variable = spec_stance } debug_log = "HOTFIX PASS secession_finance_initialized" } else = { debug_log = "HOTFIX FAIL secession_finance_initialized" }
-if = { limit = { is_player = no NOT = { has_variable = spec_je_added } } debug_log = "HOTFIX PASS secession_ai_does_not_claim_player_journal" } else = { debug_log = "HOTFIX FAIL secession_ai_does_not_claim_player_journal" }
+if = { limit = { has_variable = spec_conf var:spec_conf >= 0 var:spec_conf <= 100 has_variable = spec_debt var:spec_debt >= 0 has_variable = spec_stance } debug_log = "HOTFIX PASS secession_finance_initialized" } else = { debug_log = "HOTFIX FAIL secession_finance_initialized" }
+# Standing determines whether this AI should have sampled its own goods.
+if = { limit = { OR = {
+    AND = { spec_market_light = yes has_variable = spec_light NOR = { has_variable = spec_fast_steel has_variable = spec_fast_grain } }
+    AND = { spec_market_light = no NOT = { has_variable = spec_light } has_variable = spec_fast_steel has_variable = spec_fast_grain }
+} } debug_log = "HOTFIX PASS secession_goods_history_matches_standing" }
+else = { debug_log = "HOTFIX FAIL secession_goods_history_matches_standing" }
+if = { limit = { is_player = no OR = {
+    AND = { spec_tab_shown = yes has_variable = spec_je_added exists = je:je_spec_markets }
+    AND = { spec_tab_shown = no NOT = { has_variable = spec_je_added } }
+} } debug_log = "HOTFIX PASS secession_observer_market_journal_ownership" } else = { debug_log = "HOTFIX FAIL secession_observer_market_journal_ownership" }
 set_global_variable = spec_test_secession_done
 } }
