@@ -37,7 +37,7 @@ def output_directory(folder, *, allow_stable=False):
 
 _TEST_SCRIPT = re.compile(
     r"\bdebug_log\b|HOTFIX (?:PASS|FAIL|COMPLETE|SUITE)|PROBE tag=|"
-    r"\bspec_(?:hotfix|mechanics|probe)(?:_|\b)|\bspec_fast_(?:batch|started)\b|"
+    r"\bspec_(?:hotfix|mechanics|probe|test|fixture|health)(?:_|\b)|\bspec_fast_(?:batch|started)\b|"
     r"\bspec_markets\.90\s*="
 )
 

@@ -3,15 +3,13 @@ generators also read Tech & Res's goods and buildings. Load order: Tech & Res, S
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from morgenroete_build import ROOT, delta, hashes, verify_parent  # noqa: E402
+from patch_build import ROOT, hashes, generate_pair  # noqa: E402
 import mod_sources  # noqa: E402
 from game_path import GAME, WORKSHOP  # noqa: E402
 
@@ -23,27 +21,7 @@ def build(parent, tr, out, version='0.1.0-test', tuning=None):
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:-test)?', version):
         raise ValueError('Invalid patch version')
     parent, tr, out = (p.resolve() for p in (parent, tr, out))
-    if out.exists():
-        raise ValueError('Use a new output folder; previous candidates are immutable')
-    if not out.is_relative_to(ROOT / 'runs'):
-        raise ValueError('Unverified patches must be built beneath runs/')
-    if tuning:
-        tuning = tuning.resolve(strict=True)
-    original = hashes(parent)
-    out.mkdir(parents=True)
-    for name, extension in [('baseline', False), ('extended', True)]:
-        env = {k: v for k, v in os.environ.items() if k not in ('SPEC_MOD_OUT', 'SPEC_MORGENROETE', 'SPEC_TECHRES', 'SPEC_TUNING')}
-        env['SPEC_MOD_OUT'] = str(out / name)
-        if tuning:
-            env['SPEC_TUNING'] = str(tuning)
-        if extension:
-            env['SPEC_TECHRES'] = str(tr)
-        subprocess.run([sys.executable, '-B', str(ROOT / 'tools/generate.py')], env=env, cwd=ROOT, check=True)
-        subprocess.run([sys.executable, '-B', str(ROOT / 'tools/check.py')], env=env, cwd=ROOT, check=True,
-                       stdout=(out / f'{name}_check.txt').open('w', encoding='utf-8'))
-    base, extended = hashes(out / 'baseline'), hashes(out / 'extended')
-    verify_parent(base, original)
-    changes = {n: sha for n, sha in delta(base, extended).items() if not n.startswith('.metadata/')}
+    original, changes, settings_hash = generate_pair(parent, tr, 'SPEC_TECHRES', out, tuning)
     patch = out / 'mod'
     for name in changes:
         dest = patch / name
@@ -100,8 +78,7 @@ def build(parent, tr, out, version='0.1.0-test', tuning=None):
                 'upstream_inputs': hashes(tr, ('common/goods/', 'common/buildings/', 'common/building_groups/',
                                                'common/company_types/', 'common/modifier_type_definitions/')),
                 'scope': goods, 'excluded': mod_sources.TR_EXCLUDED, 'added_modifier_types': missing}
-    if tuning:
-        manifest['tuning_sha256'] = hashlib.sha256(tuning.read_bytes()).hexdigest()
+    manifest['tuning_sha256'] = settings_hash
     if hashes(parent) != original:
         raise ValueError('Parent changed during build')
     (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
