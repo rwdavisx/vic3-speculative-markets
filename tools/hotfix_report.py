@@ -27,7 +27,8 @@ ACTIVE = {"running", "waiting"}
 LINE = re.compile(r"\b(SPEC|PROBE) tag=(\S+) date=([A-Za-z]+ \d{1,2}, \d{4}) (.*)")
 STAMP = re.compile(r"^\[\d\d:\d\d:\d\d\]")
 MOD_PATH = re.compile(r"(?:common|events|gui|localization)[/\\][^\n]*?[/\\][^/\\\s:]*spec_[^/\\\s:]*", re.I)
-MOD_NAME = re.compile(r"\b(?:je_|notification_|concept_)?spec_[A-Za-z0-9_.]+")
+# GUI diagnostics can identify the mod only by an uppercase localization key.
+MOD_NAME = re.compile(r"\b(?:je_|notification_|concept_)?spec_[A-Za-z0-9_.]+", re.I)
 TEST_PATH = re.compile(r"(?:events|common)/[^\n]*zz_(?:spec_)?(?:hotfix|mechanics|fast)_[^\s:]*\.txt", re.I)
 BLOCKING_CATEGORIES = (
     "mod_script_errors", "mod_runtime_list_warnings", "test_harness_script_errors",

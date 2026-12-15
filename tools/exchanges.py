@@ -2392,7 +2392,9 @@ def _map_exchange(ctx, vis, have=f"{HERE}.IsSet", owner=f"{HERE}.GetCountry"):
     marker passes no owner, being its own: Country.Self errs every frame there), its emblem in the hero's gold ring
     (owner 2026-12-05: "we should add that circle behind those exchange icons"), a click opening it (_map_click), and
     its name unless zoomed far out."""
-    owner = f'\t\t\tdatacontext = "[{owner}]"\n' if owner else ""
+    # SPEC_MAP_EXCH_TT reads both Country and State. City markers supply the
+    # state and look up its exchange owner. Country markers need the reverse.
+    context = owner or "Country.MakeScope.Var('spec_exch_seat').GetState"
     click = "".join(f"""button = {{
 	visible = "[{'Country.IsLocalPlayer' if own else 'Not(Country.IsLocalPlayer)'}]"
 	size = {{ 100% 100% }}
@@ -2407,7 +2409,8 @@ def _map_exchange(ctx, vis, have=f"{HERE}.IsSet", owner=f"{HERE}.GetCountry"):
 		parentanchor = bottom|hcenter
 
 		flowcontainer = {{
-{owner}			direction = vertical
+			datacontext = "[{context}]"
+			direction = vertical
 			parentanchor = hcenter
 			ignoreinvisible = yes
 
