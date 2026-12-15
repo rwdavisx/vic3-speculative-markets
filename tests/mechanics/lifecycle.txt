@@ -37,6 +37,9 @@ spec_mechanics_lifecycle.3 = {
         if = { limit = { NOT = { has_variable = spec_conf } spec_law_mult = 0 } debug_log = "HOTFIX PASS cooperative_economy_stays_closed" }
         else = { debug_log = "HOTFIX FAIL cooperative_economy_stays_closed" }
         activate_law = law_type:law_interventionism
+        # Observer games run all countries as AI. Reopen as a National Exchange
+        # so this case exercises the same full goods simulation as a player's market.
+        set_variable = { name = spec_exch_stand value = 1 }
         trigger_event = { on_action = spec_monthly }
         trigger_event = { id = spec_mechanics_lifecycle.4 days = 1 }
     }
@@ -45,8 +48,12 @@ spec_mechanics_lifecycle.4 = {
     type = country_event
     hidden = yes
     immediate = {
-        if = { limit = { has_variable = spec_conf var:spec_conf >= 0 var:spec_conf <= 100 has_variable = spec_debt has_variable = spec_lax has_variable = spec_fast_steel has_variable = spec_word_steel has_variable = spec_fast_grain spec_reform_count = 3 } debug_log = "HOTFIX PASS reopening_initializes_current_state_preserves_reforms" }
-        else = { debug_log = "HOTFIX FAIL reopening_initializes_current_state_preserves_reforms" }
+        if = { limit = { has_variable = spec_conf var:spec_conf >= 0 var:spec_conf <= 100 has_variable = spec_debt has_variable = spec_lax } debug_log = "HOTFIX PASS reopening_initializes_banking" }
+        else = { debug_log = "HOTFIX FAIL reopening_initializes_banking" }
+        if = { limit = { NOT = { has_variable = spec_light } has_variable = spec_fast_steel has_variable = spec_word_steel has_variable = spec_fast_grain } debug_log = "HOTFIX PASS reopening_full_exchange_rebuilds_goods" }
+        else = { debug_log = "HOTFIX FAIL reopening_full_exchange_rebuilds_goods" }
+        if = { limit = { var:spec_note = 1 has_variable = spec_llr has_variable = spec_company_law spec_reform_count = 3 } debug_log = "HOTFIX PASS reopening_preserves_each_reform" }
+        else = { debug_log = "HOTFIX FAIL reopening_preserves_each_reform" }
         trigger_event = { on_action = spec_monthly }
         trigger_event = { id = spec_mechanics_lifecycle.5 days = 1 }
     }

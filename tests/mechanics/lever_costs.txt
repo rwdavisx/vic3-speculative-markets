@@ -1,6 +1,14 @@
 namespace = spec_mechanics_lever_costs
 spec_mechanics_lever_costs.1 = { type = country_event hidden = yes immediate = {
 activate_law = law_type:law_interventionism
+capital = {
+    if = { limit = { NOT = { exists = b:building_steel_mill } } create_building = { building = building_steel_mill level = 3 } }
+    if = { limit = { NOT = { exists = b:building_coal_mine } } create_building = { building = building_coal_mine level = 3 } }
+}
+remove_variable = spec_bust_steel
+remove_variable = spec_bust_coal
+remove_variable = spec_term_steel
+remove_variable = spec_term_coal
 remove_variable = spec_encourage_aeroplanes
 remove_variable = spec_restrain_aeroplanes
 remove_variable = spec_encourage_ammunition
@@ -106,6 +114,12 @@ spec_mechanics_lever_costs.2 = { type = country_event hidden = yes immediate = {
 set_variable = { name = spec_test_expense_base value = modifier:country_expenses_add }
 set_variable = { name = spec_test_tax_base value = modifier:country_tax_income_add }
 set_variable = { name = spec_test_auth_base value = modifier:country_authority_add }
+capital = {
+    b:building_steel_mill = { owner = { set_variable = { name = spec_test_steel_base value = prev.modifier:building_throughput_add } } }
+    b:building_coal_mine = { owner = { set_variable = { name = spec_test_coal_base value = prev.modifier:building_throughput_add } } }
+}
+set_variable = { name = spec_test_steel_encouraged value = { value = var:spec_test_steel_base add = 0.1 } }
+set_variable = { name = spec_test_coal_restrained value = { value = var:spec_test_coal_base subtract = 0.1 } }
 set_variable = spec_encourage_steel
 set_variable = spec_restrain_coal
 spec_update_levers = yes
@@ -127,7 +141,7 @@ if = { limit = { spec_lever_levy_coal > 0 var:spec_test_tax = var:spec_test_expe
 else = { debug_log = "HOTFIX FAIL restraint_income_matches_actual_tax_modifier" }
 if = { limit = { var:spec_test_auth = var:spec_test_expected_auth } debug_log = "HOTFIX PASS lever_authority_matches_actual_cost" }
 else = { debug_log = "HOTFIX FAIL lever_authority_matches_actual_cost" }
-if = { limit = { has_modifier = spec_lever_encourage_steel has_modifier = spec_lever_restrain_coal } debug_log = "HOTFIX PASS lever_throughput_modifiers_present" }
+if = { limit = { capital = { b:building_steel_mill = { has_modifier = spec_bp_up_steel modifier:building_throughput_add = owner.var:spec_test_steel_encouraged } b:building_coal_mine = { has_modifier = spec_bp_down_coal modifier:building_throughput_add = owner.var:spec_test_coal_restrained } } } debug_log = "HOTFIX PASS lever_throughput_modifiers_present" }
 else = { debug_log = "HOTFIX FAIL lever_throughput_modifiers_present" }
 
 spec_update_levers = yes
@@ -148,5 +162,7 @@ trigger_event = { id = spec_mechanics_lever_costs.5 days = 1 }
 spec_mechanics_lever_costs.5 = { type = country_event hidden = yes immediate = {
 if = { limit = { modifier:country_expenses_add = var:spec_test_expense_base modifier:country_tax_income_add = var:spec_test_tax_base modifier:country_authority_add = var:spec_test_auth_base NOR = { has_modifier = spec_lever_encourage_steel has_modifier = spec_lever_restrain_coal } } debug_log = "HOTFIX PASS cancelling_levers_removes_all_added_costs" }
 else = { debug_log = "HOTFIX FAIL cancelling_levers_removes_all_added_costs" }
+if = { limit = { capital = { b:building_steel_mill = { NOT = { has_modifier = spec_bp_up_steel } modifier:building_throughput_add = owner.var:spec_test_steel_base } b:building_coal_mine = { NOT = { has_modifier = spec_bp_down_coal } modifier:building_throughput_add = owner.var:spec_test_coal_base } } } debug_log = "HOTFIX PASS cancelling_restores_both_producers_throughput" }
+else = { debug_log = "HOTFIX FAIL cancelling_restores_both_producers_throughput" }
 debug_log = "HOTFIX SUITE COMPLETE"
 } }
