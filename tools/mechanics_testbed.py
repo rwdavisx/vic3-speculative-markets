@@ -5,7 +5,7 @@ test helpers are installed into beta/mod or mod. See MECHANICS_AUDIT.md.
 """
 import argparse
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -14,6 +14,7 @@ import shutil
 
 import hotfix_testbed
 import probe
+import release_guard
 
 ROOT = Path(__file__).resolve().parents[1]
 KIND = "speculative-markets-mechanic-contracts"
@@ -65,6 +66,16 @@ def fixture_helpers(source, suite):
     return helpers, helper_text
 
 
+def inject(path, script):
+    """Use exclusive creation so even a name collision cannot replace production code."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with path.open("x", encoding="utf-8-sig") as stream:
+            stream.write(script)
+    except FileExistsError as exc:
+        raise ValueError(f"Test helpers would overwrite production content: {path.name}") from exc
+
+
 def prepare(source, out, suite):
     source, out = source.resolve(), out.resolve()
     if not out.is_relative_to(ROOT / "runs") or out == ROOT / "runs":
@@ -76,11 +87,13 @@ def prepare(source, out, suite):
         raise ValueError("Mechanics tests require the beta distribution")
     fixture, script, expected = fixture_contract(suite)
     # Capture source hashes before copying; no regenerated production substitute.
-    hashes = {p.relative_to(source).as_posix(): digest(p) for p in sorted(source.rglob("*")) if p.is_file()}
+    hashes = release_guard.hashes(source)
     shutil.copytree(source, out)
+    if release_guard.hashes(out) != hashes:
+        raise ValueError("The fixture copy differs from the selected beta")
     for rel, content in probe.files().items():
-        (out / rel).write_text(content, encoding="utf-8-sig")
-    (out / "events/zz_spec_mechanics_tests.txt").write_text(script, encoding="utf-8-sig")
+        inject(out / rel, content)
+    inject(out / "events/zz_spec_mechanics_tests.txt", script)
     action = f'''on_monthly_pulse_country = {{ on_actions = {{ spec_mechanics_start }} }}
 spec_mechanics_start = {{
     trigger = {{ c:GBR ?= this has_variable = spec_conf NOT = {{ has_variable = spec_mechanics_started }} }}
@@ -91,20 +104,23 @@ spec_mechanics_start = {{
     }}
 }}
 '''
-    (out / "common/on_actions/zz_spec_mechanics_start.txt").write_text(action, encoding="utf-8-sig")
+    inject(out / "common/on_actions/zz_spec_mechanics_start.txt", action)
     hooks = fixture.with_suffix(".on_actions.txt")
     if hooks.exists():
-        (out / "common/on_actions/zz_spec_mechanics_hooks.txt").write_text(hooks.read_text(encoding="utf-8-sig"), encoding="utf-8-sig")
+        inject(out / "common/on_actions/zz_spec_mechanics_hooks.txt", hooks.read_text(encoding="utf-8-sig"))
     modifiers = fixture.with_suffix(".static_modifiers.txt")
     if modifiers.exists():
         target = out / "common/static_modifiers/zz_spec_mechanics_modifiers.txt"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(modifiers.read_text(encoding="utf-8-sig"), encoding="utf-8-sig")
-    helpers, helper_text = fixture_helpers(source, suite)
+        inject(target, modifiers.read_text(encoding="utf-8-sig"))
+    helpers, helper_text = fixture_helpers(out, suite)
     if helper_text:
-        (out / "common/scripted_effects/zz_spec_mechanics_helpers.txt").write_text("".join(helper_text), encoding="utf-8-sig")
+        inject(out / "common/scripted_effects/zz_spec_mechanics_helpers.txt", "".join(helper_text))
+    injected = release_guard.hashes(out)
+    if "mechanics-test-manifest.json" in hashes or any(injected.get(k) != v for k, v in hashes.items()):
+        raise ValueError("Test helpers would overwrite production content")
     manifest = {"kind": KIND, "suite": suite, "source": str(source), "source_version": metadata["version"],
                 "expected_assertions": expected, "source_sha256": hashes, "fixture_sha256": digest(fixture),
+                "injected_sha256": {k: v for k, v in injected.items() if k not in hashes},
                 "helpers": helpers, "warning": "TEST ONLY. Never package or upload this build."}
     if hooks.exists():
         manifest["hooks_sha256"] = digest(hooks)
@@ -112,6 +128,7 @@ spec_mechanics_start = {{
         manifest["test_modifiers_sha256"] = digest(modifiers)
     (out / "mechanics-test-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Prepared {suite}: {len(expected)} assertions in {out}")
+    return manifest
 
 
 def assess(out, logs, errors):
@@ -121,10 +138,14 @@ def assess(out, logs, errors):
     passed = {name for status, name in results if status == "PASS"}
     failed = {name for status, name in results if status == "FAIL"}
     expected = set(manifest["expected_assertions"])
+    # This fixture samples every 90 days. One successful reading cannot stand in for the series.
+    repetitions = 21 if manifest["suite"] == "campaign_repeated" else 1
     counts = Counter(name for _, name in results)
     result = {"suite": manifest["suite"], "passed": sorted(passed), "failed": sorted(failed),
-              "missing": sorted(expected - passed - failed), "unexpected": sorted((passed | failed) - expected),
-              "duplicates": {name: count for name, count in counts.items() if count > 1},
+              "occurrences": dict(counts), "expected_per_assertion": repetitions,
+              "missing": sorted(name for name in expected if counts[name] < repetitions),
+              "unexpected": sorted((passed | failed) - expected),
+              "duplicates": {name: count for name, count in counts.items() if count > repetitions},
               "complete": text.count("HOTFIX SUITE COMPLETE") == 1,
               **hotfix_testbed.check_error_logs(errors)}
     result["assertion_gate"] = (not failed and not result["missing"] and not result["unexpected"]
@@ -139,31 +160,92 @@ def report(out, logs, errors):
     return int(not (result["assertion_gate"] and result["error_gate"]))
 
 
-def run_case(source, suite, until):
-    """Run one calendar-paced suite in a clean world, including any fixture-specific hooks."""
+def reached(info, until):
+    """The last PROBE is on the day before the engine's exclusive stop date."""
+    try:
+        date = datetime.strptime(info["date"], "%B %d, %Y")
+        return date >= datetime.strptime(until, "%Y.%m.%d") - timedelta(days=1)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def assess_run(out, segments, checkpoint=None):
+    """Require full evidence for every process and the right save on a reload."""
+    records, hashes, logs, errors = [], {}, [], []
+    for directory, deadline in segments:
+        meta = directory / "meta.json"
+        info = json.loads(meta.read_text()) if meta.is_file() else {}
+        records.append({"run": directory.parent.name, "until": deadline, "date_reached": reached(info, deadline), **info})
+        for name, collection in [("assertions.log", logs), ("error.log", errors), ("meta.json", None)]:
+            file = directory / name
+            if file.is_file():
+                hashes[f"{directory.parent.name}/{name}"] = digest(file)
+                if collection is not None:
+                    collection.append(file)
+    result = assess(out, logs, errors)
+    reload_required = result["suite"].endswith("_reload")
+    if reload_required:
+        present = bool(checkpoint and checkpoint.is_file() and checkpoint.stat().st_size)
+        result["checkpoint_sha256"] = digest(checkpoint) if present else None
+        result["reload_verified"] = bool(present and len(records) == 2
+                                         and records[0]["run"] != records[1]["run"]
+                                         and records[1].get("save") == checkpoint.stem)
+    done = bool(records) and all(r.get("status") == "done" and r["date_reached"] for r in records)
+    result.update(game_status="done" if done else "incomplete", segments=records,
+                  cumulative=all(r.get("error_log_cumulative") is True for r in records),
+                  manifest_sha256=digest(out / "mechanics-test-manifest.json"), evidence_sha256=hashes)
+    result["error_gate"] &= result["cumulative"] and len(errors) == len(records)
+    result["assertion_gate"] &= len(logs) == len(records)
+    result["ok"] = (done and result.get("reload_verified", True)
+                    and result["assertion_gate"] and result["error_gate"])
+    return result
+
+
+def execute_case(source, suite, until, *, expected_tree=None, contracts=None):
+    """Run one suite in a clean world, resuming the four reload fixtures from an actual autosave."""
     import sweep
+    import contract_guard
     name = "case_" + suite + "_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     out = ROOT / "runs" / name / "mod"
-    prepare(source, out, suite)
-    sweep.run(name, {"test": str(out)}, 1, until, 1)
-    evidence = ROOT / "runs" / f"sweep_{name}" / "test_01"
-    meta = evidence / "meta.json"
-    info = json.loads(meta.read_text()) if meta.is_file() else {}
-    logs = [p for p in (evidence / "assertions.log",) if p.is_file()]
-    errors = [p for p in (evidence / "error.log",) if p.is_file()]
-    result = assess(out, logs, errors)
-    result.update(game_status=info.get("status", "missing"), until=until,
-                  cumulative=info.get("error_log_cumulative") is True,
-                  manifest_sha256=digest(out / "mechanics-test-manifest.json"),
-                  evidence_sha256={p.name: digest(p) for p in [*logs, *errors, meta] if p.is_file()})
-    result["error_gate"] &= result["cumulative"]
-    result["ok"] = result["game_status"] == "done" and result["assertion_gate"] and result["error_gate"]
+    manifest = prepare(source, out, suite)
+    tree = hashlib.sha256(json.dumps(manifest["source_sha256"], sort_keys=True).encode()).hexdigest()
+    if expected_tree and expected_tree != tree:
+        raise ValueError("The tested beta changed before fixture preparation")
+    segments = []
+
+    def play(label, stop, **kwargs):
+        sweep.run(label, {"test": str(out)}, 1, stop, 1, **kwargs)
+        segments.append((ROOT / "runs" / f"sweep_{label}" / "test_01", stop))
+
+    checkpoint = None
+    if suite.endswith("_reload"):
+        label = name + "_before"
+        play(label, "1837.1.10", keep=(1837,))
+        saved = sweep.SAVES / f"{label}_test_1_1837.v3"
+        if saved.is_file() and saved.stat().st_size:
+            checkpoint = out.parent / (suite + "_1837.v3")
+            shutil.copy2(saved, checkpoint)
+            play(name + "_after", until, save=checkpoint)
+    else:
+        play(name, until)
+    result = assess_run(out, segments, checkpoint)
+    result.update(until=until, source_tree_sha256=tree, source_version=manifest["source_version"])
+    if contracts:
+        result.update(contracts)
+        try:
+            contract_guard.recheck(contracts)
+        except (ValueError, OSError) as exc:
+            result.update(ok=False, contract_error=str(exc))
     path = out.parent / "report.json"
     path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(f"{suite}: {len(result['passed'])} passed, {len(result['failed'])} failed, "
           f"{len(result['missing'])} missing, {result['blocking_error_count']} blocking errors. "
           f"{'PASS' if result['ok'] else 'FAIL'}. {path}")
-    return int(not result["ok"])
+    return path, result
+
+
+def run_case(source, suite, until):
+    return int(not execute_case(source, suite, until)[1]["ok"])
 
 
 def main():

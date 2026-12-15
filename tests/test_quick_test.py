@@ -27,11 +27,17 @@ class EvidenceTests(unittest.TestCase):
         self.errors.write_text("", encoding="utf-8")
         self.meta()
 
-    def meta(self, status="done", cumulative=True):
-        self.info.write_text(json.dumps(dict(status=status, error_log_cumulative=cumulative)))
+    def meta(self, status="done", cumulative=True, date="February 9, 1836"):
+        self.info.write_text(json.dumps(dict(status=status, date=date, error_log_cumulative=cumulative)))
 
     def report(self):
         return quick.assess_evidence(self.folder, ["bank"], ["bank__balance"])
+
+    def test_done_and_passing_cannot_hide_a_short_game(self):
+        for date in (None, "", "February 8, 1836"):
+            self.meta(date=date)
+            self.assertTrue(self.report()["assertion_gate"])
+            self.assertFalse(self.report()["passed"])
 
     def test_every_assertion_and_completion_exactly_once(self):
         result = self.report()

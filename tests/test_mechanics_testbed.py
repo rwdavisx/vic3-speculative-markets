@@ -55,6 +55,53 @@ class MechanicsHarnessTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "beta distribution"):
             testbed.prepare(self.source, self.root / "runs/new", "sample")
 
+    def test_cannot_overwrite_a_packaged_script_with_a_probe(self):
+        with patch.object(testbed.probe, "files", return_value={"common/on_actions/production.txt": "test"}):
+            with self.assertRaisesRegex(ValueError, "overwrite production"):
+                self.prepare()
+
+    def sample_run(self, name, text, date="April 1, 1837", save=None):
+        folder = self.root / name / "test_01"
+        folder.mkdir(parents=True)
+        (folder / "meta.json").write_text(json.dumps(dict(date=date, status="done", save=save,
+                                                          error_log_cumulative=True)))
+        (folder / "assertions.log").write_text(text)
+        (folder / "error.log").write_text("")
+        return folder
+
+    def use_suite(self, name):
+        self.prepare()
+        path = self.out / "mechanics-test-manifest.json"
+        manifest = json.loads(path.read_text())
+        path.write_text(json.dumps({**manifest, "suite": name}))
+
+    def test_each_campaign_reading_is_required_exactly_twenty_one_times(self):
+        self.use_suite("campaign_repeated")
+        for n in (0, 1, 20, 21, 22):
+            run = self.sample_run(str(n), "HOTFIX PASS a\n" * n + "HOTFIX SUITE COMPLETE\n")
+            result = testbed.assess_run(self.out, [(run, "1837.4.1")])
+            self.assertEqual(result["ok"], n == 21)
+
+    def test_reload_requires_both_complete_processes_and_the_right_checkpoint(self):
+        self.use_suite("sample_reload")
+        earlier = self.sample_run("before", "HOTFIX PASS a\n", date="January 9, 1837")
+        later = self.sample_run("after", "HOTFIX SUITE COMPLETE\n", save="checkpoint")
+        segments = [(earlier, "1837.1.10"), (later, "1837.4.1")]
+        checkpoint = self.root / "checkpoint.v3"
+        self.assertFalse(testbed.assess_run(self.out, segments, checkpoint)["ok"])
+        checkpoint.write_bytes(b"preserved save")
+        self.assertTrue(testbed.assess_run(self.out, segments, checkpoint)["ok"])
+        self.assertFalse(testbed.assess_run(self.out, segments[:1], checkpoint)["ok"])
+        self.assertFalse(testbed.assess_run(self.out, [*segments[:1], (later, "1837.4.3")], checkpoint)["ok"])
+        wrong = self.root / "other.v3"
+        wrong.write_bytes(checkpoint.read_bytes())
+        self.assertFalse(testbed.assess_run(self.out, segments, wrong)["ok"])
+        (earlier / "error.log").unlink()
+        result = testbed.assess_run(self.out, segments, checkpoint)
+        self.assertTrue(result["assertion_gate"])
+        self.assertFalse(result["error_gate"])
+        self.assertFalse(result["ok"])
+
     def test_optional_engine_hooks_are_copied_and_fingerprinted(self):
         hooks = self.fixture.with_suffix(".on_actions.txt")
         hooks.write_text("on_lost_war = { on_actions = { test_hook } }\n")

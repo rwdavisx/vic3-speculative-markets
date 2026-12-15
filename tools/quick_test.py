@@ -22,6 +22,7 @@ import rival_notification_testbed
 
 
 ROOT = Path(__file__).resolve().parents[1]
+UNTIL = "1836.2.10"
 # These fixtures initialize the values they assert and can share one disposable 1836 world.
 IMMEDIATE = (
     "ai_policy", "all_goods_endings", "bank_display", "banking",
@@ -158,12 +159,12 @@ def prepare_batch(source, dest, cases, *, expected_tree=None):
     if expected_tree and beta_identity(dest)["source_tree_sha256"] != expected_tree:
         raise ValueError("The engine copy differs from the selected beta")
     for name, content in probe.files().items():
-        (dest / name).write_text(content, encoding="utf-8-sig")
+        mechanics.inject(dest / name, content)
     expected = []
     helpers = []
     for case in cases:
         _, script, names = mechanics.fixture_contract(case)
-        rules, snippets = mechanics.fixture_helpers(source, case)
+        rules, snippets = mechanics.fixture_helpers(dest, case)
         # Shared helper names may refer to different blocks in different suites.
         helper_text = "".join(snippets)
         if case == "rival_notifications":
@@ -175,17 +176,17 @@ def prepare_batch(source, dest, cases, *, expected_tree=None):
         helpers.append(helper_text)
         script = re.sub(r'"HOTFIX (PASS|FAIL) (\w+)"', rf'"HOTFIX \1 {case}__\2"', script)
         script = script.replace('"HOTFIX SUITE COMPLETE"', f'"HOTFIX COMPLETE {case}"')
-        (dest / "events" / f"zz_fast_{case}.txt").write_text(script, encoding="utf-8-sig")
+        mechanics.inject(dest / "events" / f"zz_fast_{case}.txt", script)
         expected.extend(f"{case}__{name}" for name in names)
-    (dest / "common/scripted_effects/zz_fast_helpers.txt").write_text("".join(helpers), encoding="utf-8-sig")
+    mechanics.inject(dest / "common/scripted_effects/zz_fast_helpers.txt", "".join(helpers))
     calls = "\n".join(f"        trigger_event = {{ id = spec_mechanics_{case}.1 }}" for case in cases)
-    (dest / "common/on_actions/zz_fast_start.txt").write_text(
+    mechanics.inject(dest / "common/on_actions/zz_fast_start.txt",
         """on_monthly_pulse_country = { on_actions = { spec_fast_batch } }
 spec_fast_batch = {
     trigger = { c:GBR ?= this has_variable = spec_conf NOT = { has_variable = spec_fast_started } }
     effect = {
         set_variable = spec_fast_started
-""" + calls + "\n    }\n}\n", encoding="utf-8-sig")
+""" + calls + "\n    }\n}\n")
     return expected
 
 
@@ -206,7 +207,9 @@ def assess_evidence(evidence, cases, expected):
     assertions_ok = bool(expected) and not failed and passed == required and completed == Counter(cases)
     errors_ok = cumulative and errors["blocking_error_count"] == 0
     status = meta.get("status", "missing")
-    return {"passed": status == "done" and assertions_ok and errors_ok,
+    reached = mechanics.reached(meta, UNTIL)
+    return {"passed": status == "done" and reached and assertions_ok and errors_ok,
+            "date": meta.get("date"), "until": UNTIL, "date_reached": reached,
             "cases": cases, "assertion_gate": assertions_ok,
             "assertions_expected": len(expected), "assertions_passed": sum((passed & required).values()),
             "failed": failed, "missing": list((required - seen).elements()),
@@ -217,15 +220,16 @@ def assess_evidence(evidence, cases, expected):
             "evidence_sha256": {p.name: mechanics.digest(p) for p in (assertions, error_log, info) if p.is_file()}}
 
 
-def engine_batch(source, cases, *, identity=None, contracts=None):
+def execute_batch(source, cases, *, identity=None, contracts=None):
     import sweep
     stamp = "quick_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     dest = ROOT / "runs" / stamp / "mod"
     identity = identity or beta_identity(source)
     expected = prepare_batch(source, dest, cases, expected_tree=identity["source_tree_sha256"])
-    test_files = {p.relative_to(dest).as_posix(): mechanics.digest(p) for p in sorted(dest.rglob("zz_fast_*.txt"))}
+    test_files = {name: mechanics.digest(dest / name) for name in probe.files()}
+    test_files.update({p.relative_to(dest).as_posix(): mechanics.digest(p) for p in sorted(dest.rglob("zz_fast_*.txt"))})
     # A month is enough to initialize Finance and enter the dispatcher.
-    sweep.run(stamp, {"test": str(dest)}, 1, "1836.2.10", 1, timeout=4)
+    sweep.run(stamp, {"test": str(dest)}, 1, UNTIL, 1, timeout=4)
     evidence = ROOT / "runs" / f"sweep_{stamp}" / "test_01"
     report = {**assess_evidence(evidence, cases, expected), "source": str(source),
               **identity, "injected_scripts_sha256": test_files}
@@ -240,7 +244,11 @@ def engine_batch(source, cases, *, identity=None, contracts=None):
     print(f"One game: {report['assertions_passed']}/{len(expected)} assertions, "
           f"{report['error_gate']['blocking_error_count']} blocking errors, "
           f"{'PASS' if report['passed'] else 'FAIL'}. {path}", flush=True)
-    return report["passed"]
+    return path, report
+
+
+def engine_batch(source, cases, *, identity=None, contracts=None):
+    return execute_batch(source, cases, identity=identity, contracts=contracts)[1]["passed"]
 
 
 def main():
