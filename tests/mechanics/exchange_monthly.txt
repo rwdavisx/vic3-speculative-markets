@@ -4,9 +4,22 @@ spec_mechanics_exchange_monthly.1 = { type = country_event hidden = yes immediat
 spec_exch_clear = yes
 activate_law = law_type:law_interventionism
 activate_law = law_type:law_spec_gold_standard
+# Other suites may leave enacted reforms, credit exposure or an upgraded exchange hall.
+# Set each input to the resting point before exercising the monthly trust block.
+remove_variable = spec_note
+remove_variable = spec_llr
+remove_variable = spec_company_law
+remove_variable = spec_debt
+remove_variable = spec_sd_out
+remove_variable = spec_hall
+remove_variable = spec_centre_calm
+remove_variable = spec_pledge
+remove_variable = spec_exch_known
 remove_variable = spec_panic
 remove_variable = spec_crunch
 set_variable = { name = spec_lax value = 0.5 }
+if = { limit = { has_law = law_type:law_interventionism has_law = law_type:law_spec_gold_standard spec_trust_rest_pts = 83 } debug_log = "HOTFIX PASS isolated_sound_exchange_rests_at_eighty_three" }
+else = { debug_log = "HOTFIX FAIL isolated_sound_exchange_rests_at_eighty_three" }
 set_variable = { name = spec_centre_trust value = 60 }
 spec_mechanics_exchange_trust = yes
 if = { limit = { var:spec_centre_trust = 61.2 } debug_log = "HOTFIX PASS sound_month_moves_one_display_point" }

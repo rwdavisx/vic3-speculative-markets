@@ -137,10 +137,21 @@ class CompatibilityTests(unittest.TestCase):
                 self.assertNotRegex(effective[SPEC_GUI.as_posix()], r"\btype\s+\w+\s*=")
 
     def test_preserves_parents_layout_and_extension_types(self):
+        def without_finance_filter(text, gui, count):
+            # CMF 1.1.1 compatibility suppresses only the duplicate Finance button.
+            # Require every intended guard, then check all remaining upstream bytes.
+            shown = f"{gui}.IsShown(GuiScope.SetRoot(Country.MakeScope).End)"
+            guard = f"And({shown}, Not(ObjectsEqual(Scope.GetFlagName, 'spec_finance_sgui')))"
+            self.assertEqual(text.count(guard), count)
+            self.assertEqual(text.count(shown), count)
+            return text.replace(guard, shown)
+
         source_positions = re.findall(r"(?m)^@(\w+)\s*=\s*([^\n]+)", self.spec)
         merged_positions = re.findall(r"(?m)^@(\w+)\s*=\s*([^\n]+)", self.merged)
         self.assertEqual(merged_positions, source_positions)
-        self.assertEqual(normalized(type_block(self.merged, "custom_sidebar")),
+        custom = without_finance_filter(type_block(self.merged, "custom_sidebar"),
+                                        "GetScriptedGui(Scope.GetFlagName)", 4)
+        self.assertEqual(normalized(custom),
                          normalized(type_block(self.cmf, "custom_sidebar")))
         for name in re.findall(r"\btype\s+(\w+)\s*=", self.spec):
             if name != "information_panel_bar":
@@ -148,10 +159,18 @@ class CompatibilityTests(unittest.TestCase):
                     self.assertEqual(normalized(type_block(self.merged, name)),
                                      normalized(type_block(self.spec, name)))
         self.assertEqual(len(re.findall(r"(?m)^\s*custom_sidebar\s*=\s*\{\s*\}", self.merged)), 1)
-        self.assertEqual(self.merged.count("spec_finance_window = {}"), 1)
-        self.assertEqual(self.merged.count("spec_finance_navigation_guard = {}"), 1)
+        finance = self.merged
+        if "spec_finance_host = {}" in self.spec:
+            self.assertEqual(self.merged.count("spec_finance_host = {}"), 1)
+            self.assertNotIn("spec_finance_window = {}", self.merged)
+            self.assertNotIn("spec_finance_navigation_guard = {}", self.merged)
+            host = Path("gui/spec_finance_host.gui")
+            self.assertFalse((self.out / host).exists())
+            finance = type_block(read(SPEC / host), "spec_finance_host")
+        self.assertEqual(finance.count("spec_finance_window = {}"), 1)
+        self.assertEqual(finance.count("spec_finance_navigation_guard = {}"), 1)
         original_button = normalized(type_block(self.cmf, "com_sidebar_button"))
-        patched_button = type_block(self.merged, "com_sidebar_button")
+        patched_button = without_finance_filter(type_block(self.merged, "com_sidebar_button"), "ScriptedGui", 1)
         patched_button = re.sub(r"(?m)^[ \t]*onclick = \"\[GetVariableSystem.Clear\('(spec_finance|spec_pick_slot)'\)\]\"\n", "", patched_button)
         self.assertEqual(normalized(patched_button), original_button)
 
@@ -262,7 +281,8 @@ class CompatibilityTests(unittest.TestCase):
 
     def test_missing_parent_anchors_fail_before_any_output(self):
         mutations = (
-            ("spec", "spec_finance_window = {}", "spec_finance_window_removed = {}"),
+            ("spec", "spec_finance_host = {}" if "spec_finance_host = {}" in self.spec else
+             "spec_finance_window = {}", "spec_finance_window_removed = {}"),
             ("spec", "GetVariableSystem.Clear('spec_finance_next')", "GetVariableSystem.Clear('removed_finance_next')"),
             ("cmf", "type custom_sidebar =", "type missing_custom_sidebar ="),
             ("cmf", "type com_sidebar_button =", "type missing_com_sidebar_button ="),
@@ -277,7 +297,7 @@ class CompatibilityTests(unittest.TestCase):
                     target = directory / relative
                     target.parent.mkdir(parents=True)
                     if directory.name == parent:
-                        self.assertIn(old, text)
+                        self.assertIn(old, text, f"Missing parent test anchor {old}")
                         text = text.replace(old, new, 1)
                     target.write_text(text, encoding="utf-8-sig")
                     metadata = directory / ".metadata/metadata.json"

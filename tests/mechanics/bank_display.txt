@@ -4,8 +4,12 @@ spec_mechanics_bank_display.1 = { type = country_event hidden = yes immediate = 
  set_variable = { name = spec_exch_stand value = 1 }
  set_variable = spec_debt_units_v2
  remove_variable = spec_panic
- remove_variable = spec_crunch
- set_variable = { name = spec_conf value = 40 }
+ # At neutral standards, twenty points of Bad Debts stop new lending even if
+ # confidence rises in the full monthly pulse before loans are calculated.
+ set_variable = { name = spec_lax value = 0.5 }
+ set_variable = { name = spec_crunch value = 20 }
+ set_variable = { name = spec_crunch_bite value = 20 }
+ set_variable = { name = spec_conf value = 75 }
  set_variable = { name = spec_stance value = -1 }
  set_variable = { name = spec_stance_cooldown value = 12 }
  set_variable = { name = spec_debt value = { value = spec_lev_income multiply = 2 } }

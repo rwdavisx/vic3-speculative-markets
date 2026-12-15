@@ -59,7 +59,9 @@ spec_mechanics_goods.1 = {
         if = { limit = { spec_over_steel = 0 spec_over_mult_steel = 1 } debug_log = "HOTFIX PASS supply_loss_does_not_amplify" }
         else = { debug_log = "HOTFIX FAIL supply_loss_does_not_amplify" }
 
-        # Execute the exact production monthly block for steel in isolation.
+        # Give steel half the traded value in this isolated market. The monthly
+        # block reads the total cached by its caller when sizing a crash.
+        set_variable = { name = spec_mv_total value = { value = spec_mv_steel multiply = 2 } }
         set_variable = { name = spec_fast_steel value = -1 }
         set_variable = { name = spec_slow_steel value = 1 }
         set_variable = { name = spec_peak_steel value = 7 }
