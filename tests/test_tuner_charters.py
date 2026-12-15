@@ -20,6 +20,27 @@ class TunerCharterTests(unittest.TestCase):
         e.set_laws(range(n))
         return e
 
+    def test_monthly_renown_uses_native_trust_band_boundaries(self):
+        e = self.economy(7)
+        e.stand[:] = 3
+        e.trust[:] = [29.99, 30, 59.99, 60, 89.99, 90, 120]
+        e.renown[:] = 1
+        e.renown_ring[:] = 0
+        e.accrue_renown()
+        np.testing.assert_array_equal(e.renown_ring, [2, 3, 3, 4, 4, 5, 5])
+        np.testing.assert_array_equal(e.renown, [1] * 7)
+
+    def test_renown_banks_one_point_at_one_hundred_keeps_remainder(self):
+        e = self.economy(5)
+        e.stand[:] = [0, 1, 2, 3, 3]
+        e.trust[:] = 90
+        e.renown[:] = 9
+        e.renown_ring[:] = [98.5, 97.5, 99.5, 96, 99]
+        e.law_mult[-1] = 0
+        e.accrue_renown()
+        np.testing.assert_array_equal(e.renown, [9, 10, 10, 10, 9])
+        np.testing.assert_array_equal(e.renown_ring, [99.75, 0, 3.25, 1, 99])
+
     def test_explicit_owner_orders_five_charters(self):
         for name, kind in (("commodity", 1), ("money", 2), ("share", 3),
                            ("curb", 4), ("free_port", 5)):
