@@ -1,5 +1,53 @@
 # 1.5.2 release state
 
+## December 15 development checkpoint
+
+The last verified public versions are stable 1.5.1 and 1.5.2-beta.2. Work on `codex/next-update` is local. The next beta revision is reserved for a fully checked build. The stable output matches its December 8 manifest. The public beta preset in `beta/release_152b3/tuning.json` excludes two later tuning experiments.
+
+### Evidence from this review
+
+The rule author used a separate model from the implementer. The former supplied gameplay and simulator contracts, boundary cases and matched controls. The latter edited production generators, the simulator, release tooling and test infrastructure. Tests can now be pinned with `--contracts-ref`. See [release testing](RELEASE_TESTING.md) for reproduction commands.
+
+| Check | Frozen public beta.2 | Local development or control |
+| --- | --- | --- |
+| A real 1.5.1 Bank Rate save | 6 of 9 after load | 9 of 9 on the same checkpoint. An independent beta.2 save also passed 9 of 9 after load. |
+| Three-level policy before the first pulse | 1 of 7 | The corrected batch passed in both orders, with 454 checks in each. |
+| AI quotations before the first rating | 3 of 7 and 6 blocking errors | The same two batch runs covered the corrected quotation path with zero blocking errors. |
+| Previously unsurveyed supply | 5 of 5 with 3 blocking errors | Guarded the preview when the total is absent or zero. |
+| Ownership effects | 70 of 70 with 84 errors in the groups case. 10 of 10 with 120 errors in the strata case. | Both need isolated confirmation on the eventual package. |
+| Producer interventions | 14 of 14 after matching untreated buildings | 14 of 14, including the actual effects while active and zero net effect after cancellation. |
+| Event odds, timing and effects | 53 checks and 6 deliberately broken examples detected | The same 53 checks passed and all 6 changes were detected in disposable copies. These are packaged-script checks. |
+| Correction, bust and collapse | Prior setup could create three corrections | The new controlled test passed 12 of 12 across an actual save and reload. |
+| One-year market census | Separate instrument check | Four dated quarters, 8 of 8 assertions, zero blocking errors. |
+
+The earlier two-order batches used a development copy before the last journal change. A later private development build passed the journal-gap case with 4 of 4 and no blockers. The blue-chip world cleared the prior journal errors but passed only 8 of 9 company checks. The original test did not observe support or every monthly prosperity reading. Its revised control needs an engine run. The [story checks](tests/stories/README.md) cover option weights and scheduling. Native delivery remains separate.
+
+Two public-beta test processes crashed. The original five-year world stopped after 20 of 21 observations. A fresh run of its unchanged scripts passed all 210 checks. A separate early crash also passed on retry. The cause remains unknown. Isolated vanilla experiments traced a recurring game-state assertion to the testing clock. The regression harness now logs the native game day. The clock change by itself does not establish a crash fix.
+
+The optional builders were exercised against local development copies with CMF 1.68.2, Morgenroete 2.9.2d, Tech & Res 1.7' and BPM 2.5. All six CMF files matched 1.1.1. Extra goods and interest groups exposed nine untranslated tooltip variants. Their catalog entries now pass in all ten translated languages. Regenerate and retest matching patches before distribution.
+
+### Local evidence
+
+The development selection finished 9 of 10 suites, with 304 of 305 assertion observations passing and zero blocking errors across the cumulative logs. The five-year campaign reached April 30, 1841, with 210 of 210 observations. The single failed assertion was `monthly_update_applies_blue_chip_rules`.
+
+The final local check at `ff80edd` passed 177 Python tests, the released stable content check and 11 CMF tests. The reviewed inputs at `5facf640bfde6a86273c2d685f23cdf0855580dd` contain 101 suite definitions with 1,341 assertions. Helper boundaries were checked against the private development beta. These counts describe the inventory. A complete engine audit of those revised inputs is still outstanding.
+
+The raw records remain in `runs/`. The development audit used test revision `31e74a0` before the latest company and story fixtures. The second public-beta audit was stopped at the start of its last, redundant five-year world. Its first twelve results are preserved. The stopped run is incomplete.
+
+| Scope | Record |
+| --- | --- |
+| Stable upgrade before and after | `upgrade_stable_20261215_154018_402827`, `upgrade_stable_20261215_154346_503356` |
+| Beta.2 upgrade | `upgrade_beta_20261215_154435_243308` |
+| Both immediate batches | `quick_20261215_145742_034096`, `quick_20261215_145900_883782` |
+| Public beta calendar runs | `audit_20261215_162910_233516`, `audit_20261215_165654_531774` |
+| Original campaign replay | `replay_campaign_20261215_165029` |
+| Development calendar checks | `audit_20261215_165349_631991` |
+| One-year census | `health_20261215_165149_056941` |
+
+### Next release gate
+
+Run the revised company and story scenarios on the frozen beta and candidate, including the independent odds and negative controls. Review the retired rivalry override separately. Finish the full isolated audit, the century run, all three upgrade paths, the live Finance and peace checks and the optional compatibility worlds. Keep the original failed reports. The [audit](MECHANICS_AUDIT.md) and [draft changelog](beta/changelog_1.5.2-beta.3.bbcode) separate development work from the published history below.
+
 ## 1.5.2-beta.2
 
 Beta UPLOADED 2026-12-10 04:32 UTC on the user's instruction ("push to beta"), public. Steam result 1 (OK); the
