@@ -24,6 +24,20 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def inventory(immediate):
+    """Every independent fixture belongs to exactly one execution mode."""
+    folder = ROOT / "tests/mechanics"
+    schedule = json.loads((folder / "calendar.json").read_text(encoding="utf-8"))
+    registered = Counter([*immediate, *schedule["calendar"], *schedule["manual"], *schedule["compatibility"]])
+    found = {path.stem for path in folder.glob("*.txt") if "." not in path.stem}
+    errors = sorted(n for n in (found | registered.keys()) if n not in found or registered[n] != 1)
+    if errors:
+        raise ValueError(f"Missing, duplicate or unregistered fixture: {errors}")
+    for until in schedule["calendar"].values():
+        datetime.strptime(until, "%Y.%m.%d")
+    return schedule
+
+
 def fixture_contract(suite):
     fixture = ROOT / "tests/mechanics" / f"{suite}.txt"
     script = fixture.read_text(encoding="utf-8-sig")

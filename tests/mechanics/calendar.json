@@ -1,0 +1,51 @@
+{
+  "calendar": {
+    "blue_chips": "1836.9.1",
+    "building_groups": "1836.4.1",
+    "campaign_invariants": "1836.4.1",
+    "campaign_repeated": "1841.4.1",
+    "company_strength": "1836.6.1",
+    "crisis_network": "1836.4.1",
+    "depression_duration": "1838.10.1",
+    "depression_journal": "1836.4.1",
+    "exposure_transfer": "1836.6.1",
+    "feedback_politics": "1836.9.1",
+    "government_change": "1836.4.1",
+    "inquiry": "1836.4.1",
+    "investor_pass": "1836.5.1",
+    "issue_reload": "1840.2.1",
+    "journal_presence": "1836.4.1",
+    "lever_costs": "1836.4.1",
+    "lifecycle": "1836.4.1",
+    "movement_decay": "1841.4.1",
+    "new_country": "1836.4.1",
+    "owner_groups": "1836.4.1",
+    "owner_strata": "1836.4.1",
+    "pledge_default": "1836.4.1",
+    "pledge_reload": "1837.4.1",
+    "recovery": "1837.4.1",
+    "recovery_law": "1836.4.1",
+    "recovery_reload": "1838.2.1",
+    "rival_ai_pick": "1836.4.1",
+    "rival_lure": "1836.5.1",
+    "rival_migration": "1836.4.1",
+    "rival_raid": "1836.4.1",
+    "rival_shore": "1838.4.1",
+    "spread_chain": "1836.4.1",
+    "state_transfer": "1836.4.1",
+    "successors": "1837.4.1",
+    "tag_persistence": "1836.4.1",
+    "war_reload": "1837.4.1"
+  },
+  "manual": {
+    "late_peace": "Use the separate peace and capitulation actions in a live game.",
+    "war_campaign": "Capitulate France through the live war panel."
+  },
+  "compatibility": [
+    "morgenroete",
+    "morgenroete_endings",
+    "morgenroete_migration",
+    "mr_campaign_invariants",
+    "old_bridge_migration"
+  ]
+}

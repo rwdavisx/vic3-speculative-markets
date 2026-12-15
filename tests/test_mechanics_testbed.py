@@ -37,6 +37,19 @@ class MechanicsHarnessTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             testbed.prepare(self.source, self.out, "sample")
 
+    def test_inventory_requires_exactly_one_execution_mode_per_case(self):
+        calendar = self.fixture.with_name("calendar.json")
+        calendar.write_text(json.dumps({"calendar": {"sample": "1836.2.15"}, "manual": {}, "compatibility": []}))
+        self.assertIn("sample", testbed.inventory([])["calendar"])
+        with self.assertRaisesRegex(ValueError, "sample"):
+            testbed.inventory(["sample"])
+        self.fixture.with_name("added.txt").write_text("new")
+        with self.assertRaisesRegex(ValueError, "added"):
+            testbed.inventory([])
+        self.fixture.unlink()
+        with self.assertRaisesRegex(ValueError, "sample"):
+            testbed.inventory(["added"])
+
     def test_preserves_production_bytes_and_encodes_helpers(self):
         before = self.original.read_bytes()
         self.prepare()

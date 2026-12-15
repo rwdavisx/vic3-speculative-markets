@@ -77,6 +77,7 @@ def local_checks(source=None, *, beta=False):
 
 def check_fixtures(source=None):
     """Spot stale helper boundaries without launching any game or installing a fixture."""
+    mechanics.inventory(immediate_cases())
     count = assertions = 0
     for path in sorted((ROOT / "tests/mechanics").glob("*.txt")):
         if "." in path.stem:  # suite-specific modifiers and on_actions
