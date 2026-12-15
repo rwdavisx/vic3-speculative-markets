@@ -1,5 +1,30 @@
 # Mechanics correctness audit
 
+## December 15, 2026 — standalone review
+
+The last verified Workshop versions are [stable 1.5.1](RELEASE_1.5.1.md) and [1.5.2-beta.2](RELEASE_1.5.2.md). The next update is a local beta candidate. The figures and release statements below the November heading describe their original checkpoints. See [release testing](RELEASE_TESTING.md) for current commands and evidence requirements.
+
+### What changed in the review
+
+Independent model sessions wrote or reviewed the gameplay and simulator expectations. The implementation session changed generators and test infrastructure. The review covered save upgrades before the first monthly update, all seven Bank Rates, the confidence charge on skipped steps, fixed foreign loan rates, visual priority of debt advice, Exchange quotations, unsurveyed goods, Depression journals, actual producer throughput, charter policies and long campaigns.
+
+The workflow now distinguishes a wrong rule, a stale setup and a failure to observe the game. Keep the expectation fixed across both builds when a generator is at fault. If a setup needs correction, document why, commit it separately and retain the previous result. A passing assertion list with a blocking diagnostic still fails.
+
+| What the first run showed | How the review distinguishes causes |
+| --- | --- |
+| A saved Loose or Tight setting was treated as an intermediate rate | Load an actual 1.5.1 checkpoint, inspect its terms and change the rate before the first new month. Replay the identical file after the fix. |
+| Goods assertions passed with script errors | Evaluate full cumulative logs and separately cover absent ratings, uninitialized supply totals and AI eligibility. |
+| The journal had a missing confidence value after a market closed | Exercise an active entry across a gap. Require a valid reading again after the country resumes its monthly updates. |
+| An older trust test used 6% for maximum tightening | Compare High and Maximum after one month and check the six-year result separately. |
+| Cancelling a producer intervention left the wrong throughput in the test | Use the same toggle as the button. Directly removing a variable bypasses the cache invalidation. Measure both producers and the treasury separately. |
+| A new country's assigned rank vanished | Found an Exchange and let the real world ranking determine standing before checking its own goods histories. |
+
+### Remaining scope
+
+Keep balance frozen. The public beta settings live in `beta/release_152b3/tuning.json`. The later volatility and lending-standards experiments remain separate. Standalone tests do not cover every mod combination, language, production method or random history. The optional compatibility and live-action suites require their own evidence. The older unexplained campaign failure remains in its original record.
+
+## November 2026 checkpoints
+
 The staged candidate is **1.2.0-beta.35**. The observer Competition table and sector header fixes are hotloaded. Native verification of the final observer rows, rolling sentiment and the release engine suite remains open. [November 21 handoff and checks](beta/observer_rows_120/README.md)
 
 The last campaign-tested candidate is **1.2.0-beta.16**. Victoria 3 1.15.2 passed 309 assertions across 24 suites in one process. A separate elapsed-time test covered Money Market Trust recovery and how long Industrialists object to a bust. The Trust tooltip, grouped domestic bulletin and names on Exchange contest notices were checked on the player interface. The six experimental economic settings are in the beta's own tuning file. [Candidate verification](tests/mechanics/verification_feedback_120.json) · [Tuning and player comparisons](tools/tuner/PARITY.md#player-feedback-candidate)
