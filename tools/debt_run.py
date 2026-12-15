@@ -13,11 +13,9 @@ import time
 from pathlib import Path
 
 import debt
-from game_path import BINARIES as GAME
+from game_path import BINARIES as GAME, DOCS, WORK as WORK_ROOT
 
-DOCS = Path.home() / "OneDrive/Documents/Paradox Interactive/Victoria 3"
 RUNS = Path(__file__).resolve().parent.parent / "runs" / "debt"
-WORK_ROOT = Path("G:/GameDev/_claude_scratch/vic")
 TIMEOUT_SECONDS = 3 * 3600
 CHECK_SECONDS = 20
 STEAM_APP_ID = "529340"  # without this the game cannot reach Steam, so every DLC feature reads as not owned

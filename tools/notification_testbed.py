@@ -14,12 +14,12 @@ import shutil
 import subprocess
 
 import notify
-from game_path import BINARIES, WORKSHOP
+from game_path import BINARIES, WORKSHOP, WORK
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT/'runs/notification_scope_repro'
 GAME = BINARIES
-SAVE = Path('G:/GameDev/_claude_scratch/vic/saves/hotfix_1_0_baseline_early_base_1_1840.v3')
+SAVE = WORK / 'saves/hotfix_1_0_baseline_early_base_1_1840.v3'
 
 
 def post(good, severity, bank=1, over=1, people=0):

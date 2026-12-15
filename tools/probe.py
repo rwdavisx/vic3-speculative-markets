@@ -26,6 +26,12 @@ def game_day(day):
     return (date(2001, 1, 1) + timedelta(days=offset)).replace(year=year)
 
 
+def day_number(stamp):
+    """Reject February 29, including in years when the real calendar would allow it."""
+    position = date(2001, stamp.month, stamp.day) - date(2001, 1, 1)
+    return stamp.year * 365 + position.days
+
+
 def files(*, fiscal=False, clock=False):
     if clock:
         if fiscal:

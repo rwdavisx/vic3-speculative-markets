@@ -25,9 +25,9 @@ from pathlib import Path
 
 import observe
 import probe
+from game_path import WORK
 
 ROOT = Path(__file__).resolve().parent.parent
-WORK = Path("G:/GameDev/_claude_scratch/vic")   # user folders and probe mod: throwaway
 SAVES = WORK / "saves"
 FROZEN_MINUTES = 15   # a loading game logs nothing, and with the computer busy loading takes over 5 minutes
 NORMAL = 0x20
@@ -42,12 +42,27 @@ def vanilla():
     return probe.standalone(WORK / "probe_mod")
 
 
-def start(mod, until, slot, save=None, autosave="yearly"):
+def mod_order(mod, before=(), after=()):
+    """Resolve every path before starting the game in its binaries directory."""
+    order = [Path(p).expanduser().resolve() for p in (*before, mod, *after)]
+    if len(set(order)) != len(order):
+        raise ValueError("The test load order repeats a mod")
+    channels = 0
+    for path in order:
+        if not path.is_dir():
+            raise ValueError(f"Mod folder does not exist: {path}")
+        metadata = path / ".metadata/metadata.json"
+        if len(order) > 1 and metadata.is_file():
+            mod_id = json.loads(metadata.read_text(encoding="utf-8-sig")).get("id")
+            channels += mod_id in {"speculative_markets", "speculative_markets_beta"}
+    if channels > 1:
+        raise ValueError("Enable only one Speculative Markets channel")
+    return order
+
+
+def start(mod, until, slot, save=None, autosave="yearly", *, before=(), after=()):
     """save: a .v3 file the game starts from instead of the 1836 bookmark"""
-    # The game runs from its binaries directory, not the caller's working folder.
-    mod = Path(mod).expanduser().resolve()
-    if not mod.is_dir():
-        raise ValueError(f"Mod folder does not exist: {mod}")
+    order = mod_order(mod, before, after)
     user = WORK / f"g{time.time_ns()}"   # a fresh folder each game; only its big files are removed afterwards
     user.mkdir(parents=True)
     extra = []
@@ -60,7 +75,8 @@ def start(mod, until, slot, save=None, autosave="yearly"):
             save_hash = hashlib.file_digest(stream, "sha256").hexdigest()
         extra = [f"-loadsave={Path(save).stem}"]
     (user / "content_load.json").write_text(json.dumps(
-        {"enabledMods": [{"path": str(mod).replace("/", "\\")}], "disabledDLC": [], "enabledUGC": []}))
+        {"enabledMods": [{"path": str(path).replace("/", "\\")} for path in order],
+         "disabledDLC": [], "enabledUGC": []}))
     prefs = json.loads((observe.DOCS / "pdx_settings.json").read_text(encoding="utf-8"))
     prefs.setdefault("game", {}).update(pause_on_event=False, save_to_cloud=False, autosave=autosave, save_on_exit=autosave != "yearly")
     (user / "pdx_settings.json").write_text(json.dumps(prefs, indent="\t"))
@@ -169,7 +185,8 @@ def finish(job, status, folder):
     return game
 
 
-def run(name, arms, games, until, jobs, timeout=60, log=print, keep=(), save=None, *, capture_save=False):
+def run(name, arms, games, until, jobs, timeout=60, log=print, keep=(), save=None, *, capture_save=False,
+        before=(), after=()):
     """Each arm's games interleaved, so a slow computer treats the arms alike. status.json tells the tuner what this
     run is doing; a file named stop in the session folder ends the run, one in a game's user folder ends that game."""
     todo = [(arm, n) for n in range(games) for arm in arms]
@@ -191,7 +208,7 @@ def run(name, arms, games, until, jobs, timeout=60, log=print, keep=(), save=Non
             slot = free.pop()
             mod, from_save = start_of(arm)
             live[slot] = (arm, n, start(mod, until_of(until, from_save), slot, from_save,
-                                        autosave="monthly" if capture_save else "yearly"))
+                                        autosave="monthly" if capture_save else "yearly", before=before, after=after))
             live[slot][2].update(keep=set(keep) if arm != "vanilla" else set(), name=f"{name}_{arm}_{n + 1}",
                                  capture_save=capture_save,
                                  build=Path(mod).name, save=Path(from_save).stem if from_save else None)

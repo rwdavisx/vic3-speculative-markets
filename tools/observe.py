@@ -30,9 +30,8 @@ import probe
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD = Path(os.environ.get("SPEC_MOD_OUT", ROOT / "mod"))  # generate.py's own override
-from game_path import BINARIES as GAME
+from game_path import BINARIES as GAME, DOCS
 STEAM_APP_ID = "529340"  # without this the game cannot reach Steam, so every DLC feature reads as not owned
-DOCS = Path.home() / "OneDrive/Documents/Paradox Interactive/Victoria 3"
 LOGS = DOCS / "logs"
 MARKER = "SPEC_MARKETS init OK"
 ARGS = ["-gdpr-compliant", "-handsoff", "-disable_renderframeifneeded"]

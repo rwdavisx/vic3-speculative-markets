@@ -26,9 +26,10 @@ from pathlib import Path
 import credit_ai
 import generate as g
 import leverage as lv
+from game_path import WORK
 
 RUNS = Path(__file__).parent.parent / "runs"
-CACHE = Path("G:/GameDev/_claude_scratch/vic/fastsim_cache13")
+CACHE = WORK / "fastsim_cache13"
 LOG = re.compile(r"SPEC tag=([^\s#]+)\S* date=(\w+) (\d+), (\d{4}) (.*)")
 MONTHS = "January February March April May June July August September October November December".split()
 BEFORE = (0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)  # days before each month

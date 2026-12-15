@@ -5,7 +5,7 @@ test helpers are installed into beta/mod or mod. See MECHANICS_AUDIT.md.
 """
 import argparse
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -34,7 +34,7 @@ def inventory(immediate):
     if errors:
         raise ValueError(f"Missing, duplicate or unregistered fixture: {errors}")
     for until in schedule["calendar"].values():
-        datetime.strptime(until, "%Y.%m.%d")
+        probe.day_number(datetime.strptime(until, "%Y.%m.%d"))
     return schedule
 
 
@@ -59,7 +59,7 @@ def fixture_contract(suite):
     return fixture, script, expected
 
 
-def fixture_helpers(source, suite):
+def fixture_helpers(source, suite, *, overlay=None):
     # Helpers only expose otherwise embedded production blocks. Read the actual
     # beta files, never a second implementation of a mechanic.
     helper_file = ROOT / "tests/mechanics" / f"{suite}.helpers.json"
@@ -67,7 +67,10 @@ def fixture_helpers(source, suite):
     helper_text = []
     if helper_file.exists():
         for name, spec in json.loads(helper_file.read_text()).items():
-            original = (source / spec["path"]).read_text(encoding="utf-8-sig")
+            script = source / spec["path"]
+            if overlay and (overlay / spec["path"]).is_file():
+                script = overlay / spec["path"]
+            original = script.read_text(encoding="utf-8-sig")
             # the start must be unique and the end must follow it; an identical end earlier in the file (another
             # block's closing braces, e.g. spec_players_pulse before spec_monthly) is not part of the helper
             if original.count(spec["start"]) != 1 or spec["end"] not in original.split(spec["start"], 1)[1]:
@@ -96,7 +99,7 @@ def inject(path, script):
         raise ValueError(f"Test helpers would overwrite production content: {path.name}") from exc
 
 
-def prepare(source, out, suite):
+def prepare(source, out, suite, *, overlay=None):
     source, out = source.resolve(), out.resolve()
     if not out.is_relative_to(ROOT / "runs") or out == ROOT / "runs":
         raise ValueError("Test builds must be a new child of runs/")
@@ -132,7 +135,7 @@ spec_mechanics_start = {{
     if modifiers.exists():
         target = out / "common/static_modifiers/zz_spec_mechanics_modifiers.txt"
         inject(target, modifiers.read_text(encoding="utf-8-sig"))
-    helpers, helper_text = fixture_helpers(out, suite)
+    helpers, helper_text = fixture_helpers(out, suite, overlay=overlay)
     if helper_text:
         inject(out / "common/scripted_effects/zz_spec_mechanics_helpers.txt", "".join(helper_text))
     injected = release_guard.hashes(out)
@@ -183,8 +186,8 @@ def report(out, logs, errors):
 def reached(info, until):
     """The last PROBE is on the day before the engine's exclusive stop date."""
     try:
-        date = datetime.strptime(info["date"], "%B %d, %Y")
-        return date >= datetime.strptime(until, "%Y.%m.%d") - timedelta(days=1)
+        date = probe.day_number(datetime.strptime(info["date"], "%B %d, %Y"))
+        return date >= probe.day_number(datetime.strptime(until, "%Y.%m.%d")) - 1
     except (KeyError, TypeError, ValueError):
         return False
 
