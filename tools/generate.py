@@ -57,6 +57,7 @@ import investor_sentiment
 import market_news
 import power_bloc
 import probe
+import release_guard
 import stories
 import tech_ties
 import tuning
@@ -514,7 +515,7 @@ def write(rel, text):
 
 def remove_stale():
     """Use this build's outputs, not timestamps, to remove obsolete generated files."""
-    stale = [f for d in ("common", "events", "gui", "gfx", "localization") for f in (MOD / d).rglob("*")
+    stale = [f for d in release_guard.CONTENT for f in (MOD / d).rglob("*")
              if f.is_file() and f.relative_to(MOD).as_posix() not in WRITTEN | HAND_MADE]
     for f in stale:
         f.unlink()
@@ -2961,6 +2962,7 @@ def with_icons(text):
 def main(log=False):
     if log and MOD.resolve() == (Path(__file__).resolve().parent.parent / "mod").resolve():
         raise SystemExit("Debug builds require SPEC_MOD_OUT pointing outside mod/. The release was not changed.")
+    release_guard.output_directory(MOD, allow_stable=not log)
     WRITTEN.clear()
     tuning.USED.clear()
     __import__("exchanges").GOODS[:] = GOODS  # quoted goods (exchanges.py)

@@ -291,7 +291,7 @@ table.t select { background: #1a1f29; border: 1px solid #3a4152; border-radius: 
       <h3>Apply</h3>
       <p class="hint" style="margin:2px 0 0" id="apwhere"></p>
       <div class="diff" id="apdiff">Show a candidate first.</div>
-      <button class="btn" id="applyb" type="button" disabled>Apply the shown numbers to the mod</button>
+      <button class="btn" id="applyb" type="button" disabled>Check and apply to the development build</button>
       <div class="diff" id="aplog" hidden></div>
     </div>
   </details>
@@ -748,13 +748,13 @@ function apPanel() {
   const diff = S ? Object.entries(S.changed).map(([k, [o, n]]) => `${k} (${C.spec.find(s => s.key === k)?.label || k}): ${o} → ${n}`) : [];
   $("apdiff").textContent = diff.length ? diff.join("\n") : "The shown candidate is the current numbers. Nothing to apply.";
   $("applyb").disabled = !diff.length;
-  $("apwhere").textContent = `Writes ${C.paths.tuning}, regenerates into ${C.paths.stage}, syncs ${C.paths.live}.`;
+  $("apwhere").textContent = `Checks a build in ${C.paths.stage} before updating ${C.paths.tuning} and ${C.paths.live}. While Victoria 3 is open, only UI and translation files sync.`;
 }
 $("applyb").addEventListener("click", () => {
   const vals = Object.fromEntries(Object.entries(S.changed).map(([k, [, n]]) => [k, n]));
-  $("applyb").disabled = true; $("aplog").hidden = false; $("aplog").textContent = "Writing, regenerating and syncing…";
+  $("applyb").disabled = true; $("aplog").hidden = false; $("aplog").textContent = "Generating and checking the candidate. This can take several minutes…";
   post("/api/apply", { values: vals }).then(r => { $("aplog").textContent = r.log; if (r.config) { C = r.config; buildParams(); apPanel(); } })
-    .catch(e => $("aplog").textContent = "Failed: " + e);
+    .catch(e => { $("aplog").textContent = "Could not confirm the update. " + e.message; apPanel(); });
 });
 
 // ---------- watch one country: the machine room, drawn from the engine's frames ----------

@@ -4,6 +4,36 @@ import json
 from pathlib import Path
 import re
 
+from game_path import GAME
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTENT = ("common", "events", "gui", "gfx", "localization")
+
+
+def output_directory(folder, *, allow_stable=False):
+    """Check ownership before the generator writes icons or removes stale outputs."""
+    root = folder.resolve()
+    stable = (ROOT / "mod").resolve()
+    if root == stable:
+        if not allow_stable:
+            raise ValueError("Use a separate development directory outside mod/")
+    elif (root.is_relative_to(stable) or stable.is_relative_to(root)
+          or root.is_relative_to(GAME.resolve()) or GAME.resolve().is_relative_to(root)):
+        raise ValueError(f"Output overlaps the game or stable release: {root}")
+    meta = root / ".metadata/metadata.json"
+    if meta.exists():
+        if json.loads(meta.read_text(encoding="utf-8-sig")).get("id") != "speculative_markets":
+            raise ValueError(f"Output belongs to a different mod or distribution: {root}")
+    elif any(any((root / name).rglob("*")) for name in CONTENT):
+        raise ValueError(f"Existing game content has no Speculative Markets metadata. Choose a fresh folder: {root}")
+    # A linked subtree can redirect both writes and stale-file cleanup outside the build.
+    for name in (*CONTENT, ".metadata"):
+        path = root / name
+        if path.is_symlink() or path.is_junction() or any(p.is_symlink() or p.is_junction() for p in path.rglob("*")):
+            raise ValueError(f"Linked output path under {path}")
+    return root
+
 
 _TEST_SCRIPT = re.compile(
     r"\bdebug_log\b|HOTFIX (?:PASS|FAIL|COMPLETE|SUITE)|PROBE tag=|"

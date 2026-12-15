@@ -5,8 +5,8 @@ py -3 -B tools/tuner/server.py --lan [port]    also the phone, over Wi-Fi: print
 
 The page only draws; every number comes from engine.py. Checks and sweeps (lab.py, from the page or the command line)
 run on every core; each streams its tries to the page as it goes (runs/<id>.live.jsonl) and is kept in
-build_scratch/tuner/runs/, latest.json the newest. Apply writes tools/tuning.json (or SPEC_TUNING), prints each change
-old -> new, regenerates into the dev stage and syncs the live folder, then reruns the engine's self-check.
+build_scratch/tuner/runs/, latest.json the newest. Apply checks a staged build and runs the engine's self-check
+before updating tools/tuning.json (or SPEC_TUNING) and the development folder.
 SPEC_TUNER_STAGE / SPEC_TUNER_LIVE move the stage and live folders (default build_scratch/rivals_stage and rivals_live).
 
 The key: every request from another address needs it, and every change (runs, stop, targets, apply) needs it from
@@ -16,12 +16,14 @@ cookie, so the phone opens the link once. Windows may ask once to let Python thr
 import argparse
 import hmac
 import json
+import math
 import multiprocessing as mp
 import os
 import secrets
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from http.cookies import SimpleCookie
@@ -31,6 +33,7 @@ from urllib.parse import parse_qs, urlparse
 
 import engine
 import lab
+import sync_live
 import tuning
 
 HERE = lab.HERE
@@ -40,8 +43,7 @@ LOCAL = {"127.0.0.1", "::1"}
 HOSTS = {"localhost", "127.0.0.1", "::1"}  # plus the LAN address with --lan: a page on another name (DNS rebinding) is refused
 STAGE = Path(os.environ.get("SPEC_TUNER_STAGE") or REPO / "build_scratch" / "rivals_stage").resolve()
 LIVE = Path(os.environ.get("SPEC_TUNER_LIVE") or REPO / "build_scratch" / "rivals_live").resolve()
-for p in (STAGE, LIVE):  # never the stable release
-    assert not p.is_relative_to((REPO / "mod").resolve()), f"{p} is inside mod/"
+APPLY_LOCK = threading.Lock()
 KEYS = lab.KEYS
 FILES = {"/": ("command.html", "text/html"), "/works.css": ("works.css", "text/css"), "/works.json": ("works.json", "application/json"),
          "/panels.css": ("panels.css", "text/css"), "/panels.js": ("panels.js", "text/javascript")}
@@ -133,28 +135,50 @@ def stop():
 
 
 def apply(values):
-    """tuning.json <- values, then regenerate into the stage, sync live, self-check. Returns (ok, log)."""
+    """Leave both the settings file and live game alone on a failed check."""
     global CURRENT
-    values = {k: v for k, v in values.items() if k in KEYS and isinstance(v, (int, float)) and not isinstance(v, bool)}
-    log = [f"{k} ({KEYS[k][4]}): {CURRENT[k]:g} → {v:g}" for k, v in sorted(values.items()) if v != CURRENT[k]]
-    if not log:
-        return True, "Nothing changed."
-    old = json.loads(tuning.PATH.read_text(encoding="utf-8")) if tuning.PATH.exists() else {}
-    tuning.PATH.write_text(json.dumps(old | values, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    log.insert(0, f"Wrote {tuning.PATH}")
-    env = os.environ | {"SPEC_MOD_OUT": str(STAGE), "SPEC_TUNING": str(tuning.PATH), "PYTHONIOENCODING": "utf-8"}
-    steps = [("Regenerate", [sys.executable, "-B", "tools/generate.py"]),
-             ("Sync live", [sys.executable, "-B", "build_scratch/sync_live.py", str(STAGE), str(LIVE)]),
-             ("Self-check", [sys.executable, "-B", "tools/tuner/engine.py"])]
-    for name, cmd in steps:
-        r = subprocess.run(cmd, cwd=REPO, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
-        tail = (r.stdout + r.stderr).strip().splitlines()[-6:]
-        log.append(f"{name}: {'ok' if r.returncode == 0 else 'FAILED'}" + "".join("\n   " + t for t in tail))
-        if r.returncode:
-            return False, "\n".join(log)
-    r = subprocess.run([sys.executable, "-B", "tools/tuner/engine.py", "--json"], cwd=REPO, env=env, capture_output=True, text=True)
-    CURRENT = json.loads(r.stdout)
-    return True, "\n".join(log)
+    if not isinstance(values, dict) or any(k not in KEYS or type(v) not in (int, float) or not math.isfinite(v)
+                                          for k, v in values.items()):
+        return False, "Choose finite numbers for the listed settings."
+    if not APPLY_LOCK.acquire(blocking=False):
+        return False, "Another candidate is still being checked."
+    log = []
+    try:
+        log.extend(f"{k} ({KEYS[k][4]}): {CURRENT[k]:g} → {v:g}" for k, v in sorted(values.items()) if v != CURRENT[k])
+        if not log:
+            return True, "Nothing changed."
+        path = tuning.PATH.resolve()
+        stage, live = sync_live.destinations(STAGE, LIVE)
+        if any(path.is_relative_to(folder) for folder in (stage, live, REPO / "mod", REPO / "releases", REPO / "beta")):
+            raise ValueError("Choose a working tuning file outside release and game folders.")
+        original = path.read_bytes() if path.exists() else None
+        proposed = (json.dumps(json.loads(original or b"{}") | values, indent=1, sort_keys=True) + "\n").encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            candidate = Path(tmp) / "tuning.json"
+            candidate.write_bytes(proposed)
+            env = os.environ | {"SPEC_MOD_OUT": str(stage), "SPEC_TUNING": str(candidate), "PYTHONIOENCODING": "utf-8"}
+            for name, args in (("Generate", ["tools/generate.py"]), ("Check", ["tools/check.py"]),
+                               ("Self-check", ["tools/tuner/engine.py"]), ("Read settings", ["tools/tuner/engine.py", "--json"])):
+                r = subprocess.run([sys.executable, "-B", *args], cwd=REPO, env=env, capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace")
+                if r.returncode:
+                    log.append(f"{name} failed.\n" + "\n".join((r.stdout + r.stderr).strip().splitlines()[-8:]))
+                    return False, "\n".join(log)
+                log.append(f"{name} passed.")
+            current = json.loads(r.stdout)
+            if set(current) != set(CURRENT) or any(current[k] != v for k, v in values.items()):
+                raise ValueError("The generated settings differ from the selected candidate.")
+        changed, held = sync_live.sync(stage, live, ui_only=sync_live.observe.running(), settings=(path, original, proposed))
+        CURRENT = current
+        log.append(f"Wrote {path} and updated {changed} development files.")
+        if held:
+            log.append(f"Victoria 3 is running. Finish syncing {held} files after closing it:\n"
+                       f'py -3 -B tools/tuner/sync_live.py "{stage}" "{live}"')
+        return True, "\n".join(log)
+    except (OSError, ValueError, TypeError) as exc:
+        return False, "\n".join(log + [str(exc)])
+    finally:
+        APPLY_LOCK.release()
 
 
 def config():
