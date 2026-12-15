@@ -45,7 +45,7 @@ spec_mechanics_credit_cycle.1 = {
         if = { limit = { var:spec_lax > 0.5 var:spec_lax < 0.505 } debug_log = "HOTFIX PASS quiet_month_relaxes_standards" }
         else = { debug_log = "HOTFIX FAIL quiet_month_relaxes_standards" }
         set_variable = { name = spec_lax value = 0.5 }
-        set_variable = { name = spec_stance value = -1 }
+        set_variable = { name = spec_stance value = -3 }
         spec_mechanics_standards = yes
         if = { limit = { var:spec_lax = 0.5 } debug_log = "HOTFIX PASS tight_month_stops_standards_drift" }
         else = { debug_log = "HOTFIX FAIL tight_month_stops_standards_drift" }
@@ -79,7 +79,7 @@ spec_mechanics_credit_cycle.1 = {
         spec_mechanics_standards = yes
         if = { limit = { var:spec_lax >= 0.3956 var:spec_lax <= 0.3960 } debug_log = "HOTFIX PASS boom_losses_tighten_standards" }
         else = { debug_log = "HOTFIX FAIL boom_losses_tighten_standards" }
-        set_variable = { name = spec_lax value = 0.05 }
+        set_variable = { name = spec_lax value = 0.002 }
         spec_mechanics_standards = yes
         if = { limit = { var:spec_lax = 0 } debug_log = "HOTFIX PASS standards_floor" }
         else = { debug_log = "HOTFIX FAIL standards_floor" }

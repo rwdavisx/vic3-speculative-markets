@@ -9,22 +9,24 @@ remove_variable = spec_crunch
 set_variable = { name = spec_lax value = 0.5 }
 set_variable = { name = spec_centre_trust value = 60 }
 spec_mechanics_exchange_trust = yes
-if = { limit = { var:spec_centre_trust = 61 } debug_log = "HOTFIX PASS sound_month_adds_one_trust" }
-else = { debug_log = "HOTFIX FAIL sound_month_adds_one_trust" }
+if = { limit = { var:spec_centre_trust = 61.2 } debug_log = "HOTFIX PASS sound_month_moves_one_display_point" }
+else = { debug_log = "HOTFIX FAIL sound_month_moves_one_display_point" }
 set_variable = { name = spec_lax value = 0.7 }
+set_variable = { name = spec_centre_trust value = { value = spec_trust_rest subtract = 0.5 } }
 spec_mechanics_exchange_trust = yes
-if = { limit = { var:spec_centre_trust = 61 } debug_log = "HOTFIX PASS middling_standards_hold_trust" }
-else = { debug_log = "HOTFIX FAIL middling_standards_hold_trust" }
+if = { limit = { var:spec_centre_trust = spec_trust_rest } debug_log = "HOTFIX PASS small_gap_stops_at_resting_point" }
+else = { debug_log = "HOTFIX FAIL small_gap_stops_at_resting_point" }
 set_variable = { name = spec_exch_known value = 1 }
 set_variable = { name = spec_lax value = 0.8 }
+set_variable = { name = spec_centre_trust value = 100 }
 spec_mechanics_exchange_trust = yes
-if = { limit = { spec_exch_loss = 0.8 var:spec_centre_trust = 60.2 } debug_log = "HOTFIX PASS reckless_month_loses_trust" }
-else = { debug_log = "HOTFIX FAIL reckless_month_loses_trust" }
+if = { limit = { var:spec_centre_trust = 98.8 } debug_log = "HOTFIX PASS above_reckless_rest_loses_one_display_point" }
+else = { debug_log = "HOTFIX FAIL above_reckless_rest_loses_one_display_point" }
 set_variable = { name = spec_lax value = 0.5 }
 set_variable = { name = spec_centre_trust value = 120 }
 spec_mechanics_exchange_trust = yes
-if = { limit = { var:spec_centre_trust = 120 } debug_log = "HOTFIX PASS trust_ceiling" }
-else = { debug_log = "HOTFIX FAIL trust_ceiling" }
+if = { limit = { var:spec_centre_trust = 118.8 } debug_log = "HOTFIX PASS full_trust_moves_toward_lower_rest" }
+else = { debug_log = "HOTFIX FAIL full_trust_moves_toward_lower_rest" }
 set_variable = { name = spec_panic value = 6 }
 set_variable = { name = spec_centre_trust value = 50 }
 spec_mechanics_exchange_trust = yes
@@ -35,8 +37,8 @@ set_variable = { name = spec_crunch value = 10 }
 set_variable = { name = spec_exch_stand value = 3 }
 set_local_variable = { name = spec_exch_was value = 0 }
 spec_mechanics_exchange_crunch = yes
-if = { limit = { var:spec_centre_trust = 49.2 var:spec_exch_stand = 0 } debug_log = "HOTFIX PASS bad_debts_lose_trust_and_prevent_promotion" }
-else = { debug_log = "HOTFIX FAIL bad_debts_lose_trust_and_prevent_promotion" }
+if = { limit = { spec_trust_rest_bad = -20 var:spec_centre_trust = 50 var:spec_exch_stand = 0 } debug_log = "HOTFIX PASS bad_debts_lower_rest_and_prevent_promotion" }
+else = { debug_log = "HOTFIX FAIL bad_debts_lower_rest_and_prevent_promotion" }
 remove_variable = spec_crunch
 set_variable = spec_pledge
 set_variable = { name = spec_pledge_leave value = 2 }

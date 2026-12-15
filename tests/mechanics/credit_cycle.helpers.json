@@ -1,7 +1,7 @@
 {
   "spec_mechanics_lend": {
     "path": "common/on_actions/spec_on_actions.txt",
-    "start": "# bank exposure: where this month's credit goes (exposure.py)\n",
+    "start": "add_investment_pool = var:spec_credit_given\n",
     "end": "\t\t\t\tchange_variable = { name = spec_debt add = var:spec_credit_given }"
   },
   "spec_mechanics_standards": {

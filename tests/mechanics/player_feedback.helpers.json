@@ -1,0 +1,26 @@
+{
+  "spec_test_news_hot_grain": {
+    "path": "common/on_actions/spec_on_actions.txt",
+    "start": "\t\t\t\t\t\tspec_queue_market_news = yes\n\t\t\t\t\t\tset_variable = { name = spec_news_hot_grain value = 1 }",
+    "end": "\n\t\t\t\t\t}",
+    "prefix": "\t\t\t\t\t\tspec_queue_market_news = yes\n\t\t\t\t\t\tset_variable = { name = spec_news_hot_grain value = 1 }"
+  },
+  "spec_test_news_end_iron_1": {
+    "path": "common/on_actions/spec_on_actions.txt",
+    "start": "\t\t\t\t\t\t\tspec_queue_market_news = yes\n\t\t\t\t\t\t\tif = {\n\t\t\t\t\t\t\t\tlimit = { OR = { NOT = { has_variable = spec_news_end_iron } var:spec_news_end_iron < 1 } }\n\t\t\t\t\t\t\t\tset_variable = { name = spec_news_end_iron value = 1 }",
+    "end": "\n\t\t\t\t\t\t}",
+    "prefix": "\t\t\t\t\t\t\tspec_queue_market_news = yes\n\t\t\t\t\t\t\tif = {\n\t\t\t\t\t\t\t\tlimit = { OR = { NOT = { has_variable = spec_news_end_iron } var:spec_news_end_iron < 1 } }\n\t\t\t\t\t\t\t\tset_variable = { name = spec_news_end_iron value = 1 }"
+  },
+  "spec_test_news_end_iron_2": {
+    "path": "common/on_actions/spec_on_actions.txt",
+    "start": "\t\t\t\t\t\t\tspec_queue_market_news = yes\n\t\t\t\t\t\t\tif = {\n\t\t\t\t\t\t\t\tlimit = { OR = { NOT = { has_variable = spec_news_end_iron } var:spec_news_end_iron < 2 } }\n\t\t\t\t\t\t\t\tset_variable = { name = spec_news_end_iron value = 2 }",
+    "end": "\n\t\t\t\t\t\t}",
+    "prefix": "\t\t\t\t\t\t\tspec_queue_market_news = yes\n\t\t\t\t\t\t\tif = {\n\t\t\t\t\t\t\t\tlimit = { OR = { NOT = { has_variable = spec_news_end_iron } var:spec_news_end_iron < 2 } }\n\t\t\t\t\t\t\t\tset_variable = { name = spec_news_end_iron value = 2 }"
+  },
+  "spec_test_news_end_small_arms_3": {
+    "path": "common/on_actions/spec_on_actions.txt",
+    "start": "\t\t\t\t\t\t\tspec_queue_market_news = yes\n\t\t\t\t\t\t\tif = {\n\t\t\t\t\t\t\t\tlimit = { OR = { NOT = { has_variable = spec_news_end_small_arms } var:spec_news_end_small_arms < 3 } }\n\t\t\t\t\t\t\t\tset_variable = { name = spec_news_end_small_arms value = 3 }",
+    "end": "\n\t\t\t\t\t\t}",
+    "prefix": "\t\t\t\t\t\t\tspec_queue_market_news = yes\n\t\t\t\t\t\t\tif = {\n\t\t\t\t\t\t\t\tlimit = { OR = { NOT = { has_variable = spec_news_end_small_arms } var:spec_news_end_small_arms < 3 } }\n\t\t\t\t\t\t\t\tset_variable = { name = spec_news_end_small_arms value = 3 }"
+  }
+}

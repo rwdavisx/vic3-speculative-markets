@@ -2,8 +2,12 @@ namespace = spec_mechanics_all_goods_endings
 spec_mechanics_all_goods_endings.1 = { type = country_event hidden = yes immediate = {
  activate_law = law_type:law_interventionism
  remove_variable = spec_panic
+ set_variable = { name = spec_exch_stand value = 1 }
+ set_variable = spec_debt_units_v2
+ # At the neutral credit threshold there are no new loans to dilute outstanding shares.
  remove_variable = spec_crunch
- set_variable = { name = spec_conf value = 75 }
+ remove_variable = spec_crunch_bite
+ set_variable = { name = spec_conf value = 40 }
  set_variable = { name = spec_stance value = -1 }
  set_variable = { name = spec_stance_cooldown value = 12 }
  set_variable = { name = spec_debt value = { value = spec_lev_income multiply = 2 } }
@@ -498,103 +502,301 @@ spec_mechanics_all_goods_endings.1 = { type = country_event hidden = yes immedia
  set_variable = { name = spec_peak_wood value = 7 }
  set_variable = { name = spec_exp_wood value = 0.01 }
 spec_mechanics_full_month = yes
-if = { limit = { var:spec_glut_aeroplanes = 3 var:spec_peak_aeroplanes = 1 var:spec_exp_aeroplanes = 0.005 } debug_log = "HOTFIX PASS collapse_aeroplanes_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_aeroplanes_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_ammunition = 3 var:spec_peak_ammunition = 1 var:spec_exp_ammunition = 0.005 } debug_log = "HOTFIX PASS collapse_ammunition_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_ammunition_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_artillery = 3 var:spec_peak_artillery = 1 var:spec_exp_artillery = 0.005 } debug_log = "HOTFIX PASS collapse_artillery_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_artillery_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_automobiles = 3 var:spec_peak_automobiles = 1 var:spec_exp_automobiles = 0.005 } debug_log = "HOTFIX PASS collapse_automobiles_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_automobiles_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_clippers = 3 var:spec_peak_clippers = 1 var:spec_exp_clippers = 0.005 } debug_log = "HOTFIX PASS collapse_clippers_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_clippers_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_clothes = 3 var:spec_peak_clothes = 1 var:spec_exp_clothes = 0.005 } debug_log = "HOTFIX PASS collapse_clothes_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_clothes_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_coal = 3 var:spec_peak_coal = 1 var:spec_exp_coal = 0.005 } debug_log = "HOTFIX PASS collapse_coal_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_coal_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_coffee = 3 var:spec_peak_coffee = 1 var:spec_exp_coffee = 0.005 } debug_log = "HOTFIX PASS collapse_coffee_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_coffee_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_copper = 3 var:spec_peak_copper = 1 var:spec_exp_copper = 0.005 } debug_log = "HOTFIX PASS collapse_copper_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_copper_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_dye = 3 var:spec_peak_dye = 1 var:spec_exp_dye = 0.005 } debug_log = "HOTFIX PASS collapse_dye_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_dye_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_electricity = 3 var:spec_peak_electricity = 1 var:spec_exp_electricity = 0.005 } debug_log = "HOTFIX PASS collapse_electricity_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_electricity_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_engines = 3 var:spec_peak_engines = 1 var:spec_exp_engines = 0.005 } debug_log = "HOTFIX PASS collapse_engines_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_engines_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_explosives = 3 var:spec_peak_explosives = 1 var:spec_exp_explosives = 0.005 } debug_log = "HOTFIX PASS collapse_explosives_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_explosives_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_fabric = 3 var:spec_peak_fabric = 1 var:spec_exp_fabric = 0.005 } debug_log = "HOTFIX PASS collapse_fabric_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_fabric_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_fertilizer = 3 var:spec_peak_fertilizer = 1 var:spec_exp_fertilizer = 0.005 } debug_log = "HOTFIX PASS collapse_fertilizer_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_fertilizer_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_fine_art = 3 var:spec_peak_fine_art = 1 var:spec_exp_fine_art = 0.005 } debug_log = "HOTFIX PASS collapse_fine_art_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_fine_art_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_fish = 3 var:spec_peak_fish = 1 var:spec_exp_fish = 0.005 } debug_log = "HOTFIX PASS collapse_fish_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_fish_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_fruit = 3 var:spec_peak_fruit = 1 var:spec_exp_fruit = 0.005 } debug_log = "HOTFIX PASS collapse_fruit_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_fruit_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_furniture = 3 var:spec_peak_furniture = 1 var:spec_exp_furniture = 0.005 } debug_log = "HOTFIX PASS collapse_furniture_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_furniture_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_glass = 3 var:spec_peak_glass = 1 var:spec_exp_glass = 0.005 } debug_log = "HOTFIX PASS collapse_glass_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_glass_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_grain = 3 var:spec_peak_grain = 1 var:spec_exp_grain = 0.005 } debug_log = "HOTFIX PASS collapse_grain_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_grain_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_groceries = 3 var:spec_peak_groceries = 1 var:spec_exp_groceries = 0.005 } debug_log = "HOTFIX PASS collapse_groceries_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_groceries_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_hardwood = 3 var:spec_peak_hardwood = 1 var:spec_exp_hardwood = 0.005 } debug_log = "HOTFIX PASS collapse_hardwood_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_hardwood_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_iron = 3 var:spec_peak_iron = 1 var:spec_exp_iron = 0.005 } debug_log = "HOTFIX PASS collapse_iron_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_iron_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_lead = 3 var:spec_peak_lead = 1 var:spec_exp_lead = 0.005 } debug_log = "HOTFIX PASS collapse_lead_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_lead_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_liquor = 3 var:spec_peak_liquor = 1 var:spec_exp_liquor = 0.005 } debug_log = "HOTFIX PASS collapse_liquor_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_liquor_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_luxury_clothes = 3 var:spec_peak_luxury_clothes = 1 var:spec_exp_luxury_clothes = 0.005 } debug_log = "HOTFIX PASS collapse_luxury_clothes_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_luxury_clothes_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_luxury_furniture = 3 var:spec_peak_luxury_furniture = 1 var:spec_exp_luxury_furniture = 0.005 } debug_log = "HOTFIX PASS collapse_luxury_furniture_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_luxury_furniture_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_meat = 3 var:spec_peak_meat = 1 var:spec_exp_meat = 0.005 } debug_log = "HOTFIX PASS collapse_meat_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_meat_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_merchant_marine = 3 var:spec_peak_merchant_marine = 1 var:spec_exp_merchant_marine = 0.005 } debug_log = "HOTFIX PASS collapse_merchant_marine_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_merchant_marine_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_oil = 3 var:spec_peak_oil = 1 var:spec_exp_oil = 0.005 } debug_log = "HOTFIX PASS collapse_oil_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_oil_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_opium = 3 var:spec_peak_opium = 1 var:spec_exp_opium = 0.005 } debug_log = "HOTFIX PASS collapse_opium_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_opium_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_paper = 3 var:spec_peak_paper = 1 var:spec_exp_paper = 0.005 } debug_log = "HOTFIX PASS collapse_paper_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_paper_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_porcelain = 3 var:spec_peak_porcelain = 1 var:spec_exp_porcelain = 0.005 } debug_log = "HOTFIX PASS collapse_porcelain_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_porcelain_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_radios = 3 var:spec_peak_radios = 1 var:spec_exp_radios = 0.005 } debug_log = "HOTFIX PASS collapse_radios_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_radios_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_rubber = 3 var:spec_peak_rubber = 1 var:spec_exp_rubber = 0.005 } debug_log = "HOTFIX PASS collapse_rubber_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_rubber_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_silk = 3 var:spec_peak_silk = 1 var:spec_exp_silk = 0.005 } debug_log = "HOTFIX PASS collapse_silk_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_silk_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_small_arms = 3 var:spec_peak_small_arms = 1 var:spec_exp_small_arms = 0.005 } debug_log = "HOTFIX PASS collapse_small_arms_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_small_arms_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_steamers = 3 var:spec_peak_steamers = 1 var:spec_exp_steamers = 0.005 } debug_log = "HOTFIX PASS collapse_steamers_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_steamers_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_steel = 3 var:spec_peak_steel = 1 var:spec_exp_steel = 0.005 } debug_log = "HOTFIX PASS collapse_steel_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_steel_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_sugar = 3 var:spec_peak_sugar = 1 var:spec_exp_sugar = 0.005 } debug_log = "HOTFIX PASS collapse_sugar_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_sugar_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_sulfur = 3 var:spec_peak_sulfur = 1 var:spec_exp_sulfur = 0.005 } debug_log = "HOTFIX PASS collapse_sulfur_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_sulfur_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_tanks = 3 var:spec_peak_tanks = 1 var:spec_exp_tanks = 0.005 } debug_log = "HOTFIX PASS collapse_tanks_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_tanks_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_tea = 3 var:spec_peak_tea = 1 var:spec_exp_tea = 0.005 } debug_log = "HOTFIX PASS collapse_tea_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_tea_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_telephones = 3 var:spec_peak_telephones = 1 var:spec_exp_telephones = 0.005 } debug_log = "HOTFIX PASS collapse_telephones_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_telephones_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_tobacco = 3 var:spec_peak_tobacco = 1 var:spec_exp_tobacco = 0.005 } debug_log = "HOTFIX PASS collapse_tobacco_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_tobacco_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_tools = 3 var:spec_peak_tools = 1 var:spec_exp_tools = 0.005 } debug_log = "HOTFIX PASS collapse_tools_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_tools_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_wine = 3 var:spec_peak_wine = 1 var:spec_exp_wine = 0.005 } debug_log = "HOTFIX PASS collapse_wine_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_wine_recovers_and_reduces_exposure" }
-if = { limit = { var:spec_glut_wood = 3 var:spec_peak_wood = 1 var:spec_exp_wood = 0.005 } debug_log = "HOTFIX PASS collapse_wood_recovers_and_reduces_exposure" }
-else = { debug_log = "HOTFIX FAIL collapse_wood_recovers_and_reduces_exposure" }
+if = { limit = { var:spec_credit_given = 0 } debug_log = "HOTFIX PASS no_new_lending_during_endings_measurement" }
+else = { debug_log = "HOTFIX FAIL no_new_lending_during_endings_measurement" }
+if = { limit = { var:spec_glut_aeroplanes ?= 3 } debug_log = "HOTFIX PASS collapse_aeroplanes_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_aeroplanes_enters_recovery" }
+if = { limit = { var:spec_peak_aeroplanes ?= 1 } debug_log = "HOTFIX PASS collapse_aeroplanes_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_aeroplanes_resets_peak" }
+if = { limit = { var:spec_exp_aeroplanes ?= 0.005 } debug_log = "HOTFIX PASS collapse_aeroplanes_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_aeroplanes_halves_exposure" }
+if = { limit = { var:spec_glut_ammunition ?= 3 } debug_log = "HOTFIX PASS collapse_ammunition_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_ammunition_enters_recovery" }
+if = { limit = { var:spec_peak_ammunition ?= 1 } debug_log = "HOTFIX PASS collapse_ammunition_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_ammunition_resets_peak" }
+if = { limit = { var:spec_exp_ammunition ?= 0.005 } debug_log = "HOTFIX PASS collapse_ammunition_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_ammunition_halves_exposure" }
+if = { limit = { var:spec_glut_artillery ?= 3 } debug_log = "HOTFIX PASS collapse_artillery_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_artillery_enters_recovery" }
+if = { limit = { var:spec_peak_artillery ?= 1 } debug_log = "HOTFIX PASS collapse_artillery_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_artillery_resets_peak" }
+if = { limit = { var:spec_exp_artillery ?= 0.005 } debug_log = "HOTFIX PASS collapse_artillery_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_artillery_halves_exposure" }
+if = { limit = { var:spec_glut_automobiles ?= 3 } debug_log = "HOTFIX PASS collapse_automobiles_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_automobiles_enters_recovery" }
+if = { limit = { var:spec_peak_automobiles ?= 1 } debug_log = "HOTFIX PASS collapse_automobiles_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_automobiles_resets_peak" }
+if = { limit = { var:spec_exp_automobiles ?= 0.005 } debug_log = "HOTFIX PASS collapse_automobiles_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_automobiles_halves_exposure" }
+if = { limit = { var:spec_glut_clippers ?= 3 } debug_log = "HOTFIX PASS collapse_clippers_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_clippers_enters_recovery" }
+if = { limit = { var:spec_peak_clippers ?= 1 } debug_log = "HOTFIX PASS collapse_clippers_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_clippers_resets_peak" }
+if = { limit = { var:spec_exp_clippers ?= 0.005 } debug_log = "HOTFIX PASS collapse_clippers_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_clippers_halves_exposure" }
+if = { limit = { var:spec_glut_clothes ?= 3 } debug_log = "HOTFIX PASS collapse_clothes_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_clothes_enters_recovery" }
+if = { limit = { var:spec_peak_clothes ?= 1 } debug_log = "HOTFIX PASS collapse_clothes_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_clothes_resets_peak" }
+if = { limit = { var:spec_exp_clothes ?= 0.005 } debug_log = "HOTFIX PASS collapse_clothes_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_clothes_halves_exposure" }
+if = { limit = { var:spec_glut_coal ?= 3 } debug_log = "HOTFIX PASS collapse_coal_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_coal_enters_recovery" }
+if = { limit = { var:spec_peak_coal ?= 1 } debug_log = "HOTFIX PASS collapse_coal_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_coal_resets_peak" }
+if = { limit = { var:spec_exp_coal ?= 0.005 } debug_log = "HOTFIX PASS collapse_coal_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_coal_halves_exposure" }
+if = { limit = { var:spec_glut_coffee ?= 3 } debug_log = "HOTFIX PASS collapse_coffee_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_coffee_enters_recovery" }
+if = { limit = { var:spec_peak_coffee ?= 1 } debug_log = "HOTFIX PASS collapse_coffee_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_coffee_resets_peak" }
+if = { limit = { var:spec_exp_coffee ?= 0.005 } debug_log = "HOTFIX PASS collapse_coffee_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_coffee_halves_exposure" }
+if = { limit = { var:spec_glut_copper ?= 3 } debug_log = "HOTFIX PASS collapse_copper_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_copper_enters_recovery" }
+if = { limit = { var:spec_peak_copper ?= 1 } debug_log = "HOTFIX PASS collapse_copper_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_copper_resets_peak" }
+if = { limit = { var:spec_exp_copper ?= 0.005 } debug_log = "HOTFIX PASS collapse_copper_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_copper_halves_exposure" }
+if = { limit = { var:spec_glut_dye ?= 3 } debug_log = "HOTFIX PASS collapse_dye_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_dye_enters_recovery" }
+if = { limit = { var:spec_peak_dye ?= 1 } debug_log = "HOTFIX PASS collapse_dye_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_dye_resets_peak" }
+if = { limit = { var:spec_exp_dye ?= 0.005 } debug_log = "HOTFIX PASS collapse_dye_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_dye_halves_exposure" }
+if = { limit = { var:spec_glut_electricity ?= 3 } debug_log = "HOTFIX PASS collapse_electricity_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_electricity_enters_recovery" }
+if = { limit = { var:spec_peak_electricity ?= 1 } debug_log = "HOTFIX PASS collapse_electricity_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_electricity_resets_peak" }
+if = { limit = { var:spec_exp_electricity ?= 0.005 } debug_log = "HOTFIX PASS collapse_electricity_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_electricity_halves_exposure" }
+if = { limit = { var:spec_glut_engines ?= 3 } debug_log = "HOTFIX PASS collapse_engines_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_engines_enters_recovery" }
+if = { limit = { var:spec_peak_engines ?= 1 } debug_log = "HOTFIX PASS collapse_engines_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_engines_resets_peak" }
+if = { limit = { var:spec_exp_engines ?= 0.005 } debug_log = "HOTFIX PASS collapse_engines_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_engines_halves_exposure" }
+if = { limit = { var:spec_glut_explosives ?= 3 } debug_log = "HOTFIX PASS collapse_explosives_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_explosives_enters_recovery" }
+if = { limit = { var:spec_peak_explosives ?= 1 } debug_log = "HOTFIX PASS collapse_explosives_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_explosives_resets_peak" }
+if = { limit = { var:spec_exp_explosives ?= 0.005 } debug_log = "HOTFIX PASS collapse_explosives_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_explosives_halves_exposure" }
+if = { limit = { var:spec_glut_fabric ?= 3 } debug_log = "HOTFIX PASS collapse_fabric_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_fabric_enters_recovery" }
+if = { limit = { var:spec_peak_fabric ?= 1 } debug_log = "HOTFIX PASS collapse_fabric_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_fabric_resets_peak" }
+if = { limit = { var:spec_exp_fabric ?= 0.005 } debug_log = "HOTFIX PASS collapse_fabric_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_fabric_halves_exposure" }
+if = { limit = { var:spec_glut_fertilizer ?= 3 } debug_log = "HOTFIX PASS collapse_fertilizer_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_fertilizer_enters_recovery" }
+if = { limit = { var:spec_peak_fertilizer ?= 1 } debug_log = "HOTFIX PASS collapse_fertilizer_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_fertilizer_resets_peak" }
+if = { limit = { var:spec_exp_fertilizer ?= 0.005 } debug_log = "HOTFIX PASS collapse_fertilizer_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_fertilizer_halves_exposure" }
+if = { limit = { var:spec_glut_fine_art ?= 3 } debug_log = "HOTFIX PASS collapse_fine_art_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_fine_art_enters_recovery" }
+if = { limit = { var:spec_peak_fine_art ?= 1 } debug_log = "HOTFIX PASS collapse_fine_art_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_fine_art_resets_peak" }
+if = { limit = { var:spec_exp_fine_art ?= 0.005 } debug_log = "HOTFIX PASS collapse_fine_art_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_fine_art_halves_exposure" }
+if = { limit = { var:spec_glut_fish ?= 3 } debug_log = "HOTFIX PASS collapse_fish_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_fish_enters_recovery" }
+if = { limit = { var:spec_peak_fish ?= 1 } debug_log = "HOTFIX PASS collapse_fish_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_fish_resets_peak" }
+if = { limit = { var:spec_exp_fish ?= 0.005 } debug_log = "HOTFIX PASS collapse_fish_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_fish_halves_exposure" }
+if = { limit = { var:spec_glut_fruit ?= 3 } debug_log = "HOTFIX PASS collapse_fruit_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_fruit_enters_recovery" }
+if = { limit = { var:spec_peak_fruit ?= 1 } debug_log = "HOTFIX PASS collapse_fruit_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_fruit_resets_peak" }
+if = { limit = { var:spec_exp_fruit ?= 0.005 } debug_log = "HOTFIX PASS collapse_fruit_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_fruit_halves_exposure" }
+if = { limit = { var:spec_glut_furniture ?= 3 } debug_log = "HOTFIX PASS collapse_furniture_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_furniture_enters_recovery" }
+if = { limit = { var:spec_peak_furniture ?= 1 } debug_log = "HOTFIX PASS collapse_furniture_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_furniture_resets_peak" }
+if = { limit = { var:spec_exp_furniture ?= 0.005 } debug_log = "HOTFIX PASS collapse_furniture_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_furniture_halves_exposure" }
+if = { limit = { var:spec_glut_glass ?= 3 } debug_log = "HOTFIX PASS collapse_glass_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_glass_enters_recovery" }
+if = { limit = { var:spec_peak_glass ?= 1 } debug_log = "HOTFIX PASS collapse_glass_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_glass_resets_peak" }
+if = { limit = { var:spec_exp_glass ?= 0.005 } debug_log = "HOTFIX PASS collapse_glass_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_glass_halves_exposure" }
+if = { limit = { var:spec_glut_grain ?= 3 } debug_log = "HOTFIX PASS collapse_grain_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_grain_enters_recovery" }
+if = { limit = { var:spec_peak_grain ?= 1 } debug_log = "HOTFIX PASS collapse_grain_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_grain_resets_peak" }
+if = { limit = { var:spec_exp_grain ?= 0.005 } debug_log = "HOTFIX PASS collapse_grain_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_grain_halves_exposure" }
+if = { limit = { var:spec_glut_groceries ?= 3 } debug_log = "HOTFIX PASS collapse_groceries_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_groceries_enters_recovery" }
+if = { limit = { var:spec_peak_groceries ?= 1 } debug_log = "HOTFIX PASS collapse_groceries_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_groceries_resets_peak" }
+if = { limit = { var:spec_exp_groceries ?= 0.005 } debug_log = "HOTFIX PASS collapse_groceries_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_groceries_halves_exposure" }
+if = { limit = { var:spec_glut_hardwood ?= 3 } debug_log = "HOTFIX PASS collapse_hardwood_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_hardwood_enters_recovery" }
+if = { limit = { var:spec_peak_hardwood ?= 1 } debug_log = "HOTFIX PASS collapse_hardwood_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_hardwood_resets_peak" }
+if = { limit = { var:spec_exp_hardwood ?= 0.005 } debug_log = "HOTFIX PASS collapse_hardwood_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_hardwood_halves_exposure" }
+if = { limit = { var:spec_glut_iron ?= 3 } debug_log = "HOTFIX PASS collapse_iron_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_iron_enters_recovery" }
+if = { limit = { var:spec_peak_iron ?= 1 } debug_log = "HOTFIX PASS collapse_iron_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_iron_resets_peak" }
+if = { limit = { var:spec_exp_iron ?= 0.005 } debug_log = "HOTFIX PASS collapse_iron_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_iron_halves_exposure" }
+if = { limit = { var:spec_glut_lead ?= 3 } debug_log = "HOTFIX PASS collapse_lead_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_lead_enters_recovery" }
+if = { limit = { var:spec_peak_lead ?= 1 } debug_log = "HOTFIX PASS collapse_lead_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_lead_resets_peak" }
+if = { limit = { var:spec_exp_lead ?= 0.005 } debug_log = "HOTFIX PASS collapse_lead_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_lead_halves_exposure" }
+if = { limit = { var:spec_glut_liquor ?= 3 } debug_log = "HOTFIX PASS collapse_liquor_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_liquor_enters_recovery" }
+if = { limit = { var:spec_peak_liquor ?= 1 } debug_log = "HOTFIX PASS collapse_liquor_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_liquor_resets_peak" }
+if = { limit = { var:spec_exp_liquor ?= 0.005 } debug_log = "HOTFIX PASS collapse_liquor_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_liquor_halves_exposure" }
+if = { limit = { var:spec_glut_luxury_clothes ?= 3 } debug_log = "HOTFIX PASS collapse_luxury_clothes_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_luxury_clothes_enters_recovery" }
+if = { limit = { var:spec_peak_luxury_clothes ?= 1 } debug_log = "HOTFIX PASS collapse_luxury_clothes_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_luxury_clothes_resets_peak" }
+if = { limit = { var:spec_exp_luxury_clothes ?= 0.005 } debug_log = "HOTFIX PASS collapse_luxury_clothes_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_luxury_clothes_halves_exposure" }
+if = { limit = { var:spec_glut_luxury_furniture ?= 3 } debug_log = "HOTFIX PASS collapse_luxury_furniture_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_luxury_furniture_enters_recovery" }
+if = { limit = { var:spec_peak_luxury_furniture ?= 1 } debug_log = "HOTFIX PASS collapse_luxury_furniture_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_luxury_furniture_resets_peak" }
+if = { limit = { var:spec_exp_luxury_furniture ?= 0.005 } debug_log = "HOTFIX PASS collapse_luxury_furniture_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_luxury_furniture_halves_exposure" }
+if = { limit = { var:spec_glut_meat ?= 3 } debug_log = "HOTFIX PASS collapse_meat_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_meat_enters_recovery" }
+if = { limit = { var:spec_peak_meat ?= 1 } debug_log = "HOTFIX PASS collapse_meat_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_meat_resets_peak" }
+if = { limit = { var:spec_exp_meat ?= 0.005 } debug_log = "HOTFIX PASS collapse_meat_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_meat_halves_exposure" }
+if = { limit = { var:spec_glut_merchant_marine ?= 3 } debug_log = "HOTFIX PASS collapse_merchant_marine_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_merchant_marine_enters_recovery" }
+if = { limit = { var:spec_peak_merchant_marine ?= 1 } debug_log = "HOTFIX PASS collapse_merchant_marine_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_merchant_marine_resets_peak" }
+if = { limit = { var:spec_exp_merchant_marine ?= 0.005 } debug_log = "HOTFIX PASS collapse_merchant_marine_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_merchant_marine_halves_exposure" }
+if = { limit = { var:spec_glut_oil ?= 3 } debug_log = "HOTFIX PASS collapse_oil_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_oil_enters_recovery" }
+if = { limit = { var:spec_peak_oil ?= 1 } debug_log = "HOTFIX PASS collapse_oil_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_oil_resets_peak" }
+if = { limit = { var:spec_exp_oil ?= 0.005 } debug_log = "HOTFIX PASS collapse_oil_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_oil_halves_exposure" }
+if = { limit = { var:spec_glut_opium ?= 3 } debug_log = "HOTFIX PASS collapse_opium_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_opium_enters_recovery" }
+if = { limit = { var:spec_peak_opium ?= 1 } debug_log = "HOTFIX PASS collapse_opium_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_opium_resets_peak" }
+if = { limit = { var:spec_exp_opium ?= 0.005 } debug_log = "HOTFIX PASS collapse_opium_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_opium_halves_exposure" }
+if = { limit = { var:spec_glut_paper ?= 3 } debug_log = "HOTFIX PASS collapse_paper_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_paper_enters_recovery" }
+if = { limit = { var:spec_peak_paper ?= 1 } debug_log = "HOTFIX PASS collapse_paper_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_paper_resets_peak" }
+if = { limit = { var:spec_exp_paper ?= 0.005 } debug_log = "HOTFIX PASS collapse_paper_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_paper_halves_exposure" }
+if = { limit = { var:spec_glut_porcelain ?= 3 } debug_log = "HOTFIX PASS collapse_porcelain_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_porcelain_enters_recovery" }
+if = { limit = { var:spec_peak_porcelain ?= 1 } debug_log = "HOTFIX PASS collapse_porcelain_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_porcelain_resets_peak" }
+if = { limit = { var:spec_exp_porcelain ?= 0.005 } debug_log = "HOTFIX PASS collapse_porcelain_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_porcelain_halves_exposure" }
+if = { limit = { var:spec_glut_radios ?= 3 } debug_log = "HOTFIX PASS collapse_radios_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_radios_enters_recovery" }
+if = { limit = { var:spec_peak_radios ?= 1 } debug_log = "HOTFIX PASS collapse_radios_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_radios_resets_peak" }
+if = { limit = { var:spec_exp_radios ?= 0.005 } debug_log = "HOTFIX PASS collapse_radios_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_radios_halves_exposure" }
+if = { limit = { var:spec_glut_rubber ?= 3 } debug_log = "HOTFIX PASS collapse_rubber_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_rubber_enters_recovery" }
+if = { limit = { var:spec_peak_rubber ?= 1 } debug_log = "HOTFIX PASS collapse_rubber_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_rubber_resets_peak" }
+if = { limit = { var:spec_exp_rubber ?= 0.005 } debug_log = "HOTFIX PASS collapse_rubber_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_rubber_halves_exposure" }
+if = { limit = { var:spec_glut_silk ?= 3 } debug_log = "HOTFIX PASS collapse_silk_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_silk_enters_recovery" }
+if = { limit = { var:spec_peak_silk ?= 1 } debug_log = "HOTFIX PASS collapse_silk_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_silk_resets_peak" }
+if = { limit = { var:spec_exp_silk ?= 0.005 } debug_log = "HOTFIX PASS collapse_silk_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_silk_halves_exposure" }
+if = { limit = { var:spec_glut_small_arms ?= 3 } debug_log = "HOTFIX PASS collapse_small_arms_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_small_arms_enters_recovery" }
+if = { limit = { var:spec_peak_small_arms ?= 1 } debug_log = "HOTFIX PASS collapse_small_arms_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_small_arms_resets_peak" }
+if = { limit = { var:spec_exp_small_arms ?= 0.005 } debug_log = "HOTFIX PASS collapse_small_arms_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_small_arms_halves_exposure" }
+if = { limit = { var:spec_glut_steamers ?= 3 } debug_log = "HOTFIX PASS collapse_steamers_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_steamers_enters_recovery" }
+if = { limit = { var:spec_peak_steamers ?= 1 } debug_log = "HOTFIX PASS collapse_steamers_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_steamers_resets_peak" }
+if = { limit = { var:spec_exp_steamers ?= 0.005 } debug_log = "HOTFIX PASS collapse_steamers_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_steamers_halves_exposure" }
+if = { limit = { var:spec_glut_steel ?= 3 } debug_log = "HOTFIX PASS collapse_steel_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_steel_enters_recovery" }
+if = { limit = { var:spec_peak_steel ?= 1 } debug_log = "HOTFIX PASS collapse_steel_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_steel_resets_peak" }
+if = { limit = { var:spec_exp_steel ?= 0.005 } debug_log = "HOTFIX PASS collapse_steel_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_steel_halves_exposure" }
+if = { limit = { var:spec_glut_sugar ?= 3 } debug_log = "HOTFIX PASS collapse_sugar_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_sugar_enters_recovery" }
+if = { limit = { var:spec_peak_sugar ?= 1 } debug_log = "HOTFIX PASS collapse_sugar_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_sugar_resets_peak" }
+if = { limit = { var:spec_exp_sugar ?= 0.005 } debug_log = "HOTFIX PASS collapse_sugar_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_sugar_halves_exposure" }
+if = { limit = { var:spec_glut_sulfur ?= 3 } debug_log = "HOTFIX PASS collapse_sulfur_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_sulfur_enters_recovery" }
+if = { limit = { var:spec_peak_sulfur ?= 1 } debug_log = "HOTFIX PASS collapse_sulfur_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_sulfur_resets_peak" }
+if = { limit = { var:spec_exp_sulfur ?= 0.005 } debug_log = "HOTFIX PASS collapse_sulfur_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_sulfur_halves_exposure" }
+if = { limit = { var:spec_glut_tanks ?= 3 } debug_log = "HOTFIX PASS collapse_tanks_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_tanks_enters_recovery" }
+if = { limit = { var:spec_peak_tanks ?= 1 } debug_log = "HOTFIX PASS collapse_tanks_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_tanks_resets_peak" }
+if = { limit = { var:spec_exp_tanks ?= 0.005 } debug_log = "HOTFIX PASS collapse_tanks_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_tanks_halves_exposure" }
+if = { limit = { var:spec_glut_tea ?= 3 } debug_log = "HOTFIX PASS collapse_tea_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_tea_enters_recovery" }
+if = { limit = { var:spec_peak_tea ?= 1 } debug_log = "HOTFIX PASS collapse_tea_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_tea_resets_peak" }
+if = { limit = { var:spec_exp_tea ?= 0.005 } debug_log = "HOTFIX PASS collapse_tea_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_tea_halves_exposure" }
+if = { limit = { var:spec_glut_telephones ?= 3 } debug_log = "HOTFIX PASS collapse_telephones_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_telephones_enters_recovery" }
+if = { limit = { var:spec_peak_telephones ?= 1 } debug_log = "HOTFIX PASS collapse_telephones_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_telephones_resets_peak" }
+if = { limit = { var:spec_exp_telephones ?= 0.005 } debug_log = "HOTFIX PASS collapse_telephones_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_telephones_halves_exposure" }
+if = { limit = { var:spec_glut_tobacco ?= 3 } debug_log = "HOTFIX PASS collapse_tobacco_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_tobacco_enters_recovery" }
+if = { limit = { var:spec_peak_tobacco ?= 1 } debug_log = "HOTFIX PASS collapse_tobacco_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_tobacco_resets_peak" }
+if = { limit = { var:spec_exp_tobacco ?= 0.005 } debug_log = "HOTFIX PASS collapse_tobacco_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_tobacco_halves_exposure" }
+if = { limit = { var:spec_glut_tools ?= 3 } debug_log = "HOTFIX PASS collapse_tools_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_tools_enters_recovery" }
+if = { limit = { var:spec_peak_tools ?= 1 } debug_log = "HOTFIX PASS collapse_tools_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_tools_resets_peak" }
+if = { limit = { var:spec_exp_tools ?= 0.005 } debug_log = "HOTFIX PASS collapse_tools_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_tools_halves_exposure" }
+if = { limit = { var:spec_glut_wine ?= 3 } debug_log = "HOTFIX PASS collapse_wine_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_wine_enters_recovery" }
+if = { limit = { var:spec_peak_wine ?= 1 } debug_log = "HOTFIX PASS collapse_wine_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_wine_resets_peak" }
+if = { limit = { var:spec_exp_wine ?= 0.005 } debug_log = "HOTFIX PASS collapse_wine_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_wine_halves_exposure" }
+if = { limit = { var:spec_glut_wood ?= 3 } debug_log = "HOTFIX PASS collapse_wood_enters_recovery" }
+else = { debug_log = "HOTFIX FAIL collapse_wood_enters_recovery" }
+if = { limit = { var:spec_peak_wood ?= 1 } debug_log = "HOTFIX PASS collapse_wood_resets_peak" }
+else = { debug_log = "HOTFIX FAIL collapse_wood_resets_peak" }
+if = { limit = { var:spec_exp_wood ?= 0.005 } debug_log = "HOTFIX PASS collapse_wood_halves_exposure" }
+else = { debug_log = "HOTFIX FAIL collapse_wood_halves_exposure" }
 debug_log = "HOTFIX SUITE COMPLETE"
 } }

@@ -39,10 +39,15 @@ spec_mechanics_interventions.1 = {
         if = { limit = { NOT = { has_variable = spec_restrain_steel } } debug_log = "HOTFIX PASS lever_cancel_removes_flag" }
         else = { debug_log = "HOTFIX FAIL lever_cancel_removes_flag" }
         activate_law = law_type:law_interventionism
+        set_variable = spec_quote_steel
         set_variable = { name = spec_exch_stand value = 0 }
         if = { limit = { NOT = { spec_issue_free = { G = steel } } } debug_log = "HOTFIX PASS provincial_exchange_cannot_float_issue" }
         else = { debug_log = "HOTFIX FAIL provincial_exchange_cannot_float_issue" }
         set_variable = { name = spec_exch_stand value = 1 }
+        remove_variable = spec_quote_steel
+        if = { limit = { NOT = { spec_issue_free = { G = steel } } } debug_log = "HOTFIX PASS unquoted_hot_good_cannot_float" }
+        else = { debug_log = "HOTFIX FAIL unquoted_hot_good_cannot_float" }
+        set_variable = spec_quote_steel
         if = { limit = { spec_issue_free = { G = steel } } debug_log = "HOTFIX PASS national_exchange_can_float_hot_good" }
         else = { debug_log = "HOTFIX FAIL national_exchange_can_float_hot_good" }
         set_variable = spec_restrain_steel

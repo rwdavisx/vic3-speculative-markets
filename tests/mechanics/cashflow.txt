@@ -27,6 +27,9 @@ if = { limit = { var:spec_credit_given > 0 investment_pool = var:spec_credit_giv
 else = { debug_log = "HOTFIX FAIL new_credit_adds_same_amount_to_pool_and_debt" }
 
  set_variable = { name = spec_c_crash value = 0 }
+ set_variable = { name = spec_crash_base value = 0 }
+ set_variable = { name = spec_trust_end_up value = 0 }
+ set_variable = { name = spec_trust_end_down value = 0 }
  set_variable = { name = spec_c_boom value = 0 }
  set_variable = { name = spec_c_restrain value = 0 }
  set_variable = { name = spec_exp_steel value = 0.4 }

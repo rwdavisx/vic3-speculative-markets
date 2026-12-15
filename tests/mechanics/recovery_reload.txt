@@ -12,6 +12,9 @@ c:GBR = {
  set_variable = { name = spec_slow_steel value = 1 }
  set_variable = { name = spec_peak_steel value = 2.5 }
  set_variable = { name = spec_c_crash value = 0 }
+ set_variable = { name = spec_crash_base value = 0 }
+ set_variable = { name = spec_trust_end_up value = 0 }
+ set_variable = { name = spec_trust_end_down value = 0 }
  set_variable = { name = spec_c_boom value = 0 }
  set_variable = { name = spec_c_restrain value = 0 }
  spec_mechanics_steel_month = yes
@@ -27,6 +30,9 @@ c:FRA = {
  set_variable = { name = spec_slow_steel value = 1 }
  set_variable = { name = spec_peak_steel value = 4 }
  set_variable = { name = spec_c_crash value = 0 }
+ set_variable = { name = spec_crash_base value = 0 }
+ set_variable = { name = spec_trust_end_up value = 0 }
+ set_variable = { name = spec_trust_end_down value = 0 }
  set_variable = { name = spec_c_boom value = 0 }
  set_variable = { name = spec_c_restrain value = 0 }
  spec_mechanics_steel_month = yes
@@ -42,6 +48,9 @@ c:PRU = {
  set_variable = { name = spec_slow_steel value = 1 }
  set_variable = { name = spec_peak_steel value = 7 }
  set_variable = { name = spec_c_crash value = 0 }
+ set_variable = { name = spec_crash_base value = 0 }
+ set_variable = { name = spec_trust_end_up value = 0 }
+ set_variable = { name = spec_trust_end_down value = 0 }
  set_variable = { name = spec_c_boom value = 0 }
  set_variable = { name = spec_c_restrain value = 0 }
  spec_mechanics_steel_month = yes

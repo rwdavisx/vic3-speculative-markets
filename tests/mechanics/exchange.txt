@@ -12,14 +12,18 @@ spec_mechanics_exchange.1 = {
         else = { debug_log = "HOTFIX FAIL first_charter_free_and_locked" }
         remove_variable = spec_charter_lock
         spec_charter_to_2 = yes
-        if = { limit = { var:spec_exch_known = 2 var:spec_centre_trust = 50 } debug_log = "HOTFIX PASS charter_change_halves_trust" }
-        else = { debug_log = "HOTFIX FAIL charter_change_halves_trust" }
+        if = { limit = { var:spec_exch_known = 2 var:spec_centre_trust = 75 } debug_log = "HOTFIX PASS charter_change_costs_quarter_of_trust" }
+        else = { debug_log = "HOTFIX FAIL charter_change_costs_quarter_of_trust" }
         set_variable = { name = spec_exch_stand value = 3 }
         remove_variable = spec_pw_sum
+        set_variable = { name = spec_renown value = 0 }
         spec_pursue_to_harbour = yes
         spec_pursue_to_floor = yes
-        if = { limit = { var:spec_pursue_n = 2 var:spec_pu_harbour = 1 var:spec_pu_floor = 2 has_variable = spec_has_harbour has_variable = spec_pu_lock_harbour NOT = { spec_can_pursue_stop_harbour = yes } } debug_log = "HOTFIX PASS pursuits_allocate_unique_priorities_and_lock" }
+        if = { limit = { var:spec_pursue_n = 2 var:spec_pu_harbour = 1 var:spec_pu_floor = 2 has_variable = spec_has_harbour var:spec_pu_lock_harbour = 60 NOT = { spec_can_pursue_stop_harbour = yes } } debug_log = "HOTFIX PASS pursuits_allocate_unique_priorities_and_lock" }
         else = { debug_log = "HOTFIX FAIL pursuits_allocate_unique_priorities_and_lock" }
+        set_variable = { name = spec_renown value = 1 }
+        if = { limit = { spec_can_pursue_stop_harbour = yes } debug_log = "HOTFIX PASS renown_can_release_locked_pursuit" }
+        else = { debug_log = "HOTFIX FAIL renown_can_release_locked_pursuit" }
         spec_pursue_left_floor = yes
         if = { limit = { var:spec_pu_floor = 1 var:spec_pu_harbour = 2 var:spec_pursue_n = 2 } debug_log = "HOTFIX PASS pursuit_reorder_preserves_unique_priorities" }
         else = { debug_log = "HOTFIX FAIL pursuit_reorder_preserves_unique_priorities" }
@@ -28,7 +32,7 @@ spec_mechanics_exchange.1 = {
         if = { limit = { var:spec_pursue_n = 1 var:spec_pu_harbour = 1 NOR = { has_variable = spec_pu_floor has_variable = spec_has_floor has_global_variable = spec_pu_was } } debug_log = "HOTFIX PASS stopping_pursuit_compacts_order" }
         else = { debug_log = "HOTFIX FAIL stopping_pursuit_compacts_order" }
         remove_variable = spec_charter_lock
-        spec_charter_to_1 = yes
+        spec_charter_to_4 = yes
         if = { limit = { var:spec_pursue_n = 0 NOR = { has_variable = spec_pu_harbour has_variable = spec_has_harbour } } debug_log = "HOTFIX PASS charter_change_clears_incompatible_pursuit" }
         else = { debug_log = "HOTFIX FAIL charter_change_clears_incompatible_pursuit" }
         remove_variable = spec_panic

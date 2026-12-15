@@ -6,7 +6,7 @@
   },
   "spec_mechanics_bank_chart": {
     "path": "common/on_actions/spec_on_actions.txt",
-    "start": "set_variable = { name = spec_lhist1 value = spec_lev }\n",
+    "start": "limit = { spec_tab_shown = yes NOT = { has_variable = spec_light } }\n\t\t\t\t",
     "end": "\n\t\t\t}\n\t\t\t# mania warning"
   },
   "spec_mechanics_mood": {

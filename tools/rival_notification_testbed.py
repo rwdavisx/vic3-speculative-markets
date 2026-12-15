@@ -15,8 +15,7 @@ def instrument(text):
         call = f'post_notification = spec_rival_{kind}'
         assert call in text
         text = text.replace(call, f'change_variable = {{ name = spec_test_{kind} add = 1 }}\n'
-                            f'add_to_variable_list = {{ name = spec_test_{kind}_opponents target = scope:spec_note_src }}\n'
-                            f'add_to_variable_list = {{ name = spec_test_{kind}_seats target = scope:spec_note_state }}\n' + call)
+                            f'add_to_variable_list = {{ name = spec_test_{kind}_opponents target = scope:spec_note_src }}\n' + call)
     return text
 
 

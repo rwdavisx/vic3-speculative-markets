@@ -24,6 +24,9 @@ def localization():
 
 
 def selected(expression, state):
+    state = dict(state)
+    raw = state.get("spec_stance", 0)
+    state.setdefault("spec_stance_value", raw if "spec_rate_levels" in state else 3 * raw)
     scope = r"(?:GetMetaPlayer\.GetPlayedOrObservedCountry|Country)\.MakeScope"
     expression = re.sub(scope + r"\.ScriptValue\('([^']+)'\)", lambda m: str(state[m[1]]), expression)
     expression = re.sub(scope + r"\.Var\('([^']+)'\)\.IsSet", lambda m: str(m[1] in state), expression)
@@ -46,7 +49,7 @@ class CreditGuidance(unittest.TestCase):
 
     def check_state(self, expected, **changes):
         state = dict(spec_after_risks=60, spec_panic_at=50, spec_burst_now=0, spec_has_central_banking=1,
-                     spec_lev=4, spec_stance=1)
+                     spec_lev=4, spec_stance=1, spec_rate_levels=True)
         state.update(changes)
         for suffix in ("", "_TT"):
             with self.subTest(state=state, suffix=suffix):
@@ -69,6 +72,20 @@ class CreditGuidance(unittest.TestCase):
                            ("CLOSE", dict(spec_after_risks=49)), ("BUBBLE", dict(spec_burst_now=10)),
                            ("LEVERAGE", dict(spec_lev=8.001))):
             self.check_state(key, **state)
+
+    def test_banking_identifies_the_selected_level_in_old_and_new_saves(self):
+        expression = self.loc["SPEC_POLICY_TT"].split("]", 1)[0] + "]"
+        for raw, converted, rate in ((-1, False, "TIGHT"), (1, False, "LOOSE"),
+                                     (-1, True, "DEAR"), (1, True, "EASY")):
+            state = {"spec_stance": raw}
+            if converted:
+                state["spec_rate_levels"] = True
+            with self.subTest(raw=raw, converted=converted):
+                self.assertEqual(selected(expression, state), f"SPEC_STANCE_{rate}_TT")
+                for candidate in ("TIGHT", "STEEP", "DEAR", "NORMAL", "EASY", "CHEAP", "LOOSE"):
+                    tooltip = self.loc[f"SPEC_STANCE_{candidate}_TT"]
+                    marker = re.search(r"\[SelectLocalization\([^\]]*'SPEC_STANCE_CURRENT_MARK'[^\]]*\]", tooltip)[0]
+                    self.assertEqual(selected(marker, state) == "SPEC_STANCE_CURRENT_MARK", candidate == rate)
 
     def test_rate_buttons_warn_unconditionally_on_cheap_side(self):
         for rate in ("loose", "cheap", "easy", "normal", "dear", "steep", "tight"):

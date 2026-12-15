@@ -37,15 +37,21 @@ spec_mechanics_finance_priority.1 = { type = country_event hidden = yes immediat
     if = { limit = { investment_pool >= var:spec_test_credit_min investment_pool <= var:spec_test_credit_max c:FRA = { spec_pool_month > 1 investment_pool < 0.01 investment_pool >= 0 } } debug_log = "HOTFIX PASS lure_conserves_available_cash" }
     else = { debug_log = "HOTFIX FAIL lure_conserves_available_cash" }
     # Compare actual and chart thresholds at the same leverage in deep and shallow markets.
+    # The live threshold interpolates the power curve within 0.01 confidence point;
+    # the chart uses the exact curve. Use unit bank fragility and isolate domestic debt.
+    set_variable = { name = spec_bank_frag value = 1 }
+    remove_variable = spec_sd_out
     set_variable = { name = spec_debt value = { value = spec_lev_income multiply = 3 } }
     set_variable = { name = spec_fd value = 0 }
     set_variable = { name = spec_test_shallow value = spec_panic_at_3 }
-    set_local_variable = { name = spec_expected_deep value = { value = spec_panic_at add = spec_shallow_panic } }
-    if = { limit = { spec_panic_at = var:spec_test_shallow spec_shallow = 1 spec_shallow_panic > 0 } debug_log = "HOTFIX PASS shallow_chart_matches_trigger" }
+    set_local_variable = { name = spec_expected_deep value = { value = var:spec_test_shallow add = spec_shallow_panic } }
+    set_local_variable = { name = spec_chart_error value = { value = spec_panic_at subtract = var:spec_test_shallow } }
+    if = { limit = { local_var:spec_chart_error >= -0.01 local_var:spec_chart_error <= 0.01 spec_shallow = 1 spec_shallow_panic > 0 } debug_log = "HOTFIX PASS shallow_chart_matches_trigger" }
     else = { debug_log = "HOTFIX FAIL shallow_chart_matches_trigger" }
     set_variable = { name = spec_fd value = building_levels }
     set_variable = { name = spec_test_deep value = spec_panic_at_3 }
-    if = { limit = { spec_panic_at = var:spec_test_deep spec_shallow_panic = 0 var:spec_test_deep = local_var:spec_expected_deep var:spec_test_deep > var:spec_test_shallow } debug_log = "HOTFIX PASS deep_chart_matches_trigger" }
+    set_local_variable = { name = spec_chart_error value = { value = spec_panic_at subtract = var:spec_test_deep } }
+    if = { limit = { local_var:spec_chart_error >= -0.01 local_var:spec_chart_error <= 0.01 spec_shallow_panic = 0 var:spec_test_deep = local_var:spec_expected_deep var:spec_test_deep > var:spec_test_shallow } debug_log = "HOTFIX PASS deep_chart_matches_trigger" }
     else = { debug_log = "HOTFIX FAIL deep_chart_matches_trigger" }
     # Eight points remain. A 1.4-point monthly advance needs six updates.
     set_variable = { name = spec_pw_companies value = 1 }

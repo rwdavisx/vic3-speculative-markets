@@ -39,23 +39,24 @@ spec_mechanics_player_feedback.1 = { type = country_event hidden = yes immediate
         else = { debug_log = "HOTFIX FAIL repeated_busts_refresh_the_same_political_reaction" }
     }
     spec_clear_market_news = yes
-    spec_queue_market_news = { FIELD = food_hot }
-    spec_queue_market_news = { FIELD = food_hot }
-    spec_queue_market_news = { FIELD = industry_correction }
-    spec_queue_market_news = { FIELD = opinions }
+    spec_test_news_hot_grain = yes
+    spec_test_news_hot_grain = yes
+    spec_test_news_end_iron_1 = yes
+    spec_queue_ig_news = { IG = industrialists G = iron K = 1 }
     spec_deliver_market_news = yes
     spec_deliver_market_news = yes
-    if = { limit = { var:spec_news_age = 2 var:spec_news_food_hot = 2 var:spec_news_industry_correction = 1 var:spec_news_opinions = 1 var:spec_news_defence_collapse = 0 } debug_log = "HOTFIX PASS routine_bulletin_keeps_categories_and_counts_for_two_pulses" }
-    else = { debug_log = "HOTFIX FAIL routine_bulletin_keeps_categories_and_counts_for_two_pulses" }
+    if = { limit = { var:spec_news_age = 2 var:spec_news_hot_grain = 1 var:spec_news_end_iron = 1 var:spec_news_ig1 = ig:ig_industrialists var:spec_news_igg1 = g:iron var:spec_news_igk1 = 1 NOT = { has_variable = spec_news_urgent } } debug_log = "HOTFIX PASS routine_bulletin_retains_named_goods_and_opinion_for_two_pulses" }
+    else = { debug_log = "HOTFIX FAIL routine_bulletin_retains_named_goods_and_opinion_for_two_pulses" }
     spec_deliver_market_news = yes
-    if = { limit = { NOR = { has_variable = spec_news_age has_variable = spec_news_food_hot has_variable = spec_news_opinions } } debug_log = "HOTFIX PASS third_pulse_delivers_and_clears_one_bulletin" }
+    if = { limit = { NOR = { has_variable = spec_news_age has_variable = spec_news_hot_grain has_variable = spec_news_end_iron has_variable = spec_news_ig1 has_variable = spec_news_igg1 has_variable = spec_news_igk1 } } debug_log = "HOTFIX PASS third_pulse_delivers_and_clears_one_bulletin" }
     else = { debug_log = "HOTFIX FAIL third_pulse_delivers_and_clears_one_bulletin" }
-    spec_queue_market_news = { FIELD = industry_bust }
-    spec_queue_market_news = { FIELD = defence_collapse }
-    set_variable = spec_news_urgent
+    spec_test_news_end_iron_2 = yes
+    spec_test_news_end_small_arms_3 = yes
+    spec_test_news_end_iron_1 = yes
+    if = { limit = { has_variable = spec_news_urgent var:spec_news_end_iron = 2 var:spec_news_end_small_arms = 3 } debug_log = "HOTFIX PASS urgent_bulletin_retains_worst_ending_per_good" }
+    else = { debug_log = "HOTFIX FAIL urgent_bulletin_retains_worst_ending_per_good" }
     spec_deliver_market_news = yes
-    spec_deliver_market_news = yes
-    if = { limit = { NOR = { has_variable = spec_news_age has_variable = spec_news_urgent has_variable = spec_news_industry_bust has_variable = spec_news_defence_collapse } } debug_log = "HOTFIX PASS multiple_urgent_events_flush_in_one_pulse" }
+    if = { limit = { NOR = { has_variable = spec_news_age has_variable = spec_news_urgent has_variable = spec_news_end_iron has_variable = spec_news_end_small_arms } } debug_log = "HOTFIX PASS multiple_urgent_events_flush_in_one_pulse" }
     else = { debug_log = "HOTFIX FAIL multiple_urgent_events_flush_in_one_pulse" }
     debug_log = "HOTFIX SUITE COMPLETE"
 } }

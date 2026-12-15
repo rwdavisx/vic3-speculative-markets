@@ -15,10 +15,10 @@ spec_mechanics_rival_notifications.1 = { type = country_event hidden = yes immed
         set_variable = { name = spec_exch_stand value = 1 }
         every_country = { limit = { NOT = { this = prev } OR = { this = c:GBR this = c:FRA this = c:PRU this = c:AUS } } set_relations = { country = prev value = 0 } }
     }
-    # The rendered notice uses the state, with a capital fallback for an Exchange without a seat.
-    c:FRA = { remove_variable = spec_exch_seat capital = { save_scope_as = spec_test_french_seat } }
+    # Each notification names its opponent through the country scope; exercise seated and seatless Exchanges.
+    c:FRA = { remove_variable = spec_exch_seat }
     c:PRU = { capital = { save_scope_as = spec_test_prussian_seat } set_variable = { name = spec_exch_seat value = scope:spec_test_prussian_seat } }
-    c:AUS = { remove_variable = spec_exch_seat capital = { save_scope_as = spec_test_austrian_seat } }
+    c:AUS = { remove_variable = spec_exch_seat }
     set_variable = { name = spec_test_round value = 0 }
     while = { count = 5 # independent settlement scenarios
         change_variable = { name = spec_test_round add = 1 }
@@ -26,8 +26,6 @@ spec_mechanics_rival_notifications.1 = { type = country_event hidden = yes immed
         set_variable = { name = spec_test_lost value = 0 }
         clear_variable_list = spec_test_won_opponents
         clear_variable_list = spec_test_lost_opponents
-        clear_variable_list = spec_test_won_seats
-        clear_variable_list = spec_test_lost_seats
         every_country = {
             limit = { OR = { this = c:GBR this = c:FRA this = c:PRU this = c:AUS } }
             set_variable = { name = spec_centre_trust value = 60 }
@@ -50,9 +48,6 @@ spec_mechanics_rival_notifications.1 = { type = country_event hidden = yes immed
                 is_target_in_variable_list = { name = spec_test_won_opponents target = c:FRA }
                 is_target_in_variable_list = { name = spec_test_won_opponents target = c:PRU }
                 is_target_in_variable_list = { name = spec_test_won_opponents target = c:AUS }
-                is_target_in_variable_list = { name = spec_test_won_seats target = scope:spec_test_french_seat }
-                is_target_in_variable_list = { name = spec_test_won_seats target = scope:spec_test_prussian_seat }
-                is_target_in_variable_list = { name = spec_test_won_seats target = scope:spec_test_austrian_seat }
             } debug_log = "HOTFIX PASS separate_named_win_for_each_opponent" }
             else = { debug_log = "HOTFIX FAIL separate_named_win_for_each_opponent" }
             if = { limit = { var:spec_centre_trust = 78 } debug_log = "HOTFIX PASS all_three_win_rewards_preserved" }
@@ -70,9 +65,6 @@ spec_mechanics_rival_notifications.1 = { type = country_event hidden = yes immed
                 is_target_in_variable_list = { name = spec_test_lost_opponents target = c:FRA }
                 is_target_in_variable_list = { name = spec_test_lost_opponents target = c:PRU }
                 is_target_in_variable_list = { name = spec_test_lost_opponents target = c:AUS }
-                is_target_in_variable_list = { name = spec_test_lost_seats target = scope:spec_test_french_seat }
-                is_target_in_variable_list = { name = spec_test_lost_seats target = scope:spec_test_prussian_seat }
-                is_target_in_variable_list = { name = spec_test_lost_seats target = scope:spec_test_austrian_seat }
             } debug_log = "HOTFIX PASS separate_named_loss_for_each_opponent" }
             else = { debug_log = "HOTFIX FAIL separate_named_loss_for_each_opponent" }
             if = { limit = { var:spec_centre_trust = 42 } debug_log = "HOTFIX PASS all_three_loss_penalties_preserved" }
@@ -83,9 +75,6 @@ spec_mechanics_rival_notifications.1 = { type = country_event hidden = yes immed
                 is_target_in_variable_list = { name = spec_test_won_opponents target = c:FRA }
                 is_target_in_variable_list = { name = spec_test_lost_opponents target = c:PRU }
                 is_target_in_variable_list = { name = spec_test_lost_opponents target = c:AUS }
-                is_target_in_variable_list = { name = spec_test_won_seats target = scope:spec_test_french_seat }
-                is_target_in_variable_list = { name = spec_test_lost_seats target = scope:spec_test_prussian_seat }
-                is_target_in_variable_list = { name = spec_test_lost_seats target = scope:spec_test_austrian_seat }
             } debug_log = "HOTFIX PASS mixed_results_name_the_correct_opponents" }
             else = { debug_log = "HOTFIX FAIL mixed_results_name_the_correct_opponents" }
         }

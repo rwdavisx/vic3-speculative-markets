@@ -5,6 +5,7 @@ spec_mechanics_goods.1 = {
     immediate = {
         set_variable = { name = spec_hm value = 1 }
         set_variable = { name = spec_hmd value = 1 }
+        remove_variable = spec_cat_trend_materials
         set_variable = { name = spec_fast_steel value = 0 }
         set_variable = { name = spec_slow_steel value = 0 }
         remove_variable = spec_glut_steel
@@ -15,6 +16,13 @@ spec_mechanics_goods.1 = {
         set_variable = { name = spec_fast_steel value = 0.05 }
         if = { limit = { spec_hype_raw_steel = 4 } debug_log = "HOTFIX PASS rising_trend_interest" }
         else = { debug_log = "HOTFIX FAIL rising_trend_interest" }
+        set_variable = { name = spec_cat_trend_materials value = -0.05 }
+        if = { limit = { spec_hype_raw_steel = 2.5 } debug_log = "HOTFIX PASS opposing_category_halves_isolated_price_rise" }
+        else = { debug_log = "HOTFIX FAIL opposing_category_halves_isolated_price_rise" }
+        set_variable = { name = spec_cat_trend_materials value = 0.10 }
+        if = { limit = { spec_hype_raw_steel = 4 } debug_log = "HOTFIX PASS aligned_category_cannot_exceed_good_price_rise" }
+        else = { debug_log = "HOTFIX FAIL aligned_category_cannot_exceed_good_price_rise" }
+        remove_variable = spec_cat_trend_materials
         set_variable = { name = spec_fast_steel value = -0.05 }
         if = { limit = { spec_hype_raw_steel = 0.25 } debug_log = "HOTFIX PASS falling_trend_reciprocal_interest" }
         else = { debug_log = "HOTFIX FAIL falling_trend_reciprocal_interest" }
@@ -57,6 +65,9 @@ spec_mechanics_goods.1 = {
         set_variable = { name = spec_peak_steel value = 7 }
         set_variable = { name = spec_exp_steel value = 0.4 }
         set_variable = { name = spec_c_crash value = 0 }
+        set_variable = { name = spec_crash_base value = 0 }
+        set_variable = { name = spec_trust_end_up value = 0 }
+        set_variable = { name = spec_trust_end_down value = 0 }
         set_variable = { name = spec_c_boom value = 0 }
         set_variable = { name = spec_c_restrain value = 0 }
         set_variable = { name = spec_n_end_3 value = 0 }

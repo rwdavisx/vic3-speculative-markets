@@ -41,7 +41,7 @@ else = { debug_log = "HOTFIX FAIL banking_alone_does_not_unlock_stance" }
 
  add_technology_researched = central_banking
  spec_mechanics_ai_policy = yes
-if = { limit = { spec_stance_value = -1 has_variable = spec_stance_cooldown } debug_log = "HOTFIX PASS central_banking_unlocks_ai_tightening" }
+if = { limit = { spec_stance_value = -1 } debug_log = "HOTFIX PASS central_banking_unlocks_ai_tightening" }
 else = { debug_log = "HOTFIX FAIL central_banking_unlocks_ai_tightening" }
  }
  debug_log = "HOTFIX SUITE COMPLETE"
