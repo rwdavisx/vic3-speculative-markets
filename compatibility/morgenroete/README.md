@@ -1,6 +1,10 @@
 ﻿# Speculative Markets - Morgenroete Compatibility
 
 An independently generated compatibility patch maintained with Speculative Markets.
+The [December 8 release](../../RELEASE_1.5.1.md) paired **Morgenroete compatibility 1.5.1** with stable 1.5.1. The old `mod/` copy here is historical. Use a [newly generated patch](../../RELEASE_TESTING.md#optional-compatibility-patches) for the selected beta. The patch replaces shared economic scripts and Finance files.
+
+## Earlier releases
+
 **Published 1.1.0** (2026-11-17), Workshop [3839705018](https://steamcommunity.com/sharedfiles/filedetails/?id=3839705018), for stable **1.1.2**, Morgenroete **2.9.0e Curie**, Victoria 3 **1.15.1**.
 
 1.1.0 was rebuilt with `tools/morgenroete_build.py --parent mod --out runs/morgenroete/v1_1_0 --version 1.1.0`: parent check against 1.1.2 passed, both generated builds passed `check.py`, 24 generated files differ from the parent. Archive `releases/Speculative_Markets_Morgenroete_Compatibility_1.1.0.zip` (sha256 93ab7b7bâ€¦3744). Engine: the `morgenroete` suite passed 24/24 headless (CMF + Morgenroete + beta-tagged 1.1.2 copy + this patch + CMF patch, `runs/morgenroete/engine_110`), 0 blocking errors. Live (`runs/morgenroete/ui_110`, 1836 Morgenroete save): the 1.1 Finance window (four tabs, Excess, Lending Standards, panic bar) renders and the game runs. The first two monthly pulses log `spec_pw_lender` unset errors from `spec_centre_effects.txt`, a parent file this patch does not replace or touch. The user then played it live on 2026-11-17 and reported it ran and looked fine. The Beta channel (still on an old version) is not supported by this build.
@@ -32,7 +36,7 @@ goods to Speculative Markets. Test existing saves on copies.
 From the repository root:
 
 ```powershell
-py -3 -B tools/morgenroete_build.py --parent mod --out runs/morgenroete/next_candidate --version 1.0.0
+py -3 -B tools/morgenroete_build.py --parent beta/release_152b3/mod --out runs/morgenroete/next_candidate --version 1.5.2-test
 py -3 -B -m unittest discover -s tests -p "test_*.py"
 ```
 

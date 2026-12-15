@@ -6,9 +6,14 @@ A Victoria 3 mod about investment, booms, financial panics and the policies used
 | --- | --- | --- |
 | [Stable](https://steamcommunity.com/sharedfiles/filedetails/?id=3831434383) | 1.5.1 | [December 8](RELEASE_1.5.1.md) |
 | [Beta](https://steamcommunity.com/sharedfiles/filedetails/?id=3839275304) | 1.5.2-beta.2 | [December 10 and local development](RELEASE_1.5.2.md) |
+| [Morgenroete patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3839705018) | 1.5.1 | [Goods and load order](compatibility/morgenroete/README.md) |
+| [Tech & Res patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3841713072) | 1.4.1 | [Goods and load order](compatibility/techres/README.md) |
+| [Better Politics Mod patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3844392018) | 1.3.1 | [Interest groups and load order](compatibility/bpm/README.md) |
 | [Optional CMF patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3839275348) | 1.1.1 | [Compatibility and load order](compatibility/cmf/README.md) |
 
 Enable exactly one Speculative Markets channel. With Community Mod Framework, load CMF first, the chosen channel second and the optional compatibility patch last. Use a separate playset and a copy of your save when testing a beta.
+
+The published goods and politics patches replace files from stable 1.5.1. For a newer beta, build a matching patch in a separate directory. [Compatibility testing](RELEASE_TESTING.md#optional-compatibility-patches) lists the commands.
 
 ## Start here
 
@@ -21,7 +26,9 @@ Enable exactly one Speculative Markets channel. With Community Mod Framework, lo
 
 The generators live under `tools/`. Edit them there and regenerate. Keep `mod/` matched to the released stable snapshot. The working generator can be ahead of that snapshot. Use the release-specific paths below for the local 1.5.2-beta.3 candidate. The older `beta/mod/` folder is historical.
 
-Use Windows with Python 3.13, Pillow, NumPy and an installed copy of Victoria 3. The tools look in common Steam libraries. Set `VIC3_DIR` to the Victoria 3 directory containing `game/` and `binaries/` for another install. Engine tests need local game data. CMF checks use the installed framework. Logs, saves, crash dumps and disposable builds stay outside Git.
+Use Windows with Python 3.13, Pillow, NumPy and an installed copy of Victoria 3. The tools look in common Steam libraries. Set `VIC3_DIR` to the Victoria 3 directory containing `game/` and `binaries/` for another install. Engine tests need a local game profile. Launch the game once to create it. CMF checks use the installed framework.
+
+For a nonstandard setup, `VIC3_WORKSHOP` selects the Workshop content folder ending in `529340`, `VIC3_USER_DIR` selects the directory containing `pdx_settings.json` and `SPEC_TEST_WORK` selects a separate location for disposable user folders and test seeds. New checkouts use `build_scratch/vic` unless an existing shared seed directory is available. Logs, saves, crash dumps and disposable builds stay outside Git.
 
 ```powershell
 py -3 -B tools/quick_test.py
