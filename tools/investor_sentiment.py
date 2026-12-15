@@ -144,7 +144,9 @@ def values(good):
         f"spec_term_gap_{g} = {{ {body['gap']} }}",
         f"spec_term_fade_{g} = {{ {body['fade']} }}",
         f"spec_term_conf_{g} = {{ {body['conf']} }}",
-        f"spec_term_supply_{g} = {{ value = 0 if = {{ limit = {{ var:spec_mv_total > 0 }} value = spec_mv_{g} divide = var:spec_mv_total }} }}",
+        # The Finance tooltip can be opened before this market's first survey.
+        f"spec_term_supply_{g} = {{ value = 0 if = {{ limit = {{ has_variable = spec_mv_total var:spec_mv_total > 0 }} "
+        f"value = spec_mv_{g} divide = var:spec_mv_total }} }}",
         f"spec_term_share_{g} = {{ {body['share']} }}",
         f"spec_term_effect_{g} = {{ {_effect(side, {f: f'spec_term_{f}_{g}' for f in FACTORS})} }}",
         f"spec_term_tp_{g} = {{ value = spec_term_effect_{g} multiply = {TP_SHARE} }}",
