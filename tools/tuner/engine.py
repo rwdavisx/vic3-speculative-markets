@@ -636,7 +636,9 @@ def word_boundaries():
 
 
 CHARTERS = {"commodity": 1, "money": 2, "share": 3}
-PLAYER_CREDIT = {"tight": -1, "normal": 0, "loose": 1}
+# The decision loop works in fractions of the full move before taking one step.
+# Keep the original endpoint keys so saved scenarios still select the same rates.
+PLAYER_CREDIT = {key: level / 3 for key, level in g.STANCES}
 
 
 def player_finance_orders(cfg):
@@ -644,7 +646,7 @@ def player_finance_orders(cfg):
     if charter is not None and charter not in CHARTERS:
         raise ValueError("Choose a Commodity Exchange, Money Market or Share Market.")
     if credit is not None and credit not in PLAYER_CREDIT:
-        raise ValueError("Choose Tight, Normal or Loose Credit.")
+        raise ValueError(f"Unknown Bank Rate {credit!r}. Choose from {', '.join(PLAYER_CREDIT)}.")
     return charter, PLAYER_CREDIT.get(credit)
 
 
@@ -1047,7 +1049,7 @@ class Economies:
         self.caught_m, self.caught, self.ld_phase = np.zeros(n, int), np.zeros(n, bool), np.zeros(n, int)  # spec_caught; last month's Long Depression phase
         self.charter = np.zeros(n, int)
         self.charter_until = np.zeros(n, int)
-        self.desired_charter, self.desired_credit = player_finance_orders(cfg) if bot != "ai" and not peer else (None, None)
+        self.desired_charter, self.desired_credit = player_finance_orders(cfg) if BOTS[bot] != "ai" and not peer else (None, None)
         self.rule = "heightened" if I["heightened"] else "historical"
         self.money, self.law_mult, self.panic_mult, self.alloc = self.money_base.copy(), np.ones(n), np.ones(n), np.ones(n)
         # journal.reform_parts: the Monetary Standard's, times the institutions a Commission of Inquiry made (the AI's only)
@@ -2062,7 +2064,7 @@ class Economies:
         self.bailed &= ~gone
         self.bite = np.where(had & ~gone, np.minimum(self.bite + K["LEV_CRUNCH_RAMP"], self.crunch), self.bite)
         smooth = (K["LEV_REWARD_TP_FULL"] > 0) | (K["LEV_REWARD_INV_FULL"] > 0)  # leverage.SMOOTH: tenths of a month up to RUIN
-        tapered = ~smooth & (K["LEV_REWARD_TAPER"] >= 0)  # leverage.TAPERED: tenths of a month, up to RUIN once it tapers
+        tapered = np.logical_not(smooth) & (K["LEV_REWARD_TAPER"] >= 0)  # smooth may be a bool or a batch mask
         cap = np.where(smooth | (tapered & (K["LEV_REWARD_TAPER"] > 0)), K["LEV_RUIN"], K["LEV_REWARD_MAX"])  # leverage.HELD_MAX
         reward = np.where(smooth | tapered, np.floor(np.minimum(lev2, cap) * 10 + 1e-9) / 10, np.floor(np.minimum(lev2, K["LEV_REWARD_MAX"])))
         reward = np.where(self.in_panic | (self.crunch > 0), 0, reward)
@@ -2529,7 +2531,7 @@ class Economies:
         want = self.desired_credit
         risky = self.after_risks() < self.panic_at(lev) if P.get("timing") else np.zeros(n, bool)  # the Panic Risk alert's condition (journal.alerts)
         goal = self.goal  # the end the other bots' rules last chose (-1, 0, 1); the rate itself follows a level a month
-        if "limit" in P:  # the AI's rule (credit_ai.STANCE): the level wanted, from the rate it stands at
+        if want is None and "limit" in P:  # the AI's rule (credit_ai.STANCE): the level wanted, from the rate it stands at
             if BOTS[self.bot_name] == "ai" and not _off(K, "AI_PERSONAS"):  # credit_ai.persona_limit: a share of the banks' limit
                 share = sum(np.asarray(K[f"AI_SHARE_{p.upper()}"], float) * (self.persona == i) for i, p in enumerate(PERSONAS))
                 P = dict(P, limit=np.where((share > 0) & (np.asarray(K["AI_PERSONAS"]) > 0), share * self.credit_limit(), P["limit"]))
@@ -2548,7 +2550,7 @@ class Economies:
             cool = (lev >= K["AI_MARGIN_FROM"]) & (margin < K["AI_MARGIN_BACK"]) & (self.temper < 1) & ~fever  # credit_ai._COOL
             want = np.select([tight, (self.stance < 0) & ~leave, cool, calm & (lev < P["limit"] - K["AI_LOOSE_ROOM"]),
                               calm & (self.stance > 0) & (lev < P["limit"])], [-1, -1 / 3, -1 / 3, (2 + self.temper) / 3, 1 / 3], 0.0)
-        elif "plan" in P:
+        elif want is None and "plan" in P:
             want = self.plan(P["plan"], lev)
         elif want is None:
             to_tight = (goal != -1) & ((self.conf > P["tight_conf"]) | (lev > P["tight_lev"])) & ~fever
@@ -2561,7 +2563,8 @@ class Economies:
                 to_tight &= goal == 0 if P["tight_conf"] < INF or P["tight_lev"] < INF else to_tight
             want = _first([to_tight, to_normal_t, to_loose, to_normal_l], [-1, 0, 1, 0], goal)
         raw = np.asarray(want, float)
-        if "levels" in P:  # 2026-12-08: the Bank Rate level a player style uses, (dear, cheap) 1-3; default the Maximum and Minimum
+        # An explicit order already names its level. Only scale a preset's own decisions.
+        if self.desired_credit is None and "levels" in P:
             want = raw * np.where(raw < 0, P["levels"][0], P["levels"][1]) / 3
         want = np.where(can, want, self.stance / 3)  # want runs -1 to 1, the level -3 to 3
         self.goal = np.where(can, raw, goal)

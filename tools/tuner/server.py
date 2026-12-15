@@ -160,6 +160,7 @@ def apply(values):
 def config():
     return {"spec": [{"key": k, "group": s[3], "label": s[4], "value": CURRENT[k], "int": isinstance(CURRENT[k], int)} for k, s in KEYS.items()],
             "inputs": {k: list(v) for k, v in engine.INPUTS.items()}, "cfg": engine.defaults(), "bots": list(engine.BOTS),
+            "bank_rates": {key: engine.g.RATE_PCT[key] for key in reversed(engine.PLAYER_CREDIT)},
             "consts": engine.current() | CURRENT, "targets": lab.targets(), "metrics": engine.METRICS, "calc": engine.CALC,
             "bands": engine.BANDS, "replay": {"fields": engine.REPLAY_FIELDS, "fragment": engine.log_fragment()},
             "cores": os.cpu_count(), "paths": {"tuning": str(tuning.PATH), "stage": str(STAGE), "live": str(LIVE)},

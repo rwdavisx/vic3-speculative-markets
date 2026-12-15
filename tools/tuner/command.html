@@ -275,7 +275,7 @@ table.t select { background: #1a1f29; border: 1px solid #3a4152; border-radius: 
   <footer class="notes panel">
     <h3>How close this is to the game</h3>
     <ul>
-      <li>Credit policy requires Central Banking and a six-month wait after a switch. The AI uses its temperament, governing interest groups, leverage and confidence to decide when to move.</li>
+      <li>After Central Banking, a player order takes precedence over the strategy’s Bank Rate. Simulated countries move one level per month or go straight to the target during a panic. The game also allows sharper rises at a cost to Market Confidence.</li>
       <li>By default each economy draws its budget, reserves, government debt and spare Authority together from recorded countries. Research follows the prerequisite tree and observed unlock dates. AI goods interventions use per-good Authority costs and subsidies. Rescue and loan buy-ups spend from the same treasury.</li>
       <li>A Long Depression needs an eligible Great Power in an active panic. Its spread and recovery are approximations. Goods use bounded price episodes and the previous month's category trend. Player scenarios can specify an Exchange charter and credit policy. AI charter choices, contests, Great Issues, rivals, power blocs and Relief Works are outside the model.</li>
       <li>Each candidate receives the same seeded input draws. Repeating a check with a different seed shows how much the results depend on the sampled economies and worlds.</li>
@@ -682,7 +682,11 @@ function buildInputs() {
   }
   const orders = document.createElement("fieldset");
   const finance = document.createElement("fieldset");
-  finance.innerHTML = '<legend>Player finance policy</legend><label for="playercharter">Exchange charter when eligible</label> <select id="playercharter"><option value="">No charter order</option><option value="commodity">Commodity Exchange</option><option value="money">Money Market</option><option value="share">Share Market</option></select> <label for="playercredit">Credit policy when eligible</label> <select id="playercredit"><option value="">Follow player strategy</option><option value="normal">Hold Normal</option><option value="tight">Hold Tight</option><option value="loose">Hold Loose</option></select>';
+  finance.innerHTML = '<legend>Player finance policy</legend><label for="playercharter">Exchange charter when eligible</label> <select id="playercharter"><option value="">No charter order</option><option value="commodity">Commodity Exchange</option><option value="money">Money Market</option><option value="share">Share Market</option></select> <label for="playercredit">Bank Rate after Central Banking</label> <select id="playercredit"><option value="">Follow player strategy</option></select>';
+  const rates = {loose: "Minimum", cheap: "Very Low", easy: "Low", normal: "Medium", dear: "High", steep: "Very High", tight: "Maximum"};
+  for (const [key, pct] of Object.entries(C.bank_rates)) {
+    finance.querySelector("#playercredit").add(new Option(`${rates[key]} (${pct}%)`, key));
+  }
   root.appendChild(finance);
   orders.innerHTML = '<legend>Player goods orders</legend><label for="leverorders">Optional. Enter one date, good and action per line. Use encourage or restrain. Repeating an action asks to lift it.</label><textarea id="leverorders" rows="3" placeholder="1836-02-01 grain encourage"></textarea>';
   root.appendChild(orders);
